@@ -34,6 +34,9 @@ any box. Every screen is designed for the remote first, and it's tested on budge
 boxes. Your logins stay encrypted on your box, and nothing about what you watch leaves it.
 
 > [!IMPORTANT]
+> **1.0.1** fixes SportsHub on a VPN: ESPN started blocking VPN connections on the address SportsHub used, and a
+> workaround has been implemented. [1.0.1 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.0.1).
+>
 > **New in 1.0.0:** a new logo, **live pause and rewind**, Multi-Watch **picture in picture**, a step-by-step way to add a
 > playlist, **Next episode** and **Skip intro**, catch-up in search, and SportsHub tennis, baseball, rugby league, Aussie
 > rules, darts and more. [All the changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.0.0).
