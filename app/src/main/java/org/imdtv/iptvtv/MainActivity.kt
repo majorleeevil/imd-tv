@@ -338,7 +338,7 @@ class MainActivity : ComponentActivity() {
                             onCardFocused = { menuFocused = it }, tabs = org.imdtv.iptvtv.ui.visibleTabs(settings.recordingOn)) { card -> screens(card) }
                     } else screens(null)
                     // keyed: live → catch-up (Restart) swaps one Player for another here, and PlayerScreen's live-only state calls must not be reused
-                    (top as? Screen.Player ?: leaving)?.let { p -> androidx.compose.runtime.key(p) { PlayerScreen(app.player, p.title, live.takeIf { p.live }, onGuide = { app.back() }, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||
+                    (top as? Screen.Player ?: leaving)?.let { p -> androidx.compose.runtime.key(p) { PlayerScreen(app.player, p.title, live.takeIf { p.live }, onGuide = { app.back() }, matchFrameRate = settings.matchFrameRate, showClock = settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.ALL ||
                             settings.playerClock == org.imdtv.iptvtv.data.settings.PlayerClock.LIVE && p.live, aspect = settings.videoAspect,
                             intro = vod.intro.collectAsState().value?.takeIf { !p.live && it.first == app.player.playingUrl.collectAsState().value }?.second,
                             next = app.player.playingUrl.collectAsState().value?.takeIf { !p.live }?.let { url ->

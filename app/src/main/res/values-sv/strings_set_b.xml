@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Förhandsvisa den markerade kanalen efter en kort paus; när det är av trycker du på OK för att förhandsvisa</string>
     <string name="set_b_ok_full">OK öppnar helskärm</string>
     <string name="set_b_ok_full_expl">Ett tryck på OK på en kanal går direkt till helskärm; av: första OK visar förhandsvisning</string>
+    <string name="set_b_match_fps">Matcha bildfrekvens</string>
+    <string name="set_b_match_fps_expl">I helskärm byter tv:n till videons frekvens (25 fps i 50 Hz) så att rörelser inte hackar. Skärmen kan bli svart en kort stund</string>
     <string name="set_b_audio_decoder">Ljudavkodare</string>
     <string name="set_b_audio_decoder_expl">Programvara (FFmpeg) spelar Dolby/DTS på vilken box som helst; Hårdvara använder boxen eller tv:n först, Programvara när de inte klarar det</string>
     <string name="set_b_audio_sync">Ljudsynk</string>

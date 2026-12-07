@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Toon na een korte pauze een voorbeeld van de geselecteerde zender; bij uit druk je op OK voor een voorbeeld</string>
     <string name="set_b_ok_full">OK opent volledig scherm</string>
     <string name="set_b_ok_full_expl">Eén keer OK op een zender gaat meteen naar volledig scherm; uit: de eerste OK toont een voorbeeld</string>
+    <string name="set_b_match_fps">Beeldfrequentie aanpassen</string>
+    <string name="set_b_match_fps_expl">Volledig scherm zet de tv op de frequentie van de video (25 fps op 50 Hz), zodat beweging niet hapert. Het scherm kan even zwart worden</string>
     <string name="set_b_audio_decoder">Audiodecoder</string>
     <string name="set_b_audio_decoder_expl">Software (FFmpeg) speelt Dolby/DTS af op elke box; Hardware gebruikt eerst de box of TV, en Software als die het niet kunnen</string>
     <string name="set_b_audio_sync">Audiosynchronisatie</string>

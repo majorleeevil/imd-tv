@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Previzualizează canalul selectat după o scurtă pauză; dezactivat, apasă OK pentru previzualizare</string>
     <string name="set_b_ok_full">OK deschide pe tot ecranul</string>
     <string name="set_b_ok_full_expl">O apăsare pe OK pe un canal trece direct pe tot ecranul; oprit, primul OK arată previzualizarea</string>
+    <string name="set_b_match_fps">Potrivește rata de cadre</string>
+    <string name="set_b_match_fps_expl">Pe tot ecranul televizorul trece la rata videoclipului (25 fps la 50 Hz), ca mișcarea să nu sacadeze. Ecranul se poate înnegri o clipă</string>
     <string name="set_b_audio_decoder">Decodor audio</string>
     <string name="set_b_audio_decoder_expl">Software (FFmpeg) redă Dolby/DTS pe orice aparat; Hardware folosește mai întâi aparatul sau TV-ul, apoi Software dacă nu pot</string>
     <string name="set_b_audio_sync">Sincronizare audio</string>

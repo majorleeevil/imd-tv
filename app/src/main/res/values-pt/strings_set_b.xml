@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Pré-visualiza o canal em foco após uma breve pausa; desligado, prima OK para pré-visualizar</string>
     <string name="set_b_ok_full">OK abre em ecrã inteiro</string>
     <string name="set_b_ok_full_expl">Um toque em OK num canal vai logo para ecrã inteiro; desligado, o primeiro OK mostra a pré-visualização</string>
+    <string name="set_b_match_fps">Ajustar taxa de fotogramas</string>
+    <string name="set_b_match_fps_expl">Em ecrã inteiro a TV muda para a taxa do vídeo (25 fps a 50 Hz) para o movimento não tremer. O ecrã pode ficar preto por instantes</string>
     <string name="set_b_audio_decoder">Descodificador de áudio</string>
     <string name="set_b_audio_decoder_expl">Software (FFmpeg) reproduz Dolby/DTS em qualquer equipamento; Hardware usa primeiro o equipamento ou a TV e, se não conseguirem, o Software</string>
     <string name="set_b_audio_sync">Sincronização de áudio</string>

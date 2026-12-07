@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Fokussierten Sender nach kurzer Pause in der Vorschau zeigen; aus: mit OK die Vorschau starten</string>
     <string name="set_b_ok_full">OK öffnet Vollbild</string>
     <string name="set_b_ok_full_expl">Ein Druck auf OK bei einem Sender öffnet sofort den Vollbildmodus; aus: das erste OK zeigt die Vorschau</string>
+    <string name="set_b_match_fps">Bildrate anpassen</string>
+    <string name="set_b_match_fps_expl">Im Vollbild schaltet der Fernseher auf die Bildrate des Videos (25 fps mit 50 Hz), damit Bewegungen nicht ruckeln. Das Bild kann kurz schwarz werden</string>
     <string name="set_b_audio_decoder">Audio-Decoder</string>
     <string name="set_b_audio_decoder_expl">Software (FFmpeg) spielt Dolby/DTS auf jeder Box; Hardware nutzt zuerst Box oder TV, Software wenn diese es nicht können</string>
     <string name="set_b_audio_sync">Audio-Sync</string>

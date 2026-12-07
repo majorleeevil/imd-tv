@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Aperçu de la chaîne sélectionnée après une courte pause ; désactivé, appuyez sur OK pour l\'aperçu</string>
     <string name="set_b_ok_full">OK ouvre en plein écran</string>
     <string name="set_b_ok_full_expl">Un appui sur OK sur une chaîne passe directement en plein écran ; désactivé, le premier OK affiche l\'aperçu</string>
+    <string name="set_b_match_fps">Adapter la fréquence d\'images</string>
+    <string name="set_b_match_fps_expl">En plein écran, la TV passe à la fréquence de la vidéo (25 i/s à 50 Hz) pour un mouvement fluide. L\'écran peut devenir noir un instant</string>
     <string name="set_b_audio_decoder">Décodeur audio</string>
     <string name="set_b_audio_decoder_expl">Logiciel (FFmpeg) lit le Dolby/DTS sur tous les boîtiers ; Matériel utilise d\'abord le boîtier ou la TV, puis Logiciel en cas d\'échec</string>
     <string name="set_b_audio_sync">Synchro audio</string>

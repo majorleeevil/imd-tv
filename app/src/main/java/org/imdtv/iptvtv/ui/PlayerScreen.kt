@@ -57,12 +57,13 @@ private val OK = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
 /** Full-screen playback. Live ([liveVm] set) adds the info overlay (OK opens, Back closes, 5s auto-hide) and Up/Down (or Left/Right) zapping. */
 @Composable
-fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = null, onGuide: () -> Unit = {}, showClock: Boolean = false,
+fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = null, onGuide: () -> Unit = {}, matchFrameRate: Boolean = false, showClock: Boolean = false,
                  aspect: VideoAspect = VideoAspect.AUTO, onCategories: () -> Unit = onGuide, onSettings: () -> Unit = {},
                  /** Where the episode's intro is, in ms: Skip intro shows while inside it (#71). */ intro: LongRange? = null,
                  /** The episode playing has one after it (#71): its button shows near the end. */ next: NextUp? = null) {
     val live = liveVm != null
     val context = androidx.compose.ui.platform.LocalContext.current
+    if (matchFrameRate) MatchFrameRate(player, context as? android.app.Activity)
     val zapLeftRight = liveVm?.settings?.collectAsState()?.value?.zapLeftRight == true
     val dpadKeys = liveVm?.settings?.collectAsState()?.value?.dpadKeys.orEmpty()
     val dpad = remember(dpadKeys) { org.imdtv.iptvtv.data.settings.parseDpadKeys(dpadKeys) }
@@ -338,4 +339,32 @@ private class VodPlayerView(context: android.content.Context, private val skip: 
         if (ok && swallowUp) { if (event.action == android.view.KeyEvent.ACTION_UP) swallowUp = false; return true }
         return super.dispatchKeyEvent(event)
     }
+}
+
+/** Playback › Match frame rate (#100): the display mode at the stream's rate while full screen; leaving hands the mode back to the TV. */
+@Composable
+private fun MatchFrameRate(player: PlayerManager, activity: android.app.Activity?) {
+    val fps = player.formats.collectAsState().value.frameRate
+    androidx.compose.runtime.DisposableEffect(fps, activity) {
+        val window = activity?.window
+        val display = window?.decorView?.display
+        val mode = if (fps != null && display != null) pickMode(display.supportedModes.toList(), display.mode, fps) else null
+        if (window != null && mode != null) window.attributes = window.attributes.apply { preferredDisplayModeId = mode.modeId }
+        onDispose { if (window != null && mode != null) window.attributes = window.attributes.apply { preferredDisplayModeId = 0 } }
+    }
+}
+
+/** The mode to switch to for [fps], or null to stay on [current]: same size, the rate [bestRate] picks. */
+internal fun pickMode(modes: List<android.view.Display.Mode>, current: android.view.Display.Mode, fps: Float): android.view.Display.Mode? {
+    val same = modes.filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+    val rate = bestRate(same.map { it.refreshRate }, current.refreshRate, fps) ?: return null
+    return same.firstOrNull { it.refreshRate == rate }?.takeIf { it.modeId != current.modeId }
+}
+
+/** A refresh rate that is a whole multiple of [fps] (25 fps → 50 Hz, 23.976 → 23.976 or 47.95 Hz): the closest match, then the highest;
+ *  null when [current] already matches or none does. */
+internal fun bestRate(rates: List<Float>, current: Float, fps: Float): Float? {
+    fun err(rate: Float): Float { val k = kotlin.math.round(rate / fps).coerceAtLeast(1f); return kotlin.math.abs(rate - k * fps) / rate }
+    if (fps < 10f || err(current) < 0.0005f) return null
+    return rates.filter { err(it) < 0.002f }.sortedWith(compareBy<Float> { kotlin.math.round(err(it) * 10_000) }.thenByDescending { it }).firstOrNull()
 }

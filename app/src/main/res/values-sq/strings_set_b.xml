@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Pamje paraprake e kanalit në fokus pas një pushimi të shkurtër; kur është joaktiv, shtypni OK për pamjen paraprake</string>
     <string name="set_b_ok_full">OK hap ekranin e plotë</string>
     <string name="set_b_ok_full_expl">Një shtypje e OK mbi një kanal kalon direkt në ekran të plotë; fikur, OK i parë shfaq pamjen paraprake</string>
+    <string name="set_b_match_fps">Përshtat shpejtësinë e kuadrove</string>
+    <string name="set_b_match_fps_expl">Në ekran të plotë televizori kalon te shpejtësia e videos (25 fps në 50 Hz), që lëvizja të mos dridhet. Ekrani mund të errësohet për një çast</string>
     <string name="set_b_audio_decoder">Dekoduesi i audios</string>
     <string name="set_b_audio_decoder_expl">Softueri (FFmpeg) luan Dolby/DTS në çdo pajisje; Hardueri përdor fillimisht pajisjen ose TV, Softueri kur ato nuk mundin</string>
     <string name="set_b_audio_sync">Sinkronizimi i audios</string>

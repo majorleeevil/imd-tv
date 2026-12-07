@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Preview the focused channel after a short pause; when off, press OK to preview</string>
     <string name="set_b_ok_full">OK opens full screen</string>
     <string name="set_b_ok_full_expl">One press of OK on a channel goes straight to full screen; when off, the first OK previews</string>
+    <string name="set_b_match_fps">Match frame rate</string>
+    <string name="set_b_match_fps_expl">Full screen switches the TV to the video\'s rate (25 fps plays at 50 Hz), so motion doesn\'t judder. The screen may go black for a moment</string>
     <string name="set_b_audio_decoder">Audio decoder</string>
     <string name="set_b_audio_decoder_expl">Software (FFmpeg) plays Dolby/DTS on any box; Hardware uses the box or TV first, Software when they can\'t</string>
     <string name="set_b_audio_sync">Audio sync</string>

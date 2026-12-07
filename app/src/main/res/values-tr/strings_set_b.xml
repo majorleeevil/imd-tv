@@ -28,6 +28,8 @@
     <string name="set_b_autoplay_expl">Odaklanılan kanalı kısa bir beklemeden sonra önizler; kapalıyken önizleme için OK\'a basın</string>
     <string name="set_b_ok_full">OK tam ekran açar</string>
     <string name="set_b_ok_full_expl">Bir kanalda OK\'ye bir kez basmak doğrudan tam ekrana geçer; kapalıyken ilk OK önizleme yapar</string>
+    <string name="set_b_match_fps">Kare hızını eşleştir</string>
+    <string name="set_b_match_fps_expl">Tam ekranda TV videonun hızına geçer (25 fps için 50 Hz), böylece hareket takılmaz. Ekran bir an kararabilir</string>
     <string name="set_b_audio_decoder">Ses çözücü</string>
     <string name="set_b_audio_decoder_expl">Yazılım (FFmpeg) Dolby/DTS\'yi her kutuda oynatır; Donanım önce kutuyu veya TV\'yi kullanır, oynatamazlarsa Yazılım devreye girer</string>
     <string name="set_b_audio_sync">Ses senkronu</string>
