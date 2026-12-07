@@ -17,6 +17,14 @@ import org.imdtv.iptvtv.data.model.Kind
 /** SQLite on older Android caps bound variables at 999; chunk id lists below that. */
 internal const val SQL_CHUNK = 900
 
+/** The Catch-up tab's channels; h = the channel ch is merged into, if any. */
+private const val CATCH_UP_FROM = """FROM channel ch LEFT JOIN channel h ON h.id = ch.mergedInto
+              LEFT JOIN category c ON c.id = coalesce(h.categoryId, ch.categoryId)
+              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0
+                AND (ch.mergedInto IS NULL OR h.archiveDays IS NULL AND h.hidden = 0 AND h.mergedInto IS NULL)
+                AND (coalesce(c.hidden, 0) = 0 OR coalesce(h.id, ch.id) IN (SELECT channelId FROM custom_group_channel)
+                     OR coalesce(h.id, ch.id) IN (SELECT itemId FROM favourite WHERE providerId = :providerId AND kind = 'LIVE'))"""
+
 data class CategoryCount(val categoryId: Long?, val n: Int)
 data class GroupCount(val groupId: Long, val n: Int)
 data class RemoteRow(val id: Long, val remoteId: String)
@@ -139,19 +147,14 @@ abstract class ChannelDao {
     )
     abstract fun observeByCategory(categoryId: Long): Flow<List<ChannelEntity>>
 
-    /** The channels with catch-up, of the categories shown, or in Favourites or your own categories (#75). */
-    @Query("""SELECT ch.* FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
-              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0 AND ch.mergedInto IS NULL
-                AND (coalesce(c.hidden, 0) = 0 OR ch.id IN (SELECT channelId FROM custom_group_channel)
-                     OR ch.id IN (SELECT itemId FROM favourite WHERE providerId = :providerId AND kind = 'LIVE'))
+    /** The channels with catch-up, of the categories shown, or in Favourites or your own categories (#75). A merged copy
+     *  with catch-up stands in for the channel it's merged into when that one has none, and is shown wherever that one is. */
+    @Query("SELECT ch.* " + CATCH_UP_FROM + """
               ORDER BY ch.sortOrder IS NULL, ch.sortOrder, coalesce(ch.customNumber, ch.number) IS NULL, coalesce(ch.customNumber, ch.number), coalesce(ch.customName, ch.name)""")
     abstract fun observeCatchUp(providerId: Long): Flow<List<ChannelEntity>>
     @Query("SELECT * FROM channel WHERE providerId = :providerId AND archiveDays IS NOT NULL AND hidden = 0 AND mergedInto IS NULL")
     abstract suspend fun withArchive(providerId: Long): List<ChannelEntity>
-    @Query("""SELECT count(*) FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
-              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0 AND ch.mergedInto IS NULL
-                AND (coalesce(c.hidden, 0) = 0 OR ch.id IN (SELECT channelId FROM custom_group_channel)
-                     OR ch.id IN (SELECT itemId FROM favourite WHERE providerId = :providerId AND kind = 'LIVE'))""")
+    @Query("SELECT count(*) " + CATCH_UP_FROM)
     abstract fun observeCatchUpCount(providerId: Long): Flow<Int>
 
     @Query("SELECT categoryId, count(*) AS n FROM channel WHERE providerId = :providerId AND hidden = 0 AND mergedInto IS NULL GROUP BY categoryId")

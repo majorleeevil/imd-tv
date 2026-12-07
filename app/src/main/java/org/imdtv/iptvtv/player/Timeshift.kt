@@ -65,7 +65,9 @@ class Timeshift(private val dir: File, private val upstream: DataSource, private
                     }
                 }
             }
-        } catch (e: IOException) { failed = e } catch (e: RuntimeException) { failed = IOException(e) } finally {
+        } catch (e: IOException) { failed = e } catch (e: RuntimeException) { failed = IOException(e) } catch (e: InterruptedException) {
+            failed = IOException("closed") // close() interrupts the reconnect back-off sleep; uncaught it crashed the app (Craig, 5 Dec)
+        } finally {
             runCatching { out?.close() }
             runCatching { upstream.close() }
             synchronized(lock) { failure = failed; lock.notifyAll() }
