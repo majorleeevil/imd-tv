@@ -43,6 +43,10 @@
     <string name="sports_show_tab_expl">Üst menüdeki SportsHub sekmesi. Skorlar yalnızca sekme açıkken alınır.</string>
     <string name="sports_spoiler_free">Spoiler yok</string>
     <string name="sports_spoiler_free_expl">Skorları, sonuçları, maç olaylarını ve son formu gizle</string>
+    <string name="sports_reminders">Maç hatırlatıcıları</string>
+    <string name="sports_reminders_expl">Takip edilen bir takım oynamadan 5 dakika önce bir uyarı, rehber gösteriyorsa İzle ile. Uygulama açıkken skorlar alınır</string>
+    <string name="sports_reminder_body">%1$s saat %2$s\'de başlıyor</string>
+    <string name="sports_reminder_match">Maç ayrıntıları</string>
     <string name="sports_preview_fade">Ön izleme geçişi</string>
     <string name="sports_preview_fade_expl">Ön izleme, TV rehberi gibi arka plana karışır. Kapalı: çerçeveli kutu.</string>
     <string name="sports_sports_title">Sporlar</string>

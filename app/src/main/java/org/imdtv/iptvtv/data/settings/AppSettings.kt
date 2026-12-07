@@ -261,6 +261,8 @@ data class AppSettings(
     val sportsTab: Boolean = true,
     /** SportsHub › Spoiler-free (#90): scores, results and match events hidden. */
     val spoilerFree: Boolean = false,
+    /** SportsHub › Game reminders (#96): a popup before a followed team's game; ESPN is then asked while the app is open. */
+    val sportsReminders: Boolean = false,
     /** Playback › OK opens full screen (#97): one OK on a channel goes full screen, no preview first. */
     val okFullScreen: Boolean = false,
     /** Movies & Series › Show Movies & Series tabs (#95): off for live-TV-only use. */

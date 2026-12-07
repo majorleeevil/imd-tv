@@ -43,6 +43,10 @@
     <string name="sports_show_tab_expl">La pestaña SportsHub del menú superior. Los resultados solo se consultan mientras está abierta.</string>
     <string name="sports_spoiler_free">Sin spoilers</string>
     <string name="sports_spoiler_free_expl">Ocultar marcadores, resultados, incidencias del partido y forma reciente</string>
+    <string name="sports_reminders">Recordatorios de partidos</string>
+    <string name="sports_reminders_expl">Un aviso 5 minutos antes de que juegue un equipo que sigues, con Ver si la guía lo emite. Los marcadores se descargan mientras la app está abierta</string>
+    <string name="sports_reminder_body">%1$s empieza a las %2$s</string>
+    <string name="sports_reminder_match">Detalles del partido</string>
     <string name="sports_preview_fade">Desvanecer vista previa</string>
     <string name="sports_preview_fade_expl">Desvanece la vista previa en el fondo, como la guía de TV. Desactivado: un recuadro.</string>
     <string name="sports_sports_title">Deportes</string>
