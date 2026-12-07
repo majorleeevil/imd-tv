@@ -273,7 +273,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** Left held on now (catch-up channel): the cursor goes to the programme before the one on now. */
     fun enterPast(ch: ChannelEntity, windowMin: Int) {
         viewModelScope.launch {
-            val p = catchUpProgrammes(ch).firstOrNull() ?: return@launch
+            val now = System.currentTimeMillis()
+            val p = catchUpProgrammes(ch).firstOrNull { it.stop <= now } ?: return@launch
             inPast.value = true
             showCursor(p.start, windowMin)
         }
@@ -320,12 +321,12 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- Catch-up (Xtream) ---
 
-    /** [ch]'s past programmes still in its catch-up window, newest first. */
+    /** [ch]'s programmes still in its catch-up window, the one on now included (#98), newest first. */
     suspend fun catchUpProgrammes(ch: ChannelEntity): List<org.imdtv.iptvtv.data.repo.GuideProgramme> {
         val days = ch.archiveDays?.takeIf { org.imdtv.iptvtv.ui.catchUpOn } ?: return emptyList()
         val now = System.currentTimeMillis()
         return guide.programmes(ch.providerId, listOf(ch), now - days * 86_400_000L, now)[ch.id].orEmpty()
-            .filter { it.stop <= now }.sortedByDescending { it.start }
+            .filter { it.start <= now }.sortedByDescending { it.start }
     }
 
     /** Title for the full-screen player a catch-up programme opens in (movie controls: it can be paused and seeked). */

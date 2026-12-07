@@ -277,6 +277,7 @@ class MainActivity : ComponentActivity() {
                     app.resumeLive = { live.focused.value?.let(live::preview) }
                     val full: (org.imdtv.iptvtv.data.db.ChannelEntity) -> Unit = { ch ->
                         if (!app.takeMultiPick(ch)) {
+                        live.focused.value = ch // #88/#99: from SportsHub the guide never focused it, so OK showed the old channel's info
                         live.preview(ch)
                         live.watched(ch)
                         app.playFullScreen(ch.displayName(live.strip.value), live = true)

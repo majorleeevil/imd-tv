@@ -139,15 +139,19 @@ abstract class ChannelDao {
     )
     abstract fun observeByCategory(categoryId: Long): Flow<List<ChannelEntity>>
 
-    /** The channels with catch-up, of the categories shown (#75). */
+    /** The channels with catch-up, of the categories shown, or in Favourites or your own categories (#75). */
     @Query("""SELECT ch.* FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
-              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0 AND ch.mergedInto IS NULL AND coalesce(c.hidden, 0) = 0
+              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0 AND ch.mergedInto IS NULL
+                AND (coalesce(c.hidden, 0) = 0 OR ch.id IN (SELECT channelId FROM custom_group_channel)
+                     OR ch.id IN (SELECT itemId FROM favourite WHERE providerId = :providerId AND kind = 'LIVE'))
               ORDER BY ch.sortOrder IS NULL, ch.sortOrder, coalesce(ch.customNumber, ch.number) IS NULL, coalesce(ch.customNumber, ch.number), coalesce(ch.customName, ch.name)""")
     abstract fun observeCatchUp(providerId: Long): Flow<List<ChannelEntity>>
     @Query("SELECT * FROM channel WHERE providerId = :providerId AND archiveDays IS NOT NULL AND hidden = 0 AND mergedInto IS NULL")
     abstract suspend fun withArchive(providerId: Long): List<ChannelEntity>
     @Query("""SELECT count(*) FROM channel ch LEFT JOIN category c ON c.id = ch.categoryId
-              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0 AND ch.mergedInto IS NULL AND coalesce(c.hidden, 0) = 0""")
+              WHERE ch.providerId = :providerId AND ch.archiveDays IS NOT NULL AND ch.hidden = 0 AND ch.mergedInto IS NULL
+                AND (coalesce(c.hidden, 0) = 0 OR ch.id IN (SELECT channelId FROM custom_group_channel)
+                     OR ch.id IN (SELECT itemId FROM favourite WHERE providerId = :providerId AND kind = 'LIVE'))""")
     abstract fun observeCatchUpCount(providerId: Long): Flow<Int>
 
     @Query("SELECT categoryId, count(*) AS n FROM channel WHERE providerId = :providerId AND hidden = 0 AND mergedInto IS NULL GROUP BY categoryId")
