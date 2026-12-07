@@ -41,6 +41,8 @@
     <string name="sports_sport_cricket">Cricket</string>
     <string name="sports_show_tab">Visa SportsHub</string>
     <string name="sports_show_tab_expl">Fliken SportsHub i toppmenyn. Resultat hämtas bara medan den är öppen.</string>
+    <string name="sports_spoiler_free">Spoilerfritt</string>
+    <string name="sports_spoiler_free_expl">Dölj ställningar, resultat, matchhändelser och senaste form</string>
     <string name="sports_preview_fade">Tona ut förhandstitt</string>
     <string name="sports_preview_fade_expl">Tona ut förhandstitten mot bakgrunden, som TV-tablån. Av: en ram.</string>
     <string name="sports_sports_title">Sporter</string>

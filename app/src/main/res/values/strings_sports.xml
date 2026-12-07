@@ -43,6 +43,8 @@
     <string name="sports_sport_cricket">Cricket</string>
     <string name="sports_show_tab">Show SportsHub</string>
     <string name="sports_show_tab_expl">The SportsHub tab in the top menu. Scores are only fetched while it is open.</string>
+    <string name="sports_spoiler_free">Spoiler-free</string>
+    <string name="sports_spoiler_free_expl">Hide scores, results, match events and recent form</string>
     <string name="sports_preview_fade">Preview fade</string>
     <string name="sports_preview_fade_expl">Fade the preview into the background, like the TV guide. Off: a framed box.</string>
     <string name="sports_sports_title">Sports</string>

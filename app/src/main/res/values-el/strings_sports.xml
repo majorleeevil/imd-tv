@@ -41,6 +41,8 @@
     <string name="sports_sport_cricket">Κρίκετ</string>
     <string name="sports_show_tab">Εμφάνιση SportsHub</string>
     <string name="sports_show_tab_expl">Η καρτέλα SportsHub στο επάνω μενού. Τα σκορ φορτώνονται μόνο όσο είναι ανοιχτή.</string>
+    <string name="sports_spoiler_free">Χωρίς spoiler</string>
+    <string name="sports_spoiler_free_expl">Απόκρυψη σκορ, αποτελεσμάτων, γεγονότων αγώνα και πρόσφατης φόρμας</string>
     <string name="sports_preview_fade">Σταδιακή απόκρυψη προεπισκόπησης</string>
     <string name="sports_preview_fade_expl">Η προεπισκόπηση σβήνει στο φόντο, όπως ο οδηγός TV. Ανενεργό: πλαίσιο.</string>
     <string name="sports_sports_title">Αθλήματα</string>

@@ -41,6 +41,8 @@
     <string name="sports_sport_cricket">Críquete</string>
     <string name="sports_show_tab">Mostrar SportsHub</string>
     <string name="sports_show_tab_expl">O separador SportsHub no menu superior. Os resultados só são obtidos enquanto está aberto.</string>
+    <string name="sports_spoiler_free">Sem spoilers</string>
+    <string name="sports_spoiler_free_expl">Ocultar marcadores, resultados, lances do jogo e forma recente</string>
     <string name="sports_preview_fade">Desvanecer pré-visualização</string>
     <string name="sports_preview_fade_expl">Desvanece a pré-visualização no fundo, como o guia de TV. Desligado: uma caixa.</string>
     <string name="sports_sports_title">Desportos</string>

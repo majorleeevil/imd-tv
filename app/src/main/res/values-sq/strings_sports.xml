@@ -41,6 +41,8 @@
     <string name="sports_sport_cricket">Kriket</string>
     <string name="sports_show_tab">Shfaq SportsHub</string>
     <string name="sports_show_tab_expl">Skeda SportsHub në menynë e sipërme. Rezultatet merren vetëm kur është e hapur.</string>
+    <string name="sports_spoiler_free">Pa spoiler</string>
+    <string name="sports_spoiler_free_expl">Fshih rezultatet, ngjarjet e ndeshjes dhe formën e fundit</string>
     <string name="sports_preview_fade">Zbehja e parapamjes</string>
     <string name="sports_preview_fade_expl">Parapamja zbehet në sfond, si udhëzuesi TV. Joaktiv: një kuti me kornizë.</string>
     <string name="sports_sports_title">Sportet</string>
