@@ -26,6 +26,8 @@
     <string name="set_b_following">Folgt %1$s: Hier gemachte Änderungen werden bei der nächsten Synchronisierung ersetzt.</string>
     <string name="set_b_autoplay_title">Autoplay beim Scrollen</string>
     <string name="set_b_autoplay_expl">Fokussierten Sender nach kurzer Pause in der Vorschau zeigen; aus: mit OK die Vorschau starten</string>
+    <string name="set_b_ok_full">OK öffnet Vollbild</string>
+    <string name="set_b_ok_full_expl">Ein Druck auf OK bei einem Sender öffnet sofort den Vollbildmodus; aus: das erste OK zeigt die Vorschau</string>
     <string name="set_b_audio_decoder">Audio-Decoder</string>
     <string name="set_b_audio_decoder_expl">Software (FFmpeg) spielt Dolby/DTS auf jeder Box; Hardware nutzt zuerst Box oder TV, Software wenn diese es nicht können</string>
     <string name="set_b_audio_sync">Audio-Sync</string>

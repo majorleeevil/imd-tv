@@ -26,6 +26,8 @@
     <string name="set_b_following">Ακολουθείτε το %1$s: οι αλλαγές εδώ αντικαθίστανται στον επόμενο συγχρονισμό.</string>
     <string name="set_b_autoplay_title">Αυτόματη αναπαραγωγή κατά την κύλιση</string>
     <string name="set_b_autoplay_expl">Προεπισκόπηση του επιλεγμένου καναλιού μετά από μικρή παύση· όταν είναι ανενεργό, πατήστε OK για προεπισκόπηση</string>
+    <string name="set_b_ok_full">Το OK ανοίγει πλήρη οθόνη</string>
+    <string name="set_b_ok_full_expl">Ένα πάτημα OK σε κανάλι πηγαίνει κατευθείαν σε πλήρη οθόνη· ανενεργό: το πρώτο OK κάνει προεπισκόπηση</string>
     <string name="set_b_audio_decoder">Αποκωδικοποιητής ήχου</string>
     <string name="set_b_audio_decoder_expl">Το λογισμικό (FFmpeg) παίζει Dolby/DTS σε κάθε συσκευή· το υλικό (hardware) χρησιμοποιεί πρώτα τη συσκευή ή την τηλεόραση, και λογισμικό όταν δεν μπορούν</string>
     <string name="set_b_audio_sync">Συγχρονισμός ήχου</string>

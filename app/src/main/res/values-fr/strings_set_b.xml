@@ -26,6 +26,8 @@
     <string name="set_b_following">Suit %1$s : les modifications faites ici seront remplacées à la prochaine synchro.</string>
     <string name="set_b_autoplay_title">Lecture auto pendant le défilement</string>
     <string name="set_b_autoplay_expl">Aperçu de la chaîne sélectionnée après une courte pause ; désactivé, appuyez sur OK pour l\'aperçu</string>
+    <string name="set_b_ok_full">OK ouvre en plein écran</string>
+    <string name="set_b_ok_full_expl">Un appui sur OK sur une chaîne passe directement en plein écran ; désactivé, le premier OK affiche l\'aperçu</string>
     <string name="set_b_audio_decoder">Décodeur audio</string>
     <string name="set_b_audio_decoder_expl">Logiciel (FFmpeg) lit le Dolby/DTS sur tous les boîtiers ; Matériel utilise d\'abord le boîtier ou la TV, puis Logiciel en cas d\'échec</string>
     <string name="set_b_audio_sync">Synchro audio</string>

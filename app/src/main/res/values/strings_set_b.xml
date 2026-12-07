@@ -26,6 +26,8 @@
     <string name="set_b_following">Following %1$s: changes made here are replaced at the next sync.</string>
     <string name="set_b_autoplay_title">Autoplay while scrolling</string>
     <string name="set_b_autoplay_expl">Preview the focused channel after a short pause; when off, press OK to preview</string>
+    <string name="set_b_ok_full">OK opens full screen</string>
+    <string name="set_b_ok_full_expl">One press of OK on a channel goes straight to full screen; when off, the first OK previews</string>
     <string name="set_b_audio_decoder">Audio decoder</string>
     <string name="set_b_audio_decoder_expl">Software (FFmpeg) plays Dolby/DTS on any box; Hardware uses the box or TV first, Software when they can\'t</string>
     <string name="set_b_audio_sync">Audio sync</string>

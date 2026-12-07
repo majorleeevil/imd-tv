@@ -26,6 +26,8 @@
     <string name="set_b_following">A seguir %1$s: as alterações feitas aqui são substituídas na próxima sincronização.</string>
     <string name="set_b_autoplay_title">Reprodução automática ao navegar</string>
     <string name="set_b_autoplay_expl">Pré-visualiza o canal em foco após uma breve pausa; desligado, prima OK para pré-visualizar</string>
+    <string name="set_b_ok_full">OK abre em ecrã inteiro</string>
+    <string name="set_b_ok_full_expl">Um toque em OK num canal vai logo para ecrã inteiro; desligado, o primeiro OK mostra a pré-visualização</string>
     <string name="set_b_audio_decoder">Descodificador de áudio</string>
     <string name="set_b_audio_decoder_expl">Software (FFmpeg) reproduz Dolby/DTS em qualquer equipamento; Hardware usa primeiro o equipamento ou a TV e, se não conseguirem, o Software</string>
     <string name="set_b_audio_sync">Sincronização de áudio</string>

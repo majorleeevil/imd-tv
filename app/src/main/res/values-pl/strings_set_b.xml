@@ -26,6 +26,8 @@
     <string name="set_b_following">Śledzenie: %1$s. Zmiany wprowadzone tutaj zostaną zastąpione przy następnej synchronizacji.</string>
     <string name="set_b_autoplay_title">Autoodtwarzanie podczas przewijania</string>
     <string name="set_b_autoplay_expl">Podgląd wybranego kanału po krótkiej pauzie; po wyłączeniu naciśnij OK, aby zobaczyć podgląd</string>
+    <string name="set_b_ok_full">OK otwiera pełny ekran</string>
+    <string name="set_b_ok_full_expl">Jedno naciśnięcie OK na kanale od razu włącza pełny ekran; wyłączone: pierwsze OK pokazuje podgląd</string>
     <string name="set_b_audio_decoder">Dekoder dźwięku</string>
     <string name="set_b_audio_decoder_expl">Programowy (FFmpeg) odtwarza Dolby/DTS na każdym dekoderze; Sprzętowy używa najpierw dekodera lub TV, a programowego, gdy nie dają rady</string>
     <string name="set_b_audio_sync">Synchronizacja dźwięku</string>

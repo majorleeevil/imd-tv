@@ -26,6 +26,8 @@
     <string name="set_b_following">%1$s takip ediliyor: burada yapılan değişiklikler sonraki eşitlemede değiştirilir.</string>
     <string name="set_b_autoplay_title">Gezinirken otomatik oynat</string>
     <string name="set_b_autoplay_expl">Odaklanılan kanalı kısa bir beklemeden sonra önizler; kapalıyken önizleme için OK\'a basın</string>
+    <string name="set_b_ok_full">OK tam ekran açar</string>
+    <string name="set_b_ok_full_expl">Bir kanalda OK\'ye bir kez basmak doğrudan tam ekrana geçer; kapalıyken ilk OK önizleme yapar</string>
     <string name="set_b_audio_decoder">Ses çözücü</string>
     <string name="set_b_audio_decoder_expl">Yazılım (FFmpeg) Dolby/DTS\'yi her kutuda oynatır; Donanım önce kutuyu veya TV\'yi kullanır, oynatamazlarsa Yazılım devreye girer</string>
     <string name="set_b_audio_sync">Ses senkronu</string>
