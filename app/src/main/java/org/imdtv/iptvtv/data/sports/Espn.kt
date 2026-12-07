@@ -109,10 +109,17 @@ val LEAGUES = listOf(
     League(Sport.RUGBY_LEAGUE, "3", "NRL"), League(Sport.AUSSIE_RULES, "afl", "AFL"),
     League(Sport.F1, "f1", "Formula 1", table = true),
     // #68: US college sports (followed only: dozens of games a day), golf tours (a leaderboard, like F1) and UFC (a card of fights).
-    League(Sport.AMERICAN_FOOTBALL, "college-football", "College Football", table = false, optIn = true),
+    // #87: the whole of Division I (FBS + FCS, 104 games on 31 Oct 2026); ESPN's default day is FBS only (47).
+    League(Sport.AMERICAN_FOOTBALL, "college-football", "College Football", table = false, optIn = true, query = "&groups=90&limit=400"),
     League(Sport.BASKETBALL, "mens-college-basketball", "Men's College Basketball", table = false, optIn = true, query = ALL_COLLEGES),
     League(Sport.BASKETBALL, "fiba", "FIBA World Cup", Region.INTERNATIONAL, cup = true, optIn = true),
     League(Sport.BASKETBALL, "womens-college-basketball", "Women's College Basketball", table = false, optIn = true, query = ALL_COLLEGES),
+    // #89: more NCAA sports; ESPN's default day already has every game of these.
+    League(Sport.HOCKEY, "mens-college-hockey", "Men's College Hockey", table = false, optIn = true),
+    League(Sport.HOCKEY, "womens-college-hockey", "Women's College Hockey", table = false, optIn = true),
+    League(Sport.BASEBALL, "college-baseball", "College Baseball", table = false, optIn = true),
+    League(Sport.FOOTBALL, "usa.ncaa.m.1", "NCAA Men's Soccer", Region.USA, table = false, optIn = true),
+    League(Sport.FOOTBALL, "usa.ncaa.w.1", "NCAA Women's Soccer", Region.USA, table = false, optIn = true),
     League(Sport.GOLF, "pga", "PGA Tour", table = false), League(Sport.GOLF, "eur", "DP World Tour", table = false),
     League(Sport.GOLF, "lpga", "LPGA Tour", table = false),
     League(Sport.TENNIS, "atp", "ATP", table = false), League(Sport.TENNIS, "wta", "WTA", table = false),
@@ -891,7 +898,7 @@ class EspnClient(private val http: OkHttpClient, private val json: Json, private
 
     suspend fun teams(l: League): List<Side> =
         // shortcut: golfers and fighters can't be favourites yet (no ESPN team list); add an athlete picker if asked for.
-        if (l.sport == Sport.CRICKET) CRICKET_NATIONS else if (!hasTeams(l)) emptyList() else parseTeams(get("$site/${l.sport.path}/${l.slug}/teams", maxAgeMs = 24 * 3_600_000L).value)
+        if (l.sport == Sport.CRICKET) CRICKET_NATIONS else if (!hasTeams(l)) emptyList() else parseTeams(get("$site/${l.sport.path}/${l.slug}/teams?limit=1000", maxAgeMs = 24 * 3_600_000L).value)
 
     /** F1 drivers' teams (Jolpica, the open Ergast successor), cached like the rest. */
     suspend fun driverTeams(): List<DriverTeam> = parseDriverTeams(get("https://api.jolpi.ca/ergast/f1/current/driverStandings.json", maxAgeMs = 12 * 3_600_000L).value)
