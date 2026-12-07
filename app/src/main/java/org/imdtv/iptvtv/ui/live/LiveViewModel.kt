@@ -347,9 +347,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 if (ch.catchupSource?.substringBefore('|') != "xc") return@launch
             }
-            // Start times are in the server's time zone; the TV's is the best guess when the server doesn't say.
-            val zone = (c.sourceFor(prov) as? org.imdtv.iptvtv.data.source.XtreamSource)?.serverTimeZone() ?: java.util.TimeZone.getDefault()
-            val urls = org.imdtv.iptvtv.data.source.catchUpUrls(ch.streamUrl, p.start, p.stop, zone)
+            val urls = xtreamCatchUpUrls(prov, ch, p)
             if (urls.isEmpty()) return@launch
             previewed.value = null
             // vod: seekable, and not the live .ts reconnect path or the live stall watchdog.
@@ -357,6 +355,16 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
                 channelAudioDelayMs = channelAudioDelay(ch))
             openCatchUp.tryEmit("${ch.displayName(strip.value)} · ${p.title}")
         }
+    }
+
+    /** Xtream catch-up links for [p] on [ch]: start times in the server's time zone (the TV's when it doesn't say), on the panel's
+     *  own clock. Its archive is indexed by its own guide, so when that guide needs an offset (-60: an hour ahead, a UK provider
+     *  7 Dec), the programme is asked for at its time on that guide; otherwise catch-up played the hour before. */
+    suspend fun xtreamCatchUpUrls(prov: org.imdtv.iptvtv.data.db.ProviderEntity, ch: ChannelEntity, p: org.imdtv.iptvtv.data.repo.GuideProgramme): List<String> {
+        val zone = (c.sourceFor(prov) as? org.imdtv.iptvtv.data.source.XtreamSource)?.serverTimeZone() ?: java.util.TimeZone.getDefault()
+        val shift = -(c.db.epgDao().sources(prov.id).firstOrNull { it.origin == org.imdtv.iptvtv.data.db.ORIGIN_PLAYLIST }?.offsetMinutes ?: 0) * 60_000L
+        if (shift != 0L) android.util.Log.i("CatchUp", "on the panel's clock: ${shift / 60_000} min")
+        return org.imdtv.iptvtv.data.source.catchUpUrls(ch.streamUrl, p.start + shift, p.stop + shift, zone)
     }
 
     /** Full screen, Left held on a catch-up channel: catch-up of the programme on now, 30 s behind live. */
