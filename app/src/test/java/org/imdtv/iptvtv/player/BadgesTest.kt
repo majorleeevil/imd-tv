@@ -16,4 +16,9 @@ class BadgesTest {
         .forEach { (n, b) -> assertEquals(b, badges(StreamFormats(null, null, n)).single()) }
 
     @Test fun unknownsOmitted() = assertEquals(emptyList<String>(), badges(StreamFormats(null, null, 3)))
+    @Test fun frameRateFromTimestamps() {
+        val pal = LongArray(48) { it * 40_000L }.also { it[10] = it[9] } // 25 fps, one repeated stamp
+        assertEquals(25f, frameRateFrom(pal)!!, 0.01f)
+        assertEquals(null, frameRateFrom(LongArray(3)))
+    }
 }

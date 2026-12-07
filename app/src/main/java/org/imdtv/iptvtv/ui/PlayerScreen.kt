@@ -344,7 +344,7 @@ private class VodPlayerView(context: android.content.Context, private val skip: 
 /** Playback › Match frame rate (#100): the display mode at the stream's rate while full screen; leaving hands the mode back to the TV. */
 @Composable
 private fun MatchFrameRate(player: PlayerManager, activity: android.app.Activity?) {
-    val fps = player.formats.collectAsState().value.frameRate
+    val fps = player.formats.collectAsState().value.let { it.frameRate ?: it.measuredFrameRate }
     androidx.compose.runtime.DisposableEffect(fps, activity) {
         val window = activity?.window
         val display = window?.decorView?.display

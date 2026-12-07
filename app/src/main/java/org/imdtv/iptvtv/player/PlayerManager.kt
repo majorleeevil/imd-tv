@@ -138,7 +138,7 @@ class PlayerManager(private val context: Context) {
         if (wantedDecoder == audioDecoder && wantedBufferSeconds == bufferSeconds) return
         val old = player
         old.removeListener(listener)
-        player = build(wantedDecoder, wantedBufferSeconds).also { it.addListener(listener); it.addAnalyticsListener(diagnostics); applySubtitles(it) }
+        player = build(wantedDecoder, wantedBufferSeconds).also { it.addListener(listener); it.addAnalyticsListener(diagnostics); it.setVideoFrameMetadataListener(fpsMeter); applySubtitles(it) }
         audioDecoder = wantedDecoder
         bufferSeconds = wantedBufferSeconds
         view?.let { PlayerView.switchTargetView(player, null, it) }
@@ -195,6 +195,7 @@ class PlayerManager(private val context: Context) {
             height = size ?: v?.height?.takeIf { it != Format.NO_VALUE },
             frameRate = v?.frameRate?.takeIf { it > 0f },
             audioChannels = a?.channelCount?.takeIf { it != Format.NO_VALUE },
+            measuredFrameRate = measuredFps.takeIf { v != null },
         )
         if (f != _formats.value) Log.i(TAG, "formats $f ${a?.sampleMimeType} stream par ${v?.pixelWidthHeightRatio} ${tail(url)}" +
             " text " + player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }.joinToString { g ->
@@ -273,6 +274,19 @@ class PlayerManager(private val context: Context) {
     }
     init { player.addAnalyticsListener(diagnostics) }
 
+    // #100: live .ts rarely states its frame rate; the median gap between the first frames' timestamps gives it.
+    private val frameTimes = LongArray(48)
+    @Volatile private var frameCount = 0
+    @Volatile private var measuredFps: Float? = null
+    private val fpsMeter = androidx.media3.exoplayer.video.VideoFrameMetadataListener { pts, _, _, _ ->
+        val n = frameCount
+        if (n >= frameTimes.size) return@VideoFrameMetadataListener
+        frameTimes[n] = pts; frameCount = n + 1
+        if (n + 1 == frameTimes.size) frameRateFrom(frameTimes)?.let { fps -> handler.post { measuredFps = fps; readFormats() } }
+    }
+    private fun resetFormats() { frameCount = 0; measuredFps = null; _formats.value = StreamFormats.UNKNOWN }
+    init { player.setVideoFrameMetadataListener(fpsMeter) }
+
     /** [login] fills the Xtream placeholders in [url] (saved links hold no login); [url] itself stays the key for comparisons. */
     /** [startMs]: a movie/episode starts there (resume), applied when the stream loads, also after the guard or a portal link. */
     /** [fallbackUrl]: played instead when [url] fails (catch-up's second link form), without the usual retries first. */
@@ -325,7 +339,7 @@ class PlayerManager(private val context: Context) {
         this.userAgent = userAgent
         this.login = login
         this.drm = drm
-        _formats.value = StreamFormats.UNKNOWN
+        resetFormats()
         Log.i(TAG, "play ${tail(url)}${if (vod) " (vod)" else ""}${drm?.let { " drm=${it.type}" }.orEmpty()}" +
             if (vod && sideSubs.isNotEmpty()) " + ${sideSubs.size} subtitle files ${sideSubs.joinToString { "${it.language}/${it.mime}" }}" else "")
         start()
@@ -604,7 +618,7 @@ class PlayerManager(private val context: Context) {
         this.login = null
         this.drm = null
         closeShift()
-        _formats.value = StreamFormats.UNKNOWN
+        resetFormats()
         val smb = location.startsWith("smb://")
         val factory: androidx.media3.datasource.DataSource.Factory =
             if (smb) androidx.media3.datasource.DataSource.Factory { org.imdtv.iptvtv.recording.SmbDataSource(smbSettings) } else DefaultDataSource.Factory(context)
@@ -685,7 +699,7 @@ class PlayerManager(private val context: Context) {
         resolving?.cancel()
         retries = 0
         url = null
-        _formats.value = StreamFormats.UNKNOWN
+        resetFormats()
         player.stop()
         player.clearMediaItems()
         applyDecoder()
