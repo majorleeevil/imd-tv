@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">Ontgrendelt als je de pincode vergeet</string>
     <string name="set_b_parental_bad_pin">De pincode moet uit 4 cijfers bestaan</string>
     <string name="set_b_parental_mismatch">De pincodes kwamen niet overeen, probeer opnieuw</string>
+    <string name="set_b_vod_tabs">Tabbladen Films &amp; Series tonen</string>
+    <string name="set_b_vod_tabs_expl">Uit verbergt beide tabbladen, alleen live tv. Playlists houden hun films en series</string>
     <string name="set_b_vod_sort">Sorteren op</string>
     <string name="set_b_vod_sort_expl">Volgorde van films en series in elke categorie</string>
     <string name="set_b_vod_sort_playlist">Playlist</string>

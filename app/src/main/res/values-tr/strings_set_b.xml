@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">PIN\'i unutursanız kilidi açar</string>
     <string name="set_b_parental_bad_pin">PIN 4 haneli olmalıdır</string>
     <string name="set_b_parental_mismatch">PIN\'ler eşleşmedi, tekrar deneyin</string>
+    <string name="set_b_vod_tabs">Filmler ve Diziler sekmelerini göster</string>
+    <string name="set_b_vod_tabs_expl">Kapalıyken iki sekme de gizlenir, yalnızca canlı TV. Listeler film ve dizilerini korur</string>
     <string name="set_b_vod_sort">Sırala</string>
     <string name="set_b_vod_sort_expl">Her kategorideki film ve dizilerin sırası</string>
     <string name="set_b_vod_sort_playlist">Oynatma listesi</string>

@@ -259,6 +259,8 @@ data class AppSettings(
     val playlistUpdateHours: Int = 24,
     /** SportsHub (#26): its tab after Recordings; nothing is fetched until the screen opens. */
     val sportsTab: Boolean = true,
+    /** Movies & Series › Show Movies & Series tabs (#95): off for live-TV-only use. */
+    val vodTabs: Boolean = true,
     /** Sport keys (data.sports.Sport.key) Change sport cycles through. */
     val sports: Set<String> = org.imdtv.iptvtv.data.sports.Sport.entries.map { it.key }.toSet(),
     /** The sport SportsHub shows. */

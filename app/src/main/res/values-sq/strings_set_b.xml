@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">Zhbllokon nëse harroni PIN-in</string>
     <string name="set_b_parental_bad_pin">PIN-i duhet të ketë 4 shifra</string>
     <string name="set_b_parental_mismatch">PIN-et nuk përputheshin, provoni përsëri</string>
+    <string name="set_b_vod_tabs">Shfaq skedat Filma dhe Seriale</string>
+    <string name="set_b_vod_tabs_expl">Fikur fsheh të dyja skedat, vetëm TV live. Listat i mbajnë filmat dhe serialet</string>
     <string name="set_b_vod_sort">Rendit sipas</string>
     <string name="set_b_vod_sort_expl">Renditja e filmave dhe serialeve në çdo kategori</string>
     <string name="set_b_vod_sort_playlist">Lista</string>

@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">Sblocca se dimentichi il PIN</string>
     <string name="set_b_parental_bad_pin">Il PIN deve essere di 4 cifre</string>
     <string name="set_b_parental_mismatch">I PIN non coincidono, riprova</string>
+    <string name="set_b_vod_tabs">Mostra schede Film e Serie</string>
+    <string name="set_b_vod_tabs_expl">Disattivato nasconde entrambe le schede, solo TV in diretta. Le playlist mantengono film e serie</string>
     <string name="set_b_vod_sort">Ordina per</string>
     <string name="set_b_vod_sort_expl">Ordine di film e serie in ogni categoria</string>
     <string name="set_b_vod_sort_playlist">Playlist</string>

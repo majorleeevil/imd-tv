@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">Deblochează dacă uiți PIN-ul</string>
     <string name="set_b_parental_bad_pin">PIN-ul trebuie să aibă 4 cifre</string>
     <string name="set_b_parental_mismatch">PIN-urile nu s-au potrivit, încearcă din nou</string>
+    <string name="set_b_vod_tabs">Arată filele Filme și Seriale</string>
+    <string name="set_b_vod_tabs_expl">Oprit ascunde ambele file, doar TV live. Listele își păstrează filmele și serialele</string>
     <string name="set_b_vod_sort">Sortează după</string>
     <string name="set_b_vod_sort_expl">Ordinea filmelor și serialelor în fiecare categorie</string>
     <string name="set_b_vod_sort_playlist">Playlist</string>

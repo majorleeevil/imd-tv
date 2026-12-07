@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">Odblokowuje, jeśli zapomnisz PIN-u</string>
     <string name="set_b_parental_bad_pin">PIN musi mieć 4 cyfry</string>
     <string name="set_b_parental_mismatch">PIN-y nie są takie same, spróbuj ponownie</string>
+    <string name="set_b_vod_tabs">Pokaż karty Filmy i Seriale</string>
+    <string name="set_b_vod_tabs_expl">Wyłączone ukrywa obie karty, tylko telewizja na żywo. Playlisty zachowują filmy i seriale</string>
     <string name="set_b_vod_sort">Sortuj według</string>
     <string name="set_b_vod_sort_expl">Kolejność filmów i seriali w każdej kategorii</string>
     <string name="set_b_vod_sort_playlist">Playlista</string>

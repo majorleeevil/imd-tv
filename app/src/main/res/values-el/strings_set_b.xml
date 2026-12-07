@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">Ξεκλειδώνει αν ξεχάσετε το PIN</string>
     <string name="set_b_parental_bad_pin">Το PIN πρέπει να έχει 4 ψηφία</string>
     <string name="set_b_parental_mismatch">Τα PIN δεν ταίριαζαν, δοκιμάστε ξανά</string>
+    <string name="set_b_vod_tabs">Εμφάνιση καρτελών Ταινίες &amp; Σειρές</string>
+    <string name="set_b_vod_tabs_expl">Ανενεργό κρύβει και τις δύο καρτέλες, μόνο ζωντανή TV. Οι λίστες κρατούν ταινίες και σειρές</string>
     <string name="set_b_vod_sort">Ταξινόμηση κατά</string>
     <string name="set_b_vod_sort_expl">Σειρά ταινιών και σειρών σε κάθε κατηγορία</string>
     <string name="set_b_vod_sort_playlist">Λίστα</string>

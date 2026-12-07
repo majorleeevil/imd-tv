@@ -115,6 +115,7 @@ fun XmbScreen(
     val recordings by remember { app.container.recordings.observe() }.collectAsState(emptyList())
     var recordingMenu by remember { mutableStateOf<org.imdtv.iptvtv.recording.RecordingEntity?>(null) }
     LaunchedEffect(recordingOn) { if (!recordingOn && live.xmb.column == XmbColumn.RECORDINGS) live.xmb = XmbState(column = XmbColumn.LIVE) }
+    LaunchedEffect(org.imdtv.iptvtv.ui.vodTabsOn) { if (!org.imdtv.iptvtv.ui.vodTabsOn && (live.xmb.column == XmbColumn.MOVIES || live.xmb.column == XmbColumn.SERIES)) live.xmb = XmbState(column = XmbColumn.LIVE) }
     val query by search.query.collectAsState()
     // Movies/Series folders: item 0 is the in-category search bar, then the matches (or the whole category).
     val vodQuery by vod.query.collectAsState()

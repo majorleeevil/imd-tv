@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">Desbloquea si olvidas el PIN</string>
     <string name="set_b_parental_bad_pin">El PIN debe tener 4 dígitos</string>
     <string name="set_b_parental_mismatch">Los PIN no coinciden, inténtalo de nuevo</string>
+    <string name="set_b_vod_tabs">Mostrar pestañas Películas y Series</string>
+    <string name="set_b_vod_tabs_expl">Desactivado oculta ambas pestañas, solo TV en directo. Las listas conservan sus películas y series</string>
     <string name="set_b_vod_sort">Ordenar por</string>
     <string name="set_b_vod_sort_expl">Orden de películas y series en cada categoría</string>
     <string name="set_b_vod_sort_playlist">Lista de reproducción</string>

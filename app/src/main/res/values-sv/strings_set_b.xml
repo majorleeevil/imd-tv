@@ -302,6 +302,8 @@
     <string name="set_b_parental_word_hint">Låser upp om du glömmer PIN-koden</string>
     <string name="set_b_parental_bad_pin">PIN-koden måste ha 4 siffror</string>
     <string name="set_b_parental_mismatch">PIN-koderna stämde inte överens, försök igen</string>
+    <string name="set_b_vod_tabs">Visa flikarna Filmer &amp; Serier</string>
+    <string name="set_b_vod_tabs_expl">Av döljer båda flikarna, bara live-tv. Spellistorna behåller sina filmer och serier</string>
     <string name="set_b_vod_sort">Sortera efter</string>
     <string name="set_b_vod_sort_expl">Ordning på filmer och serier i varje kategori</string>
     <string name="set_b_vod_sort_playlist">Spellista</string>
