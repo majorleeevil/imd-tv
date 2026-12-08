@@ -133,6 +133,7 @@
     <!-- Grabación: lista -->
     <string name="vod_rec_status_scheduled">Programada</string>
     <string name="vod_rec_status_recording">Grabando · termina %1$s</string>
+    <string name="vod_rec_status_saving">Guardando desde catch-up · %1$s</string>
     <string name="vod_rec_status_stopped">Detenida</string>
     <string name="vod_rec_status_failed">Fallida</string>
     <string name="vod_rec_reason_app_closed">Detenida — se cerró la aplicación</string>

@@ -337,34 +337,14 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             if (!c.parental.allow(lockedNow(ch, p), "c${ch.id}@${p.start}", p.stop, ask = true)) return@launch
             val prov = c.db.providerDao().get(ch.providerId) ?: return@launch
-            if (prov.type == org.imdtv.iptvtv.data.db.ProviderType.M3U) {
-                val url = org.imdtv.iptvtv.data.source.m3uCatchUpUrl(ch.streamUrl, ch.catchupSource, p.start, p.stop, System.currentTimeMillis())
-                if (url != null) {
-                    previewed.value = null
-                    player.play(url, prov.userAgent, prov.login(), vod = true, startMs = startMs, channelAudioDelayMs = channelAudioDelay(ch))
-                    openCatchUp.tryEmit("${ch.displayName(strip.value)} · ${p.title}")
-                    return@launch
-                }
-                if (ch.catchupSource?.substringBefore('|') != "xc") return@launch
-            }
-            val urls = xtreamCatchUpUrls(prov, ch, p)
+            val urls = c.catchUpLinks(prov, ch, p.start, p.stop)
             if (urls.isEmpty()) return@launch
             previewed.value = null
             // vod: seekable, and not the live .ts reconnect path or the live stall watchdog.
-            player.play(urls[0], prov.userAgent, prov.login(), vod = true, startMs = startMs, fallbackUrl = urls[1], lengthMs = p.stop - p.start,
+            player.play(urls[0], prov.userAgent, prov.login(), vod = true, startMs = startMs, fallbackUrl = urls.getOrNull(1), lengthMs = p.stop - p.start,
                 channelAudioDelayMs = channelAudioDelay(ch))
             openCatchUp.tryEmit("${ch.displayName(strip.value)} · ${p.title}")
         }
-    }
-
-    /** Xtream catch-up links for [p] on [ch]: start times in the server's time zone (the TV's when it doesn't say), on the panel's
-     *  own clock. Its archive is indexed by its own guide, so when that guide needs an offset (-60: an hour ahead, a UK provider
-     *  7 Dec), the programme is asked for at its time on that guide; otherwise catch-up played the hour before. */
-    suspend fun xtreamCatchUpUrls(prov: org.imdtv.iptvtv.data.db.ProviderEntity, ch: ChannelEntity, p: org.imdtv.iptvtv.data.repo.GuideProgramme): List<String> {
-        val zone = (c.sourceFor(prov) as? org.imdtv.iptvtv.data.source.XtreamSource)?.serverTimeZone() ?: java.util.TimeZone.getDefault()
-        val shift = -(c.db.epgDao().sources(prov.id).firstOrNull { it.origin == org.imdtv.iptvtv.data.db.ORIGIN_PLAYLIST }?.offsetMinutes ?: 0) * 60_000L
-        if (shift != 0L) android.util.Log.i("CatchUp", "on the panel's clock: ${shift / 60_000} min")
-        return org.imdtv.iptvtv.data.source.catchUpUrls(ch.streamUrl, p.start + shift, p.stop + shift, zone)
     }
 
     /** Full screen, Left held on a catch-up channel: catch-up of the programme on now, 30 s behind live. */
@@ -777,6 +757,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** The reminder's channel, renamed as the guide shows it; null if it has gone from the playlist. */
     suspend fun reminderChannel(r: org.imdtv.iptvtv.data.db.ReminderEntity) = channels.value.find { it.id == r.channelId } ?: c.db.channelDao().get(r.channelId)
 
+    fun recordCatchUp(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch { c.recordings.recordCatchUp(ch, ch.displayName(strip.value), p) } }
     fun schedule(ch: ChannelEntity, p: GuideProgramme) { viewModelScope.launch { c.recordings.schedule(ch, ch.displayName(strip.value), p) } }
 
     /** The scheduled (or running) recording of [p] on [ch]: cancelled, or stopped if it has started. */

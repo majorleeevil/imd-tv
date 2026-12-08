@@ -6,6 +6,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.imdtv.iptvtv.data.db.AppDatabase
+import org.imdtv.iptvtv.data.db.ChannelEntity
+import org.imdtv.iptvtv.data.db.ProviderEntity
 import org.imdtv.iptvtv.data.db.login
 import org.imdtv.iptvtv.data.source.streamRequest
 import java.io.FilterOutputStream
@@ -16,7 +18,8 @@ import java.io.OutputStream
  * refusal then means the provider allows no second one). Stopping = cancelling the caller; what was saved is kept.
  */
 suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, capture: StreamCapture, otherStreams: () -> Boolean,
-                         now: () -> Long = System::currentTimeMillis, resolve: suspend (String) -> String = { it }): RecStatus {
+                         now: () -> Long = System::currentTimeMillis, resolve: suspend (String) -> String = { it },
+                         catchUp: suspend (ProviderEntity, ChannelEntity, Long, Long) -> List<String> = { _, _, _, _ -> emptyList() }): RecStatus {
     val dao = db.recordingDao()
     val row = dao.get(id) ?: return RecStatus.FAILED
     suspend fun finish(status: RecStatus, reason: String?, location: String?, bytes: Long): RecStatus {
@@ -28,8 +31,13 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     val p = db.providerDao().get(ch.providerId) ?: return finish(RecStatus.FAILED, "Channel no longer in the playlist", null, 0)
     // The capture copies bytes as they come: an encrypted stream would make an unplayable file.
     ch.drmType?.let { return finish(RecStatus.FAILED, "This channel uses DRM ($it) and can't be recorded", null, 0) }
+    // Already over (#103): saved from catch-up, as fast as the provider sends it, until its end.
+    val past = row.scheduledEnd <= now()
+    val links = if (past) catchUp(p, ch, row.scheduledStart, row.scheduledEnd).ifEmpty {
+        return finish(RecStatus.FAILED, "Failed — no catch-up for this programme", null, 0)
+    } else null
     // shortcut: a portal link is fetched once; if the capture has to reconnect after it expired, the recording ends as stream lost.
-    val link = try { resolve(ch.streamUrl) } catch (e: CancellationException) { throw e } catch (e: Exception) {
+    val link = if (links != null) links[0] else try { resolve(ch.streamUrl) } catch (e: CancellationException) { throw e } catch (e: Exception) {
         return finish(RecStatus.FAILED, "Failed — ${e.message ?: "no stream link"}", null, 0)
     }
     val others = otherStreams()
@@ -47,9 +55,11 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
         return finish(status, reason, location, out.count)
     }
     return try {
-        val end = capture.capture(streamRequest(link, p.userAgent, p.login()), out, row.scheduledEnd, store::freeBytes) { b ->
-            runBlocking { dao.setBytes(id, b) }
-        }
+        suspend fun run(url: String) = capture.capture(streamRequest(url, p.userAgent, p.login()), out, if (past) Long.MAX_VALUE else row.scheduledEnd,
+            store::freeBytes, wholeFile = past) { b -> runBlocking { dao.setBytes(id, b) } }
+        var end = run(link)
+        // Catch-up's second link form, when the panel refuses the first (as the player does).
+        if (end is CaptureEnd.Refused && links != null && links.size > 1) end = run(links[1])
         when (end) {
             CaptureEnd.Finished -> done(RecStatus.DONE, null)
             CaptureEnd.StreamLost -> done(RecStatus.STOPPED, "Stopped — stream lost")
@@ -62,7 +72,7 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
     } catch (e: CancellationException) {
         withContext(NonCancellable) {
             // Stopped at (or after) its end, e.g. handed over to the next programme on the channel: that's a finished one.
-            val endedNormally = (dao.get(id)?.scheduledEnd ?: Long.MAX_VALUE) <= now() + 1_000
+            val endedNormally = !past && (dao.get(id)?.scheduledEnd ?: Long.MAX_VALUE) <= now() + 1_000
             done(if (endedNormally) RecStatus.DONE else RecStatus.STOPPED, null)
         }
         throw e

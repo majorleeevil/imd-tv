@@ -116,6 +116,7 @@
     </plurals>
     <string name="vod_rec_status_scheduled">Προγραμματισμένη</string>
     <string name="vod_rec_status_recording">Εγγραφή · λήγει %1$s</string>
+    <string name="vod_rec_status_saving">Αποθήκευση από catch-up · %1$s</string>
     <string name="vod_rec_status_stopped">Διακόπηκε</string>
     <string name="vod_rec_status_failed">Απέτυχε</string>
     <string name="vod_rec_reason_app_closed">Διακόπηκε — η εφαρμογή έκλεισε</string>

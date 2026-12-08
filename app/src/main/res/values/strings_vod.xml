@@ -133,6 +133,7 @@
     <!-- Recording: list -->
     <string name="vod_rec_status_scheduled">Scheduled</string>
     <string name="vod_rec_status_recording">Recording · ends %1$s</string>
+    <string name="vod_rec_status_saving">Saving from catch-up · %1$s</string>
     <string name="vod_rec_status_stopped">Stopped</string>
     <string name="vod_rec_status_failed">Failed</string>
     <string name="vod_rec_reason_app_closed">Stopped — app was closed</string>

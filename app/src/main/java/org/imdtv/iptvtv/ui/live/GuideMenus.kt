@@ -57,6 +57,8 @@ internal sealed interface GuideMenu {
     data class AudioSync(val ch: ChannelEntity) : GuideMenu
     /** OK on a later programme highlighted in the guide. */
     data class Programme(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
+    /** A programme in the Catch-up list, with recording on: watch it or save it (#103). */
+    data class Aired(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
     data class CancelRecording(val ch: ChannelEntity, val p: org.imdtv.iptvtv.data.repo.GuideProgramme) : GuideMenu
     /** [horizontal]: Celestial Plus tabs, so the steps read left/right. */
     data class Category(val cat: CategoryEntity, val horizontal: Boolean = false) : GuideMenu
@@ -206,9 +208,15 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
             ContextMenu(stringResource(R.string.live_menu_catchup_on, m.ch.displayName(strip)), if (progs.isEmpty()) listOf(stringResource(R.string.live_menu_no_past) to { state.menu = null })
                 else progs.map { p ->
                     val day = org.imdtv.iptvtv.ui.dayDate(p.start).takeIf { it != today }?.let { "$it " }.orEmpty()
-                    "$day${org.imdtv.iptvtv.ui.clockTime(p.start)}  ${p.title}" to { vm.playCatchUp(m.ch, p); state.menu = null }
+                    "$day${org.imdtv.iptvtv.ui.clockTime(p.start)}  ${p.title}" to {
+                        if (recordingOn && p.stop <= System.currentTimeMillis()) state.menu = GuideMenu.Aired(m.ch, p) else { vm.playCatchUp(m.ch, p); state.menu = null }
+                    }
                 }) { state.menu = null }
         }
+        is GuideMenu.Aired -> ContextMenu("${org.imdtv.iptvtv.ui.dayDate(m.p.start).takeIf { it != org.imdtv.iptvtv.ui.dayDate(System.currentTimeMillis()) }?.let { "$it " }.orEmpty()}${org.imdtv.iptvtv.ui.clockTime(m.p.start)}  ${m.p.title}", listOf(
+            stringResource(R.string.vod_rec_play) to { vm.playCatchUp(m.ch, m.p); state.menu = null },
+            stringResource(R.string.live_menu_record) to { vm.recordCatchUp(m.ch, m.p); state.menu = null },
+        )) { state.menu = null }
         is GuideMenu.RecordLater -> {
             val list by androidx.compose.runtime.produceState<List<org.imdtv.iptvtv.data.repo.GuideProgramme>?>(null, m.ch) { value = vm.upcoming(m.ch) }
             val progs = list ?: return

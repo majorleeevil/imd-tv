@@ -116,6 +116,7 @@
     </plurals>
     <string name="vod_rec_status_scheduled">Ingepland</string>
     <string name="vod_rec_status_recording">Opnemen · eindigt %1$s</string>
+    <string name="vod_rec_status_saving">Opslaan uit terugkijken · %1$s</string>
     <string name="vod_rec_status_stopped">Gestopt</string>
     <string name="vod_rec_status_failed">Mislukt</string>
     <string name="vod_rec_reason_app_closed">Gestopt — app was gesloten</string>

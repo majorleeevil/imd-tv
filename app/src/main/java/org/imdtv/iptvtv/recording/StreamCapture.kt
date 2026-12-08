@@ -45,7 +45,8 @@ class StreamCapture(
     private class WriteFailed(val end: CaptureEnd) : Exception()
     private class Ended(val end: CaptureEnd) : Exception()
 
-    suspend fun capture(req: StreamRequest, out: OutputStream, deadline: Long, freeBytes: () -> Long?, onBytes: (Long) -> Unit): CaptureEnd =
+    /** [wholeFile]: a recording of the past (catch-up): the end of the stream is the end, not a drop to reconnect after. */
+    suspend fun capture(req: StreamRequest, out: OutputStream, deadline: Long, freeBytes: () -> Long?, wholeFile: Boolean = false, onBytes: (Long) -> Unit): CaptureEnd =
         withContext(Dispatchers.IO) {
             if (req.url.substringBefore('?').endsWith(".mpd", ignoreCase = true)) return@withContext CaptureEnd.Unsupported("DASH")
             val w = Writer(out, freeBytes, onBytes)
@@ -69,6 +70,7 @@ class StreamCapture(
                                     parseHls(body.readUtf8(), r.request.url)?.let { it to r.request.url }
                                 } else {
                                     copy(body.inputStream(), w, deadline)
+                                    if (wholeFile) throw Ended(if (w.total == 0L) CaptureEnd.Refused(null) else CaptureEnd.Finished)
                                     if (clock() < deadline) {
                                         if (w.total == 0L) throw Ended(CaptureEnd.Refused(null))
                                         throw IOException("stream closed")
@@ -78,7 +80,7 @@ class StreamCapture(
                             }
                             when (val p = parsed?.first) {
                                 is Hls.Master -> hls = p.variants.maxBy { it.bandwidth }.url
-                                is Hls.Media -> { hls = parsed.second; appendMedia(p, req, w, seq, deadline) }
+                                is Hls.Media -> { hls = parsed.second; appendMedia(p, req, w, seq, deadline, wholeFile) }
                                 null -> Unit
                             }
                         } else {
@@ -86,12 +88,14 @@ class StreamCapture(
                                 if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
                                 parseHls(r.body!!.string(), r.request.url) as? Hls.Media ?: throw IOException("not a media playlist")
                             }
-                            appendMedia(media, req, w, seq, deadline)
+                            appendMedia(media, req, w, seq, deadline, wholeFile)
                             if (clock() < deadline) sleep((media.targetSec * 500L).coerceIn(1_000, 6_000))
                         }
                         if (w.total > before) { failingSince = null; backoff = 1_000 }
                     } catch (e: IOException) {
                         if (w.total == 0L) return@withContext CaptureEnd.Refused(null)
+                        // shortcut: a dropped catch-up download isn't resumed (that needs Range requests); it keeps what it saved.
+                        if (wholeFile && hls == null) return@withContext CaptureEnd.StreamLost
                         hls = null // the media/token URL may have expired: retry from the original URL
                         val since = failingSince ?: clock().also { failingSince = it }
                         if (clock() - since >= retryForMs) return@withContext CaptureEnd.StreamLost
@@ -112,7 +116,7 @@ class StreamCapture(
     private class Seq(var last: Long = -1L)
 
     /** Appends the segments after [seq]; updates it after each segment written. */
-    private suspend fun appendMedia(m: Hls.Media, req: StreamRequest, w: Writer, seq: Seq, deadline: Long) {
+    private suspend fun appendMedia(m: Hls.Media, req: StreamRequest, w: Writer, seq: Seq, deadline: Long, wholeFile: Boolean = false) {
         m.unsupported?.let { throw Ended(CaptureEnd.Unsupported(it)) }
         val newest = m.firstSeq + m.segments.size - 1
         // The encoder restarted (sequence went backwards): take the new numbering from its start.
@@ -127,7 +131,7 @@ class StreamCapture(
             }
             seq.last = n
         }
-        if (m.ended) throw Ended(if (w.total == 0L) CaptureEnd.Refused(null) else CaptureEnd.StreamLost)
+        if (m.ended) throw Ended(if (w.total == 0L) CaptureEnd.Refused(null) else if (wholeFile) CaptureEnd.Finished else CaptureEnd.StreamLost)
     }
 
     private fun copy(input: InputStream, w: Writer, deadline: Long) {

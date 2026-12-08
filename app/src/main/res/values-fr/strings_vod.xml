@@ -133,6 +133,7 @@
     <!-- Enregistrement : liste -->
     <string name="vod_rec_status_scheduled">Programmé</string>
     <string name="vod_rec_status_recording">Enregistrement · se termine %1$s</string>
+    <string name="vod_rec_status_saving">Sauvegarde depuis le replay · %1$s</string>
     <string name="vod_rec_status_stopped">Arrêté</string>
     <string name="vod_rec_status_failed">Échec</string>
     <string name="vod_rec_reason_app_closed">Arrêté — l\'application a été fermée</string>

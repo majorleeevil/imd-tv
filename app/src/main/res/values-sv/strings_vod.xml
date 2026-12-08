@@ -124,6 +124,7 @@
 
     <string name="vod_rec_status_scheduled">Schemalagd</string>
     <string name="vod_rec_status_recording">Spelar in · slutar %1$s</string>
+    <string name="vod_rec_status_saving">Sparar från catch-up · %1$s</string>
     <string name="vod_rec_status_stopped">Stoppad</string>
     <string name="vod_rec_status_failed">Misslyckades</string>
     <string name="vod_rec_reason_app_closed">Stoppad — appen stängdes</string>

@@ -124,6 +124,7 @@
 
     <string name="vod_rec_status_scheduled">Geplant</string>
     <string name="vod_rec_status_recording">Aufnahme · endet %1$s</string>
+    <string name="vod_rec_status_saving">Wird aus Catch-up gespeichert · %1$s</string>
     <string name="vod_rec_status_stopped">Beendet</string>
     <string name="vod_rec_status_failed">Fehlgeschlagen</string>
     <string name="vod_rec_reason_app_closed">Beendet — App wurde geschlossen</string>

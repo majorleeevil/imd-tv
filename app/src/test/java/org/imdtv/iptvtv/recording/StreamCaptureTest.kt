@@ -76,6 +76,20 @@ class StreamCaptureTest {
         assertTrue(now in 60_000L..80_000L)
     }
 
+    @Test fun wholeFileEndsAtEndOfBodyWithoutRetrying() = runTest {
+        var n = 0
+        route = { body(bytes(MiB, ++n)) }
+        assertEquals(CaptureEnd.Finished, capture().capture(req("/timeshift/1.ts"), out, Long.MAX_VALUE, { null }, wholeFile = true) {})
+        assertArrayEquals(bytes(MiB, 1), out.toByteArray())
+        assertEquals(1, n)
+    }
+
+    @Test fun wholeFileHlsEndlistIsFinished() = runTest {
+        route = { r -> segment(r) ?: MockResponse().setBody(media(1L..3, ended = true)) }
+        assertEquals(CaptureEnd.Finished, capture().capture(req("/hls/index.m3u8"), out, Long.MAX_VALUE, { null }, wholeFile = true) {})
+        assertEquals(3000, out.size())
+    }
+
     @Test fun firstRequestErrorIsRefused() = runTest {
         route = { MockResponse().setResponseCode(403) }
         assertEquals(CaptureEnd.Refused(403), run("/live/1.ts"))

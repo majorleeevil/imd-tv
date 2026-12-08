@@ -124,6 +124,7 @@
 
     <string name="vod_rec_status_scheduled">Agendada</string>
     <string name="vod_rec_status_recording">A gravar · termina %1$s</string>
+    <string name="vod_rec_status_saving">A guardar do catch-up · %1$s</string>
     <string name="vod_rec_status_stopped">Parada</string>
     <string name="vod_rec_status_failed">Falhou</string>
     <string name="vod_rec_reason_app_closed">Parada — a aplicação foi fechada</string>
