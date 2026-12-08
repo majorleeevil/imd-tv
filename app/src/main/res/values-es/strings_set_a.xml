@@ -326,6 +326,8 @@
     <string name="set_a_mark_playing_expl">Un ▶ delante del nombre del canal que se está reproduciendo, para encontrarlo de nuevo tras desplazarte por la guía</string>
     <string name="set_a_playlist_guide">Nombre de la lista en la guía</string>
     <string name="set_a_playlist_guide_expl">Muestra junto al reloj de qué lista es la guía</string>
+    <string name="set_a_rail_docked">Categorías siempre a la izquierda</string>
+    <string name="set_a_rail_docked_expl">Muestra siempre la lista de categorías junto a la guía; Izquierda desde la primera columna entra en ella</string>
     <string name="set_a_playlist_player">Nombre de la lista en el reproductor</string>
     <string name="set_a_playlist_player_expl">Muestra junto al nombre de qué lista es el canal en reproducción</string>
     <string name="set_a_account">Cuenta</string>

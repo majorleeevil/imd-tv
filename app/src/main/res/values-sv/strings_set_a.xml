@@ -326,6 +326,8 @@
     <string name="set_a_mark_playing_expl">En ▶ före namnet på kanalen som spelas, så att du hittar den igen efter att ha bläddrat i guiden</string>
     <string name="set_a_playlist_guide">Spellistans namn i guiden</string>
     <string name="set_a_playlist_guide_expl">Visar bredvid klockan vilken spellista guiden kommer från</string>
+    <string name="set_a_rail_docked">Kategorier alltid till vänster</string>
+    <string name="set_a_rail_docked_expl">Visar alltid kategorilistan bredvid guiden; Vänster från första kolumnen går in i den</string>
     <string name="set_a_playlist_player">Spellistans namn i spelaren</string>
     <string name="set_a_playlist_player_expl">Visar bredvid namnet vilken spellista kanalen som spelas kommer från</string>
     <string name="set_a_account">Konto</string>

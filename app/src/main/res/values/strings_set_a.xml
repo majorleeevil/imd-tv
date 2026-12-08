@@ -327,6 +327,8 @@
     <string name="set_a_mark_playing_expl">A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide</string>
     <string name="set_a_playlist_guide">Playlist name in the guide</string>
     <string name="set_a_playlist_guide_expl">Shows which playlist the guide is from, beside the clock</string>
+    <string name="set_a_rail_docked">Keep categories on the left</string>
+    <string name="set_a_rail_docked_expl">Shows the category list beside the guide all the time; Left from the first column moves into it</string>
     <string name="set_a_playlist_player">Playlist name in the player</string>
     <string name="set_a_playlist_player_expl">Shows which playlist the playing channel is from, beside its name</string>
     <string name="set_a_account">Account</string>

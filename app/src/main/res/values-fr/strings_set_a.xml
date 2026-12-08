@@ -326,6 +326,8 @@
     <string name="set_a_mark_playing_expl">Un ▶ devant le nom de la chaîne en cours de lecture, pour la retrouver après avoir fait défiler le guide</string>
     <string name="set_a_playlist_guide">Nom de la playlist dans le guide</string>
     <string name="set_a_playlist_guide_expl">Indique à côté de l’horloge de quelle playlist vient le guide</string>
+    <string name="set_a_rail_docked">Catégories toujours à gauche</string>
+    <string name="set_a_rail_docked_expl">Affiche toujours la liste des catégories à côté du guide ; Gauche depuis la première colonne y entre</string>
     <string name="set_a_playlist_player">Nom de la playlist dans le lecteur</string>
     <string name="set_a_playlist_player_expl">Indique à côté de son nom de quelle playlist vient la chaîne en cours</string>
     <string name="set_a_account">Compte</string>

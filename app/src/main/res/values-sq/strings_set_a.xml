@@ -327,6 +327,8 @@
     <string name="set_a_mark_playing_expl">Një ▶ para emrit të kanalit që po luan, që ta gjeni sërish pasi të lëvizni në udhëzues</string>
     <string name="set_a_playlist_guide">Emri i listës në udhëzues</string>
     <string name="set_a_playlist_guide_expl">Tregon pranë orës nga cila listë është udhëzuesi</string>
+    <string name="set_a_rail_docked">Kategoritë gjithmonë majtas</string>
+    <string name="set_a_rail_docked_expl">Shfaq gjithmonë listën e kategorive pranë udhëzuesit; Majtas nga kolona e parë kalon tek ajo</string>
     <string name="set_a_playlist_player">Emri i listës në luajtës</string>
     <string name="set_a_playlist_player_expl">Tregon pranë emrit nga cila listë është kanali që po luhet</string>
     <string name="set_a_account">Llogaria</string>

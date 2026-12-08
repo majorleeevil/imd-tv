@@ -326,6 +326,8 @@
     <string name="set_a_mark_playing_expl">Een ▶ voor de naam van de zender die speelt, zodat je hem terugvindt na het scrollen door de gids</string>
     <string name="set_a_playlist_guide">Naam van de playlist in de gids</string>
     <string name="set_a_playlist_guide_expl">Toont naast de klok uit welke playlist de gids komt</string>
+    <string name="set_a_rail_docked">Categorieën altijd links</string>
+    <string name="set_a_rail_docked_expl">Toont de categorielijst altijd naast de gids; Links vanaf de eerste kolom gaat erin</string>
     <string name="set_a_playlist_player">Naam van de playlist in de speler</string>
     <string name="set_a_playlist_player_expl">Toont naast de naam uit welke playlist de spelende zender komt</string>
     <string name="set_a_account">Account</string>

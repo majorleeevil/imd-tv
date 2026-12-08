@@ -326,6 +326,8 @@
     <string name="set_a_mark_playing_expl">Ein ▶ vor dem Namen des laufenden Senders, damit Sie ihn nach dem Blättern im Programmführer wiederfinden</string>
     <string name="set_a_playlist_guide">Playlist-Name im Programmführer</string>
     <string name="set_a_playlist_guide_expl">Zeigt neben der Uhr, aus welcher Playlist der Programmführer stammt</string>
+    <string name="set_a_rail_docked">Kategorien links anzeigen</string>
+    <string name="set_a_rail_docked_expl">Zeigt die Kategorienliste immer neben dem Programmführer; Links in der ersten Spalte wechselt hinein</string>
     <string name="set_a_playlist_player">Playlist-Name im Player</string>
     <string name="set_a_playlist_player_expl">Zeigt neben dem Sendernamen, aus welcher Playlist der laufende Sender stammt</string>
     <string name="set_a_account">Konto</string>

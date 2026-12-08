@@ -348,6 +348,8 @@
     <string name="set_a_mark_playing_expl">▶ przed nazwą odtwarzanego kanału, aby łatwo go znaleźć po przewinięciu przewodnika</string>
     <string name="set_a_playlist_guide">Nazwa playlisty w przewodniku</string>
     <string name="set_a_playlist_guide_expl">Pokazuje obok zegara, z której playlisty jest przewodnik</string>
+    <string name="set_a_rail_docked">Kategorie zawsze po lewej</string>
+    <string name="set_a_rail_docked_expl">Lista kategorii jest zawsze widoczna obok przewodnika; Lewo z pierwszej kolumny przechodzi do niej</string>
     <string name="set_a_playlist_player">Nazwa playlisty w odtwarzaczu</string>
     <string name="set_a_playlist_player_expl">Pokazuje obok nazwy, z której playlisty jest odtwarzany kanał</string>
     <string name="set_a_account">Konto</string>

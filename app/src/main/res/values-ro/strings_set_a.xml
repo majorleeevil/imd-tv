@@ -337,6 +337,8 @@
     <string name="set_a_mark_playing_expl">Un ▶ înaintea numelui canalului redat, ca să-l găsești din nou după ce derulezi ghidul</string>
     <string name="set_a_playlist_guide">Numele listei în ghid</string>
     <string name="set_a_playlist_guide_expl">Arată lângă ceas din ce listă este ghidul</string>
+    <string name="set_a_rail_docked">Categorii mereu în stânga</string>
+    <string name="set_a_rail_docked_expl">Afișează mereu lista de categorii lângă ghid; Stânga din prima coloană intră în ea</string>
     <string name="set_a_playlist_player">Numele listei în player</string>
     <string name="set_a_playlist_player_expl">Arată lângă nume din ce listă este canalul redat</string>
     <string name="set_a_account">Cont</string>

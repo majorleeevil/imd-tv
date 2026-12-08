@@ -74,6 +74,8 @@ internal fun Rail(
     onBack: () -> Unit = onClose,
     others: List<org.imdtv.iptvtv.data.repo.OtherPlaylist> = emptyList(), expanded: Set<Long> = emptySet(),
     onToggle: (Long) -> Unit = {}, onPickOther: (org.imdtv.iptvtv.data.db.CategoryEntity) -> Unit = {},
+    /** #101: always shown beside the grid, without its header; [enterable] false while focus is in the grid. */
+    docked: Boolean = false, enterable: Boolean = true,
 ) {
     val start = items.indexOfFirst { it.entry.key == selectedKey }.coerceAtLeast(0)
     val state = rememberLazyListState(start)
@@ -93,11 +95,15 @@ internal fun Rail(
             state.scrollToItem((movingIndex - 3).coerceAtLeast(0))
         }
     }
+    // Docked: while focus is in the grid, keep the current category in view, so Left can focus it.
+    if (docked) LaunchedEffect(start, enterable) {
+        if (!enterable && start !in state.layoutInfo.visibleItemsInfo.map { it.index }.drop(1).dropLast(1)) state.scrollToItem((start - 3).coerceAtLeast(0))
+    }
     Column(
-        Modifier.fillMaxHeight().width(260.dp).railFocusTrap()
+        Modifier.fillMaxHeight().width(260.dp).railFocusTrap(enterable)
             .then(if (LocalGlassBackdrop.current != null) Modifier.glass(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
                 else Modifier.shadow(30.dp).background(LocalTheme.current.colors.panel))
-            .padding(horizontal = 20.dp, vertical = 35.dp)
+            .padding(horizontal = 20.dp, vertical = if (docked) 12.dp else 35.dp)
             .onPreviewKeyEvent { e ->
                 val down = e.type == KeyEventType.KeyDown
                 if (move != null) {
@@ -117,12 +123,12 @@ internal fun Rail(
                 else if (down && e.key == Key.DirectionLeft && e.nativeKeyEvent.repeatCount == 0) { onClose(); true } else false
             },
     ) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!docked) Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.live_categories_header), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LocalTheme.current.colors.muted, letterSpacing = 2.sp,
                 modifier = Modifier.weight(1f))
             AppLogo(Modifier.size(60.dp))
         }
-        if (move == null && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
+        if (move == null && !docked && org.imdtv.iptvtv.ui.LocalRailHoldJump.current) Text(stringResource(R.string.live_rail_jump_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
         if (move != null) Text(stringResource(R.string.live_rail_move_hint), fontSize = 11.sp, color = LocalTheme.current.colors.muted,
             modifier = Modifier.padding(bottom = 8.dp))
@@ -146,6 +152,7 @@ internal fun Rail(
                     ) {
                         val fg = if (f || isMoving) LocalTheme.current.colors.onFocus else Color.White
                         Text((if (isMoving) "↕ " else "") + rc.entry.titleText(), fontSize = 14.sp, color = fg, maxLines = 1,
+                            fontWeight = if (docked && rc.entry.key == selectedKey) FontWeight.SemiBold else null,
                             overflow = if (f) TextOverflow.Clip else TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).then(if (f) Modifier.basicMarquee(RAIL_MARQUEE_TIMES) else Modifier))
                         Text(rc.count.toString(), fontSize = 11.sp, color = if (f || isMoving) fg else LocalTheme.current.colors.muted)
@@ -161,8 +168,10 @@ internal fun Rail(
 
 /** Up/Down past the rail's ends stay in it: Up from the top row went to the nav bar and left the rail open (26 Nov). */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
-internal fun Modifier.railFocusTrap() = focusProperties {
+internal fun Modifier.railFocusTrap(enterable: Boolean = true) = focusProperties {
     exit = { if (it == androidx.compose.ui.focus.FocusDirection.Up || it == androidx.compose.ui.focus.FocusDirection.Down) FocusRequester.Cancel else FocusRequester.Default }
+    // A docked rail is entered only through railOpen (Left at the grid's start), never by a focus search from the nav bar.
+    if (!enterable) enter = { FocusRequester.Cancel }
 }.focusGroup()
 
 /** Ends move mode; Back (cancel) puts the category back where it started. */
@@ -184,7 +193,7 @@ internal fun railMenu(e: RailEntry, horizontal: Boolean = false): GuideMenu? = w
 
 /** The category rail wired to the guide: pick, long-press Move up/down/Hide, move mode, close (spec §4.3). */
 @Composable
-fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui.focus.FocusRequester, modifier: Modifier = Modifier) {
+fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui.focus.FocusRequester, modifier: Modifier = Modifier, docked: Boolean = false) {
     val rail by vm.rail.collectAsState()
     val entry by vm.entry.collectAsState()
     val others by vm.otherPlaylists.collectAsState()
@@ -198,11 +207,12 @@ fun CategoryRail(vm: LiveViewModel, state: GuideState, menu: androidx.compose.ui
             onLongPress = { e -> railMenu(e)?.let { state.menu = it } },
             onMove = { d -> state.railMove?.let { vm.moveRail(it.entry, d) } },
             onMoveEnd = { cancel -> endRailMove(vm, state, rail.orEmpty(), cancel) },
-            onClose = { state.railOpen = false; state.refocus() },
+            onClose = if (docked) { {} } else { { state.railOpen = false; state.refocus() } }, // docked: Left has nowhere to go
             // Back in TV guide › Go to the categories: Back here goes on to the menu, so it never loops with the grid's Back.
             onBack = if (backOpensRail(vm)) { { state.heldFocus = menu; state.railOpen = false } } else { { state.railOpen = false; state.refocus() } },
             others = others, expanded = expanded, onToggle = { id -> vm.expandedPlaylists.value = vm.expandedPlaylists.value.toggled(id) },
-            onPickOther = { cat -> vm.usePlaylistAt(cat.providerId, cat.id); state.railOpen = false })
+            onPickOther = { cat -> vm.usePlaylistAt(cat.providerId, cat.id); state.railOpen = false },
+            docked = docked, enterable = !docked || state.railOpen)
     }
 }
 

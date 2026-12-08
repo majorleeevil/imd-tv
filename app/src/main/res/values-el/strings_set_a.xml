@@ -326,6 +326,8 @@
     <string name="set_a_mark_playing_expl">Ένα ▶ πριν από το όνομα του καναλιού που παίζει, για να το βρίσκετε ξανά μετά την κύλιση του οδηγού</string>
     <string name="set_a_playlist_guide">Όνομα λίστας στον οδηγό</string>
     <string name="set_a_playlist_guide_expl">Δείχνει δίπλα στο ρολόι από ποια λίστα είναι ο οδηγός</string>
+    <string name="set_a_rail_docked">Κατηγορίες πάντα αριστερά</string>
+    <string name="set_a_rail_docked_expl">Δείχνει πάντα τη λίστα κατηγοριών δίπλα στον οδηγό· το Αριστερά από την πρώτη στήλη μεταφέρει εκεί</string>
     <string name="set_a_playlist_player">Όνομα λίστας στο πρόγραμμα αναπαραγωγής</string>
     <string name="set_a_playlist_player_expl">Δείχνει δίπλα στο όνομα από ποια λίστα είναι το κανάλι που παίζει</string>
     <string name="set_a_account">Λογαριασμός</string>
