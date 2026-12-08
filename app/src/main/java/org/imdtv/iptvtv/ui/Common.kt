@@ -48,6 +48,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.heightIn
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -264,3 +267,32 @@ fun InfoBar(text: AnnotatedString, modifier: Modifier = Modifier) = Text(text, f
 
 @Composable
 fun InfoBar(text: String, modifier: Modifier = Modifier) = InfoBar(AnnotatedString(text), modifier)
+
+/**
+ * Text cut to [maxLines] that, when it's longer, scrolls slowly down to its end and back, pausing at each end, so a long
+ * programme description can be read in the guide's header without being cut off.
+ */
+@androidx.compose.runtime.Composable
+fun ScrollingText(text: String, maxLines: Int, fontSize: androidx.compose.ui.unit.TextUnit, lineHeight: androidx.compose.ui.unit.TextUnit,
+                  color: androidx.compose.ui.graphics.Color, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    val maxHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (lineHeight * maxLines).toDp() }
+    androidx.compose.runtime.LaunchedEffect(text, scroll.maxValue) {
+        scroll.scrollTo(0)
+        val px = scroll.maxValue
+        if (px <= 0) return@LaunchedEffect
+        val ms = (px * SCROLL_MS_PER_PX).toInt()
+        while (true) {
+            kotlinx.coroutines.delay(SCROLL_PAUSE_MS)
+            scroll.animateScrollTo(px, androidx.compose.animation.core.tween(ms, easing = androidx.compose.animation.core.LinearEasing))
+            kotlinx.coroutines.delay(SCROLL_PAUSE_MS)
+            scroll.animateScrollTo(0, androidx.compose.animation.core.tween(600))
+        }
+    }
+    androidx.compose.foundation.layout.Box(modifier.heightIn(max = maxHeight).clipToBounds().verticalScroll(scroll, enabled = false)) {
+        androidx.tv.material3.Text(text, fontSize = fontSize, lineHeight = lineHeight, color = color)
+    }
+}
+
+private const val SCROLL_PAUSE_MS = 3_000L
+private const val SCROLL_MS_PER_PX = 25f

@@ -131,8 +131,7 @@ fun PlusGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
                                 .padding(horizontal = 4.dp, vertical = 1.dp))
                     }
                 }
-                Text(cur?.desc ?: if (cur == null) stringResource(R.string.live_no_guide_info) else "", fontSize = 13.sp, lineHeight = 18.sp,
-                    color = Color.White.copy(alpha = .92f), maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                org.imdtv.iptvtv.ui.ScrollingText(cur?.desc ?: if (cur == null) stringResource(R.string.live_no_guide_info) else "", maxLines = 3, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .92f), modifier = Modifier.padding(top = 4.dp))
             }
             }
         }

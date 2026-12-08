@@ -312,8 +312,7 @@ fun XmbScreen(
                     Preview(live, visible = guide.previewing, screen = screen, edge = PreviewEdge.NONE,
                         modifier = Modifier.size(380.dp, 214.dp).clip(RoundedCornerShape(6.dp)).background(Color(0x40000000)))
                     val cur = focusedChannel?.let { c -> programmes[c.id].orEmpty().firstOrNull { it.start <= now && now < it.stop } }
-                    Text(cur?.desc.orEmpty(), fontSize = 13.sp, lineHeight = 18.sp, color = Color.White, maxLines = 5,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+                    org.imdtv.iptvtv.ui.ScrollingText(cur?.desc.orEmpty(), maxLines = 5, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White, modifier = Modifier.padding(top = 8.dp))
                 }
             } else if (x.column == XmbColumn.SEARCH) {
                 section((x.folder ?: 1) - 1).forEachIndexed { i, hit ->

@@ -199,8 +199,8 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
             }
         }
         if (size == HeaderSize.LARGE || sky) cur?.desc?.let {
-            Text(it, fontSize = 14.sp, lineHeight = 19.sp, color = Color(0xFFEAF0FF),
-                maxLines = if (!sky) (if (org.imdtv.iptvtv.ui.LocalLogoScale.current > 1.35f) 2 else 3) else if (size == HeaderSize.SMALL) 1 else 2, overflow = TextOverflow.Ellipsis,
+            org.imdtv.iptvtv.ui.ScrollingText(it, fontSize = 14.sp, lineHeight = 19.sp, color = Color(0xFFEAF0FF),
+                maxLines = if (!sky) (if (org.imdtv.iptvtv.ui.LocalLogoScale.current > 1.35f) 2 else 3) else if (size == HeaderSize.SMALL) 1 else 2,
                 modifier = Modifier.padding(top = if (sky && size != HeaderSize.LARGE) 2.dp else 7.dp))
         }
         if (cur != null && !later && !aired && size != HeaderSize.SMALL) {
@@ -211,8 +211,8 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
         }
     }
         if (beside) cur?.desc?.let {
-            Text(it, fontSize = 14.sp, lineHeight = 19.sp, color = Color(0xFFEAF0FF), maxLines = if (size == HeaderSize.SMALL) 3 else 6,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(top = 4.dp))
+            org.imdtv.iptvtv.ui.ScrollingText(it, fontSize = 14.sp, lineHeight = 19.sp, color = Color(0xFFEAF0FF), maxLines = if (size == HeaderSize.SMALL) 3 else 6,
+                modifier = Modifier.weight(1f).padding(top = 4.dp))
         }
     }
 }

@@ -84,8 +84,7 @@ fun XcubeLive(vm: LiveViewModel, card: XcubeCard, onFullScreen: (ChannelEntity) 
                     Preview(vm, visible = state.previewing, screen = screen, edge = PreviewEdge.NONE,
                         modifier = Modifier.size(300.dp, 150.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x40000000)))
                     val cur = progs.firstOrNull { it.start <= now && now < it.stop }
-                    Text(cur?.desc.orEmpty(), fontSize = 12.sp, lineHeight = 16.sp, color = Color.White, maxLines = 3,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                    org.imdtv.iptvtv.ui.ScrollingText(cur?.desc.orEmpty(), maxLines = 3, fontSize = 12.sp, lineHeight = 16.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp))
                 }
             }
             GuideGrid(vm, state, XCUBE_GRID, onFullScreen, onLeftAtStart = { state.railOpen = true },
