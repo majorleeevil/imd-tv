@@ -282,6 +282,8 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SwitchRow(stringResource(R.string.set_b_last_channel), stringResource(R.string.set_b_last_channel_expl), s.lastChannelOnStart, first) { on ->
                             vm.update { it.copy(lastChannelOnStart = on) }
                         }
+                        SwitchRow(stringResource(R.string.set_b_home_live), stringResource(R.string.set_b_home_live_expl), s.homeLive) { on -> vm.update { it.copy(homeLive = on) } }
+                        SwitchRow(stringResource(R.string.set_b_home_vod), stringResource(R.string.set_b_home_vod_expl), s.homeVod) { on -> vm.update { it.copy(homeVod = on) } }
                         ChoiceRow(stringResource(R.string.set_b_back_guide), stringResource(R.string.set_b_back_guide_expl),
                             listOf(0, 1, 2), if (s.backToFullScreen) 2 else if (s.backToCategories) 1 else 0,
                             { stringResource(when (it) { 2 -> R.string.set_b_go_fullscreen; 1 -> R.string.set_b_go_categories; else -> R.string.set_b_go_menu }) }, default = 0) { v ->

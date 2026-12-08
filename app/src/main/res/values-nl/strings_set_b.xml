@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Weergave-instellingen teruggezet naar standaard</string>
     <string name="set_b_last_channel">Laatste zender bij starten</string>
     <string name="set_b_last_channel_expl">Open bij het starten van de app de laatste live zender op volledig scherm</string>
+    <string name="set_b_home_live">Laatste zender op het startscherm</string>
+    <string name="set_b_home_live_expl">Het startscherm van de tv toont de laatst bekeken zender in de rij Hierna afspelen, met één druk te openen. Niet elke launcher toont deze rij</string>
+    <string name="set_b_home_vod">Films &amp; series op het startscherm</string>
+    <string name="set_b_home_vod_expl">Films en series die je half hebt gekeken, in dezelfde rij</string>
     <string name="set_b_back_guide">Terug in TV-gids</string>
     <string name="set_b_back_guide_expl">Wat Terug doet in de live TV-gids terwijl een zender speelt</string>
     <string name="set_b_go_fullscreen">Naar volledig scherm</string>

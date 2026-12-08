@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Ajustes de apariencia restablecidos</string>
     <string name="set_b_last_channel">Último canal al iniciar</string>
     <string name="set_b_last_channel_expl">Abre el último canal en directo a pantalla completa al iniciar la aplicación</string>
+    <string name="set_b_home_live">Último canal en la pantalla de inicio</string>
+    <string name="set_b_home_live_expl">La pantalla de inicio de la TV muestra el último canal visto en la fila Siguiente, para abrirlo con una pulsación. No todos los launchers muestran esta fila</string>
+    <string name="set_b_home_vod">Películas y series en la pantalla de inicio</string>
+    <string name="set_b_home_vod_expl">Películas y series que has dejado a medias, en la misma fila</string>
     <string name="set_b_back_guide">Atrás en la guía de TV</string>
     <string name="set_b_back_guide_expl">Qué hace Atrás en la guía de TV mientras se reproduce un canal</string>
     <string name="set_b_go_fullscreen">Ir a pantalla completa</string>

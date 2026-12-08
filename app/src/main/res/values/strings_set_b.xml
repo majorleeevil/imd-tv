@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Appearance settings reset to default</string>
     <string name="set_b_last_channel">Last channel on start</string>
     <string name="set_b_last_channel_expl">Open the last live channel full screen when the app starts</string>
+    <string name="set_b_home_live">Last channel on the home screen</string>
+    <string name="set_b_home_live_expl">The TV\'s home screen shows the channel you watched last in its Play Next row, to open it in one press. Not every launcher shows this row</string>
+    <string name="set_b_home_vod">Movies &amp; Series on the home screen</string>
+    <string name="set_b_home_vod_expl">Movies and series you\'re part-way through, in the same row</string>
     <string name="set_b_back_guide">Back in TV guide</string>
     <string name="set_b_back_guide_expl">What Back does in the live TV guide while a channel is playing</string>
     <string name="set_b_go_fullscreen">Go to full screen</string>

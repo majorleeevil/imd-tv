@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) AppViewModel.homeCard = intent?.takeIf { it.action == org.imdtv.iptvtv.home.WatchNext.ACTION }?.getStringExtra(org.imdtv.iptvtv.home.WatchNext.EXTRA)
         crashScreen = org.imdtv.iptvtv.data.support.CrashReport.showIfPending(this) { recreate() }
         if (crashScreen) return
         // Phones and tablets (#60): Android 15 draws apps under the status bar, which sat over the top of every screen.

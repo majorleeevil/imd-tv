@@ -267,6 +267,9 @@ data class AppSettings(
     val matchFrameRate: Boolean = false,
     /** Playback › OK opens full screen (#97): one OK on a channel goes full screen, no preview first. */
     val okFullScreen: Boolean = false,
+    /** App behaviour › home screen (#67): the TV's Play Next row shows the last channel / movies and series part-way. */
+    val homeLive: Boolean = true,
+    val homeVod: Boolean = true,
     /** Movies & Series › Show Movies & Series tabs (#95): off for live-TV-only use. */
     val vodTabs: Boolean = true,
     /** Sport keys (data.sports.Sport.key) Change sport cycles through. */

@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Setările de aspect au fost resetate</string>
     <string name="set_b_last_channel">Ultimul canal la pornire</string>
     <string name="set_b_last_channel_expl">Deschide ultimul canal live pe ecran complet la pornirea aplicației</string>
+    <string name="set_b_home_live">Ultimul canal pe ecranul de pornire</string>
+    <string name="set_b_home_live_expl">Ecranul de pornire al televizorului arată ultimul canal urmărit în rândul Urmează, pentru a-l deschide dintr-o apăsare. Nu toate launcherele arată acest rând</string>
+    <string name="set_b_home_vod">Filme și seriale pe ecranul de pornire</string>
+    <string name="set_b_home_vod_expl">Filmele și serialele începute, în același rând</string>
     <string name="set_b_back_guide">Înapoi în ghidul TV</string>
     <string name="set_b_back_guide_expl">Ce face Înapoi în ghidul TV live cât timp rulează un canal</string>
     <string name="set_b_go_fullscreen">Mergi la ecran complet</string>

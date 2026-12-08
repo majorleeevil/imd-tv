@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Ustawienia wyglądu przywrócono do domyślnych</string>
     <string name="set_b_last_channel">Ostatni kanał przy starcie</string>
     <string name="set_b_last_channel_expl">Po uruchomieniu aplikacji otwórz ostatni kanał na żywo na pełnym ekranie</string>
+    <string name="set_b_home_live">Ostatni kanał na ekranie głównym</string>
+    <string name="set_b_home_live_expl">Ekran główny telewizora pokazuje ostatnio oglądany kanał w rzędzie Do obejrzenia, by otworzyć go jednym naciśnięciem. Nie każdy launcher pokazuje ten rząd</string>
+    <string name="set_b_home_vod">Filmy i seriale na ekranie głównym</string>
+    <string name="set_b_home_vod_expl">Rozpoczęte filmy i seriale, w tym samym rzędzie</string>
     <string name="set_b_back_guide">Wstecz w przewodniku TV</string>
     <string name="set_b_back_guide_expl">Co robi Wstecz w przewodniku TV, gdy odtwarzany jest kanał</string>
     <string name="set_b_go_fullscreen">Przejdź na pełny ekran</string>

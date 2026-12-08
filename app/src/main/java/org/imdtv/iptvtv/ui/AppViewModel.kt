@@ -32,6 +32,8 @@ import org.imdtv.iptvtv.data.db.ProviderType
 import org.imdtv.iptvtv.data.model.StreamFormat
 import org.imdtv.iptvtv.data.source.XtreamAuthException
 import org.imdtv.iptvtv.ui.vod.VodItem
+import org.imdtv.iptvtv.ui.vod.item
+import org.imdtv.iptvtv.data.model.Kind
 import org.imdtv.iptvtv.work.EpgRefreshWorker
 
 sealed interface Screen {
@@ -115,9 +117,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             EpgRefreshWorker.runNow(getApplication(), automatic = true, backlogOnly = !c.settings.settings.first().epgUpdateOnStart)
         }
         viewModelScope.launch {
+            c.watchNext
+            val link = homeCard.also { homeCard = null }
             val active = c.providerRepository.activeProviderId.first()
             hasProvider = active != null
-            val s = c.settings.settings.first()
+            // A home screen card (#67): its channel plays, whatever Last channel on start says.
+            val s = c.settings.settings.first().let { if (link == org.imdtv.iptvtv.home.WatchNext.LIVE) it.copy(lastChannelOnStart = true) else it }
             // Must belong to the active playlist: the id may be left over from one since switched or deleted.
             val last = s.lastLiveChannelId?.let { c.db.channelDao().get(it) }?.takeIf { it.providerId == active }
             val start = startStack(hasProvider, s, last != null)
@@ -127,7 +132,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } else {
                 stack.value = start
             }
+            val (kind, id) = org.imdtv.iptvtv.home.WatchNext.vodTarget(link) ?: return@launch
+            val item = (if (kind == Kind.MOVIE) c.db.movieDao().byIds(listOf(id)).firstOrNull()?.item() else c.db.seriesDao().byIds(listOf(id)).firstOrNull()?.item())
+            if (item != null && hasProvider) { tab.value = if (kind == Kind.MOVIE) Tab.MOVIES else Tab.SERIES; stack.value = listOf(Screen.Vod, Screen.Detail(item)) }
         }
+    }
+
+    companion object {
+        /** The home screen card the app was opened from, set by MainActivity before this is created. */
+        @Volatile var homeCard: String? = null
     }
 
     private fun push(s: Screen) { stack.value = stack.value + s }

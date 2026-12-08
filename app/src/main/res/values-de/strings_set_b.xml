@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Darstellung auf Standard zurückgesetzt</string>
     <string name="set_b_last_channel">Letzter Sender beim Start</string>
     <string name="set_b_last_channel_expl">Beim Start der App den letzten Live-Sender im Vollbild öffnen</string>
+    <string name="set_b_home_live">Letzter Sender auf dem Startbildschirm</string>
+    <string name="set_b_home_live_expl">Der Startbildschirm des Fernsehers zeigt den zuletzt gesehenen Sender in der Reihe „Als Nächstes“, mit einem Druck geöffnet. Nicht jeder Launcher zeigt diese Reihe</string>
+    <string name="set_b_home_vod">Filme &amp; Serien auf dem Startbildschirm</string>
+    <string name="set_b_home_vod_expl">Angefangene Filme und Serien in derselben Reihe</string>
     <string name="set_b_back_guide">Zurück im TV-Programm</string>
     <string name="set_b_back_guide_expl">Was Zurück im Live-TV-Programm tut, während ein Sender läuft</string>
     <string name="set_b_go_fullscreen">Zum Vollbild</string>

@@ -164,6 +164,9 @@ class AppContainer(context: Context) {
         return org.imdtv.iptvtv.data.source.catchUpUrls(ch.streamUrl, start + shift, stop + shift, zone)
     }
 
+    /** #67: keeps the TV home screen's Play Next row up to date; started on first use. */
+    val watchNext by lazy { org.imdtv.iptvtv.home.WatchNext(appContext, db, settings.settings, providerRepository.activeProviderId).also { it.start(background) } }
+
     /** The player is showing a provider stream (read from any thread; false before the player exists). */
     fun isWatching(): Boolean = player.isInitialized() && playerManager.playingUrl.value?.let { !org.imdtv.iptvtv.recording.isRecordingLocation(it) } == true
 

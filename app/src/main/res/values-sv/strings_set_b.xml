@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Utseendeinställningarna har återställts till standard</string>
     <string name="set_b_last_channel">Senaste kanal vid start</string>
     <string name="set_b_last_channel_expl">Öppna den senaste livekanalen i helskärm när appen startar</string>
+    <string name="set_b_home_live">Senaste kanalen på startskärmen</string>
+    <string name="set_b_home_live_expl">Tv:ns startskärm visar kanalen du såg senast i raden Spela upp härnäst, så den öppnas med ett tryck. Alla launchers visar inte raden</string>
+    <string name="set_b_home_vod">Filmer och serier på startskärmen</string>
+    <string name="set_b_home_vod_expl">Filmer och serier du har börjat på, i samma rad</string>
     <string name="set_b_back_guide">Tillbaka i tv-guiden</string>
     <string name="set_b_back_guide_expl">Vad Tillbaka gör i live-tv-guiden medan en kanal spelas</string>
     <string name="set_b_go_fullscreen">Gå till helskärm</string>

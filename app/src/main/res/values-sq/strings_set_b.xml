@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Cilësimet e pamjes u rivendosën në parazgjedhje</string>
     <string name="set_b_last_channel">Kanali i fundit në nisje</string>
     <string name="set_b_last_channel_expl">Hap kanalin e fundit live në ekran të plotë kur niset aplikacioni</string>
+    <string name="set_b_home_live">Kanali i fundit në ekranin kryesor</string>
+    <string name="set_b_home_live_expl">Ekrani kryesor i televizorit tregon kanalin e parë së fundmi në rreshtin Në vazhdim, për ta hapur me një shtypje. Jo çdo launcher e tregon këtë rresht</string>
+    <string name="set_b_home_vod">Filma dhe seriale në ekranin kryesor</string>
+    <string name="set_b_home_vod_expl">Filmat dhe serialet e nisura, në të njëjtin rresht</string>
     <string name="set_b_back_guide">Prapa në programin TV</string>
     <string name="set_b_back_guide_expl">Çfarë bën Prapa në programin TV live kur luan një kanal</string>
     <string name="set_b_go_fullscreen">Shko në ekran të plotë</string>

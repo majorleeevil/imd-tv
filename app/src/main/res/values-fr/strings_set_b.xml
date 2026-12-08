@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Réglages d\'apparence réinitialisés</string>
     <string name="set_b_last_channel">Dernière chaîne au démarrage</string>
     <string name="set_b_last_channel_expl">Ouvre la dernière chaîne en direct en plein écran au lancement de l\'application</string>
+    <string name="set_b_home_live">Dernière chaîne sur l\'écran d\'accueil</string>
+    <string name="set_b_home_live_expl">L\'écran d\'accueil du téléviseur affiche la dernière chaîne regardée dans la rangée À suivre, pour l\'ouvrir en un appui. Tous les launchers n\'affichent pas cette rangée</string>
+    <string name="set_b_home_vod">Films et séries sur l\'écran d\'accueil</string>
+    <string name="set_b_home_vod_expl">Les films et séries commencés, dans la même rangée</string>
     <string name="set_b_back_guide">Retour dans le guide TV</string>
     <string name="set_b_back_guide_expl">Action de Retour dans le guide TV pendant la lecture d\'une chaîne</string>
     <string name="set_b_go_fullscreen">Passer en plein écran</string>

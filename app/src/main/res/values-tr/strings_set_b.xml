@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Görünüm ayarları varsayılana döndürüldü</string>
     <string name="set_b_last_channel">Açılışta son kanal</string>
     <string name="set_b_last_channel_expl">Uygulama başlarken son canlı kanalı tam ekran aç</string>
+    <string name="set_b_home_live">Ana ekranda son kanal</string>
+    <string name="set_b_home_live_expl">TV\'nin ana ekranı en son izlediğiniz kanalı Sıradaki satırında gösterir, tek tuşla açılır. Her başlatıcı bu satırı göstermez</string>
+    <string name="set_b_home_vod">Ana ekranda Filmler ve Diziler</string>
+    <string name="set_b_home_vod_expl">Yarım bıraktığınız filmler ve diziler, aynı satırda</string>
     <string name="set_b_back_guide">TV rehberinde Geri</string>
     <string name="set_b_back_guide_expl">Bir kanal oynatılırken canlı TV rehberinde Geri tuşunun yaptığı işlem</string>
     <string name="set_b_go_fullscreen">Tam ekrana git</string>

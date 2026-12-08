@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Οι ρυθμίσεις εμφάνισης επανήλθαν στις προεπιλογές</string>
     <string name="set_b_last_channel">Τελευταίο κανάλι στην εκκίνηση</string>
     <string name="set_b_last_channel_expl">Άνοιγμα του τελευταίου live καναλιού σε πλήρη οθόνη κατά την εκκίνηση της εφαρμογής</string>
+    <string name="set_b_home_live">Τελευταίο κανάλι στην αρχική οθόνη</string>
+    <string name="set_b_home_live_expl">Η αρχική οθόνη της τηλεόρασης δείχνει το κανάλι που είδατε τελευταίο στη σειρά «Επόμενο», για να ανοίγει με ένα πάτημα. Δεν δείχνουν όλοι οι launcher αυτή τη σειρά</string>
+    <string name="set_b_home_vod">Ταινίες &amp; Σειρές στην αρχική οθόνη</string>
+    <string name="set_b_home_vod_expl">Ταινίες και σειρές που έχετε αρχίσει, στην ίδια σειρά</string>
     <string name="set_b_back_guide">Πίσω στον οδηγό TV</string>
     <string name="set_b_back_guide_expl">Τι κάνει το Πίσω στον οδηγό live TV ενώ παίζει ένα κανάλι</string>
     <string name="set_b_go_fullscreen">Μετάβαση σε πλήρη οθόνη</string>

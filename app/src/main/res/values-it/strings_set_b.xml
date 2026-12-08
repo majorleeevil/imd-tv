@@ -69,6 +69,10 @@
     <string name="set_b_appearance_reset">Impostazioni dell\'aspetto ripristinate</string>
     <string name="set_b_last_channel">Ultimo canale all\'avvio</string>
     <string name="set_b_last_channel_expl">All\'avvio dell\'app apre l\'ultimo canale live a schermo intero</string>
+    <string name="set_b_home_live">Ultimo canale nella schermata Home</string>
+    <string name="set_b_home_live_expl">La schermata Home della TV mostra l\'ultimo canale guardato nella riga Prossimi, per aprirlo con un tasto. Non tutti i launcher mostrano questa riga</string>
+    <string name="set_b_home_vod">Film e serie nella schermata Home</string>
+    <string name="set_b_home_vod_expl">Film e serie lasciati a metà, nella stessa riga</string>
     <string name="set_b_back_guide">Indietro nella guida TV</string>
     <string name="set_b_back_guide_expl">Cosa fa Indietro nella guida TV live mentre un canale è in riproduzione</string>
     <string name="set_b_go_fullscreen">Vai a schermo intero</string>
