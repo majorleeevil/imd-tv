@@ -93,6 +93,8 @@
     <string name="sports_sport_darts">Fléchettes</string>
     <string name="sports_sport_handball">Handball</string>
     <string name="sports_sport_gaelic">Sports gaéliques</string>
+    <string name="sports_sport_wrestling">Catch</string>
+    <string name="sports_sport_lacrosse">Crosse</string>
     <string name="sports_sport_baseball">Baseball</string>
     <string name="sports_sport_rugby_league">Rugby à XIII</string>
     <string name="sports_sport_aussie_rules">Football australien</string>

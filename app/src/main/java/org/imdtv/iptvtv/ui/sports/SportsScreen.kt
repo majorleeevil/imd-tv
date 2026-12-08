@@ -109,6 +109,7 @@ fun sportName(s: Sport) = stringResource(when (s) {
     Sport.RUGBY -> R.string.sports_sport_rugby; Sport.CRICKET -> R.string.sports_sport_cricket
     Sport.F1 -> R.string.sports_sport_f1; Sport.GOLF -> R.string.sports_sport_golf; Sport.MMA -> R.string.sports_sport_mma; Sport.NASCAR -> R.string.sports_sport_nascar; Sport.MOTORSPORT -> R.string.sports_sport_motorsport
     Sport.BOXING -> R.string.sports_sport_boxing; Sport.DARTS -> R.string.sports_sport_darts; Sport.HANDBALL -> R.string.sports_sport_handball; Sport.GAELIC -> R.string.sports_sport_gaelic
+    Sport.WRESTLING -> R.string.sports_sport_wrestling; Sport.LACROSSE -> R.string.sports_sport_lacrosse
     Sport.BASEBALL -> R.string.sports_sport_baseball; Sport.RUGBY_LEAGUE -> R.string.sports_sport_rugby_league; Sport.AUSSIE_RULES -> R.string.sports_sport_aussie_rules; Sport.TENNIS -> R.string.sports_sport_tennis
 })
 

@@ -24,7 +24,8 @@ import java.text.Normalizer
 enum class Sport(val key: String, private val espn: String? = null) { FOOTBALL("soccer"), AMERICAN_FOOTBALL("football"), BASKETBALL("basketball"), HOCKEY("hockey"), BASEBALL("baseball"), RUGBY("rugby"), RUGBY_LEAGUE("rugby-league"), AUSSIE_RULES("australian-football"), CRICKET("cricket"), F1("racing"),
     GOLF("golf"), TENNIS("tennis"), MMA("mma"), NASCAR("nascar", "racing"),
     // Not on ESPN: TheSportsDB (#68).
-    MOTORSPORT("motorsport"), BOXING("boxing"), DARTS("darts"), HANDBALL("handball"), GAELIC("gaelic");
+    MOTORSPORT("motorsport"), BOXING("boxing"), DARTS("darts"), HANDBALL("handball"), GAELIC("gaelic"), WRESTLING("wrestling"),
+    LACROSSE("lacrosse");
     val path get() = espn ?: key
 }
 
@@ -120,6 +121,9 @@ val LEAGUES = listOf(
     League(Sport.BASEBALL, "college-baseball", "College Baseball", table = false, optIn = true),
     League(Sport.FOOTBALL, "usa.ncaa.m.1", "NCAA Men's Soccer", Region.USA, table = false, optIn = true),
     League(Sport.FOOTBALL, "usa.ncaa.w.1", "NCAA Women's Soccer", Region.USA, table = false, optIn = true),
+    // flchamp89 (#89): ESPN lists no lacrosse teams out of season, so Favourite teams may be empty until it starts (February).
+    League(Sport.LACROSSE, "mens-college-lacrosse", "Men's College Lacrosse", table = false, optIn = true),
+    League(Sport.LACROSSE, "womens-college-lacrosse", "Women's College Lacrosse", table = false, optIn = true),
     League(Sport.GOLF, "pga", "PGA Tour", table = false), League(Sport.GOLF, "eur", "DP World Tour", table = false),
     League(Sport.GOLF, "lpga", "LPGA Tour", table = false),
     League(Sport.TENNIS, "atp", "ATP", table = false), League(Sport.TENNIS, "wta", "WTA", table = false),
@@ -127,7 +131,7 @@ val LEAGUES = listOf(
     League(Sport.NASCAR, "nascar-premier", "NASCAR Cup Series", table = false), League(Sport.NASCAR, "nascar-secondary", "NASCAR O'Reilly Auto Parts Series", table = false),
     League(Sport.NASCAR, "nascar-truck", "NASCAR Truck Series", table = false),
     sdb(Sport.MOTORSPORT, "4407", "MotoGP", "motogp", "moto gp"), sdb(Sport.MOTORSPORT, "4371", "Formula E", "formula e"), sdb(Sport.MOTORSPORT, "4489", "Supercars", "supercars"),
-    sdb(Sport.BOXING, "4445", "Boxing", "boxing"), sdb(Sport.DARTS, "4554", "PDC Darts", "darts"),
+    sdb(Sport.BOXING, "4445", "Boxing", "boxing"), sdb(Sport.WRESTLING, "4444", "WWE", "wwe", "raw", "smackdown"), sdb(Sport.DARTS, "4554", "PDC Darts", "darts"),
     sdb(Sport.HANDBALL, "4533", "Handball-Bundesliga", "handball"), sdb(Sport.HANDBALL, "4536", "French LNH Division 1", "handball"),
     sdb(Sport.HANDBALL, "4980", "EHF Champions League", "handball"), sdb(Sport.HANDBALL, "5275", "EHF European League", "handball"),
     sdb(Sport.GAELIC, "5564", "All-Ireland Senior Football Championship", "gaa"), sdb(Sport.GAELIC, "5565", "All-Ireland Senior Hurling Championship", "gaa"),
@@ -230,7 +234,7 @@ fun tableColumns(s: Sport): List<String> = when (s) {
     Sport.RUGBY_LEAGUE -> listOf("gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsFor", "pointsAgainst", "pointsDifference", "points")
     Sport.AUSSIE_RULES -> listOf("gamesPlayed", "wins", "losses", "ties", "pointsFor", "pointsAgainst", "percentage", "points")
     Sport.F1 -> listOf("championshipPts")
-    Sport.CRICKET, Sport.GOLF, Sport.TENNIS, Sport.MMA, Sport.NASCAR, Sport.MOTORSPORT, Sport.BOXING, Sport.DARTS, Sport.HANDBALL, Sport.GAELIC -> emptyList()
+    Sport.CRICKET, Sport.GOLF, Sport.TENNIS, Sport.MMA, Sport.NASCAR, Sport.MOTORSPORT, Sport.BOXING, Sport.DARTS, Sport.HANDBALL, Sport.GAELIC, Sport.WRESTLING, Sport.LACROSSE -> emptyList()
 }
 /** [abbr]: ESPN's short heading for each stat name ("winPercent" → "PCT"). */
 data class Table(val name: String, val rows: List<TableRow>, val abbr: Map<String, String> = emptyMap())
@@ -632,7 +636,7 @@ fun usualEnd(g: Game): Long = g.start + 60_000L * when (g.race?.session.takeIf {
     RaceSession.RACE -> 120; RaceSession.SPRINT -> 45; null -> when (g.league.sport) {
         Sport.FOOTBALL -> 115; Sport.RUGBY -> 100; Sport.AMERICAN_FOOTBALL -> 195; Sport.BASKETBALL, Sport.HOCKEY -> 150
         Sport.CRICKET -> 480; Sport.F1 -> 120; Sport.GOLF -> 600; Sport.BASEBALL -> 190; Sport.RUGBY_LEAGUE -> 105; Sport.AUSSIE_RULES, Sport.TENNIS -> 150; Sport.MMA -> 30; Sport.NASCAR -> 240
-        Sport.MOTORSPORT -> 120; Sport.BOXING -> 240; Sport.DARTS -> 240; Sport.HANDBALL, Sport.GAELIC -> 100
+        Sport.MOTORSPORT -> 120; Sport.BOXING -> 240; Sport.DARTS -> 240; Sport.HANDBALL, Sport.GAELIC -> 100; Sport.WRESTLING -> 180; Sport.LACROSSE -> 150
     }
     else -> 60 // practice and qualifying
 }

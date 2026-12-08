@@ -94,6 +94,8 @@
     <string name="sports_sport_darts">Dardos</string>
     <string name="sports_sport_handball">Andebol</string>
     <string name="sports_sport_gaelic">Desportos gaélicos</string>
+    <string name="sports_sport_wrestling">Wrestling</string>
+    <string name="sports_sport_lacrosse">Lacrosse</string>
     <string name="sports_sport_baseball">Basebol</string>
     <string name="sports_sport_rugby_league">Rugby league</string>
     <string name="sports_sport_aussie_rules">Futebol australiano</string>
