@@ -28,7 +28,8 @@ import org.imdtv.iptvtv.data.settings.AppSettings
 
 /**
  * #67: the Android TV home screen's Play Next row: the last live channel, and the movies and series of the app's own Continue
- * watching. Only this app's rows are read or changed. Boxes without the TV provider (Fire TV, Android 7) get nothing.
+ * watching. The same cards also go in the app's own channel, for launchers that show app channels but not Play Next
+ * (Projectivy). Only this app's rows are read or changed. Boxes without the TV provider (Fire TV, Android 7) get nothing.
  */
 class WatchNext(private val context: Context, private val db: AppDatabase, private val settings: Flow<AppSettings>, private val active: Flow<Long?>) {
     private data class Card(val key: String, val type: Int, val next: Int, val title: String, val poster: String?, val ratio: Int,
@@ -78,34 +79,91 @@ class WatchNext(private val context: Context, private val db: AppDatabase, priva
     private fun String?.web() = this?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
 
     @RequiresApi(26)
-    private fun publish(cards: List<Card>) = try {
+    private fun publish(cards: List<Card>) {
+        try {
+            sync(W.CONTENT_URI, cards, TvContract::buildWatchNextProgramUri) { c, _ -> values(c) }
+            Log.i(TAG, "home screen row: ${cards.joinToString { it.key }}")
+        } catch (e: Exception) { // no TV provider, or it refused (some launchers)
+            Log.i(TAG, "home screen row not updated: $e")
+        }
+        try {
+            publishChannel(cards)
+        } catch (e: Exception) {
+            Log.i(TAG, "home screen channel not updated: $e")
+        }
+    }
+
+    /** Makes the rows [uri] lists match [cards], by key; a card the user removed from the home screen stays removed. */
+    @RequiresApi(26)
+    private fun sync(uri: android.net.Uri, cards: List<Card>, rowUri: (Long) -> android.net.Uri, insertUri: android.net.Uri = uri, values: (Card, Int) -> ContentValues) {
         val cr = context.contentResolver
-        val have = HashMap<String, Pair<Long, Boolean>>() // key → row id, still shown (the user can remove a card from the row)
-        cr.query(W.CONTENT_URI, arrayOf(W._ID, W.COLUMN_INTERNAL_PROVIDER_ID, W.COLUMN_BROWSABLE), null, null, null)?.use { c ->
+        val have = HashMap<String, Pair<Long, Boolean>>() // key → row id, still shown
+        cr.query(uri, arrayOf(W._ID, W.COLUMN_INTERNAL_PROVIDER_ID, W.COLUMN_BROWSABLE), null, null, null)?.use { c ->
             while (c.moveToNext()) have[c.getString(1).orEmpty()] = c.getLong(0) to (c.getInt(2) != 0)
         }
-        have.forEach { (k, row) -> if (cards.none { it.key == k }) cr.delete(TvContract.buildWatchNextProgramUri(row.first), null, null) }
-        cards.forEach { c ->
+        have.forEach { (k, row) -> if (cards.none { it.key == k }) cr.delete(rowUri(row.first), null, null) }
+        cards.forEachIndexed { i, c ->
             val row = have[c.key]
             when {
-                row == null -> cr.insert(W.CONTENT_URI, values(c))
-                row.second -> cr.update(TvContract.buildWatchNextProgramUri(row.first), values(c), null, null)
-                else -> Unit // removed by the user: left removed
+                row == null -> cr.insert(insertUri, values(c, i))
+                row.second -> cr.update(rowUri(row.first), values(c, i), null, null)
+                else -> Unit
             }
         }
-        Log.i(TAG, "home screen row: ${cards.joinToString { it.key }}")
-    } catch (e: Exception) { // no TV provider, or it refused (some launchers)
-        Log.i(TAG, "home screen row not updated: $e")
+    }
+
+    /** The app's own channel holds the same cards; it's removed while there are none, so launchers don't show an empty row. */
+    @RequiresApi(26)
+    private fun publishChannel(cards: List<Card>) {
+        val cr = context.contentResolver
+        // The provider refuses a selection on channels from apps: it returns only this app's, so pick the preview one here.
+        var id = cr.query(TvContract.Channels.CONTENT_URI, arrayOf(TvContract.Channels._ID, TvContract.Channels.COLUMN_TYPE), null, null, null)?.use { c ->
+            generateSequence { if (c.moveToNext()) c.getLong(0) to c.getString(1) else null }.firstOrNull { it.second == TvContract.Channels.TYPE_PREVIEW }?.first
+        }
+        if (cards.isEmpty()) { id?.let { cr.delete(TvContract.buildChannelUri(it), null, null); Log.i(TAG, "home screen channel $it removed") }; return }
+        if (id == null) {
+            val name = context.applicationInfo.loadLabel(context.packageManager).toString()
+            id = cr.insert(TvContract.Channels.CONTENT_URI, ContentValues().apply {
+                put(TvContract.Channels.COLUMN_TYPE, TvContract.Channels.TYPE_PREVIEW)
+                put(TvContract.Channels.COLUMN_DISPLAY_NAME, name)
+                put(TvContract.Channels.COLUMN_APP_LINK_INTENT_URI, context.packageManager.getLeanbackLaunchIntentForPackage(context.packageName)?.toUri(Intent.URI_INTENT_SCHEME))
+            })?.let { android.content.ContentUris.parseId(it) } ?: return
+            runCatching { cr.openOutputStream(TvContract.buildChannelLogoUri(id))?.use { logo().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+            // The app's first channel is shown straight away; launchers that ask first ask the user.
+            runCatching { TvContract.requestChannelBrowsable(context, id) }
+        }
+        val channel = id
+        sync(TvContract.buildPreviewProgramsUriForChannel(channel), cards, TvContract::buildPreviewProgramUri, insertUri = TvContract.PreviewPrograms.CONTENT_URI) { c, i ->
+            ContentValues().apply {
+                put(TvContract.PreviewPrograms.COLUMN_CHANNEL_ID, channel)
+                put(TvContract.PreviewPrograms.COLUMN_WEIGHT, cards.size - i) // the order of the cards
+                common(c)
+            }
+        }
+        Log.i(TAG, "home screen channel $channel: ${cards.size} cards")
+    }
+
+    private fun logo(): android.graphics.Bitmap {
+        val d = context.packageManager.getApplicationIcon(context.packageName)
+        val b = android.graphics.Bitmap.createBitmap(256, 256, android.graphics.Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, 256, 256); d.draw(android.graphics.Canvas(b))
+        return b
     }
 
     @RequiresApi(26)
     private fun values(c: Card) = ContentValues().apply {
+        put(W.COLUMN_WATCH_NEXT_TYPE, c.next)
+        put(W.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, c.engaged)
+        common(c)
+    }
+
+    /** The columns Play Next and channel cards share (the same names in both tables). */
+    @RequiresApi(26)
+    private fun ContentValues.common(c: Card) {
         put(W.COLUMN_INTERNAL_PROVIDER_ID, c.key)
         put(W.COLUMN_TYPE, c.type)
-        put(W.COLUMN_WATCH_NEXT_TYPE, c.next)
         put(W.COLUMN_TITLE, c.title)
         c.poster?.let { put(W.COLUMN_POSTER_ART_URI, it); put(W.COLUMN_POSTER_ART_ASPECT_RATIO, c.ratio) }
-        put(W.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS, c.engaged)
         if (c.durationMs > 0) { put(W.COLUMN_LAST_PLAYBACK_POSITION_MILLIS, c.positionMs.toInt()); put(W.COLUMN_DURATION_MILLIS, c.durationMs.toInt()) }
         if (c.live) put(W.COLUMN_LIVE, 1)
         put(W.COLUMN_INTENT_URI, Intent(context, MainActivity::class.java).setAction(ACTION).putExtra(EXTRA, c.key)
