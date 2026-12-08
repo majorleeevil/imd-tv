@@ -77,12 +77,18 @@ class RecordingRepository(
     private suspend fun startNow(r: RecordingEntity, displayName: String) {
         val others = runningOn(r.providerId)
         val w = watchingOn(r.providerId)
-        suspend fun go() { val id = dao.insert(r); if (started(r.copy(id = id))) prompt.value = Prompt.Notice("Recording ${r.title}", res = R.string.vod_rec_notice_recording, args = listOf(r.title)) }
+        suspend fun go() { val id = if (r.id == 0L) dao.insert(r) else r.id.also { dao.update(r.copy(statusReason = null)) }; if (started(r.copy(id = id))) prompt.value = Prompt.Notice("Recording ${r.title}", res = R.string.vod_rec_notice_recording, args = listOf(r.title)) }
         when (gate(limitFor(r.providerId), others.size + w, w)) {
             Gate.GO -> go()
             Gate.ASK -> prompt.value = Prompt.RecordNowStopsWatching(displayName) { stopPlayer(); scope.launch { go() } }
             Gate.NO_FREE -> prompt.value = Prompt.Notice("No free connection: ${others.first().title} is recording", res = R.string.vod_rec_notice_no_free, args = listOf(others.first().title))
         }
+    }
+
+    /** An interrupted catch-up download (#103): goes on from where it stopped, into the same file. */
+    suspend fun resumeDownload(id: Long) {
+        val r = dao.get(id)?.takeIf { it.fromCatchUp && it.status != RecStatus.RECORDING && it.location != null } ?: return
+        startNow(r, r.channelName)
     }
 
     suspend fun schedule(ch: ChannelEntity, displayName: String, p: GuideProgramme) {

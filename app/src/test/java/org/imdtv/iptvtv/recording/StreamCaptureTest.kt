@@ -84,6 +84,25 @@ class StreamCaptureTest {
         assertEquals(1, n)
     }
 
+    @Test fun wholeFileDropResumesFromTheByteReached() = runTest {
+        val full = ByteArray(MiB) { (it % 251).toByte() }
+        var ranges = mutableListOf<String?>()
+        route = { r ->
+            val range = r.getHeader("Range"); ranges += range
+            if (range == null) body(full).setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+            else body(full.copyOfRange(range.removePrefix("bytes=").removeSuffix("-").toInt(), full.size)).setResponseCode(206)
+        }
+        assertEquals(CaptureEnd.Finished, capture().capture(req("/timeshift/1.ts"), out, Long.MAX_VALUE, { null }, wholeFile = true) {})
+        assertArrayEquals(full, out.toByteArray())
+        assertTrue(ranges.size == 2 && ranges[1] != null)
+    }
+
+    @Test fun resumeWhenTheServerIgnoresTheRangeIsCantResume() = runTest {
+        route = { body(bytes(MiB, 1)) } // 200, from the start
+        assertEquals(CaptureEnd.CantResume, capture().capture(req("/timeshift/1.ts"), out, Long.MAX_VALUE, { null }, wholeFile = true, from = 1000) {})
+        assertEquals(0, out.size())
+    }
+
     @Test fun wholeFileHlsEndlistIsFinished() = runTest {
         route = { r -> segment(r) ?: MockResponse().setBody(media(1L..3, ended = true)) }
         assertEquals(CaptureEnd.Finished, capture().capture(req("/hls/index.m3u8"), out, Long.MAX_VALUE, { null }, wholeFile = true) {})

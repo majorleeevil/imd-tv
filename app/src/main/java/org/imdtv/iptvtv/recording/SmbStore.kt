@@ -94,6 +94,22 @@ class SmbStore(private val s: SmbSettings) : RecordingStore {
         }
     }
 
+    override fun append(location: String): OutputStream {
+        val (server, share, path) = parseSmbLocation(location) ?: throw IOException("not a network share file")
+        val c = connectShare(s, server, share)
+        try {
+            val file = c.share.openFile(path.replace('/', '\\'), setOf(AccessMask.GENERIC_WRITE), null, SMB2ShareAccess.ALL,
+                SMB2CreateDisposition.FILE_OPEN, setOf(SMB2CreateOptions.FILE_NON_DIRECTORY_FILE))
+            return object : FilterOutputStream(file.getOutputStream(true)) {
+                override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
+                override fun close() { try { super.close() } finally { runCatching { file.close() }; c.close() } }
+            }
+        } catch (e: Exception) {
+            c.close()
+            throw e
+        }
+    }
+
     override fun delete(location: String) {
         val (server, share, path) = parseSmbLocation(location) ?: return
         connectShare(s, server, share).use { it.share.rm(path.replace('/', '\\')) }

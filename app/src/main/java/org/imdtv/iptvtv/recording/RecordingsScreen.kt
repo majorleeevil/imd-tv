@@ -76,6 +76,7 @@ private val FIXED_REASONS = mapOf(
     "Failed — the recording couldn't start" to R.string.vod_rec_reason_cant_start,
     "Failed — no USB drive found" to R.string.vod_rec_reason_no_usb,
     "Stopped — stream lost" to R.string.vod_rec_reason_stream_lost,
+    CANT_RESUME to R.string.vod_rec_reason_cant_resume,
     "Failed — provider refused a second stream" to R.string.vod_rec_reason_second_stream,
     "Stopped — storage full" to R.string.vod_rec_reason_storage_full,
 )
@@ -123,7 +124,11 @@ fun RecordingMenu(r: RecordingEntity, all: Boolean, onPlay: (RecordingEntity) ->
         when (r.status) {
             RecStatus.SCHEDULED -> add(stringResource(R.string.vod_rec_cancel_recording) to { scope.launch { c.recordings.cancel(r.id) }; onDismiss() })
             RecStatus.RECORDING -> add(stringResource(R.string.vod_rec_stop_recording) to { c.recordings.stop(r.id); onDismiss() })
-            else -> add(stringResource(R.string.vod_rec_delete) to { confirm = true })
+            else -> {
+                if (r.fromCatchUp && r.status == RecStatus.STOPPED && r.location != null)
+                    add(stringResource(R.string.vod_rec_resume) to { scope.launch { c.recordings.resumeDownload(r.id) }; onDismiss() })
+                add(stringResource(R.string.vod_rec_delete) to { confirm = true })
+            }
         }
     }
     ContextMenu(r.title, items, onDismiss)

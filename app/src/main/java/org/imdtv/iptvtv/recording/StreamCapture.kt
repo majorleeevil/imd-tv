@@ -30,6 +30,8 @@ sealed interface CaptureEnd {
     data object StorageFull : CaptureEnd
     data class WriteError(val message: String) : CaptureEnd
     data class Unsupported(val why: String) : CaptureEnd
+    /** Resuming a download: the server can only send it from the start. */
+    data object CantResume : CaptureEnd
 }
 
 /**
@@ -45,8 +47,10 @@ class StreamCapture(
     private class WriteFailed(val end: CaptureEnd) : Exception()
     private class Ended(val end: CaptureEnd) : Exception()
 
-    /** [wholeFile]: a recording of the past (catch-up): the end of the stream is the end, not a drop to reconnect after. */
-    suspend fun capture(req: StreamRequest, out: OutputStream, deadline: Long, freeBytes: () -> Long?, wholeFile: Boolean = false, onBytes: (Long) -> Unit): CaptureEnd =
+    /** [wholeFile]: a recording of the past (catch-up): the end of the stream is the end, and a drop reconnects from the byte it
+     *  reached (an HTTP range) instead of the live edge. [from]: bytes already saved by an earlier run (resuming). */
+    suspend fun capture(req: StreamRequest, out: OutputStream, deadline: Long, freeBytes: () -> Long?, wholeFile: Boolean = false, from: Long = 0,
+                        onBytes: (Long) -> Unit): CaptureEnd =
         withContext(Dispatchers.IO) {
             if (req.url.substringBefore('?').endsWith(".mpd", ignoreCase = true)) return@withContext CaptureEnd.Unsupported("DASH")
             val w = Writer(out, freeBytes, onBytes)
@@ -62,15 +66,18 @@ class StreamCapture(
                         val before = w.total
                         val playlist = hls
                         if (playlist == null) {
-                            val parsed = fetch(req, req.url.toHttpUrl()) { r ->
-                                if (!r.isSuccessful) throw if (w.total == 0L) Ended(CaptureEnd.Refused(r.code)) else IOException("HTTP ${r.code}")
+                            val at = from + w.total
+                            val parsed = fetch(req, req.url.toHttpUrl(), range = if (wholeFile && at > 0) at else null) { r ->
+                                if (!r.isSuccessful) throw if (w.total == 0L && from == 0L) Ended(CaptureEnd.Refused(r.code)) else IOException("HTTP ${r.code}")
+                                // Asked to go on from a byte but sent from the start: appending would repeat the programme.
+                                if (wholeFile && at > 0 && r.code != 206) throw Ended(CaptureEnd.CantResume)
                                 val body = r.body!!.source()
                                 body.request(16)
                                 if (body.buffer.snapshot().utf8().removePrefix("\uFEFF").startsWith("#EXTM3U")) {
                                     parseHls(body.readUtf8(), r.request.url)?.let { it to r.request.url }
                                 } else {
                                     copy(body.inputStream(), w, deadline)
-                                    if (wholeFile) throw Ended(if (w.total == 0L) CaptureEnd.Refused(null) else CaptureEnd.Finished)
+                                    if (wholeFile) throw Ended(if (w.total == 0L && from == 0L) CaptureEnd.Refused(null) else CaptureEnd.Finished)
                                     if (clock() < deadline) {
                                         if (w.total == 0L) throw Ended(CaptureEnd.Refused(null))
                                         throw IOException("stream closed")
@@ -93,9 +100,7 @@ class StreamCapture(
                         }
                         if (w.total > before) { failingSince = null; backoff = 1_000 }
                     } catch (e: IOException) {
-                        if (w.total == 0L) return@withContext CaptureEnd.Refused(null)
-                        // shortcut: a dropped catch-up download isn't resumed (that needs Range requests); it keeps what it saved.
-                        if (wholeFile && hls == null) return@withContext CaptureEnd.StreamLost
+                        if (w.total == 0L && from == 0L) return@withContext CaptureEnd.Refused(null)
                         hls = null // the media/token URL may have expired: retry from the original URL
                         val since = failingSince ?: clock().also { failingSince = it }
                         if (clock() - since >= retryForMs) return@withContext CaptureEnd.StreamLost
@@ -145,8 +150,11 @@ class StreamCapture(
 
     @OptIn(InternalCoroutinesApi::class)
     /** Runs [use] on the response; a stop (cancellation) cancels the call so a blocked read returns at once. */
-    private suspend fun <T> fetch(req: StreamRequest, url: HttpUrl, use: (Response) -> T): T {
-        val call: Call = http.newCall(Request.Builder().url(url).apply { req.headers.forEach { (k, v) -> header(k, v) } }.build())
+    private suspend fun <T> fetch(req: StreamRequest, url: HttpUrl, range: Long? = null, use: (Response) -> T): T {
+        val call: Call = http.newCall(Request.Builder().url(url).apply {
+            req.headers.forEach { (k, v) -> header(k, v) }
+            range?.let { header("Range", "bytes=$it-") }
+        }.build())
         val handle = currentCoroutineContext()[Job]?.invokeOnCompletion(onCancelling = true) { call.cancel() }
         try {
             return call.execute().use(use)
