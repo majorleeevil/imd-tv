@@ -324,6 +324,10 @@
     <string name="set_a_deleting">Tar bort…</string>
     <string name="set_a_mark_playing">Markera kanalen som spelas</string>
     <string name="set_a_mark_playing_expl">En ▶ före namnet på kanalen som spelas, så att du hittar den igen efter att ha bläddrat i guiden</string>
+    <string name="set_a_playlist_guide">Spellistans namn i guiden</string>
+    <string name="set_a_playlist_guide_expl">Visar bredvid klockan vilken spellista guiden kommer från</string>
+    <string name="set_a_playlist_player">Spellistans namn i spelaren</string>
+    <string name="set_a_playlist_player_expl">Visar bredvid namnet vilken spellista kanalen som spelas kommer från</string>
     <string name="set_a_account">Konto</string>
     <string name="set_a_account_unavailable">Leverantören svarade inte. OK försöker igen.</string>
     <string name="set_a_account_expires">Går ut %1$s</string>

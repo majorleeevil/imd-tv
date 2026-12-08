@@ -42,6 +42,8 @@
     <string name="live_menu_keep_it">Păstrează</string>
     <string name="live_menu_move">Mută</string>
     <string name="live_menu_sort_by">Sortează după…</string>
+    <string name="live_menu_copy_to">Copiază canalele în</string>
+    <string name="live_menu_copy_to_title">Copiază %1$s în</string>
     <string name="live_menu_sort_playlist">Playlist</string>
     <string name="live_menu_sort_az_switch">A–Z</string>
     <string name="live_menu_sort_manual">Manual</string>

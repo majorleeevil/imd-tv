@@ -123,6 +123,8 @@ fun LiveOverlay(vm: LiveViewModel, onGuide: () -> Unit, onPick: (ChannelEntity) 
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val number = (ch.customNumber ?: ch.number)?.takeIf { org.imdtv.iptvtv.ui.LocalShowNumbers.current }?.let { "$it  " }.orEmpty()
                         Text(number + ch.displayName(strip), fontSize = 14.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.Medium, color = Color.White, maxLines = 1)
+                        if (vm.settings.collectAsState().value.playlistInPlayer) vm.playlistNames.collectAsState().value[ch.providerId]?.let {
+                            Text(it, fontSize = 13.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         if (ch.hasCatchUp) CatchUpClock(Color.White)
                         badges(formats).forEach { b ->
                             Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,

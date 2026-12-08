@@ -42,6 +42,8 @@
     <string name="live_menu_keep_it">Keep it</string>
     <string name="live_menu_move">Move</string>
     <string name="live_menu_sort_by">Sort by…</string>
+    <string name="live_menu_copy_to">Copy channels to</string>
+    <string name="live_menu_copy_to_title">Copy %1$s to</string>
     <string name="live_menu_sort_playlist">Playlist</string>
     <string name="live_menu_sort_az_switch">A–Z</string>
     <string name="live_menu_sort_manual">Manual</string>

@@ -96,7 +96,7 @@ fun FocusBox(
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier, selectedFocus: FocusRequester? = null, showClock: Boolean = true,
-           showDate: Boolean = false, pingMs: Int? = null, tabs: List<Tab> = visibleTabs(false)) {
+           showDate: Boolean = false, pingMs: Int? = null, tabs: List<Tab> = visibleTabs(false), playlist: String? = null) {
     // Entering the menu from below lands on the current tab, not the nearest one.
     Row(
         modifier.focusProperties { enter = { selectedFocus ?: FocusRequester.Default } }.focusGroup()
@@ -119,6 +119,7 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
                 }
             }
         }
+        playlist?.let { Text(it, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalTheme.current.colors.muted, maxLines = 1, modifier = Modifier.padding(start = 14.dp)) }
         if (showClock || showDate) NavClock(showClock, showDate)
         pingMs?.let { Text(pingLabel(it), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(start = 14.dp)) }
     }

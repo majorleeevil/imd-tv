@@ -324,6 +324,10 @@
     <string name="set_a_deleting">Διαγραφή…</string>
     <string name="set_a_mark_playing">Σήμανση του καναλιού που παίζει</string>
     <string name="set_a_mark_playing_expl">Ένα ▶ πριν από το όνομα του καναλιού που παίζει, για να το βρίσκετε ξανά μετά την κύλιση του οδηγού</string>
+    <string name="set_a_playlist_guide">Όνομα λίστας στον οδηγό</string>
+    <string name="set_a_playlist_guide_expl">Δείχνει δίπλα στο ρολόι από ποια λίστα είναι ο οδηγός</string>
+    <string name="set_a_playlist_player">Όνομα λίστας στο πρόγραμμα αναπαραγωγής</string>
+    <string name="set_a_playlist_player_expl">Δείχνει δίπλα στο όνομα από ποια λίστα είναι το κανάλι που παίζει</string>
     <string name="set_a_account">Λογαριασμός</string>
     <string name="set_a_account_unavailable">Ο πάροχος δεν απάντησε. Το OK δοκιμάζει ξανά.</string>
     <string name="set_a_account_expires">Λήγει %1$s</string>

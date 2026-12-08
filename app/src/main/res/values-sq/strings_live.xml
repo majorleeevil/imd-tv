@@ -42,6 +42,8 @@
     <string name="live_menu_keep_it">Mbaje</string>
     <string name="live_menu_move">Zhvendos</string>
     <string name="live_menu_sort_by">Rendit sipas…</string>
+    <string name="live_menu_copy_to">Kopjo kanalet te</string>
+    <string name="live_menu_copy_to_title">Kopjo %1$s te</string>
     <string name="live_menu_sort_playlist">Lista</string>
     <string name="live_menu_sort_az_switch">A–Zh</string>
     <string name="live_menu_sort_manual">Manual</string>

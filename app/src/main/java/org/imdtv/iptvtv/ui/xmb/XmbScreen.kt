@@ -300,7 +300,8 @@ fun XmbScreen(
                             XmbText(ch.displayName(strip), d == 0, org.imdtv.iptvtv.ui.LocalTitleScale.current)
                             if (d == 0) {
                                 val cur = programmes[ch.id].orEmpty().firstOrNull { it.start <= now && now < it.stop }
-                                val meta = listOfNotNull(cur?.let { stringResource(R.string.vod_now_programme, it.title, clockTime(it.start), clockTime(it.stop)) })
+                                val meta = listOfNotNull(live.playlistName.collectAsState().value.takeIf { live.settings.collectAsState().value.playlistInGuide },
+                                    cur?.let { stringResource(R.string.vod_now_programme, it.title, clockTime(it.start), clockTime(it.stop)) })
                                     .plus(heroBadges(ch.id, previewingId, formats)).joinToString(" · ")
                                 if (meta.isNotEmpty()) Text(meta, fontSize = 12.sp, color = Color.White.copy(alpha = .8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }

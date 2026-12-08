@@ -42,6 +42,8 @@
     <string name="live_menu_keep_it">Koru</string>
     <string name="live_menu_move">Taşı</string>
     <string name="live_menu_sort_by">Sırala…</string>
+    <string name="live_menu_copy_to">Kanalları şuraya kopyala</string>
+    <string name="live_menu_copy_to_title">%1$s şuraya kopyala</string>
     <string name="live_menu_sort_playlist">Oynatma listesi</string>
     <string name="live_menu_sort_az_switch">A–Z</string>
     <string name="live_menu_sort_manual">Manuel</string>

@@ -183,6 +183,9 @@ data class AppSettings(
     val wideGuideNames: Boolean = false,
     /** #57: ▶ before the playing channel's name in the guide. */
     val markPlaying: Boolean = false,
+    /** #105 / #106: the playlist's name in the player overlay / the guide's header (off by default). */
+    val playlistInPlayer: Boolean = false,
+    val playlistInGuide: Boolean = false,
     /** Series: the next episode starts when one ends (#71); the Next episode button counts down to it. */
     val autoplayNext: Boolean = true,
     /** Live pause (#79): minutes of the channel watched kept on disk; 0 = off. */
@@ -325,7 +328,7 @@ data class AppSettings(
     /** Appearance › Reset: every Appearance setting (all themes' looks too) back to its default. */
     fun resetAppearance() = AppSettings().let { d ->
         copy(theme = d.theme, themeColour = d.themeColour, themeDark = d.themeDark, guideRows = d.guideRows, headerSize = d.headerSize,
-            previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, wideGuideNames = d.wideGuideNames, markPlaying = d.markPlaying, showDateTime = d.showDateTime,
+            previewFade = d.previewFade, themeLooks = emptyMap(), multiLineGuide = d.multiLineGuide, wideGuideNames = d.wideGuideNames, markPlaying = d.markPlaying, playlistInPlayer = d.playlistInPlayer, playlistInGuide = d.playlistInGuide, showDateTime = d.showDateTime,
             showDate = d.showDate, clock24h = d.clock24h, playerClock = d.playerClock, epgTextSize = d.epgTextSize, logoSize = d.logoSize)
     }
 

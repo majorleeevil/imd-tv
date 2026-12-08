@@ -77,7 +77,7 @@ fun XcubeLive(vm: LiveViewModel, card: XcubeCard, onFullScreen: (ChannelEntity) 
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().height(205.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 FocusBox(onClick = { ch?.let { state.onOk(it, onFullScreen) } }, modifier = Modifier.bladeCard(card)) { f ->
-                    ChannelCard(ch, ch?.displayName(strip).orEmpty(), progs, now, heroBadges(focused?.id, previewingId, formats), logoSource,
+                    ChannelCard(ch, listOfNotNull(ch?.displayName(strip), vm.playlistName.collectAsState().value.takeIf { vm.settings.collectAsState().value.playlistInGuide }).joinToString("  ·  "), progs, now, heroBadges(focused?.id, previewingId, formats), logoSource,
                         Modifier.width(360.dp).border(2.dp, if (f) Color.White else Color.Transparent, RoundedCornerShape(10.dp)))
                 }
                 Column(Modifier.weight(1f)) {

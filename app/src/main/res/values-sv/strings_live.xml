@@ -42,6 +42,8 @@
     <string name="live_menu_keep_it">Behåll</string>
     <string name="live_menu_move">Flytta</string>
     <string name="live_menu_sort_by">Sortera efter…</string>
+    <string name="live_menu_copy_to">Kopiera kanaler till</string>
+    <string name="live_menu_copy_to_title">Kopiera %1$s till</string>
     <string name="live_menu_sort_playlist">Spellista</string>
     <string name="live_menu_sort_az_switch">A–Ö</string>
     <string name="live_menu_sort_manual">Manuell</string>

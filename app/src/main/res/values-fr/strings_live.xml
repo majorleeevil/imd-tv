@@ -42,6 +42,8 @@
     <string name="live_menu_keep_it">Conserver</string>
     <string name="live_menu_move">Déplacer</string>
     <string name="live_menu_sort_by">Trier par…</string>
+    <string name="live_menu_copy_to">Copier les chaînes vers</string>
+    <string name="live_menu_copy_to_title">Copier %1$s vers</string>
     <string name="live_menu_sort_playlist">Playlist</string>
     <string name="live_menu_sort_az_switch">A–Z</string>
     <string name="live_menu_sort_manual">Manuel</string>

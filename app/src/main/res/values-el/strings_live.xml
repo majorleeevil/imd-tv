@@ -42,6 +42,8 @@
     <string name="live_menu_keep_it">Διατήρηση</string>
     <string name="live_menu_move">Μετακίνηση</string>
     <string name="live_menu_sort_by">Ταξινόμηση κατά…</string>
+    <string name="live_menu_copy_to">Αντιγραφή καναλιών σε</string>
+    <string name="live_menu_copy_to_title">Αντιγραφή %1$s σε</string>
     <string name="live_menu_sort_playlist">Λίστα</string>
     <string name="live_menu_sort_az_switch">Α–Ω</string>
     <string name="live_menu_sort_manual">Χειροκίνητη</string>

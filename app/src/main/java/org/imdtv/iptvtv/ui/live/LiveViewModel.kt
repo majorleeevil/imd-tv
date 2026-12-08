@@ -92,6 +92,12 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         org.imdtv.iptvtv.data.catalogue.channelStrip(p?.nameStrip, sym) }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /** Playlist names by id: the player (#105) names the playing channel's, which needn't be the active one. */
+    val playlistNames: StateFlow<Map<Long, String>> = c.db.providerDao().observeAll().map { l -> l.associate { it.id to it.name } }
+        .distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+    /** The guide's playlist (#106). */
+    val playlistName: StateFlow<String?> = provider.map { it?.name }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     // Keyed on the id only: the provider row also changes on every sync (lastSync) and name-strip edit.
     private val providerId = provider.map { it?.id }.distinctUntilChanged().filterNotNull()
 
@@ -595,6 +601,15 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun addToGroup(ch: ChannelEntity, groupId: Long) { viewModelScope.launch { c.db.customGroupDao().addChannel(groupId, ch.id) } }
+
+    /** #104: copies every channel of [cat], in its order, into your category [groupId], or a new one called [newName]. */
+    fun copyCategory(cat: CategoryEntity, groupId: Long?, newName: String? = null) {
+        viewModelScope.launch {
+            val dao = c.db.customGroupDao()
+            val g = groupId ?: dao.create(cat.providerId, newName ?: return@launch)
+            c.db.channelDao().observeByCategory(cat.id).first().forEach { dao.addChannel(g, it.id) }
+        }
+    }
 
     fun removeFromGroup(ch: ChannelEntity, groupId: Long) { viewModelScope.launch { c.db.customGroupDao().removeChannel(groupId, ch.id) } }
 
