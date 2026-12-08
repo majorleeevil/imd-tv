@@ -150,6 +150,8 @@
     <string name="set_a_epg_sources_playlist_expl">Bu oynatma listesinin rehber kaynaklarını ekleyin, yeniden adlandırın, zamanını kaydırın veya kaldırın</string>
     <string name="set_a_borrow_guide">Benzer kanallardan rehber ödünç al</string>
     <string name="set_a_borrow_guide_expl">Rehberi olmayan kanal, aynı adlı bir kanalınkini kullanır; örneğin Sport HEVC, Sport\'u kullanır</string>
+    <string name="set_a_name_guide">Etkinlik kanalları: ad rehber olarak</string>
+    <string name="set_a_name_guide_expl">Rehberi olmayan ve adı bir etkinlik olan kanallar (\"ESPN+ 07: Duke vs UNC 7:00 PM\") bu adı program olarak gösterir. Herhangi bir kanal: OK basılı tut › Rehber seçenekleri</string>
     <string name="set_a_clear_guide">Rehber verilerini temizle</string>
     <string name="set_a_clear_guide_confirm">Tekrar Tamam\'a basın — rehber sonraki güncellemeye kadar boş kalır</string>
     <string name="set_a_clear_guide_expl">İndirilen programları ve otomatik kanal bağlantılarını kaldır</string>

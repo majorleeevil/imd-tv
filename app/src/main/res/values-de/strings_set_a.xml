@@ -150,6 +150,8 @@
     <string name="set_a_epg_sources_playlist_expl">Programmquellen dieser Playlist hinzufügen, umbenennen, verschieben oder entfernen</string>
     <string name="set_a_borrow_guide">Programm ähnlicher Sender übernehmen</string>
     <string name="set_a_borrow_guide_expl">Ein Sender ohne Programm nutzt das eines gleichnamigen, z. B. Sport HEVC nutzt Sport</string>
+    <string name="set_a_name_guide">Event-Sender: Name als Programm</string>
+    <string name="set_a_name_guide_expl">Sender ohne Programm, deren Name ein Event ist („ESPN+ 07: Duke vs UNC 7:00 PM“), zeigen diesen Namen als Sendung. Jeden Sender so einstellen: OK halten › Programmoptionen</string>
     <string name="set_a_clear_guide">Programmdaten löschen</string>
     <string name="set_a_clear_guide_confirm">OK erneut drücken – das Programm bleibt bis zur nächsten Aktualisierung leer</string>
     <string name="set_a_clear_guide_expl">Geladene Sendungen und automatische Senderverknüpfungen entfernen</string>

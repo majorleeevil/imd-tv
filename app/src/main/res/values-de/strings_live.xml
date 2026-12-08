@@ -56,6 +56,7 @@
     <string name="live_menu_no_past">Keine vergangenen Sendungen im Programm</string>
     <string name="live_menu_pick_day">Tag wählen · %1$s</string>
     <string name="live_menu_record">Aufnehmen</string>
+    <string name="live_menu_name_guide">Sendername als Programm</string>
     <string name="live_menu_record_later">Spätere Sendung aufnehmen</string>
     <string name="live_menu_record_now">Jetzt aufnehmen</string>
     <string name="live_menu_remind">Erinnern</string>

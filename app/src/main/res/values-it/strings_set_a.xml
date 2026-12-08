@@ -150,6 +150,8 @@
     <string name="set_a_epg_sources_playlist_expl">Aggiungi, rinomina, sfasa o rimuovi le fonti della guida di questa playlist</string>
     <string name="set_a_borrow_guide">Prendi la guida da canali simili</string>
     <string name="set_a_borrow_guide_expl">Un canale senza guida usa quella di un canale con lo stesso nome, ad es. Sport HEVC usa Sport</string>
+    <string name="set_a_name_guide">Canali evento: nome come guida</string>
+    <string name="set_a_name_guide_expl">I canali senza guida il cui nome è un evento («ESPN+ 07: Duke vs UNC 7:00 PM») mostrano il nome come programma. Per qualsiasi canale: tieni premuto OK › Opzioni guida</string>
     <string name="set_a_clear_guide">Cancella dati della guida</string>
     <string name="set_a_clear_guide_confirm">Premi di nuovo OK: la guida resta vuota fino al prossimo aggiornamento</string>
     <string name="set_a_clear_guide_expl">Rimuovi i programmi scaricati e i collegamenti automatici ai canali</string>

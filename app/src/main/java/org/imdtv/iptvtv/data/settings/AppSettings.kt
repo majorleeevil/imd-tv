@@ -270,6 +270,9 @@ data class AppSettings(
     /** App behaviour › home screen (#67): the TV's Play Next row shows the last channel / movies and series part-way. */
     val homeLive: Boolean = true,
     val homeVod: Boolean = true,
+    /** TV guide › Event channels: name as guide (off by default); and the channels set to it by hand ("providerId:remoteId"). */
+    val nameGuideAuto: Boolean = false,
+    val nameGuideChannels: Set<String> = emptySet(),
     /** Movies & Series › Show Movies & Series tabs (#95): off for live-TV-only use. */
     val vodTabs: Boolean = true,
     /** Sport keys (data.sports.Sport.key) Change sport cycles through. */

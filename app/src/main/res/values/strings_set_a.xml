@@ -152,6 +152,8 @@
     <string name="set_a_epg_sources_playlist_expl">Add, rename, time-shift or remove this playlist\'s guide sources</string>
     <string name="set_a_borrow_guide">Borrow guide from similar channels</string>
     <string name="set_a_borrow_guide_expl">A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport</string>
+    <string name="set_a_name_guide">Event channels: name as guide</string>
+    <string name="set_a_name_guide_expl">Channels with no guide whose name is an event (\"ESPN+ 07: Duke vs UNC 7:00 PM\") show that name as the programme. Any channel can be set this way: hold OK › Guide options</string>
     <string name="set_a_clear_guide">Clear guide data</string>
     <string name="set_a_clear_guide_confirm">Press OK again — the guide stays empty until the next update</string>
     <string name="set_a_clear_guide_expl">Remove downloaded programmes and automatic channel links</string>

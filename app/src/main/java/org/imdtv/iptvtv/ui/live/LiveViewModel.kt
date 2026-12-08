@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import org.imdtv.iptvtv.data.parental.parentalLocked
@@ -56,6 +57,8 @@ import org.imdtv.iptvtv.data.model.Kind
 import org.imdtv.iptvtv.data.repo.GuideProgramme
 import org.imdtv.iptvtv.data.repo.CategoryRepository
 import org.imdtv.iptvtv.data.repo.GuideRepository
+import org.imdtv.iptvtv.data.repo.eventTitle
+import org.imdtv.iptvtv.data.repo.nameGuideTitle
 import org.imdtv.iptvtv.data.repo.RailEntry
 import org.imdtv.iptvtv.data.repo.RailItem
 import org.imdtv.iptvtv.data.repo.RailRepository
@@ -72,7 +75,11 @@ data class GuidePos(val channelId: Long?, val index: Int, val offset: Int)
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveViewModel(app: Application) : AndroidViewModel(app) {
     private val c = (app as IptvApp).container
-    private val guide = GuideRepository(c.db)
+    private val guide = GuideRepository(c.db) { ch ->
+        val s = c.settings.settings.first() // not the properties below: this can run while the view model is still being built
+        val name = ch.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(ch.providerId)?.nameStrip, s.removeNameSymbols))
+        if (nameGuideKey(ch) in s.nameGuideChannels) nameGuideTitle(name) else if (s.nameGuideAuto) eventTitle(name) else null
+    }
     private val railRepo = RailRepository(c.db)
     val player get() = c.playerManager
 
@@ -688,6 +695,19 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     /** null = follow the EPG source's offset. */
+    init { // the Event channels setting: redraw the guide when it changes
+        viewModelScope.launch { c.settings.settings.map { it.nameGuideAuto }.distinctUntilChanged().drop(1).collect { guideBump.value++ } }
+    }
+
+    /** Channel name as guide, for this channel (long-press › Guide options). */
+    fun toggleNameGuide(ch: ChannelEntity) {
+        viewModelScope.launch {
+            val k = nameGuideKey(ch)
+            c.settings.update { it.copy(nameGuideChannels = if (k in it.nameGuideChannels) it.nameGuideChannels - k else it.nameGuideChannels + k) }
+            guideBump.value++
+        }
+    }
+
     fun setEpgOffset(ch: ChannelEntity, minutes: Int?) {
         viewModelScope.launch { c.db.channelDao().setEpgOffset(ch.id, minutes); guideBump.value++ }
     }
@@ -872,3 +892,6 @@ internal fun <T> stepAmong(all: List<T>, item: T, delta: Int, peer: (T) -> Boole
     val rest = all.filter { it != item }
     return rest.toMutableList().apply { add(rest.indexOf(peers[j]) + if (delta > 0) 1 else 0, item) }
 }
+
+/** Settings key of a channel that uses its name as guide: playlist and the provider's id survive refreshes. */
+internal fun nameGuideKey(ch: ChannelEntity) = "${ch.providerId}:${ch.remoteId}"

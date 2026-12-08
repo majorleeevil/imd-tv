@@ -56,6 +56,7 @@
     <string name="live_menu_no_past">Inga tidigare program i guiden</string>
     <string name="live_menu_pick_day">Välj dag · %1$s</string>
     <string name="live_menu_record">Spela in</string>
+    <string name="live_menu_name_guide">Kanalnamn som guide</string>
     <string name="live_menu_record_later">Spela in ett senare program</string>
     <string name="live_menu_record_now">Spela in nu</string>
     <string name="live_menu_remind">Påminn mig</string>
