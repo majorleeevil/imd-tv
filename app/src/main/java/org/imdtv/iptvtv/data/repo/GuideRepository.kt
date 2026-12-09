@@ -18,6 +18,12 @@ fun nameGuideTitle(name: String): String {
     return name.substring(i + 1).trim().ifEmpty { name.trim() }.takeIf { i in 1..24 } ?: name.trim()
 }
 
+// A time, a date, "vs"/"v"/"@", or the words PPV or Event, anywhere in the name.
+private val EVENT_HINT = Regex("""\b\d{1,2}[:.]\d{2}\b|\b\d{1,2}\s?(am|pm)\b|\b\d{1,2}/\d{1,2}\b| (vs?\.?|@) |\b(ppv|event)\b""", RegexOption.IGNORE_CASE)
+
+/** The programme title for a channel without a guide whose name looks like an event ("ESPN+ 07: Duke vs UNC", "DAZN PPV 1"), or null. */
+fun eventTitle(name: String): String? = nameGuideTitle(name).takeIf { EVENT_HINT.containsMatchIn(name) }
+
 class GuideRepository(private val db: AppDatabase,
                       /** A channel without guide data shown with its name as the programme, or null for none. */
                       private val nameGuide: suspend (ChannelEntity) -> String? = { null }) {

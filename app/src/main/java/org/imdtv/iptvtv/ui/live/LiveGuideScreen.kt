@@ -44,7 +44,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalDensity
 
 @Composable
-fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen: (ChannelEntity) -> Unit, menuFocus: androidx.compose.ui.focus.FocusRequester) {
+fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen: (ChannelEntity) -> Unit, menuFocus: androidx.compose.ui.focus.FocusRequester, pingMs: Int? = null) {
     val state = rememberGuideState(vm)
     androidx.compose.runtime.LaunchedEffect(vm.openRail) { if (vm.openRail) { vm.openRail = false; state.railOpen = true } }
     val rail by vm.rail.collectAsState()
@@ -101,6 +101,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.cellDim).padding(horizontal = 7.dp, vertical = 2.dp),
             )
             Text(stringResource(R.string.live_press_left), fontSize = 11.sp, color = colors.muted)
+            pingMs?.let { Text("  |  ${org.imdtv.iptvtv.ui.pingLabel(it)}", fontSize = 11.sp, color = colors.muted) }
             waiting?.let { Text(guideWaitText(it), fontSize = 11.sp, color = colors.muted) }
             if (waiting == null && updating) {
                 Spacer(Modifier.width(16.dp)); Spinner(size = 11.dp, color = colors.muted)

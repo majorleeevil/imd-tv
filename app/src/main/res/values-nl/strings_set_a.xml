@@ -150,8 +150,8 @@
     <string name="set_a_epg_sources_playlist_expl">Gidsbronnen van deze playlist toevoegen, hernoemen, in tijd verschuiven of verwijderen</string>
     <string name="set_a_borrow_guide">Gids lenen van vergelijkbare zenders</string>
     <string name="set_a_borrow_guide_expl">Een zender zonder gids gebruikt die van een zender met dezelfde naam, bijv. Sport HEVC gebruikt Sport</string>
-    <string name="set_a_name_guide">Naam als gids voor zenders zonder gids</string>
-    <string name="set_a_name_guide_expl">Zenders zonder gidsgegevens tonen hun naam als programma: het deel na de eerste \':\' of \'|\' (\"ESPN+ 07: Duke vs UNC\" toont \"Duke vs UNC\"). Voor één zender: houd OK ingedrukt › Gidsopties</string>
+    <string name="set_a_name_guide">Evenementzenders: naam als gids</string>
+    <string name="set_a_name_guide_expl">Zenders zonder gids waarvan de naam een evenement is (\"ESPN+ 07: Duke vs UNC 7:00 PM\") tonen die naam als programma. Voor elke zender: houd OK › Gidsopties</string>
     <string name="set_a_clear_guide">Gidsgegevens wissen</string>
     <string name="set_a_clear_guide_confirm">Druk nogmaals op OK — de gids blijft leeg tot de volgende update</string>
     <string name="set_a_clear_guide_expl">Verwijder gedownloade programma\'s en automatische zenderkoppelingen</string>

@@ -57,6 +57,7 @@ import org.imdtv.iptvtv.data.model.Kind
 import org.imdtv.iptvtv.data.repo.GuideProgramme
 import org.imdtv.iptvtv.data.repo.CategoryRepository
 import org.imdtv.iptvtv.data.repo.GuideRepository
+import org.imdtv.iptvtv.data.repo.eventTitle
 import org.imdtv.iptvtv.data.repo.nameGuideTitle
 import org.imdtv.iptvtv.data.repo.RailEntry
 import org.imdtv.iptvtv.data.repo.RailItem
@@ -77,7 +78,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     private val guide = GuideRepository(c.db) { ch ->
         val s = c.settings.settings.first() // not the properties below: this can run while the view model is still being built
         val name = ch.displayName(org.imdtv.iptvtv.data.catalogue.channelStrip(c.db.providerDao().get(ch.providerId)?.nameStrip, s.removeNameSymbols))
-        nameGuideTitle(name).takeIf { s.nameGuideAuto || nameGuideKey(ch) in s.nameGuideChannels }
+        if (nameGuideKey(ch) in s.nameGuideChannels) nameGuideTitle(name) else if (s.nameGuideAuto) eventTitle(name) else null
     }
     private val railRepo = RailRepository(c.db)
     val player get() = c.playerManager

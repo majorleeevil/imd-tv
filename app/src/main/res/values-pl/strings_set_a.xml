@@ -150,8 +150,8 @@
     <string name="set_a_epg_sources_playlist_expl">Dodawanie, zmiana nazw, przesuwanie czasu lub usuwanie źródeł przewodnika tej playlisty</string>
     <string name="set_a_borrow_guide">Pożyczaj przewodnik od podobnych kanałów</string>
     <string name="set_a_borrow_guide_expl">Kanał bez przewodnika używa przewodnika kanału o tej samej nazwie, np. Sport HEVC używa Sport</string>
-    <string name="set_a_name_guide">Nazwa jako przewodnik dla kanałów bez przewodnika</string>
-    <string name="set_a_name_guide_expl">Kanały bez danych przewodnika pokazują swoją nazwę jako program: część po pierwszym „:” lub „|” („ESPN+ 07: Duke vs UNC” pokazuje „Duke vs UNC”). Tylko dla jednego kanału: przytrzymaj OK › Opcje przewodnika</string>
+    <string name="set_a_name_guide">Kanały wydarzeń: nazwa jako przewodnik</string>
+    <string name="set_a_name_guide_expl">Kanały bez przewodnika, których nazwa to wydarzenie („ESPN+ 07: Duke vs UNC 7:00 PM”), pokazują ją jako program. Dowolny kanał: przytrzymaj OK › Opcje przewodnika</string>
     <string name="set_a_clear_guide">Wyczyść dane przewodnika</string>
     <string name="set_a_clear_guide_confirm">Naciśnij OK ponownie — przewodnik będzie pusty do następnej aktualizacji</string>
     <string name="set_a_clear_guide_expl">Usuwa pobrane audycje i automatyczne powiązania kanałów</string>
