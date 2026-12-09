@@ -278,14 +278,17 @@ class PlayerManager(private val context: Context) {
     init { player.addAnalyticsListener(diagnostics) }
 
     // #100: live .ts rarely states its frame rate; the median gap between the first frames' timestamps gives it.
-    private val frameTimes = LongArray(48)
+    // 48 frames usually; ms-rounded stamps wait for 120 (2 s at 60 fps), so the rate isn't switched twice.
+    private val frameTimes = LongArray(120)
     @Volatile private var frameCount = 0
     @Volatile private var measuredFps: Float? = null
     private val fpsMeter = androidx.media3.exoplayer.video.VideoFrameMetadataListener { pts, _, _, _ ->
         val n = frameCount
         if (n >= frameTimes.size) return@VideoFrameMetadataListener
         frameTimes[n] = pts; frameCount = n + 1
-        if (n + 1 == frameTimes.size) frameRateFrom(frameTimes)?.let { fps -> handler.post { measuredFps = fps; readFormats() } }
+        val seen = frameTimes.copyOf(n + 1)
+        if (n + 1 == 48 && !roughStamps(seen) || n + 1 == frameTimes.size && measuredFps == null)
+            frameRateFrom(seen)?.let { fps -> handler.post { measuredFps = fps; readFormats() } }
     }
     private fun resetFormats() { frameCount = 0; measuredFps = null; _formats.value = StreamFormats.UNKNOWN }
     init { player.setVideoFrameMetadataListener(fpsMeter) }

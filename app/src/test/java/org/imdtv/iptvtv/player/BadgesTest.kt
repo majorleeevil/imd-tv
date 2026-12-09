@@ -20,5 +20,12 @@ class BadgesTest {
         val pal = LongArray(48) { it * 40_000L }.also { it[10] = it[9] } // 25 fps, one repeated stamp
         assertEquals(25f, frameRateFrom(pal)!!, 0.01f)
         assertEquals(null, frameRateFrom(LongArray(3)))
+        assertEquals(false, roughStamps(pal))
+        // #100: US channels with stamps rounded to whole ms (gaps 17, 17, 16 ms) measured 58.8 fps and matched nothing.
+        val ntsc = LongArray(120) { (it * 1_000_000.0 / 59.94).toLong() / 1000 * 1000 }
+        assertEquals(true, roughStamps(ntsc))
+        assertEquals(59.94f, frameRateFrom(ntsc)!!, 0.04f)
+        val sixty = LongArray(120) { (it * 1_000_000.0 / 60).toLong() / 1000 * 1000 }
+        assertEquals(60f, frameRateFrom(sixty)!!, 0.04f)
     }
 }
