@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -169,10 +171,12 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     BackHandler(enabled = inRows) { runCatching { groupFocus.requestFocus() } }
 
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
-        Row(Modifier.fillMaxSize().padding(48.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        // A header strip holds the title and the logo; both columns start below it, so rows never scroll under the logo.
+        Text(stringResource(R.string.set_b_settings), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+            modifier = Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = 24.dp).height(64.dp).wrapContentHeight(Alignment.CenterVertically))
+        Row(Modifier.fillMaxSize().padding(start = 48.dp, end = 48.dp, bottom = 48.dp, top = 104.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             // Scrolls: Xcube's short frame clipped the last group (About).
             Column(Modifier.width(260.dp).glass().padding(if (LocalGlassBackdrop.current != null) 12.dp else 0.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.set_b_settings), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
                 SettingsGroup.entries.forEach { g ->
                     FocusBox(
                         onClick = { runCatching { rowsFocus.requestFocus() } },
@@ -322,7 +326,6 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
         LaunchedEffect(notice) { if (notice != null) { kotlinx.coroutines.delay(3_000); vm.notice.value = null } }
         // The same bar as Manage channels' "5 channels hidden"; not focusable, so it never takes focus from the rows.
         notice?.let { androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter) { org.imdtv.iptvtv.ui.InfoBar(it, Modifier.padding(bottom = 40.dp)) } }
-        // Drawn last so a glass pane (Liquid Glass) never covers it.
         AppLogo(Modifier.align(Alignment.TopEnd).padding(top = 24.dp, end = 48.dp).size(64.dp))
     }
 }
