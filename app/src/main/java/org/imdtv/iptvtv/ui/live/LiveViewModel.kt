@@ -747,6 +747,10 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     val recordingOnChannel: StateFlow<Map<Long, Long>> = c.recordings.running
         .map { m -> m.values.mapNotNull { r -> r.channelId?.let { it to r.id } }.toMap() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+    /** Channels recording live now; a catch-up download of an old programme isn't one (it once lit the programme on now). */
+    val liveRecordingChannels: StateFlow<Set<Long>> = c.recordings.running
+        .map { m -> m.values.filter { it.scheduledEnd > System.currentTimeMillis() }.mapNotNull { it.channelId }.toSet() } // the service's row has no actualStart yet, so not fromCatchUp
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     /** Now and the next programmes (up to 8, next 24 h) for "Record a later programme…". */
     suspend fun upcoming(ch: ChannelEntity): List<GuideProgramme> {

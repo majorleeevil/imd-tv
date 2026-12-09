@@ -204,7 +204,7 @@ fun GuideGrid(
     val focused = vm.focused.collectAsState()
     val strip by vm.strip.collectAsState()
     val marks by vm.marks.collectAsState()
-    val recordingOnChannel by vm.recordingOnChannel.collectAsState()
+    val recordingOnChannel by vm.liveRecordingChannels.collectAsState()
     Column(modifier) {
         Row(Modifier.height(25.dp).drawBehind { drawRect(Color(0x33FFFFFF), Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) },
             verticalAlignment = Alignment.Bottom) {
