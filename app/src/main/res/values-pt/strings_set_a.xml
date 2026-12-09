@@ -329,7 +329,7 @@
     <string name="set_a_rail_docked">Categorias sempre à esquerda</string>
     <string name="set_a_rail_docked_expl">Mostra sempre a lista de categorias ao lado do guia; Esquerda a partir da primeira coluna entra nela</string>
     <string name="set_a_playlist_player">Nome da lista no leitor</string>
-    <string name="set_a_playlist_player_expl">Mostra junto ao nome de que lista é o canal em reprodução</string>
+    <string name="set_a_playlist_player_expl">Mostra acima do nome do canal de que lista é o canal em reprodução</string>
     <string name="set_a_account">Conta</string>
     <string name="set_a_account_unavailable">O fornecedor não respondeu. OK tenta novamente.</string>
     <string name="set_a_account_expires">Expira em %1$s</string>

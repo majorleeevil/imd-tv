@@ -21,7 +21,7 @@ android {
         minSdk = 25
         targetSdk = 35
         versionCode = 20
-        versionName = "1.2.0"
+        versionName = "1.1.0"
     }
 
     // Release key, kept outside the repo: ~/.config/iptv-tv/keystore.properties (storeFile, storePassword, keyAlias,

@@ -351,7 +351,7 @@
     <string name="set_a_rail_docked">Kategorie zawsze po lewej</string>
     <string name="set_a_rail_docked_expl">Lista kategorii jest zawsze widoczna obok przewodnika; Lewo z pierwszej kolumny przechodzi do niej</string>
     <string name="set_a_playlist_player">Nazwa playlisty w odtwarzaczu</string>
-    <string name="set_a_playlist_player_expl">Pokazuje obok nazwy, z której playlisty jest odtwarzany kanał</string>
+    <string name="set_a_playlist_player_expl">Pokazuje nad nazwą kanału, z której playlisty jest odtwarzany kanał</string>
     <string name="set_a_account">Konto</string>
     <string name="set_a_account_unavailable">Dostawca nie odpowiedział. OK próbuje ponownie.</string>
     <string name="set_a_account_expires">Wygasa %1$s</string>

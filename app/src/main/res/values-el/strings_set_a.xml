@@ -329,7 +329,7 @@
     <string name="set_a_rail_docked">Κατηγορίες πάντα αριστερά</string>
     <string name="set_a_rail_docked_expl">Δείχνει πάντα τη λίστα κατηγοριών δίπλα στον οδηγό· το Αριστερά από την πρώτη στήλη μεταφέρει εκεί</string>
     <string name="set_a_playlist_player">Όνομα λίστας στο πρόγραμμα αναπαραγωγής</string>
-    <string name="set_a_playlist_player_expl">Δείχνει δίπλα στο όνομα από ποια λίστα είναι το κανάλι που παίζει</string>
+    <string name="set_a_playlist_player_expl">Δείχνει πάνω από το όνομα του καναλιού από ποια λίστα είναι το κανάλι που παίζει</string>
     <string name="set_a_account">Λογαριασμός</string>
     <string name="set_a_account_unavailable">Ο πάροχος δεν απάντησε. Το OK δοκιμάζει ξανά.</string>
     <string name="set_a_account_expires">Λήγει %1$s</string>

@@ -329,7 +329,7 @@
     <string name="set_a_rail_docked">Kategorier alltid till vänster</string>
     <string name="set_a_rail_docked_expl">Visar alltid kategorilistan bredvid guiden; Vänster från första kolumnen går in i den</string>
     <string name="set_a_playlist_player">Spellistans namn i spelaren</string>
-    <string name="set_a_playlist_player_expl">Visar bredvid namnet vilken spellista kanalen som spelas kommer från</string>
+    <string name="set_a_playlist_player_expl">Visar ovanför kanalnamnet vilken spellista kanalen som spelas kommer från</string>
     <string name="set_a_account">Konto</string>
     <string name="set_a_account_unavailable">Leverantören svarade inte. OK försöker igen.</string>
     <string name="set_a_account_expires">Går ut %1$s</string>

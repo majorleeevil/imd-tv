@@ -330,7 +330,7 @@
     <string name="set_a_rail_docked">Kategoritë gjithmonë majtas</string>
     <string name="set_a_rail_docked_expl">Shfaq gjithmonë listën e kategorive pranë udhëzuesit; Majtas nga kolona e parë kalon tek ajo</string>
     <string name="set_a_playlist_player">Emri i listës në luajtës</string>
-    <string name="set_a_playlist_player_expl">Tregon pranë emrit nga cila listë është kanali që po luhet</string>
+    <string name="set_a_playlist_player_expl">Tregon mbi emrin e kanalit nga cila listë është kanali që po luhet</string>
     <string name="set_a_account">Llogaria</string>
     <string name="set_a_account_unavailable">Ofruesi nuk u përgjigj. OK provon përsëri.</string>
     <string name="set_a_account_expires">Skadon më %1$s</string>

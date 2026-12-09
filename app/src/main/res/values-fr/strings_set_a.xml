@@ -329,7 +329,7 @@
     <string name="set_a_rail_docked">Catégories toujours à gauche</string>
     <string name="set_a_rail_docked_expl">Affiche toujours la liste des catégories à côté du guide ; Gauche depuis la première colonne y entre</string>
     <string name="set_a_playlist_player">Nom de la playlist dans le lecteur</string>
-    <string name="set_a_playlist_player_expl">Indique à côté de son nom de quelle playlist vient la chaîne en cours</string>
+    <string name="set_a_playlist_player_expl">Indique au-dessus du nom de la chaîne de quelle playlist vient la chaîne en cours</string>
     <string name="set_a_account">Compte</string>
     <string name="set_a_account_unavailable">Le fournisseur n’a pas répondu. OK pour réessayer.</string>
     <string name="set_a_account_expires">Expire le %1$s</string>

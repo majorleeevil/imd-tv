@@ -329,7 +329,7 @@
     <string name="set_a_rail_docked">Kategoriler hep solda</string>
     <string name="set_a_rail_docked_expl">Kategori listesini her zaman rehberin yanında gösterir; ilk sütunda Sol tuşu listeye geçer</string>
     <string name="set_a_playlist_player">Oynatıcıda liste adı</string>
-    <string name="set_a_playlist_player_expl">Adının yanında oynatılan kanalın hangi listeden olduğunu gösterir</string>
+    <string name="set_a_playlist_player_expl">Kanal adının üstünde oynatılan kanalın hangi listeden olduğunu gösterir</string>
     <string name="set_a_account">Hesap</string>
     <string name="set_a_account_unavailable">Sağlayıcı yanıt vermedi. OK yeniden dener.</string>
     <string name="set_a_account_expires">Bitiş: %1$s</string>

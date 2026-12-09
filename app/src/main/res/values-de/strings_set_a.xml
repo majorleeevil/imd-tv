@@ -329,7 +329,7 @@
     <string name="set_a_rail_docked">Kategorien links anzeigen</string>
     <string name="set_a_rail_docked_expl">Zeigt die Kategorienliste immer neben dem Programmführer; Links in der ersten Spalte wechselt hinein</string>
     <string name="set_a_playlist_player">Playlist-Name im Player</string>
-    <string name="set_a_playlist_player_expl">Zeigt neben dem Sendernamen, aus welcher Playlist der laufende Sender stammt</string>
+    <string name="set_a_playlist_player_expl">Zeigt über dem Sendernamen, aus welcher Playlist der laufende Sender stammt</string>
     <string name="set_a_account">Konto</string>
     <string name="set_a_account_unavailable">Der Anbieter hat nicht geantwortet. OK versucht es erneut.</string>
     <string name="set_a_account_expires">Läuft ab am %1$s</string>
