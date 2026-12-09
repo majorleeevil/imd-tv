@@ -101,7 +101,9 @@ internal fun Rail(
     }
     Column(
         Modifier.fillMaxHeight().width(260.dp).railFocusTrap(enterable)
-            .then(if (LocalGlassBackdrop.current != null) Modifier.glass(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
+            // Docked beside the grid it takes the grid's look (#101): Liquid's plain glass panel, or Glass's cell colour.
+            .then(if (docked) { if (LocalGlassBackdrop.current != null) Modifier.glass(blur = false) else Modifier.background(LocalTheme.current.colors.cellDim, RoundedCornerShape(4.dp)) }
+                else if (LocalGlassBackdrop.current != null) Modifier.glass(RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp))
                 else Modifier.shadow(30.dp).background(LocalTheme.current.colors.panel))
             .padding(horizontal = 20.dp, vertical = if (docked) 12.dp else 35.dp)
             .onPreviewKeyEvent { e ->
