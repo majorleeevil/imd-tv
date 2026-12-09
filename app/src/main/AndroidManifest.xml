@@ -74,5 +74,6 @@
 
         <!-- Install results for one-click updates (our own PendingIntent). -->
         <receiver android:name=".data.update.UpdateReceiver" android:exported="false" />
+        <provider android:name=".home.HomeArtProvider" android:authorities="${applicationId}.homeart" android:exported="true" />
     </application>
 </manifest>

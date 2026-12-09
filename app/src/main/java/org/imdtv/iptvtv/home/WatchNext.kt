@@ -53,7 +53,8 @@ class WatchNext(private val context: Context, private val db: AppDatabase, priva
         if (s.homeLive) s.lastLiveChannelId?.let { db.channelDao().get(it) }?.let { ch ->
             if (ch.id != liveId) { liveId = ch.id; liveAt = System.currentTimeMillis() }
             val name = ch.displayName(channelStrip(db.providerDao().get(ch.providerId)?.nameStrip, s.removeNameSymbols))
-            out += Card(LIVE, W.TYPE_CHANNEL, W.WATCH_NEXT_TYPE_NEXT, name, shownLogo(ch, s.logoOrder).web(), W.ASPECT_RATIO_1_1, liveAt, live = true)
+            val logo = shownLogo(ch, s.logoOrder)
+            out += Card(LIVE, W.TYPE_CHANNEL, W.WATCH_NEXT_TYPE_NEXT, name, squareLogo(ch.id, logo) ?: logo.web(), W.ASPECT_RATIO_1_1, liveAt, live = true)
         }
         if (s.homeVod) {
             // As Continue watching: movies left part-way, series with an episode in progress or watched in the last 30 days.
@@ -74,6 +75,21 @@ class WatchNext(private val context: Context, private val db: AppDatabase, priva
         }
         return out
     }
+
+    /** Launchers centre-crop the square card, cutting wide logos: the logo fitted on a square, served by [HomeArtProvider]. */
+    private suspend fun squareLogo(id: Long, url: String?): String? = runCatching {
+        val img = coil.Coil.imageLoader(context).execute(coil.request.ImageRequest.Builder(context).data(url ?: return null).allowHardware(false).build())
+        val d = (img as? coil.request.SuccessResult)?.drawable ?: return null
+        val size = 400; val box = size * 0.8f
+        val scale = minOf(box / d.intrinsicWidth.coerceAtLeast(1), box / d.intrinsicHeight.coerceAtLeast(1))
+        val w = (d.intrinsicWidth * scale).toInt(); val h = (d.intrinsicHeight * scale).toInt()
+        val b = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        d.setBounds((size - w) / 2, (size - h) / 2, (size + w) / 2, (size + h) / 2); d.draw(android.graphics.Canvas(b))
+        val dir = HomeArtProvider.dir(context).apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+        val name = "live-$id-${url.hashCode().toUInt()}.png" // a new name per logo: launchers cache by address
+        java.io.File(dir, name).outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        "content://${context.packageName}.homeart/$name"
+    }.onFailure { Log.i(TAG, "square logo failed: $it") }.getOrNull()
 
     /** The launcher loads the picture itself: a file of this app (logo packs) can't be read by it. */
     private fun String?.web() = this?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
