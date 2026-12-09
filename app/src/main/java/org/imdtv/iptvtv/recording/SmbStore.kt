@@ -44,7 +44,9 @@ internal class Connected(val share: DiskShare, private val closers: List<AutoClo
 internal fun connectShare(s: SmbSettings, server: String = s.server, shareName: String = s.share): Connected {
     val client = SMBClient(com.hierynomus.smbj.SmbConfig.builder().withTimeout(30, TimeUnit.SECONDS).withSoTimeout(60, TimeUnit.SECONDS).build())
     try {
-        val conn = client.connect(server)
+        // "host:port" for a share on another port than 445 (an IPv6 address has more than one ':' and stays whole).
+        val port = server.substringAfter(':', "").toIntOrNull()?.takeIf { server.count { it == ':' } == 1 }
+        val conn = if (port != null) client.connect(server.substringBefore(':'), port) else client.connect(server)
         val auth = if (s.user.isBlank()) AuthenticationContext.guest() else {
             // "DOMAIN\user" logins are common on Windows shares.
             val (domain, user) = if ('\\' in s.user) s.user.substringBefore('\\') to s.user.substringAfter('\\') else "" to s.user

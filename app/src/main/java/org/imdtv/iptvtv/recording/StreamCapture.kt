@@ -175,13 +175,15 @@ class StreamCapture(
             val block = total / SPACE_CHECK
             if (block != checkedBlock) {
                 checkedBlock = block
-                freeBytes()?.let { if (it < MIN_FREE) throw WriteFailed(CaptureEnd.StorageFull) }
+                freeBytes()?.let { if (it < MIN_FREE) { Log.w(TAG, "stopping: only $it bytes free"); throw WriteFailed(CaptureEnd.StorageFull) } }
             }
             try {
                 out.write(buf, 0, n)
-            } catch (e: IOException) {
+            } catch (e: Exception) { // smbj reports a refused write as a RuntimeException (SMBApiException), not an IOException
                 val m = e.message.orEmpty()
-                throw WriteFailed(if ("ENOSPC" in m || "No space" in m) CaptureEnd.StorageFull else CaptureEnd.WriteError(m.ifEmpty { "write error" }))
+                Log.w(TAG, "write failed: $e")
+                throw WriteFailed(if (listOf("ENOSPC", "No space", "DISK_FULL", "QUOTA_EXCEEDED").any { it in m }) CaptureEnd.StorageFull
+                    else CaptureEnd.WriteError(m.ifEmpty { "write error" }))
             }
             val before = total
             total += n

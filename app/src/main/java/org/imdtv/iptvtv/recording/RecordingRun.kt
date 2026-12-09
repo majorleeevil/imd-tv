@@ -57,9 +57,12 @@ suspend fun runRecording(id: Long, db: AppDatabase, store: RecordingStore, captu
         if (from + out.count == 0L) { runCatching { store.delete(location) }; return finish(status, reason, null, 0) }
         return finish(status, reason, location, from + out.count)
     }
+    // A share's own free-space figure is often wrong (old Samba, pooled NAS such as Amahi/Greyhole report ~0): there the
+    // server refusing a write (STATUS_DISK_FULL) is what stops a recording.
+    val free: () -> Long? = if (store.kind == RecStorage.SMB) { { null } } else store::freeBytes
     return try {
         suspend fun run(url: String) = capture.capture(streamRequest(url, p.userAgent, p.login()), out, if (past) Long.MAX_VALUE else row.scheduledEnd,
-            store::freeBytes, wholeFile = past, from = from) { b -> runBlocking { dao.setBytes(id, from + b) } }
+            free, wholeFile = past, from = from) { b -> runBlocking { dao.setBytes(id, from + b) } }
         var end = run(link)
         // Catch-up's second link form, when the panel refuses the first (as the player does).
         if (end is CaptureEnd.Refused && links != null && links.size > 1) end = run(links[1])

@@ -131,6 +131,12 @@ class StreamCaptureTest {
         assertEquals(CaptureEnd.WriteError("Share went away"), run("/live/1.ts", sink = bad))
     }
 
+    @Test fun shareDiskFullIsStorageFull() = runTest {
+        route = { body(bytes(MiB, 1)) }
+        val full = object : OutputStream() { override fun write(b: Int) = throw RuntimeException("STATUS_DISK_FULL (0xc000007f): Write failed") }
+        assertEquals(CaptureEnd.StorageFull, run("/live/1.ts", sink = full))
+    }
+
     @Test fun lowFreeSpaceIsStorageFull() = runTest {
         route = { body(bytes(MiB, 1)) }
         assertEquals(CaptureEnd.StorageFull, run("/live/1.ts", free = { 10L * MiB }))
