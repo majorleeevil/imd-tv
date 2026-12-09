@@ -23,11 +23,14 @@ Free and open source, with no ads, accounts or tracking.
 
 <h3 align="center">On your TV: install Downloader from the Play Store and enter code <code>7573990</code></h3>
 
-<p align="center"><img src="site/img/guide-logos.webp" width="100%" alt="The TV guide in Celestial Glass: Blaze playing in the corner, channel logos beside each name"></p>
+<p align="center"><img src="site/img/hero-guide.webp" width="100%" alt="The IMD TV guide in the Celestial Glass theme: Gogglebox Festive Special on Channel 4 above a grid of channels with their logos, and Channel 4 playing top right."></p>
 
 IMD TV plays your own IPTV playlist (Xtream login, M3U link or Stalker portal), with your Plex, Jellyfin and Stremio
 libraries alongside. It exists because few free IPTV apps offer a complete feature set without a licence, a
 subscription or a paywall, and most open-source ones sit outside Android TV.
+
+**You'll never pay for IMD TV.** There's no subscription, no in-app purchase and no locked feature. The code is open
+source, so that promise isn't just my word.
 
 **Speed is the primary focus.** Watching TV, browsing the guide, switching channels and searching should be quick on
 any box. Every screen is designed for the remote first, and it's tested on budget streaming sticks, not just high-end
@@ -58,14 +61,14 @@ boxes. Your logins stay encrypted on your box, and nothing about what you watch 
 
 ### Keep watching while you browse
 
-Leave full screen and the channel carries on in the guide's **preview** while you look for what's next. **Pause and rewind live TV**, open on the **last channel** you watched, and play **Dolby and DTS** on any box.
+Leave full screen and the channel carries on in the guide's **preview** while you look for what's next. **Pause and rewind live TV**, open on the **last channel** you watched, play **Dolby and DTS** on any box, and **match the frame rate** so 25 and 59.94 fps play smoothly.
 
 </td>
 <td width="50%" valign="top">
 
 ### A guide that fills itself in
 
-**Seven days** of programmes, with **free open-source guides** for the channels your provider leaves blank. Choose the **guide priority**, borrow guides from similar channels, add your own sources.
+**Seven days** of programmes, with **free open-source guides** for the channels your provider leaves blank. Choose the **guide priority**, borrow guides from similar channels, add your own sources. Keep the **category list on the left**, and event channels show their **name as the programme**.
 
 </td>
 </tr>
@@ -74,14 +77,14 @@ Leave full screen and the channel carries on in the guide's **preview** while yo
 
 ### Your channels, your way
 
-**Favourites**, categories of your own, **hide** what you never watch, **sort** A–Z or your own order, your own **channel numbers**, and **merge** HD, 4K and RAW duplicates into one.
+**Favourites**, categories of your own, **hide** what you never watch, **sort** A–Z or your own order, your own **channel numbers**, and **merge** HD, 4K and RAW duplicates into one. **Copy** a category's channels into another.
 
 </td>
 <td width="50%" valign="top">
 
 ### Movies, series and media servers
 
-Posters, seasons and episodes, **resume** where you left off, **Next episode** and **Skip intro**. Your **Plex**, **Jellyfin**, **Emby** and **Stremio** libraries and your **SMB / NAS** shares sit alongside, with **Continue watching** that syncs both ways.
+Posters, seasons and episodes, **resume** where you left off, **Next episode** and **Skip intro**. Your **Plex**, **Jellyfin**, **Emby** and **Stremio** libraries and your **SMB / NAS** shares sit alongside, with **Continue watching** that syncs both ways and shows on the **Android TV home screen**.
 
 </td>
 </tr>
@@ -90,7 +93,7 @@ Posters, seasons and episodes, **resume** where you left off, **Next episode** a
 
 ### SportsHub
 
-**Live scores**, fixtures, line-ups and tables, and **which of your channels is showing each game**. Football, NFL, NBA, NHL, MLB, rugby union and league, Australian rules, cricket, tennis, F1, MotoGP, NASCAR, golf, boxing, UFC, darts, Gaelic games, US college sports and more.
+**Live scores**, fixtures, line-ups and tables, and **which of your channels is showing each game**. Football, NFL, NBA, NHL, MLB, rugby union and league, Australian rules, cricket, tennis, F1, MotoGP, NASCAR, golf, boxing, UFC, darts, Gaelic games, WWE, **every US college team** and more. **Game reminders** for your teams, and a **spoiler-free** mode.
 
 </td>
 <td width="50%" valign="top">
@@ -113,7 +116,7 @@ One search for **channels, films, series and TV guide programmes**. Watch what's
 
 ### Record live TV
 
-Record **now** or **schedule** from the guide, to the box, a **USB drive** or a **network share**. Starts early, ends late, and keeps the box awake. Or set a **reminder** and get a popup two minutes before.
+Record **now**, **schedule** from the guide, or save a programme that's **already aired** from catch-up, to the box, a **USB drive** or a **network share**. Starts early, ends late, and keeps the box awake. Or set a **reminder** and get a popup two minutes before.
 
 </td>
 </tr>
@@ -190,6 +193,17 @@ Six themes, all with the same fast guide:
 <details open>
 <summary><b>And all of this, free</b></summary>
 
+- Record past programmes from catch-up, and pick up an interrupted download where it stopped
+- Match frame rate: in full screen the TV switches to the video's rate, so 25 fps plays at 50 Hz and 59.94 fps at 59.94 Hz
+- Your last channel and part-watched films and series on the Android TV home screen (Google TV's Play Next row, Projectivy and other launchers that show app channels)
+- Keep the category list on the left of the guide, all the time
+- Event and PPV channels with no guide show their name as the programme; set any channel this way from its menu
+- Copy a category's channels into another category
+- The playlist name in the guide and player, for more than one playlist
+- Long programme descriptions scroll in the guide header, after a delay you choose
+- OK opens full screen in one press, skipping the preview, if you prefer
+- SportsHub game reminders: a popup 5 minutes before a team you follow plays. And a spoiler-free mode that hides scores, results and match events
+- Hide the Movies and Series tabs if you only watch live TV
 - Live pause and rewind: pause a live channel, rewind and fast-forward at 2x, 3x and 4x, and jump back to LIVE (15, 30 or 60 minutes; off by default)
 - A step-by-step first run: languages and countries first, well-known channels for your country as your first favourites, and a summary of what loaded. Or restore a backup, or sync from another box
 - Next episode with an auto-play countdown, and Skip intro on Plex, Jellyfin and Emby
@@ -281,7 +295,7 @@ Six themes, all with the same fast guide:
 <table>
 <tr>
 <td width="50%" align="center"><img src="site/img/settings/guide-1.webp" alt="Settings, TV guide: update now, guide sources, three guide priorities and borrow guide from similar channels"><br><sub>Settings, TV guide: update now, guide sources, three guide priorities and borrow guide from similar channels</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/guide-2.webp" alt="Settings, TV guide: clear guide data, update every, update on start, update on playlist change, days to keep and past days to keep"><br><sub>Settings, TV guide: clear guide data, update every, update on start, update on playlist change, days to keep and past days to keep</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/guide-2.webp" alt="Settings, TV guide: borrow guide from similar channels, event channels: name as guide, clear guide data, update every and update on app start"><br><sub>Settings, TV guide: borrow guide from similar channels, event channels: name as guide, clear guide data, update every and update on app start</sub></td>
 </tr>
 </table>
 
@@ -312,12 +326,16 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/playback-1.webp" alt="Settings, Playback: buffer before playing, live pause and rewind, and the arrow keys"><br><sub>Settings, Playback: buffer, live pause and rewind, and the arrow keys</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/playback-2.webp" alt="Settings, Playback: auto-play next episode, external player, recording and catch-up"><br><sub>Settings, Playback: auto-play next episode, external player, recording and catch-up</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/playback-0.webp" alt="Settings, Playback: autoplay while scrolling, OK opens full screen, match frame rate, audio decoder and audio sync"><br><sub>Settings, Playback: autoplay while scrolling, OK opens full screen, match frame rate, audio decoder and audio sync</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/playback-1.webp" alt="Settings, Playback: buffer before playing, live pause and rewind, and what each arrow does while watching"><br><sub>Settings, Playback: buffer before playing, live pause and rewind, and what each arrow does while watching</sub></td>
 </tr>
 <tr>
+<td width="50%" align="center"><img src="site/img/settings/playback-2.webp" alt="Settings, Playback: what the left and right arrows do while watching, auto-play next episode, external player, recording and catch-up"><br><sub>Settings, Playback: what the left and right arrows do while watching, auto-play next episode, external player, recording and catch-up</sub></td>
 <td width="50%" align="center"><img src="site/img/settings/recording.webp" alt="Settings, Recording: recording switch, save to, free space, start early, end late and keep the box awake"><br><sub>Settings, Recording: recording switch, save to, free space, start early, end late and keep the box awake</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/vod-sort.webp" alt="Settings, Movies and Series: Sort by Playlist, Alphabetical or Recently added"><br><sub>Settings, Movies and Series: Sort by Playlist, Alphabetical or Recently added</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/settings/vod-sort.webp" alt="Settings, Movies and Series: show Movies and Series tabs, and Sort by Playlist, Alphabetical or Recently added"><br><sub>Settings, Movies and Series: show Movies and Series tabs, and Sort by Playlist, Alphabetical or Recently added</sub></td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -333,7 +351,15 @@ Six themes, all with the same fast guide:
 </tr>
 <tr>
 <td width="50%" align="center"><img src="site/img/settings/appearance-3.webp" alt="Settings, Appearance, Live TV: the Text sizing choices Large, Medium and Small"><br><sub>Settings, Appearance, Live TV: the Text sizing choices Large, Medium and Small</sub></td>
-<td width="50%" align="center"><img src="site/img/settings/behaviour-1.webp" alt="Settings, App behaviour: last channel on start, Back in TV guide, hold Back in TV guide, full screen after, language, parental controls and confirm exit"><br><sub>Settings, App behaviour: last channel on start, Back in TV guide, hold Back in TV guide, full screen after, language, parental controls and confirm exit</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/behaviour-1.webp" alt="Settings, App behaviour: last channel on start, last channel and Movies and Series on the home screen, Back in TV guide, hold Back in TV guide and full screen after"><br><sub>Settings, App behaviour: last channel on start, last channel and Movies and Series on the home screen, Back in TV guide, hold Back in TV guide and full screen after</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-1.webp" alt="Settings, Appearance, Live TV: channels in guide, header size, preview fade and keep categories on the left"><br><sub>Settings, Appearance, Live TV: channels in guide, header size, preview fade and keep categories on the left</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-2.webp" alt="Settings, Appearance, Live TV: playlist name in the guide, playlist name in the player, text sizing and channel logo size"><br><sub>Settings, Appearance, Live TV: playlist name in the guide, playlist name in the player, text sizing and channel logo size</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/settings/appearance-live-tv-3.webp" alt="Settings, Appearance, Live TV: channel logo size, text size and description time to scroll"><br><sub>Settings, Appearance, Live TV: channel logo size, text size and description time to scroll</sub></td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -344,7 +370,7 @@ Six themes, all with the same fast guide:
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/settings/sportshub-1.webp" alt="Settings, SportsHub: show SportsHub, preview fade, today's results, preview on focus and the sports list"><br><sub>Settings, SportsHub: show SportsHub, preview fade, today's results, preview on focus and the sports list</sub></td>
+<td width="50%" align="center"><img src="site/img/settings/sportshub-1.webp" alt="Settings, SportsHub: show SportsHub, game reminders, spoiler-free, preview fade and today's results"><br><sub>Settings, SportsHub: show SportsHub, game reminders, spoiler-free, preview fade and today's results</sub></td>
 <td width="50%" align="center"><img src="site/img/sportshub-teams.webp" alt="SportsHub, Favourite teams: pick teams league by league"><br><sub>SportsHub, Favourite teams: pick teams league by league</sub></td>
 </tr>
 </table>
@@ -466,7 +492,7 @@ Requires Android TV / Google TV **7.1 or newer**, or a Fire TV on Fire OS 6 or n
 
 ## Free forever, private by default
 
-IMD TV is free and always will be. No accounts, no ads, no analytics, and logins are encrypted on the device. If it's
+You'll never pay for IMD TV: no subscription, no in-app purchase and no locked feature. No accounts, no ads, no analytics, and logins are encrypted on the device. If it's
 useful to you, you can [buy me a coffee](https://ko-fi.com/majorleeevil), entirely optional.
 
 Questions or problems: support@imd-tv.com or [GitHub issues](https://github.com/majorleeevil/imd-tv/issues).
