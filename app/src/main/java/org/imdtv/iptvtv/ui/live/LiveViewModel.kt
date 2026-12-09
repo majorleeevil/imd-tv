@@ -110,6 +110,8 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     val entry = MutableStateFlow<RailEntry?>(null)
 
+    /** False when the playlist has no live channels at all: then "all categories hidden" would be wrong. */
+    val hasChannels: StateFlow<Boolean> = providerId.flatMapLatest { c.db.channelDao().anyIn(it) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     /** The rail's sections for the other playlists (Live on), and which are opened (this session only). */
     val otherPlaylists: StateFlow<List<org.imdtv.iptvtv.data.repo.OtherPlaylist>> =
         org.imdtv.iptvtv.data.repo.otherPlaylists(c.db, c.providerRepository.activeProviderId, flowOf(Kind.LIVE))
@@ -188,6 +190,7 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
 
     val settings: StateFlow<AppSettings> = c.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
     val guideUpdating: StateFlow<Boolean> = org.imdtv.iptvtv.work.EpgRefreshWorker.updating(app).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val guideWaiting: StateFlow<Long?> = org.imdtv.iptvtv.work.EpgRefreshWorker.waiting(app).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val logoSource: StateFlow<List<LogoKind>> = c.settings.settings.map { it.logoOrder }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings().logoOrder)
 

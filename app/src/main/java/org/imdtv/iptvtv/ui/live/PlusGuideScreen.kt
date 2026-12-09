@@ -139,7 +139,7 @@ fun PlusGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 46.dp, end = 40.dp).size(300.dp, 169.dp).background(Color.Black))
 
         if (rail?.isEmpty() == true) {
-            Text(stringResource(R.string.live_all_hidden), fontSize = 16.sp,
+            Text(stringResource(if (vm.hasChannels.collectAsState().value) R.string.live_all_hidden else R.string.live_no_channels), fontSize = 16.sp,
                 color = Color.White, modifier = Modifier.padding(start = 40.dp, top = 300.dp))
         }
         // The tabs and grid panel run to both sides and the bottom (user, 2026-11-12).

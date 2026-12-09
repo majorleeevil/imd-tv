@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Dodatki Stremio</string>
     <string name="set_b_stremio_addon_another">Dodaj kolejny dodatek</string>
     <string name="set_b_stremio_addons_done">Kontynuuj</string>
+    <string name="set_b_web_page">Serwer wysłał stronę internetową zamiast playlisty. Sprawdź adres. Jeśli te same dane działają na innym urządzeniu, ta sieć może blokować serwer.</string>
 </resources>

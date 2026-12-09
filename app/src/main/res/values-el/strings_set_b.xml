@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Πρόσθετα Stremio</string>
     <string name="set_b_stremio_addon_another">Προσθήκη άλλου πρόσθετου</string>
     <string name="set_b_stremio_addons_done">Συνέχεια</string>
+    <string name="set_b_web_page">Ο διακομιστής έστειλε μια ιστοσελίδα αντί για τη λίστα. Έλεγξε τη διεύθυνση. Αν τα ίδια στοιχεία λειτουργούν σε άλλη συσκευή, αυτό το δίκτυο ίσως μπλοκάρει τον διακομιστή.</string>
 </resources>

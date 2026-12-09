@@ -85,6 +85,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun notice(text: String) { c.recordings.prompt.value = org.imdtv.iptvtv.recording.Prompt.Notice(text) }
 
     val guideUpdating: StateFlow<Boolean> = EpgRefreshWorker.updating(app).stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val guideWaiting: StateFlow<Long?> = EpgRefreshWorker.waiting(app).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     /** A second press while one runs used to REPLACE (cancel and restart) it. */
     fun refreshGuide() { if (!guideUpdating.value) EpgRefreshWorker.runNow(getApplication()) }
     /** Re-links only; nothing is downloaded. */

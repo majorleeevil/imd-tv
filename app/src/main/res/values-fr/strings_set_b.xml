@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Extensions Stremio</string>
     <string name="set_b_stremio_addon_another">Ajouter une autre extension</string>
     <string name="set_b_stremio_addons_done">Continuer</string>
+    <string name="set_b_web_page">Le serveur a renvoyé une page web au lieu de la playlist. Vérifiez l\'adresse. Si les mêmes identifiants fonctionnent sur un autre appareil, ce réseau bloque peut-être le serveur.</string>
 </resources>

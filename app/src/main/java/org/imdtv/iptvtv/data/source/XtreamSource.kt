@@ -73,6 +73,8 @@ class XtreamSource(
                     throw XtreamAuthException("Login rejected by server (HTTP ${resp.code})", R.string.set_b_xt_rejected, listOf(resp.code))
                 }
                 if (!resp.isSuccessful) { logRefusal(url, req, resp); throw UiIOException("Xtream request failed: HTTP ${resp.code} ${resp.message}", R.string.set_b_xt_request_failed, listOf(resp.code, resp.message)) }
+                // A web page (wrong address, or a network/provider block page) instead of JSON: say so, not "unexpected JSON token".
+                if (firstNonBlankByte(resp.body!!.source()) == '<'.code.toByte()) { logRefusal(url, req, resp); throw webPage() }
                 read(resp.body!!.source())
             }
         }

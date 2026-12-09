@@ -141,6 +141,9 @@ data class PopularRow(val id: Long, val name: String, val country: String?)
 
 @Dao
 abstract class ChannelDao {
+    /** Whether the playlist has any live channel at all, hidden ones included. */
+    @Query("SELECT EXISTS(SELECT 1 FROM channel WHERE providerId = :providerId)") abstract fun anyIn(providerId: Long): Flow<Boolean>
+
     @Query(
         """SELECT * FROM channel WHERE categoryId = :categoryId AND hidden = 0 AND mergedInto IS NULL
            ORDER BY sortOrder IS NULL, sortOrder, coalesce(customNumber, number) IS NULL, coalesce(customNumber, number), coalesce(customName, name)"""

@@ -158,4 +158,7 @@
     <string name="live_shift_play">Oynat</string>
     <string name="live_shift_back">Geri sar</string>
     <string name="live_shift_forward">İleri sar</string>
+    <string name="live_no_channels">Bu oynatma listesinde canlı kanal yok. Ayarlar › Oynatma listeleri bölümünden kontrol edin.</string>
+    <string name="live_guide_waiting">"  Rehber güncellemesi internet bağlantısı bekliyor"</string>
+    <string name="live_guide_retry">"  Rehber güncellemesi başarısız; %1$s saatinde yeniden denenecek"</string>
 </resources>

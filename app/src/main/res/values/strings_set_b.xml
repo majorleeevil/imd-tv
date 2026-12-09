@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Stremio add-ons</string>
     <string name="set_b_stremio_addon_another">Add another add-on</string>
     <string name="set_b_stremio_addons_done">Continue</string>
+    <string name="set_b_web_page">The server sent a web page instead of the playlist. Check the address. If the same login works on another device, this network may be blocking the server.</string>
 </resources>

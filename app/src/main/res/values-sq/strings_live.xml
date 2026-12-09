@@ -158,4 +158,7 @@
     <string name="live_shift_play">Luaj</string>
     <string name="live_shift_back">Kthe prapa</string>
     <string name="live_shift_forward">Përpara shpejt</string>
+    <string name="live_no_channels">Kjo listë nuk ka kanale të drejtpërdrejta. Kontrolloje te Cilësimet › Listat.</string>
+    <string name="live_guide_waiting">"  Përditësimi i udhëzuesit pret një lidhje interneti"</string>
+    <string name="live_guide_retry">"  Përditësimi i udhëzuesit dështoi; provohet sërish në %1$s"</string>
 </resources>

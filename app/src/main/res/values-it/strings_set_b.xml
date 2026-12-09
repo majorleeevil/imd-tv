@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Componenti Stremio</string>
     <string name="set_b_stremio_addon_another">Aggiungi un altro componente</string>
     <string name="set_b_stremio_addons_done">Continua</string>
+    <string name="set_b_web_page">Il server ha inviato una pagina web invece della playlist. Controlla l\'indirizzo. Se le stesse credenziali funzionano su un altro dispositivo, questa rete potrebbe bloccare il server.</string>
 </resources>

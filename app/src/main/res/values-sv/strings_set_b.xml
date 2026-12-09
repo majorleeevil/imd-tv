@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Stremio-tillägg</string>
     <string name="set_b_stremio_addon_another">Lägg till ett tillägg till</string>
     <string name="set_b_stremio_addons_done">Fortsätt</string>
+    <string name="set_b_web_page">Servern skickade en webbsida i stället för spellistan. Kontrollera adressen. Om samma inloggning fungerar på en annan enhet kan det här nätverket blockera servern.</string>
 </resources>

@@ -155,4 +155,7 @@
     <string name="live_shift_play">Play</string>
     <string name="live_shift_back">Rewind</string>
     <string name="live_shift_forward">Fast-forward</string>
+    <string name="live_no_channels">This playlist has no live channels. Check it in Settings › Playlists.</string>
+    <string name="live_guide_waiting">"  Guide update waiting for an internet connection"</string>
+    <string name="live_guide_retry">"  Guide update failed; trying again at %1$s"</string>
 </resources>

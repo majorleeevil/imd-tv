@@ -87,7 +87,8 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
     val sources by vm.activeSources.collectAsState()
     var confirmClear by remember { mutableStateOf(false) }
     val updating by vm.guideUpdating.collectAsState()
-    SettingRow(stringResource(R.string.set_a_update_now), if (updating) stringResource(R.string.set_a_updating_guide) else guideStatus(sources) ?: stringResource(R.string.set_a_download_guide),
+    val waiting by vm.guideWaiting.collectAsState()
+    SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) stringResource(R.string.set_a_updating_guide) else guideStatus(sources) ?: stringResource(R.string.set_a_download_guide),
         null, first, busy = updating) { vm.refreshGuide() }
     SettingRow(stringResource(R.string.set_a_epg_sources), stringResource(R.string.set_a_epg_sources_expl), "${sources.size} ›", sourcesOpener) { onOpenSources() }
     PriorityRows(R.string.set_a_priority_where_guides, s.guideOrder, GuideKind.entries, 3, { stringResource(it.labelRes) }, defaults = DEFAULT_GUIDE_ORDER) { vm.setGuideOrder(it) }

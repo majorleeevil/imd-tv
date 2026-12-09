@@ -158,4 +158,7 @@
     <string name="live_shift_play">Redare</string>
     <string name="live_shift_back">Derulează înapoi</string>
     <string name="live_shift_forward">Derulează înainte</string>
+    <string name="live_no_channels">Acest playlist nu are canale live. Verifică-l în Setări › Playlisturi.</string>
+    <string name="live_guide_waiting">"  Actualizarea ghidului așteaptă o conexiune la internet"</string>
+    <string name="live_guide_retry">"  Actualizarea ghidului a eșuat; se reîncearcă la %1$s"</string>
 </resources>

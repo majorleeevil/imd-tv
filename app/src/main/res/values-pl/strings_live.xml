@@ -158,4 +158,7 @@
     <string name="live_shift_play">Odtwórz</string>
     <string name="live_shift_back">Przewiń do tyłu</string>
     <string name="live_shift_forward">Przewiń do przodu</string>
+    <string name="live_no_channels">Ta playlista nie ma kanałów na żywo. Sprawdź ją w Ustawienia › Playlisty.</string>
+    <string name="live_guide_waiting">"  Aktualizacja przewodnika czeka na połączenie z internetem"</string>
+    <string name="live_guide_retry">"  Aktualizacja przewodnika nie powiodła się; ponowna próba o %1$s"</string>
 </resources>

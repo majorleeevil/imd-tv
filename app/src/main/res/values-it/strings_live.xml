@@ -158,4 +158,7 @@
     <string name="live_shift_play">Riproduci</string>
     <string name="live_shift_back">Riavvolgi</string>
     <string name="live_shift_forward">Avanti veloce</string>
+    <string name="live_no_channels">Questa playlist non ha canali live. Controllala in Impostazioni › Playlist.</string>
+    <string name="live_guide_waiting">"  L\'aggiornamento della guida attende una connessione a internet"</string>
+    <string name="live_guide_retry">"  Aggiornamento della guida non riuscito; nuovo tentativo alle %1$s"</string>
 </resources>

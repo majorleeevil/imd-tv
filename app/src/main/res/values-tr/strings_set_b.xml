@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Stremio eklentileri</string>
     <string name="set_b_stremio_addon_another">Başka eklenti ekle</string>
     <string name="set_b_stremio_addons_done">Devam</string>
+    <string name="set_b_web_page">Sunucu oynatma listesi yerine bir web sayfası gönderdi. Adresi kontrol edin. Aynı giriş başka bir cihazda çalışıyorsa bu ağ sunucuyu engelliyor olabilir.</string>
 </resources>

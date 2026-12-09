@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Complementos de Stremio</string>
     <string name="set_b_stremio_addon_another">Añadir otro complemento</string>
     <string name="set_b_stremio_addons_done">Continuar</string>
+    <string name="set_b_web_page">El servidor envió una página web en lugar de la lista. Comprueba la dirección. Si los mismos datos funcionan en otro dispositivo, puede que esta red esté bloqueando el servidor.</string>
 </resources>

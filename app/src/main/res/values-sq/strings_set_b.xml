@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Shtesat Stremio</string>
     <string name="set_b_stremio_addon_another">Shto një shtesë tjetër</string>
     <string name="set_b_stremio_addons_done">Vazhdo</string>
+    <string name="set_b_web_page">Serveri dërgoi një faqe interneti në vend të listës. Kontrollo adresën. Nëse të njëjtat të dhëna funksionojnë në një pajisje tjetër, ky rrjet mund ta bllokojë serverin.</string>
 </resources>

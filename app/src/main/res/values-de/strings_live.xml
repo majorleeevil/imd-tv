@@ -158,4 +158,7 @@
     <string name="live_shift_play">Wiedergabe</string>
     <string name="live_shift_back">Zurückspulen</string>
     <string name="live_shift_forward">Vorspulen</string>
+    <string name="live_no_channels">Diese Playlist hat keine Live-Sender. Prüfe sie unter Einstellungen › Playlists.</string>
+    <string name="live_guide_waiting">"  Guide-Update wartet auf eine Internetverbindung"</string>
+    <string name="live_guide_retry">"  Guide-Update fehlgeschlagen; neuer Versuch um %1$s"</string>
 </resources>

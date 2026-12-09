@@ -158,4 +158,7 @@
     <string name="live_shift_play">Lecture</string>
     <string name="live_shift_back">Retour rapide</string>
     <string name="live_shift_forward">Avance rapide</string>
+    <string name="live_no_channels">Cette playlist n\'a aucune chaîne en direct. Vérifiez-la dans Réglages › Playlists.</string>
+    <string name="live_guide_waiting">"  La mise à jour du guide attend une connexion internet"</string>
+    <string name="live_guide_retry">"  Échec de la mise à jour du guide ; nouvel essai à %1$s"</string>
 </resources>

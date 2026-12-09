@@ -158,4 +158,7 @@
     <string name="live_shift_play">Spela</string>
     <string name="live_shift_back">Spola bakåt</string>
     <string name="live_shift_forward">Spola framåt</string>
+    <string name="live_no_channels">Den här spellistan har inga livekanaler. Kontrollera den under Inställningar › Spellistor.</string>
+    <string name="live_guide_waiting">"  Guideuppdateringen väntar på en internetanslutning"</string>
+    <string name="live_guide_retry">"  Guideuppdateringen misslyckades; nytt försök kl. %1$s"</string>
 </resources>

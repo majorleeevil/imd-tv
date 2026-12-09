@@ -158,4 +158,7 @@
     <string name="live_shift_play">Αναπαραγωγή</string>
     <string name="live_shift_back">Επαναφορά προς τα πίσω</string>
     <string name="live_shift_forward">Γρήγορη προώθηση</string>
+    <string name="live_no_channels">Αυτή η λίστα δεν έχει ζωντανά κανάλια. Έλεγξέ τη στις Ρυθμίσεις › Λίστες.</string>
+    <string name="live_guide_waiting">"  Η ενημέρωση οδηγού περιμένει σύνδεση στο διαδίκτυο"</string>
+    <string name="live_guide_retry">"  Η ενημέρωση οδηγού απέτυχε· νέα προσπάθεια στις %1$s"</string>
 </resources>

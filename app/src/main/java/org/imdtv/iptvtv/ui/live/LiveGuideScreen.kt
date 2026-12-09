@@ -50,6 +50,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
     val rail by vm.rail.collectAsState()
     val entry by vm.entry.collectAsState()
     val updating by vm.guideUpdating.collectAsState()
+    val waiting by vm.guideWaiting.collectAsState()
     val settings = vm.settings.collectAsState().value
     // Header size: everything below the nav moves up by [shift]; the grid gains rows of about the same height.
     val shift = org.imdtv.iptvtv.data.settings.headerShiftDp(settings.headerSize).dp
@@ -90,7 +91,7 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             .then(if (backdrop != null) Modifier.height(232.dp - shift) else Modifier).glass().padding(inset), settings.headerSize, sky)
 
         if (rail?.isEmpty() == true) {
-            Text(stringResource(R.string.live_all_hidden), fontSize = 16.sp,
+            Text(stringResource(if (vm.hasChannels.collectAsState().value) R.string.live_all_hidden else R.string.live_no_channels), fontSize = 16.sp,
                 color = Color.White, modifier = Modifier.padding(start = 24.dp, top = 380.dp))
         }
         // Touch: a tap on the "◀ category" line opens the rail (a remote presses Left).
@@ -100,7 +101,8 @@ fun LiveGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(colors.cellDim).padding(horizontal = 7.dp, vertical = 2.dp),
             )
             Text(stringResource(R.string.live_press_left), fontSize = 11.sp, color = colors.muted)
-            if (updating) {
+            waiting?.let { Text(guideWaitText(it), fontSize = 11.sp, color = colors.muted) }
+            if (waiting == null && updating) {
                 Spacer(Modifier.width(16.dp)); Spinner(size = 11.dp, color = colors.muted)
                 Text(stringResource(R.string.live_updating_guide), fontSize = 11.sp, color = colors.muted)
             }
@@ -133,3 +135,9 @@ private fun GuideHero(vm: LiveViewModel, modifier: Modifier, size: HeaderSize, s
         at = Timeline.cursorAt(cursor, now, vm.inPast.collectAsState().value), sky = sky,
         showName = vm.settings.collectAsState().value.wideGuideNames)
 }
+
+/** The guide status line for [EpgRefreshWorker.waiting]. */
+@Composable
+fun guideWaitText(waiting: Long): String =
+    if (waiting == org.imdtv.iptvtv.work.EpgRefreshWorker.WAITING_FOR_NETWORK) stringResource(R.string.live_guide_waiting)
+    else stringResource(R.string.live_guide_retry, android.text.format.DateFormat.getTimeFormat(androidx.compose.ui.platform.LocalContext.current).format(java.util.Date(waiting)))

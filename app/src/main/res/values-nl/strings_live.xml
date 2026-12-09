@@ -158,4 +158,7 @@
     <string name="live_shift_play">Afspelen</string>
     <string name="live_shift_back">Terugspoelen</string>
     <string name="live_shift_forward">Vooruitspoelen</string>
+    <string name="live_no_channels">Deze playlist heeft geen live-zenders. Controleer hem in Instellingen › Playlists.</string>
+    <string name="live_guide_waiting">"  Gids-update wacht op een internetverbinding"</string>
+    <string name="live_guide_retry">"  Gids-update mislukt; nieuwe poging om %1$s"</string>
 </resources>

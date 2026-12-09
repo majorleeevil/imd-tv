@@ -393,4 +393,5 @@
     <string name="set_b_stremio_addons">Stremio-add-ons</string>
     <string name="set_b_stremio_addon_another">Nog een add-on toevoegen</string>
     <string name="set_b_stremio_addons_done">Doorgaan</string>
+    <string name="set_b_web_page">De server stuurde een webpagina in plaats van de playlist. Controleer het adres. Werkt dezelfde login op een ander apparaat, dan blokkeert dit netwerk de server misschien.</string>
 </resources>

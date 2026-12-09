@@ -16,6 +16,8 @@ import androidx.work.workDataOf
 import org.imdtv.iptvtv.IptvApp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.transformLatest
 import org.imdtv.iptvtv.data.epg.EpgImporter
 import org.imdtv.iptvtv.data.epg.epgErrorStatus
 import org.imdtv.iptvtv.data.epg.epgOkStatus
@@ -151,9 +153,28 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
         /** True while a refresh runs (or waits for the network after Update now). */
         fun updating(context: Context): kotlinx.coroutines.flow.Flow<Boolean> =
             WorkManager.getInstance(context).getWorkInfosFlow(androidx.work.WorkQuery.fromUniqueWorkNames(listOf(NOW, "epg-refresh")))
-                // The periodic job is ENQUEUED between runs, so only a one-off counts while it waits.
+                // The periodic job is ENQUEUED between runs, so only a one-off counts while it waits; a failed one waiting for its
+                // retry (up to hours away) isn't updating: see [waiting].
                 .map { infos -> infos.any { it.state == WorkInfo.State.RUNNING ||
-                    (it.state == WorkInfo.State.ENQUEUED && it.periodicityInfo == null) } }
+                    (it.state == WorkInfo.State.ENQUEUED && it.periodicityInfo == null && it.runAttemptCount == 0) } }
+
+        /**
+         * Why a one-off refresh isn't running: null = it is, or there's none; [WAITING_FOR_NETWORK] = its first try has waited
+         * 10 s (WorkManager holds it until the network has working internet, which may never come); else the time of its next
+         * try after a failed one. Either way "Updating guide…" would have spun for hours.
+         */
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        fun waiting(context: Context): kotlinx.coroutines.flow.Flow<Long?> =
+            WorkManager.getInstance(context).getWorkInfosFlow(androidx.work.WorkQuery.fromUniqueWorkNames(listOf(NOW, "epg-refresh")))
+                .map { infos ->
+                    if (infos.any { it.state == WorkInfo.State.RUNNING }) null
+                    else infos.firstOrNull { it.state == WorkInfo.State.ENQUEUED && it.periodicityInfo == null }
+                        ?.let { if (it.runAttemptCount == 0) WAITING_FOR_NETWORK else it.nextScheduleTimeMillis }
+                }
+                .distinctUntilChanged()
+                .transformLatest { if (it == WAITING_FOR_NETWORK) kotlinx.coroutines.delay(10_000); emit(it) }
+
+        const val WAITING_FOR_NETWORK = 0L
 
         /**
          * Runs a refresh now. Never cancels one already running: [automatic] triggers (app start, daily playlist sync)
@@ -164,8 +185,11 @@ class EpgRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
             val wm = WorkManager.getInstance(context)
             val infos = wm.getWorkInfosForUniqueWork(NOW)
             infos.addListener({
-                val states = runCatching { infos.get().map { it.state } }.getOrDefault(emptyList())
-                policy(states, automatic, backlogOnly)?.let {
+                val all = runCatching { infos.get() }.getOrDefault(emptyList())
+                val states = all.map { it.state }
+                // Update now on one waiting hours for its retry: start again now.
+                val retrying = all.any { it.state == WorkInfo.State.ENQUEUED && it.runAttemptCount > 0 }
+                (if (!automatic && retrying) ExistingWorkPolicy.REPLACE else policy(states, automatic, backlogOnly))?.let {
                     wm.enqueueUniqueWork(NOW, it, OneTimeWorkRequestBuilder<EpgRefreshWorker>().setConstraints(network).build())
                 }
             }, Runnable::run)
