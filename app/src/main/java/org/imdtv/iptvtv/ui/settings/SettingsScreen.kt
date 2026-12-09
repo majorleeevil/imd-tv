@@ -169,12 +169,18 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
     BackHandler(enabled = inRows) { runCatching { groupFocus.requestFocus() } }
 
     Box(Modifier.fillMaxSize().themeBackground(LocalTheme.current.colors.vodBg)) {
-        Row(Modifier.fillMaxSize().padding(48.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        // Header (#112): Settings | the open group | logo. The columns start below it, so the logo never covers a row.
+        Column(Modifier.fillMaxSize().padding(start = 48.dp, end = 48.dp, top = 24.dp, bottom = 48.dp)) {
+        val glassy = LocalGlassBackdrop.current != null // titles line up with the text inside the glass panels
+        Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.set_b_settings), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+                modifier = Modifier.width(292.dp).padding(start = if (glassy) 12.dp else 0.dp))
+            Text(stringResource(group.labelRes), fontSize = 20.sp, color = Color.White, modifier = Modifier.weight(1f).padding(start = if (glassy) 16.dp else 0.dp))
+            AppLogo(Modifier.size(64.dp))
+        }
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             // Scrolls: Xcube's short frame clipped the last group (About).
             Column(Modifier.width(260.dp).glass().padding(if (LocalGlassBackdrop.current != null) 12.dp else 0.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                // The logo heads the group list, so it never sits over the rows (#112).
-                AppLogo(Modifier.size(64.dp))
-                Text(stringResource(R.string.set_b_settings), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = Color.White, modifier = Modifier.padding(bottom = 16.dp))
                 SettingsGroup.entries.forEach { g ->
                     FocusBox(
                         onClick = { runCatching { rowsFocus.requestFocus() } },
@@ -229,7 +235,6 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                 syncNow.master?.takeIf { syncNow.role == org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER }?.let {
                     Text(stringResource(R.string.set_b_following, it.name), fontSize = 14.sp, color = LocalTheme.current.colors.muted)
                 }
-                Text(stringResource(group.labelRes), fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
                 // The first row of a group takes rowsFocus, so OK/Right on a group lands on it.
                 val first = Modifier.focusRequester(rowsFocus)
                 when (group) {
@@ -318,6 +323,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                     SettingsGroup.ABOUT -> AboutRows(first)
                 }
             }
+        }
         }
         // In the view model: a reset can change the theme, which rebuilds this screen.
         val notice by vm.notice.collectAsState()
