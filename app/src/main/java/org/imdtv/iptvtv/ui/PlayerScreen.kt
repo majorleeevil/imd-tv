@@ -231,7 +231,8 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         var recent by remember { mutableStateOf(true) }
         LaunchedEffect(lastKey, overlay) { recent = true; delay(5_000); recent = false }
         if (shifting && !overlay) ShiftBadge(player, recent, Modifier.align(Alignment.TopStart).padding(top = 27.dp, start = 48.dp))
-        if (showClock) PlayerClock(Modifier.align(Alignment.TopEnd).padding(top = 27.dp, end = 48.dp))
+        // The info overlay has its own clock in the same place.
+        if (showClock && !overlay) PlayerClock(Modifier.align(Alignment.TopEnd).padding(top = 27.dp, end = 48.dp))
         error?.let {
             Text(it, color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color(0xCC000000)).padding(24.dp))
         }

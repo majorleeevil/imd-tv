@@ -150,8 +150,8 @@
     <string name="set_a_epg_sources_playlist_expl">Προσθήκη, μετονομασία, μετατόπιση ώρας ή αφαίρεση των πηγών οδηγού αυτής της λίστας</string>
     <string name="set_a_borrow_guide">Δανεισμός οδηγού από παρόμοια κανάλια</string>
     <string name="set_a_borrow_guide_expl">Ένα κανάλι χωρίς οδηγό χρησιμοποιεί αυτόν ενός καναλιού με ίδιο όνομα, π.χ. το Sport HEVC χρησιμοποιεί το Sport</string>
-    <string name="set_a_name_guide">Κανάλια εκδηλώσεων: όνομα ως πρόγραμμα</string>
-    <string name="set_a_name_guide_expl">Κανάλια χωρίς πρόγραμμα με όνομα εκδήλωσης («ESPN+ 07: Duke vs UNC 7:00 PM») δείχνουν το όνομα ως εκπομπή. Για οποιοδήποτε κανάλι: κρατήστε OK › Επιλογές οδηγού</string>
+    <string name="set_a_name_guide">Όνομα ως πρόγραμμα για κανάλια χωρίς πρόγραμμα</string>
+    <string name="set_a_name_guide_expl">Τα κανάλια χωρίς δεδομένα προγράμματος δείχνουν το όνομά τους ως εκπομπή: το μέρος μετά το πρώτο «:» ή «|» («ESPN+ 07: Duke vs UNC» δείχνει «Duke vs UNC»). Για ένα μόνο κανάλι: κρατήστε OK › Επιλογές προγράμματος</string>
     <string name="set_a_clear_guide">Εκκαθάριση δεδομένων οδηγού</string>
     <string name="set_a_clear_guide_confirm">Πατήστε ξανά OK — ο οδηγός μένει άδειος μέχρι την επόμενη ενημέρωση</string>
     <string name="set_a_clear_guide_expl">Αφαίρεση ληφθέντων εκπομπών και αυτόματων συνδέσμων καναλιών</string>

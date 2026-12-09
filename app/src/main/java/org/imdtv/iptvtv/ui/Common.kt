@@ -119,9 +119,11 @@ fun TopNav(selected: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier
                 }
             }
         }
-        playlist?.let { Text(it, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalTheme.current.colors.muted, maxLines = 1, modifier = Modifier.padding(start = 14.dp)) }
+        playlist?.let { Text(it, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalTheme.current.colors.muted, maxLines = 1,
+            // Takes what's left after the clock and ping, so a long name shortens instead of pushing the ping off the screen.
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 14.dp)) }
         if (showClock || showDate) NavClock(showClock, showDate)
-        pingMs?.let { Text(pingLabel(it), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(start = 14.dp)) }
+        pingMs?.let { Text(pingLabel(it), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = LocalTheme.current.colors.muted, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 14.dp)) }
     }
 }
 
@@ -132,7 +134,7 @@ private fun NavClock(showClock: Boolean, showDate: Boolean) {
         while (true) { delay(60_000 - System.currentTimeMillis() % 60_000); value = System.currentTimeMillis() }
     }
     Text(listOfNotNull(clockTime(now).takeIf { showClock }, dayDate(now).takeIf { showDate }).joinToString(" "), fontSize = 12.sp, fontWeight = FontWeight.Medium,
-        color = Color.White, modifier = Modifier.padding(start = 14.dp))
+        color = Color.White, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 14.dp))
 }
 
 // shortcut: global, not state; screens pick it up on their next recomposition (clock ticks each minute)

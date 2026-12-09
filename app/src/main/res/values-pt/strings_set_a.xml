@@ -150,8 +150,8 @@
     <string name="set_a_epg_sources_playlist_expl">Adicionar, renomear, desfasar ou remover as fontes de guia desta lista de reprodução</string>
     <string name="set_a_borrow_guide">Aproveitar guia de canais semelhantes</string>
     <string name="set_a_borrow_guide_expl">Um canal sem guia usa um com o mesmo nome, por exemplo, Sport HEVC usa Sport</string>
-    <string name="set_a_name_guide">Canais de eventos: nome como guia</string>
-    <string name="set_a_name_guide_expl">Canais sem guia cujo nome é um evento («ESPN+ 07: Duke vs UNC 7:00 PM») mostram esse nome como programa. Qualquer canal: manter OK › Opções do guia</string>
+    <string name="set_a_name_guide">Nome como guia nos canais sem guia</string>
+    <string name="set_a_name_guide_expl">Canais sem dados de guia mostram o nome como programa: a parte após o primeiro «:» ou «|» («ESPN+ 07: Duke vs UNC» mostra «Duke vs UNC»). Só para um canal: mantenha OK › Opções do guia</string>
     <string name="set_a_clear_guide">Limpar dados do guia</string>
     <string name="set_a_clear_guide_confirm">Prima OK novamente — o guia fica vazio até à próxima atualização</string>
     <string name="set_a_clear_guide_expl">Remover programas transferidos e ligações automáticas de canais</string>

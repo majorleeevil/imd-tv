@@ -150,8 +150,8 @@
     <string name="set_a_epg_sources_playlist_expl">Ajouter, renommer, décaler ou supprimer les sources de guide de cette playlist</string>
     <string name="set_a_borrow_guide">Emprunter le guide de chaînes similaires</string>
     <string name="set_a_borrow_guide_expl">Une chaîne sans guide utilise celui d\'une chaîne du même nom, p. ex. Sport HEVC utilise Sport</string>
-    <string name="set_a_name_guide">Chaînes d\'événements : nom comme guide</string>
-    <string name="set_a_name_guide_expl">Les chaînes sans guide dont le nom est un événement (« ESPN+ 07: Duke vs UNC 7:00 PM ») affichent ce nom comme programme. Pour toute chaîne : maintenir OK › Options du guide</string>
+    <string name="set_a_name_guide">Nom comme guide pour les chaînes sans guide</string>
+    <string name="set_a_name_guide_expl">Les chaînes sans données de guide affichent leur nom comme programme : la partie après le premier « : » ou « | » (« ESPN+ 07: Duke vs UNC » affiche « Duke vs UNC »). Pour une seule chaîne : maintenez OK › Options du guide</string>
     <string name="set_a_clear_guide">Effacer les données du guide</string>
     <string name="set_a_clear_guide_confirm">Appuyez de nouveau sur OK — le guide restera vide jusqu\'à la prochaine mise à jour</string>
     <string name="set_a_clear_guide_expl">Supprime les programmes téléchargés et les liens automatiques entre chaînes</string>

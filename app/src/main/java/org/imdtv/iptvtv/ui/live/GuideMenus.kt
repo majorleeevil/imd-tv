@@ -161,7 +161,7 @@ fun GuideMenus(vm: LiveViewModel, state: GuideState) {
         is GuideMenu.GuideOptions -> ContextMenu(stringResource(R.string.live_menu_guide_options_title, m.ch.displayName(strip)), listOf(
             stringResource(R.string.live_menu_use_guide_from) to { state.menu = GuideMenu.UseGuideFrom(m.ch) },
             stringResource(R.string.live_menu_epg_offset, m.ch.epgOffsetMinutes?.let(::formatOffset) ?: stringResource(R.string.live_from_the_guide)) to { state.menu = GuideMenu.EpgOffset(m.ch) },
-            (if (nameGuideKey(m.ch) in vm.settings.collectAsState().value.nameGuideChannels) "✓  " else "     ") +
+            (if (nameGuideKey(m.ch) in vm.settings.collectAsState().value.nameGuideChannels) "✓  " else "") + // no padding: it lined up off the other rows
                 stringResource(R.string.live_menu_name_guide) to { vm.toggleNameGuide(m.ch); state.menu = null },
         )) { state.menu = GuideMenu.Channel(m.ch) }
         is GuideMenu.AddTo -> ContextMenu(stringResource(R.string.live_menu_add_to_title, m.ch.displayName(strip)),
