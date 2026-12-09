@@ -180,7 +180,8 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
             HeaderTitle(cur?.title ?: name, fontSize = 31.sp * ts, modifier = Modifier.padding(top = 9.dp, bottom = 5.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (cur != null) {
+            if (cur?.fromName == true) Unit // its title is the channel name: no made-up day-long times under it
+            else if (cur != null) {
                 Text(duration(cur.stop - cur.start).let { dur ->
                     val at = clockTime(cur.start)
                     if (later) stringResource(R.string.live_hero_starts_at, dur, at) else if (aired) stringResource(R.string.live_hero_aired_at, dur, at) else stringResource(R.string.live_hero_started_at, dur, at)
@@ -203,7 +204,7 @@ fun Hero(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, now: Lon
                 maxLines = if (!sky) (if (org.imdtv.iptvtv.ui.LocalLogoScale.current > 1.35f) 2 else 3) else if (size == HeaderSize.SMALL) 1 else 2,
                 modifier = Modifier.padding(top = if (sky && size != HeaderSize.LARGE) 2.dp else 7.dp))
         }
-        if (cur != null && !later && !aired && size != HeaderSize.SMALL) {
+        if (cur != null && !cur.fromName && !later && !aired && size != HeaderSize.SMALL) {
             val f = ((now - cur.start).toFloat() / (cur.stop - cur.start)).coerceIn(0f, 1f)
             Box(Modifier.padding(top = 9.dp).size(210.dp, 2.5.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x24FFFFFF))) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(f).background(Color.White))

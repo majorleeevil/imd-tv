@@ -123,7 +123,7 @@ fun PlusGuideScreen(vm: LiveViewModel, nav: @Composable () -> Unit, onFullScreen
             org.imdtv.iptvtv.ui.HeaderLogo(ch, logoSource, 70.dp, 50.dp)
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (cur != null) "${if (dayDate(cur.start) != dayDate(now)) "${dayDate(cur.start)} " else ""}${clockTime(cur.start)}  ${cur.title}" else ch.displayName(strip), fontSize = 15.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current,
+                    Text(if (cur?.fromName == true) cur.title else if (cur != null) "${if (dayDate(cur.start) != dayDate(now)) "${dayDate(cur.start)} " else ""}${clockTime(cur.start)}  ${cur.title}" else ch.displayName(strip), fontSize = 15.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current,
                         color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     heroBadges(focused?.id, previewingId, formats).forEach { b ->
                         Text(b, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color.White,

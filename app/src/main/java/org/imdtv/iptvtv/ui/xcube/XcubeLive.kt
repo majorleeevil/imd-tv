@@ -113,7 +113,7 @@ fun ChannelCard(ch: ChannelEntity?, name: String, progs: List<GuideProgramme>, n
             Column(Modifier.weight(1f)) {
                 Text(cur?.title ?: stringResource(R.string.vod_no_guide_info), fontSize = 14.sp * org.imdtv.iptvtv.ui.LocalTitleScale.current, fontWeight = FontWeight.SemiBold, color = CARD_TEXT,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (cur != null) {
+                if (cur != null && !cur.fromName) {
                     Text("${clockTime(cur.start)} – ${clockTime(cur.stop)}", fontSize = 12.sp, color = CARD_TEXT.copy(alpha = .8f))
                     val f = ((now - cur.start).toFloat() / (cur.stop - cur.start)).coerceIn(0f, 1f)
                     Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x332E8B1E))) {

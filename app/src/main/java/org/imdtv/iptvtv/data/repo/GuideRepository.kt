@@ -7,7 +7,8 @@ import org.imdtv.iptvtv.data.db.SQL_CHUNK
 import org.imdtv.iptvtv.data.epg.effectiveOffsetMinutes
 
 /** A programme on a channel's own clock (EPG offset already applied). */
-data class GuideProgramme(val title: String, val desc: String?, val episodeNum: String?, val start: Long, val stop: Long, val ageRating: Int? = null)
+data class GuideProgramme(val title: String, val desc: String?, val episodeNum: String?, val start: Long, val stop: Long, val ageRating: Int? = null,
+                          /** Made from the channel's name (name as guide): no real times or description to show. */ val fromName: Boolean = false)
 
 /**
  * Channel name as guide (flchamp89, 8 Dec): event channels (ESPN+, Big Ten+, …) carry the event in their name and have no guide.
@@ -54,7 +55,7 @@ class GuideRepository(private val db: AppDatabase,
         val extra = channels.filter { found[it.id].isNullOrEmpty() }.mapNotNull { ch ->
             val title = nameGuide(ch) ?: return@mapNotNull null
             val day0 = java.util.Calendar.getInstance().apply { timeInMillis = from; set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
-            ch.id to generateSequence(day0) { it + DAY }.takeWhile { it < to }.map { GuideProgramme(title, ch.name, null, it, it + DAY) }.toList()
+            ch.id to generateSequence(day0) { it + DAY }.takeWhile { it < to }.map { GuideProgramme(title, null, null, it, it + DAY, fromName = true) }.toList()
         }
         return if (extra.isEmpty()) found else found + extra
     }
