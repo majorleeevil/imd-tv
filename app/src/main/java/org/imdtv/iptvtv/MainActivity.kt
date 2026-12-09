@@ -172,6 +172,10 @@ class MainActivity : ComponentActivity() {
                 if (lastTop != top) { leaving = (lastTop as? Screen.Player)?.takeIf { it.live && top == Screen.Live }; lastTop = top }
                 LaunchedEffect(leaving) { if (leaving != null) { androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }; leaving = null } }
                 val settings by app.settings.collectAsState()
+                // #100: full screen sets the rate and leaves it for the guide's mini player; it goes back on other screens, when playback stops
+                // or the switch is off (leaving Live TV only pauses the player).
+                val idle = app.player.playingUrl.collectAsState().value == null || !settings.matchFrameRate || top != Screen.Live && top !is Screen.Player
+                LaunchedEffect(idle) { if (idle) org.imdtv.iptvtv.ui.releaseFrameRate(this@MainActivity) }
                 // Pings run only while shown and the app is in the foreground (collection stops below STARTED).
                 val lastPing by remember(settings.showPing) { if (settings.showPing) org.imdtv.iptvtv.data.net.pings() else kotlinx.coroutines.flow.emptyFlow() }
                     .collectAsStateWithLifecycle(null)

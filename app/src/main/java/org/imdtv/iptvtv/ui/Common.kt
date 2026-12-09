@@ -295,5 +295,5 @@ fun ScrollingText(text: String, maxLines: Int, fontSize: androidx.compose.ui.uni
     }
 }
 
-private const val SCROLL_PAUSE_MS = 3_000L
+private const val SCROLL_PAUSE_MS = 5_000L // 3 s felt short to a tester (#100)
 private const val SCROLL_MS_PER_PX = 25f

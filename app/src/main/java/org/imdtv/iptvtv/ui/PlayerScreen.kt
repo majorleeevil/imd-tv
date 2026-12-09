@@ -341,17 +341,26 @@ private class VodPlayerView(context: android.content.Context, private val skip: 
     }
 }
 
-/** Playback › Match frame rate (#100): the display mode at the stream's rate while full screen; leaving hands the mode back to the TV. */
+/** Playback › Match frame rate (#100): full screen sets the display mode to the stream's rate. It stays when full screen closes
+ *  (the guide's mini player, the next channel is usually the same rate); MainActivity hands it back when playback stops. */
 @Composable
 private fun MatchFrameRate(player: PlayerManager, activity: android.app.Activity?) {
     val fps = player.formats.collectAsState().value.let { it.frameRate ?: it.measuredFrameRate }
-    androidx.compose.runtime.DisposableEffect(fps, activity) {
+    androidx.compose.runtime.LaunchedEffect(fps, activity) {
         val window = activity?.window
         val display = window?.decorView?.display
-        val mode = if (fps != null && display != null) pickMode(display.supportedModes.toList(), display.mode, fps) else null
-        if (window != null && mode != null) window.attributes = window.attributes.apply { preferredDisplayModeId = mode.modeId }
-        onDispose { if (window != null && mode != null) window.attributes = window.attributes.apply { preferredDisplayModeId = 0 } }
+        if (fps == null || window == null || display == null) return@LaunchedEffect
+        val mode = pickMode(display.supportedModes.toList(), display.mode, fps)
+        android.util.Log.i("IptvPlayer", "match frame rate: $fps fps, display ${display.mode.physicalWidth}x${display.mode.physicalHeight}@${display.mode.refreshRate}" +
+            " → ${mode?.refreshRate ?: "stay"}; modes ${display.supportedModes.joinToString { "${it.physicalWidth}x${it.physicalHeight}@${it.refreshRate}" }}")
+        if (mode != null) window.attributes = window.attributes.apply { preferredDisplayModeId = mode.modeId }
     }
+}
+
+/** Hands the display mode back to the TV (Match frame rate off, or nothing playing). */
+fun releaseFrameRate(activity: android.app.Activity) {
+    val window = activity.window
+    if (window.attributes.preferredDisplayModeId != 0) window.attributes = window.attributes.apply { preferredDisplayModeId = 0 }
 }
 
 /** The mode to switch to for [fps], or null to stay on [current]: same size, the rate [bestRate] picks. */
