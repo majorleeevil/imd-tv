@@ -227,6 +227,8 @@ data class AppSettings(
     val holdBackOther: Boolean = true,
     /** Minutes without a key press in the live TV guide before the playing channel goes full screen; 0 = never. */
     val guideTimeoutMin: Int = 0,
+    /** Seconds a long programme description waits at each end before it scrolls. */
+    val descScrollSec: Int = 3,
     /** Sort by for Favourites (categories keep theirs in the database); null = not picked yet (see ChannelSort). */
     val favouritesSortBy: org.imdtv.iptvtv.data.db.SortBy? = null,
     val showChannelNumbers: Boolean = true,

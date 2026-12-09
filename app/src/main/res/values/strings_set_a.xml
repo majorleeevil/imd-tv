@@ -296,6 +296,9 @@
     <string name="set_a_guide_display_both">Name + logo</string>
     <string name="set_a_epg_text_size">Text size</string>
     <string name="set_a_epg_text_size_expl">Size of all text in the TV guide</string>
+    <string name="set_a_desc_scroll">Description time to scroll</string>
+    <string name="set_a_desc_scroll_expl">How long a long programme description waits before it scrolls</string>
+    <string name="set_a_desc_scroll_sec">%1$d s</string>
     <string name="set_a_title_size_vod_expl">Size of movie, series and episode titles</string>
     <string name="set_a_use_playlist_listed">Shown in the categories list. Pick one of its categories to switch to it</string>
     <string name="set_a_merge_dupes">Merge channels</string>

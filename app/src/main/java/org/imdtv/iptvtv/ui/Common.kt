@@ -278,15 +278,16 @@ fun ScrollingText(text: String, maxLines: Int, fontSize: androidx.compose.ui.uni
                   color: androidx.compose.ui.graphics.Color, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
     val scroll = androidx.compose.foundation.rememberScrollState()
     val maxHeight = with(androidx.compose.ui.platform.LocalDensity.current) { (lineHeight * maxLines).toDp() }
-    androidx.compose.runtime.LaunchedEffect(text, scroll.maxValue) {
+    val pause = LocalDescScrollMs.current
+    androidx.compose.runtime.LaunchedEffect(text, scroll.maxValue, pause) {
         scroll.scrollTo(0)
         val px = scroll.maxValue
         if (px <= 0) return@LaunchedEffect
         val ms = (px * SCROLL_MS_PER_PX).toInt()
         while (true) {
-            kotlinx.coroutines.delay(SCROLL_PAUSE_MS)
+            kotlinx.coroutines.delay(pause)
             scroll.animateScrollTo(px, androidx.compose.animation.core.tween(ms, easing = androidx.compose.animation.core.LinearEasing))
-            kotlinx.coroutines.delay(SCROLL_PAUSE_MS)
+            kotlinx.coroutines.delay(pause)
             scroll.animateScrollTo(0, androidx.compose.animation.core.tween(600))
         }
     }
@@ -295,5 +296,4 @@ fun ScrollingText(text: String, maxLines: Int, fontSize: androidx.compose.ui.uni
     }
 }
 
-private const val SCROLL_PAUSE_MS = 5_000L // 3 s felt short to a tester (#100)
 private const val SCROLL_MS_PER_PX = 25f
