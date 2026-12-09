@@ -197,7 +197,10 @@ class PlayerManager(private val context: Context) {
             audioChannels = a?.channelCount?.takeIf { it != Format.NO_VALUE },
             measuredFrameRate = measuredFps.takeIf { v != null },
         )
-        if (f != _formats.value) Log.i(TAG, "formats $f ${a?.sampleMimeType} stream par ${v?.pixelWidthHeightRatio} ${tail(url)}" +
+        // Every track the stream offers and whether this box can decode it: shows why a stream starts audio-only.
+        if (f != _formats.value) Log.i(TAG, "formats $f ${a?.sampleMimeType} stream par ${v?.pixelWidthHeightRatio} ${tail(url)} tracks " +
+            player.currentTracks.groups.filter { it.type != C.TRACK_TYPE_TEXT }.joinToString { g -> g.getTrackFormat(0).let {
+                "${it.sampleMimeType}/${it.codecs}${if (g.isTrackSupported(0)) "" else "(unsupported)"}${if (g.isSelected) "*" else ""}" } } +
             " text " + player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }.joinToString { g ->
                 g.getTrackFormat(0).let { "${it.sampleMimeType}/${it.language}${if (g.isSelected) "*" else ""}" } })
         _formats.value = f
