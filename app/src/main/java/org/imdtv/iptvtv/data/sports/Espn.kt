@@ -24,7 +24,7 @@ import java.text.Normalizer
 enum class Sport(val key: String, private val espn: String? = null) { FOOTBALL("soccer"), AMERICAN_FOOTBALL("football"), BASKETBALL("basketball"), HOCKEY("hockey"), BASEBALL("baseball"), RUGBY("rugby"), RUGBY_LEAGUE("rugby-league"), AUSSIE_RULES("australian-football"), CRICKET("cricket"), F1("racing"),
     GOLF("golf"), TENNIS("tennis"), MMA("mma"), NASCAR("nascar", "racing"),
     // Not on ESPN: TheSportsDB (#68).
-    MOTORSPORT("motorsport"), BOXING("boxing"), DARTS("darts"), HANDBALL("handball"), GAELIC("gaelic"), WRESTLING("wrestling"),
+    MOTORSPORT("motorsport"), BOXING("boxing"), DARTS("darts"), HANDBALL("handball"), GAELIC("gaelic"), WRESTLING("wrestling"), SNOOKER("snooker"),
     LACROSSE("lacrosse");
     val path get() = espn ?: key
 }
@@ -135,6 +135,7 @@ val LEAGUES = listOf(
     League(Sport.NASCAR, "nascar-truck", "NASCAR Truck Series", table = false),
     sdb(Sport.MOTORSPORT, "4407", "MotoGP", "motogp", "moto gp"), sdb(Sport.MOTORSPORT, "4371", "Formula E", "formula e"), sdb(Sport.MOTORSPORT, "4489", "Supercars", "supercars"),
     sdb(Sport.BOXING, "4445", "Boxing", "boxing"), sdb(Sport.WRESTLING, "4444", "WWE", "wwe", "raw", "smackdown"), sdb(Sport.DARTS, "4554", "PDC Darts", "darts"),
+    sdb(Sport.SNOOKER, "4555", "World Snooker", "snooker"),
     sdb(Sport.HANDBALL, "4533", "Handball-Bundesliga", "handball"), sdb(Sport.HANDBALL, "4536", "French LNH Division 1", "handball"),
     sdb(Sport.HANDBALL, "4980", "EHF Champions League", "handball"), sdb(Sport.HANDBALL, "5275", "EHF European League", "handball"),
     sdb(Sport.GAELIC, "5564", "All-Ireland Senior Football Championship", "gaa"), sdb(Sport.GAELIC, "5565", "All-Ireland Senior Hurling Championship", "gaa"),
@@ -170,8 +171,8 @@ data class Game(
 
 enum class RaceSession { FP1, FP2, FP3, SPRINT_QUALIFYING, SPRINT, QUALIFYING, RACE }
 /** One session of a race weekend: [gp] "Qatar Grand Prix", [place] the words a guide may name it by, [order] the drivers in finishing (or running) order. */
-/** Golf uses it for a tournament: [note] then stands in for the session ("Round 2 - In Progress"). */
-data class Race(val gp: String, val session: RaceSession, val place: Set<String>, val order: List<Driver>, val note: String? = null)
+/** Golf uses it for a tournament: [note] then stands in for the session ("Round 2 - In Progress"). Snooker: a day of one, [matches] its "Judd Trump 6-3 Hossein Vafaei" or "… v …". */
+data class Race(val gp: String, val session: RaceSession, val place: Set<String>, val order: List<Driver>, val note: String? = null, val matches: List<String> = emptyList())
 /** Cricket's score carries its overs ("78 (23.2/50 ov, target 224)"), which fit only small print (#70). */
 val Side.shortScore get() = score?.substringBefore(" (").orEmpty()
 val Side.overs get() = score?.substringAfter(" (", "")?.removeSuffix(")").orEmpty()
@@ -189,10 +190,14 @@ fun favouriteName(fav: String) = fav.split(':', limit = 3).getOrNull(2).orEmpty(
 fun favouriteTeamKey(fav: String) = fav.split(':', limit = 3).take(2).joinToString(":")
 
 data class Player(val jersey: String, val name: String, val position: String, val starter: Boolean, val place: Int, val subbedIn: Boolean, val subbedOut: Boolean)
+private val FRAMES = Regex(" \\d+-\\d+ ")
+/** A match of a snooker day: "1 Judd Trump 6-3 Hossein Vafaei"; the lines of frame scores don't fit it. */
+private val SNOOKER_MATCH = Regex("(?:\\d+\\s+)?(\\p{L}.*?)\\s+(\\d+-\\d+|vs?)\\s+(\\p{L}.*)")
+
 /** SportsHub › Spoiler-free (#90): no scores, results or finishing order; a finished game only says it's over. */
 fun Game.spoilerFree(): Game = copy(home = home.copy(score = null), away = away.copy(score = null),
     detail = if (state == GameState.POST) "FT" else detail.takeIf { state == GameState.IN && race == null && !detail.any { it.isLetter() && it.isLowerCase() } } ?: "",
-    race = race?.copy(order = emptyList()))
+    race = race?.copy(order = emptyList(), matches = race.matches.map { it.replace(FRAMES, " v ") }))
 fun Match.spoilerFree(): Match = copy(game = game?.spoilerFree(), stats = emptyList(), events = emptyList(), teams = teams.map { it.copy(side = it.side.copy(score = null), form = emptyList()) })
 
 data class FormGame(val result: String, val score: String, val opponent: String, val atVs: String, val league: String, val date: Long)
@@ -236,7 +241,7 @@ fun tableColumns(s: Sport): List<String> = when (s) {
     Sport.RUGBY_LEAGUE -> listOf("gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsFor", "pointsAgainst", "pointsDifference", "points")
     Sport.AUSSIE_RULES -> listOf("gamesPlayed", "wins", "losses", "ties", "pointsFor", "pointsAgainst", "percentage", "points")
     Sport.F1 -> listOf("championshipPts")
-    Sport.CRICKET, Sport.GOLF, Sport.TENNIS, Sport.MMA, Sport.NASCAR, Sport.MOTORSPORT, Sport.BOXING, Sport.DARTS, Sport.HANDBALL, Sport.GAELIC, Sport.WRESTLING, Sport.LACROSSE -> emptyList()
+    Sport.CRICKET, Sport.GOLF, Sport.TENNIS, Sport.MMA, Sport.NASCAR, Sport.MOTORSPORT, Sport.BOXING, Sport.DARTS, Sport.HANDBALL, Sport.GAELIC, Sport.WRESTLING, Sport.SNOOKER, Sport.LACROSSE -> emptyList()
 }
 /** [abbr]: ESPN's short heading for each stat name ("winPercent" → "PCT"). */
 data class Table(val name: String, val rows: List<TableRow>, val abbr: Map<String, String> = emptyMap())
@@ -393,7 +398,7 @@ private val DB_NOT_STARTED = setOf("", "NS", "Not Started", "TBD")
 fun parseSportsDb(root: JsonElement, league: League, now: Long = System.currentTimeMillis()): List<Game> = root.a("events").mapNotNull { e ->
     runCatching {
         val id = "sdb" + (e.s("idEvent") ?: return@runCatching null)
-        val name = e.s("strEvent") ?: return@runCatching null
+        val name = e.s("strEvent")?.trim() ?: return@runCatching null
         val start = time((e.s("strTimestamp") ?: (e.s("dateEvent") + "T00:00:00")).removeSuffix("Z").removeSuffix("+00:00") + "Z") ?: return@runCatching null
         fun plain(n: String) = n.replace(Regex(" GAA( Football| Hurling)?$"), "")
         // GAA scores come as goals without the points: none is better than a wrong one.
@@ -406,11 +411,15 @@ fun parseSportsDb(root: JsonElement, league: League, now: Long = System.currentT
             val f = l.split(Regex("\\t+/?")).map { it.trim() }
             if (f.size < 2 || f[0].toIntOrNull() == null || f[1].isEmpty()) null else Driver(f[1], f[1], f[1], null)
         }.distinctBy { it.id }
+        val snooker = league.sport == Sport.SNOOKER
+        val matches = if (!snooker) emptyList() else e.s("strResult").orEmpty().lines().mapNotNull { l ->
+            SNOOKER_MATCH.matchEntire(l.trim())?.destructured?.let { (a, frames, b) -> "$a ${if (frames == "vs") "v" else frames} $b" }
+        }
         val status = e.s("strStatus").orEmpty()
         val timed = e.s("strTime") != "00:00:00" && e.s("strTimestamp") != null
         val g = Game(id, league, league.name, null, start, GameState.PRE, if (status in DB_NOT_STARTED) "" else status,
             if (pair) side(home, "idHomeTeam", "intHomeScore") else event, if (pair) side(away, "idAwayTeam", "intAwayScore") else event, emptyList(),
-            if (pair) null else Race(name, RaceSession.RACE, setOf(normTeam(name)), order, e.s("strVenue").orEmpty().ifEmpty { league.name }), timed = timed)
+            if (pair) null else Race(name, RaceSession.RACE, setOf(normTeam(name)), order, if (snooker) league.name else e.s("strVenue").orEmpty().ifEmpty { league.name }, matches), timed = timed)
         g.copy(state = when {
             status in DB_DONE || (if (timed) now > usualEnd(g) else now > start + 86_400_000L) -> GameState.POST
             status !in DB_NOT_STARTED -> GameState.IN
@@ -421,7 +430,7 @@ fun parseSportsDb(root: JsonElement, league: League, now: Long = System.currentT
 }
 
 // Words an event's name shares with any other: they don't tell which one a programme is.
-private val DB_COMMON = setOf("race", "grand", "final", "finals", "prix", "eprix", "practice", "free", "qualifying", "sprint", "shootout", "round", "championship", "world", "players", "darts", "boxing", "motogp")
+private val DB_COMMON = setOf("race", "grand", "final", "finals", "prix", "eprix", "practice", "free", "qualifying", "sprint", "shootout", "round", "championship", "world", "players", "darts", "boxing", "motogp", "snooker", "quarterfinals", "semifinals")
 
 /** How well [text] names a TheSportsDB event with no teams: null = not its sport; 0 = this event by name; 1 = the sport only. */
 fun sdbMatch(text: String, g: Game): Int? {
@@ -646,11 +655,11 @@ fun parseTeams(root: JsonElement): List<Side> = root.first("sports").first("leag
  * When a finished game most likely ended: kick-off plus the sport's usual length with breaks.
  * shortcut: ESPN's feeds give no end time; a long game (extra time, a rain delay) loses Where to watch early — record when POST is first seen if that matters.
  */
-fun usualEnd(g: Game): Long = g.start + 60_000L * when (g.race?.session.takeIf { g.league.sport != Sport.DARTS }) {
+fun usualEnd(g: Game): Long = g.start + 60_000L * when (g.race?.session.takeIf { g.league.sport != Sport.DARTS && g.league.sport != Sport.SNOOKER }) {
     RaceSession.RACE -> 120; RaceSession.SPRINT -> 45; null -> when (g.league.sport) {
         Sport.FOOTBALL -> 115; Sport.RUGBY -> 100; Sport.AMERICAN_FOOTBALL -> 195; Sport.BASKETBALL, Sport.HOCKEY -> 150
         Sport.CRICKET -> 480; Sport.F1 -> 120; Sport.GOLF -> 600; Sport.BASEBALL -> 190; Sport.RUGBY_LEAGUE -> 105; Sport.AUSSIE_RULES, Sport.TENNIS -> 150; Sport.MMA -> 30; Sport.NASCAR -> 240
-        Sport.MOTORSPORT -> 120; Sport.BOXING -> 240; Sport.DARTS -> 240; Sport.HANDBALL, Sport.GAELIC -> 100; Sport.WRESTLING -> 180; Sport.LACROSSE -> 150
+        Sport.MOTORSPORT -> 120; Sport.BOXING -> 240; Sport.DARTS -> 240; Sport.SNOOKER -> 600 /* the evening session too */; Sport.HANDBALL, Sport.GAELIC -> 100; Sport.WRESTLING -> 180; Sport.LACROSSE -> 150
     }
     else -> 60 // practice and qualifying
 }

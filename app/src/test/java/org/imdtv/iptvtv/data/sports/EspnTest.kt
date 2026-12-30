@@ -267,6 +267,24 @@ class EspnTest {
         assertEquals(emptyList<Game>(), parseSportsDb(kotlinx.serialization.json.Json.parseToJsonElement("""{"events":null}"""), leagueById("darts/4554")!!))
     }
 
+    /** Shapes as TheSportsDB returned them (2026-12-30), trimmed. */
+    @Test fun snookerDaysListTheirMatches() {
+        fun day(name: String, result: String, now: String) = parseSportsDb(kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"events":[{"idEvent":"1","strEvent":"$name","strTimestamp":"2027-01-11T13:00:00","strTime":"13:00:00","strStatus":"","strHomeTeam":null,"strResult":"$result"}]}"""),
+            leagueById("snooker/4555")!!, java.time.Instant.parse(now).toEpochMilli()).single()
+        val masters = day(" Johnstone's Paint Masters Round 1, Day2", """1 Judd Trump v Mark Williams \r\n2 Zhao Xintong v Xiao Guodong""", "2027-01-11T09:00:00Z")
+        assertEquals(GameState.PRE, masters.state)
+        assertEquals("Johnstone's Paint Masters Round 1, Day2", masters.race!!.gp)
+        assertEquals(listOf("Judd Trump v Mark Williams", "Zhao Xintong v Xiao Guodong"), masters.race!!.matches)
+        assertEquals(0, sdbMatch("Live Snooker: The Masters", masters)); assertEquals(1, sdbMatch("Snooker", masters)); assertEquals(null, sdbMatch("The Masters Golf", masters))
+        val played = """1 Judd Trump 6-3 Hossein Vafaei\r\n0-114, 32-59, 69-44\r\n\r\n2 Joe O'Connor 6-5 Chris Wakelin \r\n\r\nSession 1:\r\n75-0 (75), 84-46 (64)"""
+        val evening = day("UK Championship, Round 1", played, "2027-01-11T21:30:00Z") // one start for the whole day
+        assertEquals(GameState.IN, evening.state)
+        assertEquals(listOf("Judd Trump 6-3 Hossein Vafaei", "Joe O'Connor 6-5 Chris Wakelin"), evening.race!!.matches)
+        assertEquals(listOf("Judd Trump v Hossein Vafaei", "Joe O'Connor v Chris Wakelin"), evening.spoilerFree().race!!.matches)
+        assertEquals(GameState.POST, day("UK Championship, Round 1", played, "2027-01-12T00:00:00Z").state)
+    }
+
     @Test fun cricketScoreSplitsFromItsOvers() { // #70
         fun side(score: String?) = Side("1", "A", "A", "A", null, score)
         assertEquals("78", side("78 (23.2/50 ov, target 224)").shortScore)
