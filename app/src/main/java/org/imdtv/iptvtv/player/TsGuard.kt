@@ -34,7 +34,8 @@ internal class GuardedExtractors(private val captions: List<androidx.media3.comm
     private fun guard(all: Array<Extractor>) = Array(all.size) { i -> all[i].let { if (it is TsExtractor) ts() else it } }
 
     private fun ts(): Extractor {
-        val readers = DefaultTsPayloadReaderFactory(0, captions)
+        // Allow Open-GOP non-IDR I-slices (DVB/IPTV restreams with no IDR nal_type=5); keep if TsGuard is removed on Media3 1.9+.
+        val readers = DefaultTsPayloadReaderFactory(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES, captions)
         return VideoPmtWait(TsExtractor(TsExtractor.MODE_SINGLE_PMT, if (transcode) 0 else TsExtractor.FLAG_EMIT_RAW_SUBTITLE_DATA, subtitles, TimestampAdjuster(0), object : TsPayloadReader.Factory by readers {
             override fun createPayloadReader(streamType: Int, esInfo: TsPayloadReader.EsInfo) =
                 (if (isAudioDescription(esInfo.descriptorBytes)) null else readers.createPayloadReader(streamType, esInfo))

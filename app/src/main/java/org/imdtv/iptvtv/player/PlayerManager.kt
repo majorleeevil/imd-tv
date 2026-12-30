@@ -651,11 +651,29 @@ class PlayerManager(private val context: Context) {
         // A stream format with no module in the app (e.g. Smooth Streaming) throws here: report it, don't crash.
         val source = try {
             val item = mediaItem(if (shift is HlsShift) "${HlsShift.ROOT}/index.m3u8" else req.url, spec, asHls, asDash)
-            val dash = item.localConfiguration!!.let { androidx.media3.common.util.Util.inferContentTypeForUriAndMimeType(it.uri, it.mimeType) } == C.CONTENT_TYPE_DASH
+            val contentType = item.localConfiguration!!.let { androidx.media3.common.util.Util.inferContentTypeForUriAndMimeType(it.uri, it.mimeType) }
+            val dash = contentType == C.CONTENT_TYPE_DASH
+            val hls = contentType == C.CONTENT_TYPE_HLS
             if (dash && !vod && spec?.keysJson != null) androidx.media3.exoplayer.dash.DashMediaSource.Factory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
                 .setManifestParser(ClearKeyManifest(spec.keysJson)).setDrmSessionManagerProvider(drmSessions(spec, http))
                 .apply { @Suppress("DEPRECATION") experimentalParseSubtitlesDuringExtraction(true) } // as DefaultMediaSourceFactory does: without it subtitles fail
                 .createMediaSource(item)
+            else if (hls && (!vod || clipMs > 0)) {
+                // European/DVB-derived IPTV HLS streams commonly use Open-GOP non-IDR I-frames (nal_type=1, zero IDR nal_type=5).
+                // Without FLAG_ALLOW_NON_IDR_KEYFRAMES, SampleQueue never sees a sync frame and MediaCodecVideoRenderer gets 0 frames forever.
+                // Regular VOD (vod && clipMs == 0) stays on DefaultMediaSourceFactory; catch-up HLS passes vod = true with clipMs > 0.
+                val hlsSource = androidx.media3.exoplayer.hls.HlsMediaSource.Factory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
+                    .setExtractorFactory(
+                        androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory(
+                            androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES,
+                            /* exposeCea608WhenMissingDeclarations = */ true,
+                        )
+                    )
+                    .apply { spec?.let { setDrmSessionManagerProvider(drmSessions(it, http)) } }
+                    .createMediaSource(item)
+                val clip = item.clippingConfiguration
+                if (clipMs > 0) androidx.media3.exoplayer.source.ClippingMediaSource(hlsSource, clip.startPositionUs, clip.endPositionUs) else hlsSource
+            }
             else factory.createMediaSource(item)
         } catch (e: IllegalStateException) {
             Log.w(TAG, "unsupported stream format ${tail(url)}", e)

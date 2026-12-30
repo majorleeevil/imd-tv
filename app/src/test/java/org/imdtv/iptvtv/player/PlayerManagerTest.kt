@@ -387,4 +387,11 @@ class PlayerManagerTest {
         assertFalse(c.update(1, 4_000, started = true))
         assertTrue(c.update(1, 5_000, started = true))
     }
+
+    @Test
+    fun hlsCatchUpKeepsItsClippingConfiguration() {
+        manager.play("http://x/catchup.m3u8", null, vod = true, lengthMs = 3_600_000)
+        assertEquals("http://x/catchup.m3u8", manager.player.currentMediaItem?.localConfiguration?.uri.toString())
+        assertEquals(3_600_000L, manager.player.currentMediaItem?.clippingConfiguration?.endPositionMs)
+    }
 }
