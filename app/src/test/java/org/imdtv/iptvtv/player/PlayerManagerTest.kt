@@ -394,4 +394,50 @@ class PlayerManagerTest {
         assertEquals("http://x/catchup.m3u8", manager.player.currentMediaItem?.localConfiguration?.uri.toString())
         assertEquals(3_600_000L, manager.player.currentMediaItem?.clippingConfiguration?.endPositionMs)
     }
+
+    @Test
+    fun amlogicCodec2CheckIsCaseInsensitiveAndExcludesOmx() {
+        assertTrue(isAmlogicCodec2("c2.amlogic.avc.decoder"))
+        assertTrue(isAmlogicCodec2("C2.Amlogic.hevc.decoder"))
+        assertFalse(isAmlogicCodec2("OMX.amlogic.avc.decoder.awesome"))
+        assertFalse(isAmlogicCodec2("c2.android.avc.decoder"))
+        assertFalse(isAmlogicCodec2(null))
+    }
+
+    @Test
+    fun codecReuseBypassMatchesNvidiaAndAmlogicCodec2Rules() {
+        fun fmt(
+            w: Int = 1920,
+            h: Int = 1080,
+            mime: String = androidx.media3.common.MimeTypes.VIDEO_H264,
+            codecs: String? = "avc1.640029",
+            init: List<ByteArray> = listOf(byteArrayOf(0, 0, 1, 0x67, 1)),
+        ) = androidx.media3.common.Format.Builder()
+            .setWidth(w).setHeight(h).setSampleMimeType(mime).setCodecs(codecs).setInitializationData(init).build()
+
+        val base = fmt()
+        val otherSps = fmt(init = listOf(byteArrayOf(0, 0, 1, 0x67, 2)))
+        val otherSize = fmt(w = 1280, h = 720)
+        val otherMime = fmt(mime = androidx.media3.common.MimeTypes.VIDEO_H265)
+        val diffCodecsSameInit = fmt(codecs = null)
+        val emptyInitA = fmt(codecs = "avc1.4d401f", init = emptyList())
+        val emptyInitB = fmt(codecs = "avc1.640029", init = emptyList())
+
+        // Same config reuses on c2.amlogic even if codecs label is missing on one side
+        assertFalse(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, fmt()))
+        assertFalse(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, diffCodecsSameInit))
+        // Different size, MIME, init data, or codecs (when init data is empty) recreates on c2.amlogic
+        assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, otherSize))
+        assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, otherMime))
+        assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, otherSps))
+        assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, emptyInitA))
+        assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", emptyInitA, emptyInitB))
+        assertFalse(shouldBypassCodecReuse("c2.amlogic.avc.decoder", emptyInitA, fmt(codecs = "avc1.4d401f", init = emptyList())))
+        // OMX.Nvidia keeps its size-only rule (#76)
+        assertFalse(shouldBypassCodecReuse("OMX.Nvidia.h264.decode", base, otherSps))
+        assertTrue(shouldBypassCodecReuse("OMX.Nvidia.h264.decode", base, otherSize))
+        // OMX.amlogic and other Codec2 decoders are untouched
+        assertFalse(shouldBypassCodecReuse("OMX.amlogic.avc.decoder.awesome", base, otherSize))
+        assertFalse(shouldBypassCodecReuse("c2.qti.avc.decoder", base, otherSps))
+    }
 }
