@@ -168,8 +168,8 @@
     <string name="vod_rec_dont_download">Non scaricare</string>
     <string name="live_menu_record_named">Registra %1$s</string>
     <plurals name="vod_episodes_left">
-        <item quantity="one">ne resta %1$d</item>
-        <item quantity="many">ne restano %1$d</item>
-        <item quantity="other">ne restano %1$d</item>
+        <item quantity="one">ancora %1$d</item>
+        <item quantity="many">ancora %1$d</item>
+        <item quantity="other">ancora %1$d</item>
     </plurals>
 </resources>

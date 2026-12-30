@@ -168,7 +168,7 @@
     <string name="vod_rec_dont_download">Mos e shkarko</string>
     <string name="live_menu_record_named">Regjistro %1$s</string>
     <plurals name="vod_episodes_left">
-        <item quantity="one">ka mbetur %1$d</item>
-        <item quantity="other">kanë mbetur %1$d</item>
+        <item quantity="one">edhe %1$d</item>
+        <item quantity="other">edhe %1$d</item>
     </plurals>
 </resources>

@@ -168,8 +168,8 @@
     <string name="vod_rec_dont_download">Nu descărca</string>
     <string name="live_menu_record_named">Înregistrează %1$s</string>
     <plurals name="vod_episodes_left">
-        <item quantity="one">a rămas %1$d</item>
-        <item quantity="few">au rămas %1$d</item>
-        <item quantity="other">au rămas %1$d</item>
+        <item quantity="one">încă %1$d</item>
+        <item quantity="few">încă %1$d</item>
+        <item quantity="other">încă %1$d</item>
     </plurals>
 </resources>

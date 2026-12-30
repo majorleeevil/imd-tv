@@ -435,7 +435,7 @@ fun Poster(item: VodItem?, modifier: Modifier = Modifier, caption: Boolean = fal
             contentAlignment = Alignment.BottomStart,
         ) {
             if (item != null) {
-                Text(item.name, fontSize = 11.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 14.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(7.dp))
+                Text(item.name, fontSize = 11.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 14.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = 7.dp, end = 7.dp, top = 7.dp, bottom = if (next != null && item.kind == Kind.SERIES) 24.dp else 7.dp))
                 if (picture != null) AsyncImage(picture, item.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 // User, 21 Dec: the TMDB score as a small tag in the top-right corner (Plex posters can carry a 4K badge top left).
                 org.imdtv.iptvtv.ui.LocalTmdbKey.current?.let { key ->
@@ -466,7 +466,9 @@ private fun NextLabel(item: VodItem, vm: VodViewModel) {
     val rows by vm.progress.collectAsState()
     val ep = remember(eps, rows) { nextEpisode(eps, rows.filter { it.kind == item.kind && it.itemId == item.id })?.episode } ?: return
     val left = org.imdtv.iptvtv.player.episodesLeft(eps, ep)
-    Chip(stringResource(R.string.vod_season_episode, ep.season, ep.number) + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.vod_episodes_left, left, left), Modifier)
+    Text(stringResource(R.string.vod_season_episode, ep.season, ep.number) + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.vod_episodes_left, left, left),
+        fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().background(Color(0xCC000000)).padding(start = 6.dp, end = 2.dp, top = 2.dp, bottom = 5.dp)) // the bar is over its bottom edge
 }
 
 @Composable
