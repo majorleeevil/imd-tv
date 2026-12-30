@@ -31,6 +31,13 @@ class ChannelMergeQualityTest {
         assertEquals(1L, bestByQuality(all, mapOf(1L to Quality(720, 0), 2L to Quality(576, 0))).id)
     }
 
+    // Emails, 29 Dec: with 4K or 1080p known, an untried source isn't played in its place (it was SD or 720p each time).
+    @Test fun nothingIsTriedOverAKnownGoodPicture() {
+        val all = listOf(ch(1, "Sky Sports Mix 4K"), ch(2, "Sky Sports Mix"), ch(3, "Sky Sports Mix FHD"))
+        assertEquals(1L, bestByQuality(all, mapOf(1L to Quality(2160, 0, 50))).id)
+        assertEquals(1L, bestByQuality(listOf(ch(1, "Mix FHD"), ch(2, "Mix"), ch(3, "Mix RAW")), mapOf(1L to Quality(1080, 0, 50))).id)
+    }
+
     // A name that says worse (SD under a measured 720p) isn't tried.
     @Test fun unmeasuredWorseTagIsSkipped() = assertEquals(1L, bestByQuality(listOf(ch(1, "A"), ch(2, "A SD")), mapOf(1L to Quality(720, 0))).id)
 

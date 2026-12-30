@@ -239,12 +239,13 @@ private val FPS = Regex("""(?<![\p{L}\p{N}])([56])0\s?fps(?![\p{L}\p{N}])""", Re
 
 /** Highest measured height (the name's tag where unmeasured), then bitrate; the earlier source (the head first) on a tie.
  *  An unmeasured source whose name doesn't say it is worse is played first, once, so its real height is learned: otherwise an
- *  untagged 1080p lost to a "720p" for good, never played so never measured (beta, 20 Dec). */
+ *  untagged 1080p lost to a "720p" for good, never played so never measured (beta, 20 Dec). Not once 1080p or better is known:
+ *  each untried source then showed SD or 720p in place of a known 4K one (emails, 29 Dec). */
 fun bestByQuality(all: List<ChannelEntity>, q: Map<Long, Quality>): ChannelEntity {
     val height = { c: ChannelEntity -> q[c.id]?.height ?: tagHeight(c.name) }
     // #258: at the same height the smoother picture wins (1080p50 over 1080p25), then the higher bitrate.
     val fps = { c: ChannelEntity -> q[c.id]?.fps?.takeIf { it > 0 } ?: tagFps(c.name) }
     val best = all.withIndex().maxWith(compareBy<IndexedValue<ChannelEntity>>({ height(it.value) }, { fps(it.value) }, { q[it.value.id]?.bitrate ?: 0 }, { -it.index })).value
-    if (best.id !in q) return best
+    if (best.id !in q || height(best) >= 1080) return best
     return all.firstOrNull { it.id !in q && tagHeight(it.name).let { t -> t == 0 || t >= height(best) } } ?: best
 }
