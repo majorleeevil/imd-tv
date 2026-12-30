@@ -288,6 +288,9 @@ class LiveViewModel(app: Application) : AndroidViewModel(app) {
     /** The channel the guide's preview is playing, or null. */
     val previewing: ChannelEntity? get() = previewed.value?.takeIf { it.id == previewingId.value }
 
+    /** The channel last played here, playing or not. */
+    val lastPlayed: ChannelEntity? get() = previewed.value
+
     var guidePos: GuidePos? = null
     /** Celestial Retro: the guide is open (else its category menu shows). Kept here so full screen and back returns to it. */
     var retroGuideOpen by androidx.compose.runtime.mutableStateOf(false)

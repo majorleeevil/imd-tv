@@ -370,14 +370,17 @@ class MainActivity : ComponentActivity() {
                     when {
                         e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 -> { backHold[0] = 1; false }
                         e.type == KeyEventType.KeyDown -> {
-                            if (backHold[0] == 1 && settings.holdBackOther && inGuide && !menuFocused) {
+                            if (backHold[0] == 1) org.imdtv.iptvtv.ui.heldBack(settings, top, inGuide, onGuide = top == Screen.Live && tab == Tab.LIVE, menuFocused, app.catchUpInPreview(), live.previewing != null, live.lastPlayed != null)?.let {
                                 backHold[0] = 2
-                                if (settings.backToFullScreen) guideToMenu() else guideToFull()
-                            } else if (backHold[0] == 1 && settings.holdBackOther && top == Screen.Live && tab == Tab.LIVE && !menuFocused && app.catchUpInPreview()) {
-                                backHold[0] = 2 // #231: catch-up in the preview, so no channel is previewing
-                                if (settings.backToFullScreen) guideToMenu() else app.reopenCatchUp()
-                            } else if (backHold[0] == 1 && settings.holdBackToPlaying && !inGuide && top !is Screen.Player && live.previewing != null) {
-                                backHold[0] = 2; guideToFull() // #180
+                                when (it) {
+                                    org.imdtv.iptvtv.ui.HeldBack.MENU -> guideToMenu()
+                                    org.imdtv.iptvtv.ui.HeldBack.FULL -> guideToFull()
+                                    org.imdtv.iptvtv.ui.HeldBack.CATCH_UP -> app.reopenCatchUp()
+                                    org.imdtv.iptvtv.ui.HeldBack.LAST -> live.lastPlayed?.let { ch ->
+                                        live.focused.value = ch; live.preview(ch); live.watched(ch)
+                                        app.playFullScreen(ch.displayName(live.strip.value), live = true)
+                                    }
+                                }
                             }
                             backHold[0] == 2
                         }

@@ -74,6 +74,22 @@ fun rootBack(top: Screen, menuFocused: Boolean, hintShowing: Boolean, confirmExi
     else -> RootBack.EXIT
 }
 
+enum class HeldBack { MENU, FULL, CATCH_UP, LAST }
+
+/**
+ * What holding Back does; null = nothing of its own. In the guide ([inGuide]) it does what a tap doesn't, but from the top menu there is
+ * only full screen (#298: the category list hands focus to the menu on the press). Elsewhere, with Hold Back for What's Playing, the playing
+ * channel, or the last one when nothing plays (email, 30 Dec: a recording had just closed).
+ */
+fun heldBack(s: AppSettings, top: Screen, inGuide: Boolean, onGuide: Boolean, menuFocused: Boolean, catchUp: Boolean, playing: Boolean, last: Boolean): HeldBack? {
+    val open = if (catchUp) HeldBack.CATCH_UP else if (playing) HeldBack.FULL else null
+    return when {
+        s.holdBackOther && (inGuide || onGuide && catchUp) -> if (s.backToFullScreen && !menuFocused) HeldBack.MENU else open
+        !s.holdBackToPlaying || inGuide && !menuFocused || top is Screen.Player || top is Screen.Setup || top == Screen.Loading || top == Screen.MultiWatch -> null
+        else -> open ?: HeldBack.LAST.takeIf { last }
+    }
+}
+
 /** Double Back to Exit: [now] comes quickly enough after [last], as a double click does; a menu closed with one Back and a page with the next must not count. */
 fun isDoubleBack(last: Long, now: Long) = last > 0 && now - last <= 400
 
@@ -409,7 +425,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 id = withContext(NonCancellable) { c.providerRepository.add(entity) } // cancelled inside, it would be added with no id to undo
                 var missing: String? = null
-                val r = try { c.providerRepository.syncNow(id, onStage = { s -> show { it.copy(load = it.load?.after(s, System.currentTimeMillis())) } }) }
+                // A portal's films come 10-20 a page, for many minutes: watch the channels meanwhile (Discord, 24-29 Dec).
+                val later = if (type != ProviderType.STALKER) emptySet() else setOf(Kind.MOVIE, Kind.SERIES).filterTo(HashSet()) { entity.loads(it) }
+                val r = try { c.providerRepository.syncNow(id, onStage = { s -> show { it.copy(load = it.load?.after(s, System.currentTimeMillis())) } }, kinds = if (later.isEmpty()) Kind.entries.toSet() else setOf(Kind.LIVE)) }
                 catch (e: Exception) {
                     currentCoroutineContext().ensureActive()
                     // The channels are in and only movies or series failed (a huge or rate-limited portal): keep them rather than throw it all away.
@@ -424,6 +442,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (c.db.channelDao().count(id) > 0) c.providerRepository.setActive(id) // a films-only one leaves Live TV on the playlist in use
                 hasProvider = true
                 EpgRefreshWorker.runNow(getApplication())
+                if (later.isNotEmpty()) {
+                    missing = str(R.string.set_b_vod_later)
+                    c.background.launch { runCatching { c.providerRepository.syncNow(id, kinds = setOf(Kind.MOVIE, Kind.SERIES)) }.onFailure { android.util.Log.w("AppViewModel", "Movies and series not loaded, tried again at the next update", it) } }
+                }
                 // Loaded through a certificate Android refused (LenientTls): said once, here, so the user knows what they accepted.
                 val cert = runCatching { java.net.URI(entity.url).host }.getOrNull()?.takeIf { it in org.imdtv.iptvtv.data.net.LenientTls.untrusted }
                     ?.let { str(R.string.set_b_untrusted_cert) }
