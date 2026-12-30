@@ -461,6 +461,8 @@ class PlayerManager(private val context: Context) {
     /** #47: a media server's external subtitle files for the title passed to [play]. */
     private var sideSubs: List<org.imdtv.iptvtv.data.source.SideSubtitle> = emptyList()
     private var clipMs = 0L
+    /** A past programme of a channel: it skips by live TV's amounts (#312). */
+    val catchUp: Boolean get() = clipMs > 0
     private var parallel = false
     private val readAheadBytes: Long get() {
         val m = android.app.ActivityManager.MemoryInfo()
@@ -640,7 +642,7 @@ class PlayerManager(private val context: Context) {
             else -> afterLast(http)
         }
         // #50: a live .ts whose PMT declares no captions (IPTV restreams drop it) got no caption track; HLS already gets CC1.
-        val factory = if (vod) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
+        val factory = if (vod) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter), fileExtractors())
             else DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter),
                 GuardedExtractors(LIVE_CAPTIONS))
         spec?.let { factory.setDrmSessionManagerProvider(drmSessions(it, http)) }
@@ -904,7 +906,7 @@ class PlayerManager(private val context: Context) {
             else -> DefaultDataSource.Factory(context)
         }
         val uri = if (smb || web) android.net.Uri.parse(location) else android.net.Uri.fromFile(java.io.File(location))
-        player.setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(uri)))
+        player.setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(factory, fileExtractors()).createMediaSource(MediaItem.fromUri(uri)))
         player.prepare()
         if (startMs > 0) player.seekTo(startMs)
     }
@@ -944,8 +946,8 @@ class PlayerManager(private val context: Context) {
 
     /** The view's rewind / forward buttons step by Settings' amounts, and say so (Discord, 23 Dec: they stayed 5 and 15 s). */
     private inner class Skips(p: Player) : androidx.media3.common.ForwardingPlayer(p) {
-        override fun getSeekBackIncrement() = skipMs(-1, super.getSeekBackIncrement())
-        override fun getSeekForwardIncrement() = skipMs(1, super.getSeekForwardIncrement())
+        override fun getSeekBackIncrement() = skipMs(-1, if (catchUp) org.imdtv.iptvtv.ui.live.SEEK_STEP_MS else super.getSeekBackIncrement())
+        override fun getSeekForwardIncrement() = skipMs(1, if (catchUp) org.imdtv.iptvtv.ui.live.SEEK_STEP_MS else super.getSeekForwardIncrement())
         override fun seekBack() = seekBy(-seekBackIncrement)
         override fun seekForward() = seekBy(seekForwardIncrement)
     }

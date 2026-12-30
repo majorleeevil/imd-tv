@@ -152,6 +152,9 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         if (v != null && wasPaused[0]) v.post { v.showController(); if (v.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_play_pause)?.requestFocus() != true) v.requestFocus() }
         onPauseOrDispose { wasPaused[0] = true }
     }
+    // #308: Media3 shows its controls for good when an episode ends; the next one starting while they fade in left them there.
+    val firstTitle = remember { title }
+    LaunchedEffect(title) { if (!live && title != firstTitle) { delay(600); if (player.player.playWhenReady) vodView?.hideController() } }
     // Leaving full screen: the channel plays on (behind live) in the guide's preview.
     androidx.compose.runtime.DisposableEffect(live) { onDispose { if (live) player.shiftPause(false) } }
 
@@ -164,7 +167,7 @@ fun PlayerScreen(player: PlayerManager, title: String, liveVm: LiveViewModel? = 
         val ring = org.imdtv.iptvtv.ui.theme.LocalTheme.current.colors.focus.toArgb()
         AndroidView(
             factory = { ctx -> VodPlayerView(ctx, { dir -> arrowSkips.value && !live && player.player.isCurrentMediaItemSeekable && run {
-                val ms = dir * player.skipMs(dir, if (dir < 0) 5_000 else 15_000) // the buttons' own amounts
+                val ms = dir * player.skipMs(dir, if (player.catchUp) org.imdtv.iptvtv.ui.live.SEEK_STEP_MS else if (dir < 0) 5_000 else 15_000) // the buttons' own amounts
                 player.seekBy(ms); skipped = (skipped?.takeIf { it > 0 == ms > 0 } ?: 0) + ms; skippedAt = System.nanoTime(); true
             } }) { skip.value }.also {
                 if (!live) vodView = it

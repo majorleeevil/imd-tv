@@ -15,6 +15,11 @@ import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import androidx.media3.extractor.ts.TsExtractor
 import androidx.media3.extractor.ts.TsPayloadReader
 
+/** For .ts files: Media3 looks for the last time stamp in the final 110 KB only. A 4K or high-bitrate recording has none there, so
+ *  it had no length and couldn't be skipped through (#311); 1.1 MB covers those too. */
+@OptIn(UnstableApi::class)
+internal fun fileExtractors() = DefaultExtractorsFactory().setTsExtractorTimestampSearchBytes(6000 * TsExtractor.TS_PACKET_SIZE)
+
 /**
  * Some channels send video packets with no timestamp. Media3 before 1.9 throws IllegalArgumentException on them, so the channel
  * never played though VLC plays it (email 17 Dec; androidx/media #2764). shortcut: delete this file once Media3 is 1.9 or newer.
