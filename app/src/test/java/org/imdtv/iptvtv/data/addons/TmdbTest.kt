@@ -127,6 +127,17 @@ class TmdbTest {
         assertEquals(listOf("Michael Mann" to listOf(TmdbJob.DIRECTOR, TmdbJob.PRODUCER), "Art Linson" to listOf(TmdbJob.PRODUCER)), d.crew.map { it.name to it.jobs })
     }
 
+    @Test fun plotInTheLanguageElseEnglish() = runTest {
+        val body = """{"overview":"A heist.","translations":{"translations":[{"iso_639_1":"de","data":{"overview":"Ein Coup."}},{"iso_639_1":"fr","data":{"overview":""}}]}}"""
+        listOf("de" to "Ein Coup.", "fr" to "A heist.", "en" to "A heist.").forEach { (l, plot) -> server.enqueue(MockResponse().setBody(body)); assertEquals(plot, client.details("k", false, 1, l).plot) }
+    }
+
+    @Test fun aYearOneOffStillFindsTheSameTitle() = runTest {
+        server.enqueue(MockResponse().setBody("""{"results":[]}"""))
+        server.enqueue(MockResponse().setBody("""{"results":[{"id":1,"title":"Heat Wave","release_date":"1996-01-01"},{"id":2,"title":"Heat","release_date":"1995-12-15"}]}"""))
+        assertEquals(2L, client.search("k", false, "Heat", 1996).id)
+    }
+
     @Test fun peopleAreFoundByNameNotByATitle() = runTest {
         val body = """{"results":[{"id":1,"name":"Tom Hanks","popularity":50.0},{"id":2,"name":"Tom Hanks Jr","popularity":1.0},{"id":3,"name":"Alien Ant","popularity":2.0}]}"""
         listOf("tom hanks" to 1L, "Tom Han" to 1L, "alien" to null).forEach { (q, id) ->

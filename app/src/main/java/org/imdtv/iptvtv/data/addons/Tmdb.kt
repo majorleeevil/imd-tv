@@ -78,7 +78,7 @@ data class TmdbMatch(val score: Double?, val id: Long?, val genres: List<Int> = 
 data class TmdbEpisode(val plot: String?, val still: String?, val score: Double?, val aired: String?)
 
 /** #280: a title's logo (a picture of its name), its actors in billing order, and who directed and produced it. */
-data class TmdbDetails(val logo: String?, val cast: List<TmdbActor>, val crew: List<TmdbActor> = emptyList())
+data class TmdbDetails(val logo: String?, val cast: List<TmdbActor>, /** For a title whose playlist gives none (Reddit, 30 Dec). */ val plot: String? = null, val crew: List<TmdbActor> = emptyList())
 /** [jobs]: only for [TmdbDetails.crew]. */
 data class TmdbActor(val name: String, val role: String?, val photo: String?, val id: Long? = null, val jobs: List<TmdbJob> = emptyList())
 /** The crew the Starring page lists, in its order; [tmdb] = TMDB's name for the job. */
@@ -95,7 +95,14 @@ class TmdbClient(private val http: OkHttpClient, private val base: HttpUrl = "ht
         val url = base.newBuilder().addPathSegments(if (series) "3/search/tv" else "3/search/movie")
             .addQueryParameter("query", title)
             .apply { if (year != null) addQueryParameter(if (series) "first_air_date_year" else "year", "$year") }.build()
-        val first = json.parseToJsonElement(get(key, url)).jsonObject["results"]?.jsonArray?.firstOrNull()?.jsonObject
+        fun results(body: String) = json.parseToJsonElement(body).jsonObject["results"]?.jsonArray.orEmpty().map { it.jsonObject }
+        val first = results(get(key, url)).firstOrNull()
+            // A playlist's year is often one off: without it, but then only a title that is the very same.
+            ?: year?.let { y -> results(get(key, url.newBuilder().removeAllQueryParameters(if (series) "first_air_date_year" else "year").build())).firstOrNull { o ->
+                val same = org.imdtv.iptvtv.data.search.foldForSearch(o[if (series) "name" else "title"]?.jsonPrimitive?.contentOrNull.orEmpty()) == org.imdtv.iptvtv.data.search.foldForSearch(title)
+                val its = o[if (series) "first_air_date" else "release_date"]?.jsonPrimitive?.contentOrNull?.take(4)?.toIntOrNull()
+                same && its != null && kotlin.math.abs(its - y) <= 1
+            } }
             ?: return TmdbMatch(null, null)
         val votes = first["vote_count"]?.jsonPrimitive?.longOrNull ?: 0
         val avg = first["vote_average"]?.jsonPrimitive?.doubleOrNull
@@ -118,7 +125,7 @@ class TmdbClient(private val http: OkHttpClient, private val base: HttpUrl = "ht
 
     /** Title [id]'s logo, in [language] if there is one, else English, else any; its cast in billing order, and its directors and producers. */
     suspend fun details(key: String, series: Boolean, id: Long, language: String): TmdbDetails {
-        val url = base.newBuilder().addPathSegments("3/${if (series) "tv" else "movie"}/$id").addQueryParameter("append_to_response", "credits,images")
+        val url = base.newBuilder().addPathSegments("3/${if (series) "tv" else "movie"}/$id").addQueryParameter("append_to_response", "credits,images,translations")
             .addQueryParameter("include_image_language", "$language,en,null").build()
         val o = json.parseToJsonElement(get(key, url)).jsonObject
         fun kotlinx.serialization.json.JsonObject.text(k: String) = this[k]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
@@ -132,7 +139,9 @@ class TmdbClient(private val http: OkHttpClient, private val base: HttpUrl = "ht
         // One entry a person: who directed and produced is in TMDB's list once for each.
         val crew = people("crew").filter { it.jobs.isNotEmpty() }.groupBy { it.id ?: it.name }.values
             .map { same -> same.first().copy(jobs = same.flatMap { it.jobs }.distinct().sorted()) }.sortedBy { it.jobs.first() }
-        return TmdbDetails(logo?.text("file_path")?.let { "https://image.tmdb.org/t/p/w500$it" }, people("cast"), crew)
+        return TmdbDetails(logo?.text("file_path")?.let { "https://image.tmdb.org/t/p/w500$it" }, people("cast"),
+            o["translations"]?.jsonObject?.get("translations")?.jsonArray.orEmpty().map { it.jsonObject }.filter { it.text("iso_639_1") == language }.firstNotNullOfOrNull { it["data"]?.jsonObject?.text("overview") }
+                ?: o.text("overview"), crew)
     }
 
     /** The best-known person called [query]: the whole name, or how it starts once a second word is being typed (a film's title mustn't find people). */

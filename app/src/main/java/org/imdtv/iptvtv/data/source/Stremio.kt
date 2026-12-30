@@ -53,7 +53,8 @@ private suspend fun OkHttpClient.json(json: Json, r: Request): JsonElement = wit
 }
 
 /** Sign-in: a link code (link.stremio.com, approved where the user is signed in) or email + password. */
-class StremioAuth(private val http: OkHttpClient, private val json: Json, private val api: String = "https://api.strem.io", private val link: String = "https://link.stremio.com") {
+class StremioAuth(private val http: OkHttpClient, private val json: Json, private val api: String = "https://api.strem.io", private val link: String = "https://link.stremio.com",
+                  /** The account's add-on addresses as last seen, kept by its key. */ private val remember: (String, List<String>) -> Unit = { _, _ -> }, private val recall: (String) -> List<String> = { emptyList() }) {
     /** The result object, or throws the API's error. */
     private suspend fun call(r: Request): JsonElement {
         val e = http.json(json, r)
@@ -79,7 +80,12 @@ class StremioAuth(private val http: OkHttpClient, private val json: Json, privat
     suspend fun addons(authKey: String): List<StremioAddon> = addonUrls(authKey)?.let { urls ->
         coroutineScope { urls.map { u -> async { runCatching { addon(u) }.onFailure { android.util.Log.w("Stremio", "Add-on not loaded: ${u.substringAfter("://").substringBefore('/')} $it") }.getOrNull() } }.awaitAll() }
             .filterNotNull().ifEmpty { throw StremioException(0, "no add-on answered") }
-    } ?: account(authKey)
+    } ?: try { account(authKey).also { l -> if (l.isNotEmpty()) remember(authKey, l.map { "${it.base}/manifest.json" }) } } catch (e: java.io.IOException) {
+        // Stremio ends sessions after a day or two (Reddit, 28 Dec): the add-ons themselves need no account, so films go on playing.
+        val urls = recall(authKey).ifEmpty { throw e }
+        android.util.Log.w("Stremio", "account not answering (${e.message}): its add-ons as last seen")
+        addons(STREMIO_ADDONS + urls.joinToString("\n"))
+    }
 
     /** One add-on, from its manifest's address (#42). */
     suspend fun addon(url: String): StremioAddon = StremioAddon.of(url, http.json(json, Request.Builder().url(url).header("Accept", "application/json").build()))

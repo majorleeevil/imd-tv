@@ -114,7 +114,12 @@ class AppContainer(context: Context) {
     val plexAuth by lazy { org.imdtv.iptvtv.data.source.PlexAuth(http, json, plexClientId, "IMD TV") }
     /** Jellyfin's Authorization header without the token; the same device id as Plex. */
     val jellyfinHeader by lazy { org.imdtv.iptvtv.data.source.jellyfinAuthHeader(android.os.Build.MODEL ?: "Android TV", plexClientId, org.imdtv.iptvtv.BuildConfig.VERSION_NAME) }
-    val stremioAuth by lazy { org.imdtv.iptvtv.data.source.StremioAuth(http, json) }
+    val stremioAuth by lazy { 
+        val kept = appContext.getSharedPreferences("stremio", Context.MODE_PRIVATE) // the addresses can hold a debrid key: encrypted, as the account's key is
+        fun of(key: String) = org.imdtv.iptvtv.data.sync.sha256(key.toByteArray()).take(16)
+        org.imdtv.iptvtv.data.source.StremioAuth(http, json, remember = { k, l -> org.imdtv.iptvtv.data.security.Secrets.encrypt(l.joinToString("\n"))?.let { kept.edit().putString(of(k), it).apply() } },
+            recall = { k -> kept.getString(of(k), null)?.let { org.imdtv.iptvtv.data.security.Secrets.decrypt(it) }?.lines().orEmpty() })
+    }
     val jellyfinAuth by lazy { org.imdtv.iptvtv.data.source.JellyfinAuth(http, json, jellyfinHeader) }
     val embyAuth by lazy { org.imdtv.iptvtv.data.source.JellyfinAuth(http, json, jellyfinHeader, emby = true) }
 

@@ -95,6 +95,15 @@ class StremioSourceTest {
         assertTrue(runCatching { auth().addons(STREMIO_ADDONS + urls.last()) }.isFailure)
     }
 
+    @Test fun anExpiredSessionKeepsTheAddOns() = runTest {
+        start()
+        val kept = HashMap<String, List<String>>()
+        fun auth(api: String) = StremioAuth(http, json, server.url(api).toString().trimEnd('/'), remember = { k, l -> kept[k] = l }, recall = { kept[it].orEmpty() })
+        assertEquals(3, auth("/").addons("KEY").size)
+        assertEquals(listOf("cinemeta", "direct"), auth("/ended").addons("KEY").map { it.id }) // that API answers 404, and one add-on has no manifest here
+        assertTrue(runCatching { auth("/ended").addons("OTHER") }.isFailure)
+    }
+
     @Test fun addOnAddressesAsPeopleTypeThem() {
         assertEquals("https://a.b/manifest.json", addonManifest("a.b"))
         assertEquals("https://a.b/k=1/manifest.json", addonManifest("stremio://a.b/k=1/manifest.json"))

@@ -477,7 +477,7 @@ private fun Meta(item: VodItem, d: VodDetail?, extra: String? = null, resolution
 private val HERO_WIDE = 560.dp
 
 @Composable
-private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, resolution: String? = null, tmdb: Double? = null, more: org.imdtv.iptvtv.data.addons.TmdbDetails? = null) {
+private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String? = null, resolution: String? = null, tmdb: Double? = null, more: org.imdtv.iptvtv.data.addons.TmdbDetails? = null, plot: String? = null) {
     // User, 21 Dec: the title and the genres run wider than the plot, on one line, and scroll when longer still.
     // #280: the cast is beside it, so it keeps to its column then.
     val wide = if (more?.cast.isNullOrEmpty()) Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(HERO_WIDE) else Modifier.fillMaxWidth()
@@ -487,7 +487,7 @@ private fun Hero(item: VodItem, d: VodDetail?, modifier: Modifier, extra: String
         else org.imdtv.iptvtv.ui.ScrollingLine(item.name, fontSize = 40.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current, lineHeight = 42.sp * org.imdtv.iptvtv.ui.LocalVodTitleScale.current,
             fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = wide)
         Meta(item, d, extra, resolution, tmdb, wide)
-        d?.plot?.let {
+        (d?.plot?.takeIf { it.isNotBlank() } ?: plot)?.let {
             // User, 21 Dec: a long plot scrolls, as Live TV's description does.
             org.imdtv.iptvtv.ui.ScrollingText(it, maxLines = 3, fontSize = 12.5.sp, lineHeight = 18.sp, color = Color(0xFFD6D6D6), modifier = Modifier.padding(top = 10.dp))
         }
@@ -625,7 +625,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onMulti: (org.imdtv.iptvtv.
         people?.takeIf { it.cast.isNotEmpty() || it.crew.isNotEmpty() }?.let { CastRow(it, if (more == null) 0 else 4, { a -> vm.openActor(item, a) }, { vm.starring.value += item.detailKey to 0 }, Modifier.align(Alignment.TopEnd).padding(top = 44.dp, end = 50.dp)) }
         if (item.kind == Kind.MOVIE) {
             Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
-                Hero(item, d, Modifier, resolution = resolution, tmdb = tmdb, more = more)
+                Hero(item, d, Modifier, resolution = resolution, tmdb = tmdb, more = more, plot = people?.plot)
                 listOfNotNull(d?.director?.let { stringResource(R.string.vod_director, it) }, d?.cast?.let { stringResource(R.string.vod_cast, it) }).takeIf { it.isNotEmpty() }?.let {
                     Text(it.joinToString("  ·  "), fontSize = 10.5.sp, color = LocalTheme.current.colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 9.dp))
                 }
@@ -666,7 +666,7 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onMulti: (org.imdtv.iptvtv.
             LaunchedEffect(item.id, sel) { sel?.let { delay(300); vm.loadTmdbSeason(item, it) } } // not for every season passed on the way
             val tmdbEps = vm.tmdbEpisodes.collectAsState().value[item.id to (sel ?: -1)].orEmpty()
             Column(Modifier.padding(start = 50.dp, top = 55.dp).width(430.dp)) {
-                Hero(item, d, Modifier, extra = seasons.size.takeIf { it > 0 }?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.vod_seasons, it, it) }, resolution = resolution, tmdb = tmdb, more = more)
+                Hero(item, d, Modifier, extra = seasons.size.takeIf { it > 0 }?.let { androidx.compose.ui.res.pluralStringResource(R.plurals.vod_seasons, it, it) }, resolution = resolution, tmdb = tmdb, more = more, plot = people?.plot)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp).wrapContentWidth(Alignment.Start, unbounded = true)) { // four buttons may run past the column
                     val ne = next?.episode
                     val ntitle = ne?.let { episodeTitle(it) }
