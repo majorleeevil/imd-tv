@@ -153,4 +153,23 @@
     <string name="vod_job_director">Regie</string>
     <string name="vod_job_producer">Producție</string>
     <string name="vod_job_executive_producer">Producție executivă</string>
+    <string name="set_b_continue_episode">Episodul pe cardurile Continuă vizionarea</string>
+    <string name="set_b_continue_episode_expl">Arată pe fiecare serial ce episod urmează și câte au rămas</string>
+    <string name="vod_mark_up_to">Văzut până aici</string>
+    <string name="vod_mark_season">Marchează sezonul ca văzut</string>
+    <string name="multi_names_hide">Ascunde numele canalelor</string>
+    <string name="multi_names_show">Arată numele canalelor</string>
+    <string name="addons_tmdb_tag">Nota pe postere</string>
+    <string name="addons_tmdb_tag_expl">Nota TMDB în colțul fiecărui poster</string>
+    <string name="vod_rec_one_at_a_time">Descarcă pe rând</string>
+    <string name="vod_rec_one_at_a_time_expl">Filmele și episoadele salvate își așteaptă rândul în loc să se descarce toate odată</string>
+    <string name="vod_rec_status_waiting">Așteaptă descărcarea</string>
+    <string name="vod_rec_notice_waiting">%1$s se descarcă după cel în curs</string>
+    <string name="vod_rec_dont_download">Nu descărca</string>
+    <string name="live_menu_record_named">Înregistrează %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">a rămas %1$d</item>
+        <item quantity="few">au rămas %1$d</item>
+        <item quantity="other">au rămas %1$d</item>
+    </plurals>
 </resources>

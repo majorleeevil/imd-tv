@@ -153,4 +153,21 @@
     <string name="vod_job_director">監督</string>
     <string name="vod_job_producer">プロデューサー</string>
     <string name="vod_job_executive_producer">製作総指揮</string>
+    <string name="set_b_continue_episode">「続きを見る」に話数を表示</string>
+    <string name="set_b_continue_episode_expl">各シリーズに次のエピソードと残りの話数を表示します</string>
+    <string name="vod_mark_up_to">ここまで視聴済みにする</string>
+    <string name="vod_mark_season">シーズンを視聴済みにする</string>
+    <string name="multi_names_hide">チャンネル名を隠す</string>
+    <string name="multi_names_show">チャンネル名を表示</string>
+    <string name="addons_tmdb_tag">ポスターに評価を表示</string>
+    <string name="addons_tmdb_tag_expl">各ポスターの隅にTMDBの評価を表示します</string>
+    <string name="vod_rec_one_at_a_time">1つずつダウンロード</string>
+    <string name="vod_rec_one_at_a_time_expl">保存する映画やエピソードを同時にではなく順番にダウンロードします</string>
+    <string name="vod_rec_status_waiting">ダウンロード待ち</string>
+    <string name="vod_rec_notice_waiting">%1$sは現在のダウンロードの後に開始します</string>
+    <string name="vod_rec_dont_download">ダウンロードしない</string>
+    <string name="live_menu_record_named">%1$sを録画</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="other">残り%1$d話</item>
+    </plurals>
 </resources>

@@ -56,7 +56,8 @@ internal sealed interface GuideMenu {
     data class CatchUp(val ch: ChannelEntity) : GuideMenu
     data class EpgOffset(val ch: ChannelEntity) : GuideMenu
     /** Long OK on a past programme: jump to a day of the archive (or the channel's usual menu). */
-    data class PickDay(val ch: ChannelEntity, val windowMin: Int) : GuideMenu
+    /** [p]: the past programme highlighted. */
+    data class PickDay(val ch: ChannelEntity, val windowMin: Int, val p: org.imdtv.iptvtv.data.repo.GuideProgramme? = null) : GuideMenu
     /** The full-screen overlay's Settings card: subtitles, record, favourite, add to category. */
     data class Player(val ch: ChannelEntity) : GuideMenu
     /** Long OK on a recent-channel card in the full-screen overlay: take it out of Recently watched, or cancel. */
@@ -266,7 +267,9 @@ private fun GuideMenusFor(vm: LiveViewModel, state: GuideState, m: GuideMenu) {
             val progs = list ?: return
             val days = progs.map { startOfDay(it.start) }.distinct()
             val today = startOfDay(System.currentTimeMillis())
-            ContextMenu(stringResource(R.string.live_menu_pick_day, m.ch.displayName(strip)), listOf(stringResource(R.string.live_menu_channel_options) to { state.menu = GuideMenu.Channel(m.ch) }) +
+            ContextMenu(stringResource(R.string.live_menu_pick_day, m.ch.displayName(strip)), listOfNotNull(
+                m.p?.takeIf { recordingOn }?.let { p -> stringResource(R.string.live_menu_record_named, p.title) to { vm.recordCatchUp(m.ch, p); state.menu = null } }, // #305
+                stringResource(R.string.live_menu_channel_options) to { state.menu = GuideMenu.Channel(m.ch) }) +
                 days.map { t -> (if (t == today) stringResource(R.string.live_today) else org.imdtv.iptvtv.ui.dayDate(t)) to {
                     vm.jumpToDay(m.ch, t, m.windowMin); state.menu = null } }) { state.menu = null }
         }

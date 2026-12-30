@@ -61,6 +61,39 @@ class RecordingRepositoryTest {
     private fun prog(start: Long, stop: Long, title: String = "News") = GuideProgramme(title, "d", null, start, stop)
     private suspend fun only() = db.recordingDao().withStatus(*RecStatus.entries.toTypedArray()).single()
 
+    private fun RecordingRepository.finish(id: Long) = running.value.let { running.value = it - id }
+
+    // #314
+    @Test fun downloadsRunOneAtATime() = runTest {
+        settings = settings.copy(oneDownload = true)
+        val r = repo(); val p = db.insertTestProvider()
+        for (n in 1..3) r.download(p, "Series", "E$n", null, null, "http://s/$n.mkv")
+        assertEquals(1, started.size)
+        assertEquals(2, db.recordingDao().withStatus(RecStatus.SCHEDULED).count { it.id !in started })
+        db.recordingDao().get(started[0])!!.let { db.recordingDao().update(it.copy(status = RecStatus.DONE)) }
+        r.finish(started[0]); r.nextDownload()
+        assertEquals("E2", db.recordingDao().get(started[1])!!.title)
+        r.nextDownload()
+        assertEquals(2, started.size) // E2 is still running
+    }
+
+    @Test fun aWaitingDownloadNeverStopsWhatIsPlaying() = runTest {
+        settings = settings.copy(oneDownload = true); limit = 1
+        val r = repo(); val p = db.insertTestProvider(); activeProvider = p
+        r.download(p, "Series", "E1", null, null, "http://s/1.mkv"); r.download(p, "Series", "E2", null, null, "http://s/2.mkv")
+        db.recordingDao().get(started[0])!!.let { db.recordingDao().update(it.copy(status = RecStatus.DONE)) }
+        r.finish(started[0]); watching = true; r.nextDownload()
+        assertEquals(1, started.size); assertEquals(0, playerStops)
+        watching = false; testScheduler.advanceTimeBy(61_000); testScheduler.runCurrent()
+        assertEquals(2, started.size) // tried again a minute later
+    }
+
+    @Test fun downloadsRunTogetherByDefault() = runTest {
+        val r = repo(); val p = db.insertTestProvider()
+        for (n in 1..3) r.download(p, "Series", "E$n", null, null, "http://s/$n.mkv")
+        assertEquals(3, started.size)
+    }
+
     @Test fun recordNowEndsAtProgrammeEndPlusPadding() = runTest {
         val r = repo(); val ch = channel()
         r.recordNow(ch, "BBC One", prog(now - 10 * MIN, now + 20 * MIN))

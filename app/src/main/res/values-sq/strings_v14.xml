@@ -153,4 +153,22 @@
     <string name="vod_job_director">Regjia</string>
     <string name="vod_job_producer">Produksioni</string>
     <string name="vod_job_executive_producer">Produksioni ekzekutiv</string>
+    <string name="set_b_continue_episode">Episodi te kartat Vazhdo shikimin</string>
+    <string name="set_b_continue_episode_expl">Tregon në çdo serial cili episod vjen dhe sa kanë mbetur</string>
+    <string name="vod_mark_up_to">Parë deri këtu</string>
+    <string name="vod_mark_season">Shëno sezonin si të parë</string>
+    <string name="multi_names_hide">Fshih emrat e kanaleve</string>
+    <string name="multi_names_show">Shfaq emrat e kanaleve</string>
+    <string name="addons_tmdb_tag">Vlerësimi te posterat</string>
+    <string name="addons_tmdb_tag_expl">Vlerësimi i TMDB në cepin e çdo posteri</string>
+    <string name="vod_rec_one_at_a_time">Shkarko një nga një</string>
+    <string name="vod_rec_one_at_a_time_expl">Filmat dhe episodet që ruan presin radhën në vend që të shkarkohen të gjitha njëherësh</string>
+    <string name="vod_rec_status_waiting">Në pritje të shkarkimit</string>
+    <string name="vod_rec_notice_waiting">%1$s shkarkohet pas atij që po shkarkohet tani</string>
+    <string name="vod_rec_dont_download">Mos e shkarko</string>
+    <string name="live_menu_record_named">Regjistro %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">ka mbetur %1$d</item>
+        <item quantity="other">kanë mbetur %1$d</item>
+    </plurals>
 </resources>

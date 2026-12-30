@@ -44,6 +44,12 @@ class RecordingSchedulerTest {
         assertEquals(listOf(4L), plan.orphaned.map { it.id })
     }
 
+    // #314: a download waiting its turn has no time of its own.
+    @Test fun aWaitingDownloadIsNotMissed() {
+        val plan = planOnRearm(listOf(rec(now - 9 * MIN, now - 9 * MIN).copy(channelId = null, vodUrl = "http://s/1.mkv")), now, emptySet())
+        assertEquals(Rearm(emptyList(), emptyList(), emptyList(), emptyList()), plan)
+    }
+
     @Test fun rearmClosesOrphanedRecordings() = runTest {
         val dao = db.recordingDao()
         val orphan = dao.insert(rec(now - MIN, now + MIN, RecStatus.RECORDING).copy(bytes = 5000, location = "/x.ts"))

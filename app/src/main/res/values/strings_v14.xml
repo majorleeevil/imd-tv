@@ -156,4 +156,22 @@
     <string name="vod_job_director">Director</string>
     <string name="vod_job_producer">Producer</string>
     <string name="vod_job_executive_producer">Executive Producer</string>
+    <string name="set_b_continue_episode">Episode on Continue Watching Cards</string>
+    <string name="set_b_continue_episode_expl">Shows which episode is next and how many are left on each series</string>
+    <string name="vod_mark_up_to">Watched up to Here</string>
+    <string name="vod_mark_season">Mark Season Watched</string>
+    <string name="multi_names_hide">Hide Channel Names</string>
+    <string name="multi_names_show">Show Channel Names</string>
+    <string name="addons_tmdb_tag">Score on Posters</string>
+    <string name="addons_tmdb_tag_expl">The TMDB score in the corner of each poster</string>
+    <string name="vod_rec_one_at_a_time">Download One at a Time</string>
+    <string name="vod_rec_one_at_a_time_expl">Films and episodes you save wait for each other instead of all downloading at once</string>
+    <string name="vod_rec_status_waiting">Waiting to download</string>
+    <string name="vod_rec_notice_waiting">%1$s downloads after the one running now</string>
+    <string name="vod_rec_dont_download">Don’t Download</string>
+    <string name="live_menu_record_named">Record %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
 </resources>

@@ -115,6 +115,8 @@ class SettingsRepositoryTest {
     @Test fun themeRoundTrips() = runTest {
         repo.update { it.copy(playlistUpdateOnStart = true, vodAudioLanguage = "de", multiAddTile = false) }
         repo.settings.first().let { assertEquals(Triple(true, "de", false), Triple(it.playlistUpdateOnStart, it.vodAudioLanguage, it.multiAddTile)) }
+        repo.update { it.copy(continueEpisode = true, multiNames = false, tmdbTag = false, oneDownload = true) }
+        repo.settings.first().let { assertEquals(listOf(true, false, false, true), listOf(it.continueEpisode, it.multiNames, it.tmdbTag, it.oneDownload)) }
         repo.update { it.copy(theme = ThemeId.CELESTIAL_GLASS) }
         assertEquals(ThemeId.CELESTIAL_GLASS, repo.settings.first().theme)
         prefs.edit { it[stringPreferencesKey("theme")] = "MIDNIGHT" }

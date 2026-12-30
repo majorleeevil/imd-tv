@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
                 org.imdtv.iptvtv.ui.LocalDescScrollMs provides app.settings.collectAsState().value.descScrollSec * 1000L,
                 org.imdtv.iptvtv.ui.LocalTitleScale provides app.settings.collectAsState().value.titleSize.scale,
                 org.imdtv.iptvtv.ui.LocalVodTitleScale provides app.settings.collectAsState().value.vodTitleSize.scale,
-                org.imdtv.iptvtv.ui.LocalTmdbKey provides app.settings.collectAsState().value.let { s -> s.tmdbKey.takeIf { s.tmdbOn && it.isNotBlank() } }) {
+                org.imdtv.iptvtv.ui.LocalTmdbKey provides app.settings.collectAsState().value.let { s -> s.tmdbKey.takeIf { s.tmdbOn && s.tmdbTag && it.isNotBlank() } }) {
             val catchUp = app.settings.collectAsState().value.catchUpOn
             androidx.compose.runtime.SideEffect { org.imdtv.iptvtv.ui.catchUpOn = catchUp }
             val vodTabs = app.settings.collectAsState().value.vodTabs
@@ -412,7 +412,7 @@ class MainActivity : ComponentActivity() {
                     // #65: a tile's channel full screen, as from search: Back lands on it in its own category. The paused stream isn't played again.
                     val MultiWatchHost = @androidx.compose.runtime.Composable {
                         val multi by app.multi.collectAsState()
-                        org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiLayout, onLayout = app::setMultiLayout, frame = settings.multiFrame, onFrame = app::setMultiFrame, addTile = settings.multiAddTile, onAddTile = app::setMultiAddTile, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); if (!app.openTile(ch)) searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = { app.multiPickerOpen = true }, tilePlayer = { id -> app.tilePlayer(id, live::tilePlayer) },
+                        org.imdtv.iptvtv.ui.MultiWatchScreen(multi, live, settings.multiLayout, onLayout = app::setMultiLayout, frame = settings.multiFrame, onFrame = app::setMultiFrame, addTile = settings.multiAddTile, onAddTile = app::setMultiAddTile, names = settings.multiNames, onNames = app::setMultiNames, onMain = app::makeMultiMain, onFull = { ch -> app.leaveMulti(); if (!app.openTile(ch)) searchChannel(ch) }, onRemove = app::removeFromMulti, onAdd = { app.multiPickerOpen = true }, tilePlayer = { id -> app.tilePlayer(id, live::tilePlayer) },
                             pickerOpen = app.multiPickerOpen, onPicker = { open -> app.multiPickerOpen = open; if (!open && multi.isEmpty()) app.back() },
                             onToggle = { ch -> if (multi.any { it.id == ch.id }) app.removeFromMulti(ch) else app.addToMulti(ch) },
                             onLeave = { close -> if (close) app.multi.value = emptyList(); app.back() })

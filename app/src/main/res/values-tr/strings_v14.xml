@@ -153,4 +153,22 @@
     <string name="vod_job_director">Yönetmen</string>
     <string name="vod_job_producer">Yapımcı</string>
     <string name="vod_job_executive_producer">Yürütücü yapımcı</string>
+    <string name="set_b_continue_episode">İzlemeye devam et kartlarında bölüm</string>
+    <string name="set_b_continue_episode_expl">Her dizide sıradaki bölümü ve kaç bölüm kaldığını gösterir</string>
+    <string name="vod_mark_up_to">Buraya kadar izlendi</string>
+    <string name="vod_mark_season">Sezonu izlendi olarak işaretle</string>
+    <string name="multi_names_hide">Kanal adlarını gizle</string>
+    <string name="multi_names_show">Kanal adlarını göster</string>
+    <string name="addons_tmdb_tag">Afişlerde puan</string>
+    <string name="addons_tmdb_tag_expl">Her afişin köşesinde TMDB puanı</string>
+    <string name="vod_rec_one_at_a_time">Birer birer indir</string>
+    <string name="vod_rec_one_at_a_time_expl">Kaydettiğiniz film ve bölümler aynı anda inmek yerine sırayla iner</string>
+    <string name="vod_rec_status_waiting">İndirilmeyi bekliyor</string>
+    <string name="vod_rec_notice_waiting">%1$s şu ankinden sonra indirilecek</string>
+    <string name="vod_rec_dont_download">İndirme</string>
+    <string name="live_menu_record_named">Kaydet: %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">%1$d kaldı</item>
+        <item quantity="other">%1$d kaldı</item>
+    </plurals>
 </resources>

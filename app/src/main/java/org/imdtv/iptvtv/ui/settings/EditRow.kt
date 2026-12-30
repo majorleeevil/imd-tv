@@ -63,12 +63,16 @@ fun EditRow(
             // Down from the box goes to Save (the nearest-below search picked Cancel).
             Field("", text, keyboard, secret, modifier = Modifier.focusRequester(fieldFocus).focusProperties { down = saveFocus }) { text = it; onDraft?.invoke(it) }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 6.dp)) {
-                PillButton(saveLabel, Modifier.focusRequester(saveFocus)) { onSave(text.trim()); close() }
+                PillButton(saveLabel, Modifier.focusRequester(saveFocus)) { onSave(typedOver(initial, text.trim())); close() }
                 PillButton(stringResource(R.string.set_a_cancel)) { close() }
             }
         }
     }
 }
+
+/** The box starts with "http://" and a whole address was typed or pasted after it: that address alone. */
+internal fun typedOver(initial: String, text: String) =
+    if (initial.endsWith("://") && "://" in text.removePrefix(initial)) text.removePrefix(initial) else text
 
 @Composable
 fun PillButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {

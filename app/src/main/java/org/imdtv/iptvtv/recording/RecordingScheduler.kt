@@ -13,7 +13,7 @@ data class Rearm(val arm: List<RecordingEntity>, val startNow: List<RecordingEnt
 
 /** [running]: ids a live job is recording; a RECORDING row without one was cut off by the app closing. */
 fun planOnRearm(rows: List<RecordingEntity>, now: Long, running: Set<Long>): Rearm {
-    val scheduled = rows.filter { it.status == RecStatus.SCHEDULED }
+    val scheduled = rows.filter { it.status == RecStatus.SCHEDULED && it.vodUrl == null } // a waiting download has no time (RecordingRepository.nextDownload)
     return Rearm(
         arm = scheduled.filter { it.scheduledStart > now },
         // The start passed while the box was off or asleep, but the programme is still on: record the rest.

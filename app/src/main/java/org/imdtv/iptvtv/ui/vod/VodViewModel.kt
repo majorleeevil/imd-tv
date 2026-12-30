@@ -475,6 +475,15 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** [eps] (in order) marked watched together; the last one counts as watched last, so the one after it is next. */
+    fun setWatched(item: VodItem, eps: List<org.imdtv.iptvtv.data.model.Episode>) = c.background.launch {
+        val at = System.currentTimeMillis() - eps.size
+        val rows = eps.filter { progressOf(item, it.remoteId)?.completed != true || it == eps.last() }.mapIndexed { i, e ->
+            ProgressEntity(item.providerId, item.kind, item.id, 0, progressOf(item, e.remoteId)?.durationMs ?: 0, at + i, completed = true, episode = e.remoteId) }
+        rows.forEach { c.db.progressDao().upsert(it) }
+        rows.forEach { c.providerRepository.reportProgress(it); c.trakt.watched(it) } // slow: a server call or two each
+    }
+
     // shortcut: learned heights live in a small prefs file, not Room; move them to the DB if the list grows large.
     private val heightPrefs = app.getSharedPreferences("vod_heights", android.content.Context.MODE_PRIVATE)
     private fun heightKey(item: VodItem) = "${item.providerId}:${item.kind}:${item.remoteId}"

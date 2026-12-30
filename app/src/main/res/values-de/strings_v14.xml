@@ -153,4 +153,22 @@
     <string name="vod_job_director">Regie</string>
     <string name="vod_job_producer">Produktion</string>
     <string name="vod_job_executive_producer">Ausführende Produktion</string>
+    <string name="set_b_continue_episode">Folge auf „Weiterschauen“-Karten</string>
+    <string name="set_b_continue_episode_expl">Zeigt bei jeder Serie, welche Folge als Nächstes kommt und wie viele übrig sind</string>
+    <string name="vod_mark_up_to">Bis hier gesehen</string>
+    <string name="vod_mark_season">Staffel als gesehen markieren</string>
+    <string name="multi_names_hide">Sendernamen ausblenden</string>
+    <string name="multi_names_show">Sendernamen anzeigen</string>
+    <string name="addons_tmdb_tag">Bewertung auf Postern</string>
+    <string name="addons_tmdb_tag_expl">Die TMDB-Bewertung in der Ecke jedes Posters</string>
+    <string name="vod_rec_one_at_a_time">Einzeln herunterladen</string>
+    <string name="vod_rec_one_at_a_time_expl">Gespeicherte Filme und Folgen warten aufeinander, statt alle gleichzeitig zu laden</string>
+    <string name="vod_rec_status_waiting">Wartet auf Download</string>
+    <string name="vod_rec_notice_waiting">%1$s wird nach dem laufenden Download geladen</string>
+    <string name="vod_rec_dont_download">Nicht herunterladen</string>
+    <string name="live_menu_record_named">%1$s aufnehmen</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">noch %1$d</item>
+        <item quantity="other">noch %1$d</item>
+    </plurals>
 </resources>

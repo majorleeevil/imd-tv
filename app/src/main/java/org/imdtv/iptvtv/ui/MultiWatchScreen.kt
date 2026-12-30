@@ -49,6 +49,7 @@ import org.imdtv.iptvtv.ui.live.LiveViewModel
 fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, layout: MultiLayout, onLayout: (MultiLayout) -> Unit,
                      /** #210: thin frame round the picture. */ frame: Boolean, onFrame: (Boolean) -> Unit,
                      /** The "Add a channel" tile once two or more play; off, they fill the screen. */ addTile: Boolean, onAddTile: (Boolean) -> Unit,
+                     /** #296: each tile's name and programme. */ names: Boolean, onNames: (Boolean) -> Unit,
                      onMain: (ChannelEntity) -> Unit, onFull: (ChannelEntity) -> Unit, onRemove: (ChannelEntity) -> Unit, onAdd: () -> Unit,
                      /** #138: a channel's tile player, kept by the app while the guide is open to add one. */ tilePlayer: (Long) -> org.imdtv.iptvtv.player.PlayerManager,
                      /** 1.3: the channel panel ("Create your own Multi-Watch"), and what its ✓/⊕ does. */ pickerOpen: Boolean = false, onPicker: (Boolean) -> Unit = {},
@@ -79,7 +80,7 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, layout:
                     val label = listOfNotNull(ch.number?.toString(), ch.displayName(strip)).joinToString("  ") + (p?.let { " · " + it.title } ?: "")
                     Tile(ch, tilePlayer(ch.id), label, live, onScreen, sound = focusedId == ch.id,
                         Modifier.offset(r.x.dp, r.y.dp).size(r.w.dp, r.h.dp).focusRequester(of(ch)).then(if (i == 0) Modifier.focusRequester(first) else Modifier).then(if (pip) cornerKeys(i, channels, of) else Modifier),
-                        onFocused = { focusedId = ch.id }, over = pip && i > 0, bare = pip && i == 0, frame = frame && !pip,
+                        onFocused = { focusedId = ch.id }, over = pip && i > 0, bare = pip && i == 0, frame = frame && !pip, named = names,
                         progress = p?.let { org.imdtv.iptvtv.ui.home.progressOf(it, now) }) { menuFor = ch }
                 }
             }
@@ -122,6 +123,7 @@ fun MultiWatchScreen(channels: List<ChannelEntity>, live: LiveViewModel, layout:
             layouts to { menuFor = null; pickLayout = true },
         ) + (if (!pip) listOf(stringResource(if (frame) R.string.multi_frame_tile else R.string.multi_frame_picture) to { menuFor = null; onFrame(!frame) }) else emptyList()) +
             (if (!pip && channels.size in 2 until org.imdtv.iptvtv.ui.MULTI_MAX) listOf(stringResource(if (addTile) R.string.multi_add_hide else R.string.multi_add_show) to { menuFor = null; onAddTile(!addTile) }) else emptyList()) + listOf(
+            stringResource(if (names) R.string.multi_names_hide else R.string.multi_names_show) to { menuFor = null; onNames(!names) },
             stringResource(R.string.multi_remove) to { menuFor = null; onRemove(ch) },
         ) + (if (channels.size < org.imdtv.iptvtv.ui.MULTI_MAX) listOf(stringResource(R.string.multi_add_channel) to { menuFor = null; onAdd() }) else emptyList()), 0, setOf(layouts)) { menuFor = null }
     }
@@ -171,7 +173,7 @@ internal fun multiRect(i: Int, n: Int, layout: MultiLayout, w: Float, h: Float):
 }
 
 @Composable
-private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, name: String, live: LiveViewModel, onScreen: Boolean, sound: Boolean, modifier: Modifier, onFocused: () -> Unit, over: Boolean, bare: Boolean, frame: Boolean,
+private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, name: String, live: LiveViewModel, onScreen: Boolean, sound: Boolean, modifier: Modifier, onFocused: () -> Unit, over: Boolean, bare: Boolean, frame: Boolean, named: Boolean,
                  /** How far through its programme, for the thin line under the label. */ progress: Float? = null, onClick: () -> Unit) {
     // The app releases the player (#138); away from the screen (picking a channel to add) it only goes quiet.
     DisposableEffect(pm) { onDispose { runCatching { pm.player.volume = 0f } } }
@@ -201,7 +203,7 @@ private fun Tile(ch: ChannelEntity, pm: org.imdtv.iptvtv.player.PlayerManager, n
                 } }, onRelease = { pm.detach(it) }, modifier = Modifier.fillMaxSize()) }
             if (buffering && problem == null) Spinner(Modifier.align(Alignment.Center), 28.dp, Color.White)
             problem?.let { Text(it, fontSize = 12.sp, color = Color.White, modifier = Modifier.align(Alignment.Center).padding(12.dp)) }
-            if (!bare) androidx.compose.foundation.layout.Column(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x99000000))
+            if (!bare && named) androidx.compose.foundation.layout.Column(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x99000000))
                 .padding(horizontal = 8.dp, vertical = 3.dp)) {
                 Text(name + if (sound) "  🔊" else "", fontSize = 12.sp, color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 progress?.let { Box(Modifier.padding(top = 3.dp).size(120.dp, 2.dp).background(Color(0x40FFFFFF))) { Box(Modifier.fillMaxHeight().fillMaxWidth(it).background(Color.White)) } }

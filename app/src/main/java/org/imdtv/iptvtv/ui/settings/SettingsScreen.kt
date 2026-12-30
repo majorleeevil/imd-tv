@@ -343,6 +343,7 @@ fun SettingsScreen(vm: SettingsViewModel, onAddPlaylist: () -> Unit, onEditPlayl
                         SwitchRow(stringResource(R.string.set_b_vod_tidy), stringResource(R.string.set_b_vod_tidy_expl), s.vodTidyTitles) { on -> vm.update { it.copy(vodTidyTitles = on) } }
                         SwitchRow(stringResource(R.string.set_b_continue_first), stringResource(R.string.set_b_continue_first_expl), s.continueFirst) { on -> vm.update { it.copy(continueFirst = on) } }
                         SwitchRow(stringResource(R.string.set_b_continue_wide), stringResource(R.string.set_b_continue_wide_expl), s.continueWide) { on -> vm.update { it.copy(continueWide = on) } }
+                        SwitchRow(stringResource(R.string.set_b_continue_episode), stringResource(R.string.set_b_continue_episode_expl), s.continueEpisode) { on -> vm.update { it.copy(continueEpisode = on) } }
                         SettingsHeading(R.string.set_h_vod_categories)
                         SwitchRow(stringResource(R.string.set_b_vod_recent), stringResource(R.string.set_b_vod_recent_expl), s.vodRecentlyAdded) { on -> vm.update { it.copy(vodRecentlyAdded = on) } }
                         SwitchRow(stringResource(R.string.set_b_vod_unwatched), stringResource(R.string.set_b_vod_unwatched_expl), s.vodUnwatchedFavs) { on -> vm.update { it.copy(vodUnwatchedFavs = on) } }

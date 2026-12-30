@@ -51,6 +51,7 @@ import org.imdtv.iptvtv.data.db.ChannelEntity
 import org.imdtv.iptvtv.data.repo.GuideProgramme
 import org.imdtv.iptvtv.data.repo.RailEntry
 import org.imdtv.iptvtv.ui.live.LiveViewModel
+import org.imdtv.iptvtv.ui.live.railTitle
 import org.imdtv.iptvtv.ui.theme.LocalGlassBackdrop
 import org.imdtv.iptvtv.ui.theme.LocalTheme
 import org.imdtv.iptvtv.ui.theme.glass
@@ -67,7 +68,11 @@ fun MultiPicker(chosen: List<ChannelEntity>, live: LiveViewModel, tileProgs: Map
     val strip by live.strip.collectAsState()
     val rail by live.rail.collectAsState()
     // Catch-up is a list of programmes, not channels to watch together.
-    val entries = rail.orEmpty().map { it.entry }.filter { it !is RailEntry.CatchUp }
+    val others by live.otherPlaylists.collectAsState()
+    // #294: then the other playlists' categories, "Plex (Home) › News" (not their Favourites, which aren't a category).
+    val entries = rail.orEmpty().map { it.entry }.filter { it !is RailEntry.CatchUp } +
+        others.flatMap { o -> o.categories.filter { it.first.id > 0 }.map { (cat, _) -> RailEntry.Provider(cat) } }
+    val from = others.associate { it.provider.id to it.provider.railTitle() }
     var at by remember { mutableIntStateOf(0) }
     val entry = entries.getOrNull(at.coerceAtMost(entries.lastIndex.coerceAtLeast(0)))
     val list by remember(entry?.key) { entry?.let { live.railChannels(it) } ?: flowOf(emptyList()) }.collectAsState(emptyList())
@@ -110,7 +115,7 @@ fun MultiPicker(chosen: List<ChannelEntity>, live: LiveViewModel, tileProgs: Map
                     }) { f ->
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (f) Color(0x33FFFFFF) else Color.Transparent).padding(vertical = 8.dp),
                             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                            Text("◀   " + (if (entry.titleRes != 0) stringResource(entry.titleRes) else entry.title) + "   ▶", fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                            Text("◀   " + (entry as? RailEntry.Provider)?.let { from[it.category.providerId] }?.let { "$it › " }.orEmpty() + (if (entry.titleRes != 0) stringResource(entry.titleRes) else entry.title) + "   ▶", fontSize = 15.sp, fontWeight = FontWeight.Medium,
                                 color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }

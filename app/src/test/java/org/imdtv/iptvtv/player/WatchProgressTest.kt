@@ -45,6 +45,13 @@ class WatchProgressTest {
         assertEquals(90_000L, resumeAt(row("", pos = 90_000)))
     }
 
+    @Test fun countsWhatIsLeftAndWhatCameBefore() {
+        val l = listOf(ep("s1", 0, 1), ep("a", 1, 1), ep("b", 1, 2), ep("c", 2, 1), ep("d", 2, 2))
+        assertEquals(3, episodesLeft(l, l[2])); assertEquals(1, episodesLeft(l, l[4])); assertEquals(1, episodesLeft(l, l[0]))
+        assertEquals(listOf("a", "b", "c"), episodesUpTo(l.reversed(), l[3]).map { it.remoteId }) // no specials
+        assertEquals(listOf("s1"), episodesUpTo(l, l[0]).map { it.remoteId })
+    }
+
     @Test fun noEpisodesGivesNull() = assertNull(nextEpisode(emptyList(), listOf(row("x"))))
 
     @Test fun noRowsGivesFirstEpisodeSorted() {

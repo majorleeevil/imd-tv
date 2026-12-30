@@ -71,13 +71,14 @@ class RecordingService : Service() {
         }.also { job ->
             job.invokeOnCompletion {
                 repo.running.update { it - id }
-                scope.launch(Dispatchers.Main) { jobs.remove(id); finishIfIdle(); if (jobs.isNotEmpty()) notify(repo.running.value.values.map { it.title }) }
+                scope.launch(Dispatchers.Main) { repo.nextDownload(); jobs.remove(id); finishIfIdle(); if (jobs.isNotEmpty()) notify(repo.running.value.values.map { it.title }) }
             }
         }
     }
 
     private fun finishIfIdle() {
-        if (jobs.isNotEmpty()) return
+        // One counted as running is on its way here: stopping now would end the service under it.
+        if (jobs.isNotEmpty() || container.recordings.running.value.isNotEmpty()) return
         releaseLocks()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()

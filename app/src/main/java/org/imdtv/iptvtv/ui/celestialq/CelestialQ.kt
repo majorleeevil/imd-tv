@@ -63,6 +63,7 @@ import org.imdtv.iptvtv.data.settings.HeaderSize
 import org.imdtv.iptvtv.ui.AppLogo
 import org.imdtv.iptvtv.ui.ChannelLogo
 import org.imdtv.iptvtv.ui.FocusBox
+import org.imdtv.iptvtv.ui.onLongOk
 import org.imdtv.iptvtv.ui.hasCatchUp
 import org.imdtv.iptvtv.ui.clockTime
 import org.imdtv.iptvtv.ui.dayDate
@@ -324,6 +325,9 @@ private fun QHome(live: LiveViewModel, vod: VodViewModel, nav: QNav, onOpen: (Vo
     val strip by live.strip.collectAsState()
     val logoSource by live.logoSource.collectAsState()
     val now by live.now.collectAsState()
+    val settings by vod.settings.collectAsState()
+    var drop by remember { mutableStateOf<VodItem?>(null) }
+    drop?.let { org.imdtv.iptvtv.ui.vod.ContinueMenu(vod, it) { drop = null } }
     var hero by remember { mutableStateOf<Any?>(null) }
     val first = remember { FocusRequester() }
     val loaded = movies != null && series != null
@@ -385,7 +389,8 @@ private fun QHome(live: LiveViewModel, vod: VodViewModel, nav: QNav, onOpen: (Vo
                         val kr = r + if (recents.isNotEmpty()) 1 else 0
                         LazyRow(state = androidx.compose.foundation.lazy.rememberLazyListState(rowState(kr)), horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(start = 16.dp, end = 40.dp, top = 6.dp, bottom = 6.dp)) {
                             itemsIndexed(items, key = { _, it -> it.id }) { _, item ->
-                                Poster(item, if (target == "v${item.id}") Modifier.focusRequester(first) else Modifier, progress = progressFraction(item, progress), height = 132.dp,
+                                Poster(item, (if (target == "v${item.id}") Modifier.focusRequester(first) else Modifier).onLongOk { drop = item }, progress = progressFraction(item, progress),
+                                    height = if (settings.continueWide) 84.dp else 132.dp, wide = vod.takeIf { settings.continueWide }, next = vod.takeIf { settings.continueEpisode },
                                     onFocused = { hero = item }, onClick = { live.qHomeKey = "v${item.id}"; onOpen(item) })
                             }
                         }

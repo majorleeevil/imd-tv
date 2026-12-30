@@ -290,6 +290,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** #81: [ch] takes the main picture. */
     fun makeMultiMain(ch: org.imdtv.iptvtv.data.db.ChannelEntity) { multi.value = listOf(ch) + multi.value.filter { it.id != ch.id } }
 
+    fun setMultiNames(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiNames = on) } } }
     fun setMultiAddTile(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiAddTile = on) } } }
     fun setMultiFrame(on: Boolean) { viewModelScope.launch { c.settings.update { it.copy(multiFrame = on) } } }
     fun setMultiLayout(l: org.imdtv.iptvtv.data.settings.MultiLayout) { viewModelScope.launch { c.settings.update { it.copy(multiLayout = l) } } }

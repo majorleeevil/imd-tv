@@ -153,4 +153,23 @@
     <string name="vod_job_director">Dirección</string>
     <string name="vod_job_producer">Producción</string>
     <string name="vod_job_executive_producer">Producción ejecutiva</string>
+    <string name="set_b_continue_episode">Episodio en las tarjetas de Seguir viendo</string>
+    <string name="set_b_continue_episode_expl">Muestra en cada serie qué episodio toca y cuántos quedan</string>
+    <string name="vod_mark_up_to">Visto hasta aquí</string>
+    <string name="vod_mark_season">Marcar temporada como vista</string>
+    <string name="multi_names_hide">Ocultar nombres de canales</string>
+    <string name="multi_names_show">Mostrar nombres de canales</string>
+    <string name="addons_tmdb_tag">Puntuación en los pósteres</string>
+    <string name="addons_tmdb_tag_expl">La puntuación de TMDB en la esquina de cada póster</string>
+    <string name="vod_rec_one_at_a_time">Descargar de uno en uno</string>
+    <string name="vod_rec_one_at_a_time_expl">Las películas y episodios que guardas esperan su turno en vez de descargarse a la vez</string>
+    <string name="vod_rec_status_waiting">En espera de descarga</string>
+    <string name="vod_rec_notice_waiting">%1$s se descargará después de la descarga actual</string>
+    <string name="vod_rec_dont_download">No descargar</string>
+    <string name="live_menu_record_named">Grabar %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">queda %1$d</item>
+        <item quantity="many">quedan %1$d</item>
+        <item quantity="other">quedan %1$d</item>
+    </plurals>
 </resources>

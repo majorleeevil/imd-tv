@@ -177,6 +177,10 @@ fun RestorePage(vm: SettingsViewModel, error: String?, onRestore: (Backup, Map<I
             browsing -> FolderBrowser(BrowseMode.RESTORE, park = ::park, onClose = { park(); browsing = false }, onFolder = {}, onFile = { vm.openBackup(it) })
             else -> {
                 files.forEachIndexed { i, f -> SettingRow(f.name, f.volume, null, if (i == 0) Modifier.focusRequester(first) else Modifier) { park(); vm.openBackup(f) } }
+                // Signing in lists its backups above; signed in, there's nothing more to do here.
+                val drive = org.imdtv.iptvtv.ui.settings.driveAccount()
+                LaunchedEffect(drive) { if (drive != null) vm.refreshBackups() }
+                if (drive == null) org.imdtv.iptvtv.ui.settings.DriveRow(Modifier)
                 if (files.isEmpty()) Text(stringResource(R.string.set_b_no_backups), fontSize = 14.sp, color = LocalTheme.current.colors.muted)
                 SettingRow(stringResource(R.string.set_b_browse_backup), stringResource(R.string.set_b_browse_backup_expl), "›", if (files.isEmpty()) Modifier.focusRequester(first) else Modifier) { park(); browsing = true }
             }

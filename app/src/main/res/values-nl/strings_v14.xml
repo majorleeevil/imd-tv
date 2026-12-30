@@ -153,4 +153,22 @@
     <string name="vod_job_director">Regie</string>
     <string name="vod_job_producer">Productie</string>
     <string name="vod_job_executive_producer">Uitvoerende productie</string>
+    <string name="set_b_continue_episode">Aflevering op Verder kijken-kaarten</string>
+    <string name="set_b_continue_episode_expl">Toont op elke serie welke aflevering volgt en hoeveel er nog zijn</string>
+    <string name="vod_mark_up_to">Tot hier bekeken</string>
+    <string name="vod_mark_season">Seizoen als bekeken markeren</string>
+    <string name="multi_names_hide">Zendernamen verbergen</string>
+    <string name="multi_names_show">Zendernamen tonen</string>
+    <string name="addons_tmdb_tag">Score op posters</string>
+    <string name="addons_tmdb_tag_expl">De TMDB-score in de hoek van elke poster</string>
+    <string name="vod_rec_one_at_a_time">Eén voor één downloaden</string>
+    <string name="vod_rec_one_at_a_time_expl">Films en afleveringen die je bewaart wachten op elkaar in plaats van allemaal tegelijk te downloaden</string>
+    <string name="vod_rec_status_waiting">Wacht op download</string>
+    <string name="vod_rec_notice_waiting">%1$s wordt na de huidige download gedownload</string>
+    <string name="vod_rec_dont_download">Niet downloaden</string>
+    <string name="live_menu_record_named">%1$s opnemen</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">nog %1$d</item>
+        <item quantity="other">nog %1$d</item>
+    </plurals>
 </resources>

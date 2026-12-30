@@ -144,6 +144,10 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
     private val numberPerCategory = booleanPreferencesKey("number_per_category")
     private val continueFirst = booleanPreferencesKey("continue_first")
     private val continueWide = booleanPreferencesKey("continue_wide")
+    private val continueEpisode = booleanPreferencesKey("continue_episode")
+    private val multiNames = booleanPreferencesKey("multi_names")
+    private val tmdbTag = booleanPreferencesKey("tmdb_tag")
+    private val oneDownload = booleanPreferencesKey("one_download")
     private val allChannels = booleanPreferencesKey("all_channels")
     private val sportsFollowedOnly = booleanPreferencesKey("sports_followed_only")
     private val startOnFavourite = booleanPreferencesKey("start_on_favourite")
@@ -342,6 +346,10 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
             numberPerCategory = this[numberPerCategory] ?: d.numberPerCategory,
             continueFirst = this[continueFirst] ?: d.continueFirst,
             continueWide = this[continueWide] ?: d.continueWide,
+            continueEpisode = this[continueEpisode] ?: d.continueEpisode,
+            multiNames = this[multiNames] ?: d.multiNames,
+            tmdbTag = this[tmdbTag] ?: d.tmdbTag,
+            oneDownload = this[oneDownload] ?: d.oneDownload,
             allChannels = this[allChannels] ?: d.allChannels,
             sportsFollowedOnly = this[sportsFollowedOnly] ?: d.sportsFollowedOnly,
             startOnFavourite = this[startOnFavourite] ?: d.startOnFavourite,
@@ -518,6 +526,10 @@ class SettingsRepository(private val prefs: DataStore<Preferences>) {
         this[numberPerCategory] = s.numberPerCategory
         this[continueFirst] = s.continueFirst
         this[continueWide] = s.continueWide
+        this[continueEpisode] = s.continueEpisode
+        this[multiNames] = s.multiNames
+        this[tmdbTag] = s.tmdbTag
+        this[oneDownload] = s.oneDownload
         this[allChannels] = s.allChannels
         this[sportsFollowedOnly] = s.sportsFollowedOnly
         this[startOnFavourite] = s.startOnFavourite

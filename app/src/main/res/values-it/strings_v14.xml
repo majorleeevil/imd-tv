@@ -153,4 +153,23 @@
     <string name="vod_job_director">Regia</string>
     <string name="vod_job_producer">Produzione</string>
     <string name="vod_job_executive_producer">Produzione esecutiva</string>
+    <string name="set_b_continue_episode">Episodio sulle schede di Continua a guardare</string>
+    <string name="set_b_continue_episode_expl">Mostra su ogni serie il prossimo episodio e quanti ne restano</string>
+    <string name="vod_mark_up_to">Visti fino a qui</string>
+    <string name="vod_mark_season">Segna stagione come vista</string>
+    <string name="multi_names_hide">Nascondi i nomi dei canali</string>
+    <string name="multi_names_show">Mostra i nomi dei canali</string>
+    <string name="addons_tmdb_tag">Voto sulle locandine</string>
+    <string name="addons_tmdb_tag_expl">Il voto TMDB nell’angolo di ogni locandina</string>
+    <string name="vod_rec_one_at_a_time">Scarica uno alla volta</string>
+    <string name="vod_rec_one_at_a_time_expl">I film e gli episodi salvati aspettano il loro turno invece di scaricarsi tutti insieme</string>
+    <string name="vod_rec_status_waiting">In attesa di download</string>
+    <string name="vod_rec_notice_waiting">%1$s verrà scaricato dopo quello in corso</string>
+    <string name="vod_rec_dont_download">Non scaricare</string>
+    <string name="live_menu_record_named">Registra %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">ne resta %1$d</item>
+        <item quantity="many">ne restano %1$d</item>
+        <item quantity="other">ne restano %1$d</item>
+    </plurals>
 </resources>

@@ -105,7 +105,7 @@ fun BackupRows(vm: SettingsViewModel, first: Modifier) {
 
 /** Google Drive: one row that goes from signing in to its code to signed in, so the focus stays on it. */
 @Composable
-private fun DriveRow(first: Modifier) {
+internal fun DriveRow(first: Modifier) {
     val c = (androidx.compose.ui.platform.LocalContext.current.applicationContext as org.imdtv.iptvtv.IptvApp).container
     val drive = c.drive ?: return
     val scope = androidx.compose.runtime.rememberCoroutineScope()

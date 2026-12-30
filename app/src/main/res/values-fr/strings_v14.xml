@@ -153,4 +153,23 @@
     <string name="vod_job_director">Réalisation</string>
     <string name="vod_job_producer">Production</string>
     <string name="vod_job_executive_producer">Production exécutive</string>
+    <string name="set_b_continue_episode">Épisode sur les cartes Reprendre la lecture</string>
+    <string name="set_b_continue_episode_expl">Affiche sur chaque série le prochain épisode et combien il en reste</string>
+    <string name="vod_mark_up_to">Vu jusqu’ici</string>
+    <string name="vod_mark_season">Marquer la saison comme vue</string>
+    <string name="multi_names_hide">Masquer les noms des chaînes</string>
+    <string name="multi_names_show">Afficher les noms des chaînes</string>
+    <string name="addons_tmdb_tag">Note sur les affiches</string>
+    <string name="addons_tmdb_tag_expl">La note TMDB dans le coin de chaque affiche</string>
+    <string name="vod_rec_one_at_a_time">Télécharger un par un</string>
+    <string name="vod_rec_one_at_a_time_expl">Les films et épisodes enregistrés attendent leur tour au lieu de se télécharger tous ensemble</string>
+    <string name="vod_rec_status_waiting">En attente de téléchargement</string>
+    <string name="vod_rec_notice_waiting">%1$s sera téléchargé après celui en cours</string>
+    <string name="vod_rec_dont_download">Ne pas télécharger</string>
+    <string name="live_menu_record_named">Enregistrer %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">reste %1$d</item>
+        <item quantity="many">reste %1$d</item>
+        <item quantity="other">reste %1$d</item>
+    </plurals>
 </resources>

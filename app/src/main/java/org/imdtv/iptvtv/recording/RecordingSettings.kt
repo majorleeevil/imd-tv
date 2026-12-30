@@ -92,6 +92,7 @@ fun RecordingGroupRows(vm: SettingsViewModel, first: Modifier) {
         SwitchRow(stringResource(R.string.vod_rec_keep_awake), stringResource(R.string.vod_rec_keep_awake_expl), s.keepAwake) { on ->
             vm.update { it.copy(keepAwake = on) }
         }
+        SwitchRow(stringResource(R.string.vod_rec_one_at_a_time), stringResource(R.string.vod_rec_one_at_a_time_expl), s.oneDownload) { on -> vm.update { it.copy(oneDownload = on) } }
     }
 
     if (rules) RecordRulesMenu { rules = false }

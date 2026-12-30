@@ -153,4 +153,22 @@
     <string name="vod_job_director">Regi</string>
     <string name="vod_job_producer">Produktion</string>
     <string name="vod_job_executive_producer">Exekutiv produktion</string>
+    <string name="set_b_continue_episode">Avsnitt på Fortsätt titta-korten</string>
+    <string name="set_b_continue_episode_expl">Visar på varje serie vilket avsnitt som är näst och hur många som är kvar</string>
+    <string name="vod_mark_up_to">Sett hit</string>
+    <string name="vod_mark_season">Markera säsongen som sedd</string>
+    <string name="multi_names_hide">Dölj kanalnamn</string>
+    <string name="multi_names_show">Visa kanalnamn</string>
+    <string name="addons_tmdb_tag">Betyg på affischer</string>
+    <string name="addons_tmdb_tag_expl">TMDB-betyget i hörnet på varje affisch</string>
+    <string name="vod_rec_one_at_a_time">Ladda ner en i taget</string>
+    <string name="vod_rec_one_at_a_time_expl">Filmer och avsnitt du sparar väntar på varandra i stället för att laddas ner samtidigt</string>
+    <string name="vod_rec_status_waiting">Väntar på nedladdning</string>
+    <string name="vod_rec_notice_waiting">%1$s laddas ner efter den som pågår</string>
+    <string name="vod_rec_dont_download">Ladda inte ner</string>
+    <string name="live_menu_record_named">Spela in %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">%1$d kvar</item>
+        <item quantity="other">%1$d kvar</item>
+    </plurals>
 </resources>

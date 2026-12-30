@@ -16,6 +16,7 @@ import org.imdtv.iptvtv.data.repo.GuideProgramme
 import org.imdtv.iptvtv.data.settings.AppSettings
 import org.imdtv.iptvtv.ui.clockTime
 import org.imdtv.iptvtv.ui.dayDate
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Recording actions for the UI, the alarms and the player. The service does the recording; this decides whether a
@@ -79,9 +80,31 @@ class RecordingRepository(
     /** #257: a film or episode saved now, as a finished programme from catch-up is (one connection, can be resumed). [group]: its series, or the playlist. */
     suspend fun download(providerId: Long, group: String, title: String, plot: String?, picture: String?, url: String) {
         val t = now()
-        startNow(RecordingEntity(providerId = providerId, channelId = null, channelName = group, channelLogo = picture, title = title, description = plot,
-            scheduledStart = t, scheduledEnd = t, programmeStart = null, vodUrl = url), title)
+        val r = RecordingEntity(providerId = providerId, channelId = null, channelName = group, channelLogo = picture, title = title, description = plot,
+            scheduledStart = t, scheduledEnd = t, programmeStart = null, vodUrl = url)
+        if (!settings().oneDownload) return startNow(r, title)
+        queue.withLock { // two asked for at once: the second sees the first
+            if (!downloading() && waiting().isEmpty()) return startNow(r, title)
+            dao.insert(r)
+        }
+        prompt.value = Prompt.Notice(title, res = R.string.vod_rec_notice_waiting, args = listOf(title))
+        nextDownload() // the running one may just have ended
     }
+
+    // #314: a download waiting its turn is a SCHEDULED row with an address; no alarm belongs to it.
+    private fun downloading() = running.value.values.any { it.vodUrl != null }
+    private suspend fun waiting() = dao.withStatus(RecStatus.SCHEDULED).filter { it.vodUrl != null }.sortedBy { it.id }
+    private val queue = kotlinx.coroutines.sync.Mutex()
+    private var later: kotlinx.coroutines.Job? = null
+
+    /** Starts the download that has waited longest, once none is running and the login has a connection free: it never stops what's playing. */
+    suspend fun nextDownload() { queue.withLock {
+        if (downloading()) return
+        val r = waiting().firstOrNull() ?: return
+        val (inUse, canFree) = inUseFor(r)
+        if (gate(limitFor(r.providerId), inUse, canFree) == Gate.GO) { started(r); return }
+        if (later?.isActive != true) later = scope.launch { kotlinx.coroutines.delay(MIN); later = null; nextDownload() }
+    } }
 
     /** Starts [r] at once, if the login has a connection for it (asks before stopping what's playing). */
     private suspend fun startNow(r: RecordingEntity, displayName: String) {

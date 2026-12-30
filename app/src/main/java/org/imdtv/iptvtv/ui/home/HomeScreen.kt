@@ -268,7 +268,9 @@ fun HomeScreen(live: LiveViewModel, vod: VodViewModel, sports: org.imdtv.iptvtv.
                         // By place: one taken out of Continue Watching leaves the focus on the next, not thrown up to the menu.
                         if (r.posters.isNotEmpty()) items(r.posters.size, key = { it }) { i ->
                             val item = r.posters[i]
-                            Poster(item, (if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier).onLongOk { drop = item }, progress = progressFraction(item, progress), height = 150.dp,
+                            Poster(item, (if (keyOf(r, i) == target) Modifier.focusRequester(first) else Modifier).onLongOk { drop = item }, progress = progressFraction(item, progress),
+                                // #306: as wide cards, the height of the channel cards.
+                                height = if (settings.continueWide) 110.dp else 150.dp, wide = vod.takeIf { settings.continueWide }, next = vod.takeIf { settings.continueEpisode },
                                 onFocused = { hero = item }, onClick = { live.homeKey = keyOf(r, i); onOpen(item) })
                         } else if (r.key == "catchup") items(r.channels.size, key = { it }) { i -> // by place, as the posters
                             val (ch, p) = r.channels[i]

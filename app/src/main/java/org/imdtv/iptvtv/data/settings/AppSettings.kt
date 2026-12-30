@@ -302,6 +302,12 @@ data class AppSettings(
     val multiFrame: Boolean = false,
     /** Multi-Watch's "Add a channel" tile; off, two channels fill the screen side by side. */
     val multiAddTile: Boolean = true,
+    /** #296: the channel's name and programme on each tile. */
+    val multiNames: Boolean = true,
+    /** #304: the TMDB score on posters. */
+    val tmdbTag: Boolean = true,
+    /** #314: saved films and episodes download one after the other. */
+    val oneDownload: Boolean = false,
     /** Movies and series open in another video player app (#77). */
     val externalPlayer: Boolean = false,
     /** Movies and series start with subtitles in [subtitleLanguage] when the file has that language. */
@@ -533,6 +539,8 @@ data class AppSettings(
     val continueFirst: Boolean = false,
     /** #247: Continue watching as landscape cards. */
     val continueWide: Boolean = false,
+    /** Continue watching's series cards say which episode is next and how many are left (asks the provider for each series). */
+    val continueEpisode: Boolean = false,
     /** #252: an All channels category in the TV guide. */
     val allChannels: Boolean = false,
     /** #209: SportsHub lists only the followed leagues' and teams' games. */

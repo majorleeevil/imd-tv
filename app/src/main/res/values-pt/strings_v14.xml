@@ -153,4 +153,23 @@
     <string name="vod_job_director">Realização</string>
     <string name="vod_job_producer">Produção</string>
     <string name="vod_job_executive_producer">Produção executiva</string>
+    <string name="set_b_continue_episode">Episódio nos cartões de Continuar a ver</string>
+    <string name="set_b_continue_episode_expl">Mostra em cada série o próximo episódio e quantos faltam</string>
+    <string name="vod_mark_up_to">Visto até aqui</string>
+    <string name="vod_mark_season">Marcar temporada como vista</string>
+    <string name="multi_names_hide">Ocultar nomes dos canais</string>
+    <string name="multi_names_show">Mostrar nomes dos canais</string>
+    <string name="addons_tmdb_tag">Pontuação nos cartazes</string>
+    <string name="addons_tmdb_tag_expl">A pontuação do TMDB no canto de cada cartaz</string>
+    <string name="vod_rec_one_at_a_time">Transferir um de cada vez</string>
+    <string name="vod_rec_one_at_a_time_expl">Os filmes e episódios guardados esperam uns pelos outros em vez de serem transferidos todos ao mesmo tempo</string>
+    <string name="vod_rec_status_waiting">À espera de transferência</string>
+    <string name="vod_rec_notice_waiting">%1$s será transferido depois do atual</string>
+    <string name="vod_rec_dont_download">Não transferir</string>
+    <string name="live_menu_record_named">Gravar %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">falta %1$d</item>
+        <item quantity="many">faltam %1$d</item>
+        <item quantity="other">faltam %1$d</item>
+    </plurals>
 </resources>

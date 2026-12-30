@@ -57,7 +57,7 @@ fun recordingWhen(r: RecordingEntity): String {
 }
 
 fun recordingStatus(context: Context, r: RecordingEntity): String = when (r.status) {
-    RecStatus.SCHEDULED -> context.getString(R.string.vod_rec_status_scheduled)
+    RecStatus.SCHEDULED -> context.getString(if (r.vodUrl != null) R.string.vod_rec_status_waiting else R.string.vod_rec_status_scheduled)
     RecStatus.RECORDING -> if (r.fromCatchUp) context.getString(if (r.vodUrl != null) R.string.vod_rec_status_downloading else R.string.vod_rec_status_saving, android.text.format.Formatter.formatShortFileSize(context, r.bytes))
         else context.getString(R.string.vod_rec_status_recording, clockTime(r.scheduledEnd))
     RecStatus.DONE -> ""
@@ -127,8 +127,8 @@ fun RecordingMenu(r: RecordingEntity, all: Boolean, onPlay: (RecordingEntity) ->
         if (all && r.playable()) add(stringResource(R.string.vod_rec_play) to { onDismiss(); onPlay(r) })
         when (r.status) {
             RecStatus.SCHEDULED -> {
-                add(stringResource(R.string.vod_rec_cancel_recording) to { scope.launch { c.recordings.cancel(r.id) }; onDismiss() })
-                if (r.serverId == null) add(stringResource(R.string.vod_rec_change_times) to { times = r })
+                add(stringResource(if (r.vodUrl != null) R.string.vod_rec_dont_download else R.string.vod_rec_cancel_recording) to { scope.launch { c.recordings.cancel(r.id) }; onDismiss() })
+                if (r.serverId == null && r.vodUrl == null) add(stringResource(R.string.vod_rec_change_times) to { times = r })
             }
             RecStatus.RECORDING -> add(stringResource(if (r.vodUrl != null) R.string.vod_rec_stop_download else R.string.vod_rec_stop_recording) to {
                 if (r.serverId != null) scope.launch { c.recordings.stopOnServer(r) } else c.recordings.stop(r.id); onDismiss() })

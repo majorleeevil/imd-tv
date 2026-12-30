@@ -153,4 +153,24 @@
     <string name="vod_job_director">Reżyseria</string>
     <string name="vod_job_producer">Produkcja</string>
     <string name="vod_job_executive_producer">Producent wykonawczy</string>
+    <string name="set_b_continue_episode">Odcinek na kartach Kontynuuj oglądanie</string>
+    <string name="set_b_continue_episode_expl">Pokazuje na każdym serialu następny odcinek i ile ich zostało</string>
+    <string name="vod_mark_up_to">Obejrzane do tego miejsca</string>
+    <string name="vod_mark_season">Oznacz sezon jako obejrzany</string>
+    <string name="multi_names_hide">Ukryj nazwy kanałów</string>
+    <string name="multi_names_show">Pokaż nazwy kanałów</string>
+    <string name="addons_tmdb_tag">Ocena na plakatach</string>
+    <string name="addons_tmdb_tag_expl">Ocena TMDB w rogu każdego plakatu</string>
+    <string name="vod_rec_one_at_a_time">Pobieraj po jednym</string>
+    <string name="vod_rec_one_at_a_time_expl">Zapisywane filmy i odcinki czekają na siebie, zamiast pobierać się naraz</string>
+    <string name="vod_rec_status_waiting">Czeka na pobranie</string>
+    <string name="vod_rec_notice_waiting">%1$s zostanie pobrane po bieżącym</string>
+    <string name="vod_rec_dont_download">Nie pobieraj</string>
+    <string name="live_menu_record_named">Nagraj %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">został %1$d</item>
+        <item quantity="few">zostały %1$d</item>
+        <item quantity="many">zostało %1$d</item>
+        <item quantity="other">zostało %1$d</item>
+    </plurals>
 </resources>

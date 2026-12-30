@@ -153,4 +153,22 @@
     <string name="vod_job_director">Σκηνοθεσία</string>
     <string name="vod_job_producer">Παραγωγή</string>
     <string name="vod_job_executive_producer">Εκτέλεση παραγωγής</string>
+    <string name="set_b_continue_episode">Επεισόδιο στις κάρτες Συνέχειας προβολής</string>
+    <string name="set_b_continue_episode_expl">Δείχνει σε κάθε σειρά ποιο επεισόδιο ακολουθεί και πόσα απομένουν</string>
+    <string name="vod_mark_up_to">Προβλήθηκαν έως εδώ</string>
+    <string name="vod_mark_season">Σήμανση κύκλου ως προβεβλημένου</string>
+    <string name="multi_names_hide">Απόκρυψη ονομάτων καναλιών</string>
+    <string name="multi_names_show">Εμφάνιση ονομάτων καναλιών</string>
+    <string name="addons_tmdb_tag">Βαθμολογία στις αφίσες</string>
+    <string name="addons_tmdb_tag_expl">Η βαθμολογία TMDB στη γωνία κάθε αφίσας</string>
+    <string name="vod_rec_one_at_a_time">Λήψη ένα τη φορά</string>
+    <string name="vod_rec_one_at_a_time_expl">Οι ταινίες και τα επεισόδια που αποθηκεύετε περιμένουν το ένα το άλλο αντί να κατεβαίνουν όλα μαζί</string>
+    <string name="vod_rec_status_waiting">Αναμονή για λήψη</string>
+    <string name="vod_rec_notice_waiting">Η λήψη του %1$s θα γίνει μετά την τρέχουσα</string>
+    <string name="vod_rec_dont_download">Να μη γίνει λήψη</string>
+    <string name="live_menu_record_named">Εγγραφή: %1$s</string>
+    <plurals name="vod_episodes_left">
+        <item quantity="one">απομένει %1$d</item>
+        <item quantity="other">απομένουν %1$d</item>
+    </plurals>
 </resources>

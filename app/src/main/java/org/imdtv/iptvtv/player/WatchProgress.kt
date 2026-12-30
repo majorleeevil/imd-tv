@@ -39,6 +39,16 @@ fun nextEpisode(episodes: List<Episode>, rows: List<ProgressEntity>): NextEpisod
     else NextEpisode(eps.getOrNull(i + 1) ?: first, 0, false)
 }
 
+/** How many episodes are left from [next] on, itself included; specials (season 0) only count among themselves. */
+fun episodesLeft(episodes: List<Episode>, next: Episode): Int =
+    if (next.season == 0) episodes.count { it.season == 0 && it.number >= next.number }
+    else episodes.count { it.season > next.season || it.season == next.season && it.number >= next.number }
+
+/** [ep] and those before it: its own season only for a special. */
+fun episodesUpTo(episodes: List<Episode>, ep: Episode): List<Episode> =
+    episodes.filter { (it.season > 0 || ep.season == 0) && (it.season < ep.season || it.season == ep.season && it.number <= ep.number) }
+        .sortedWith(compareBy({ it.season }, { it.number }))
+
 /** The Next episode button shows this long before the end; nothing under [NEXT_MIN_MS] long gets one. */
 const val NEXT_MS = 25_000L // user, 2 Dec
 private const val NEXT_MIN_MS = 120_000L
