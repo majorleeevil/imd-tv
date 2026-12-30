@@ -33,6 +33,7 @@
     <string name="vod_all_series">Όλες οι σειρές</string>
     <string name="vod_search_in">Αναζήτηση σε %1$s…</string>
     <string name="vod_no_matches">Κανένα αποτέλεσμα</string>
+    <string name="vod_nothing_shown">Δεν υπάρχει τίποτα εδώ ακόμη. Αν η λίστα σου έχει ταινίες ή σειρές, οι κατηγορίες τους ίσως είναι κρυφές στις Ρυθμίσεις.</string>
     <string name="vod_nothing_here">Τίποτα εδώ</string>
     <string name="vod_no_channels">Κανένα κανάλι</string>
     <string name="vod_no_guide_info">Χωρίς πληροφορίες οδηγού</string>

@@ -271,14 +271,16 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
     /** #134: All shows one grid (Settings › Movies & Series › All as one list). */
     val allOneList: StateFlow<Boolean> = c.settings.settings.map { it.vodAllOneList }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val grid: StateFlow<List<VodItem>> = combine(gridCategory, allOneList, categories) { cat, one, cats -> Triple(cat, one, cats) }
-        .flatMapLatest { (cat, one, cats) -> if (cat?.id == CONTINUE_ID) continueWatching else if (cat?.id == FAVOURITES_ID) favourites else if (cat?.id == UNWATCHED_ID) unwatchedFavourites else kotlinx.coroutines.flow.flow {
+        .flatMapLatest { (cat, one, cats) -> if (cat?.id == CONTINUE_ID) continueWatching else if (cat?.id == FAVOURITES_ID) favourites else if (cat?.id == UNWATCHED_ID) unwatchedFavourites
+            // Every playlist in use, as the rows show: with this one alone the tab was empty while the films were in another (Discord, 30 Dec).
+            else otherPlaylists.map { l -> if (cat == null && one) listOfNotNull(provider.value?.id) + l.map { it.provider.id } else emptyList() }.distinctUntilChanged().flatMapLatest { all -> kotlinx.coroutines.flow.flow {
             // The first screens at once, then all of it: a media server's library is one category, and stopped at 600 (Discord, 24 Dec).
             for (limit in listOf(GRID_LIMIT, GRID_MAX)) {
-                val l = cat?.let { inCategory(it.id, limit) } ?: if (one) inCategories(cats.map { it.category.id }.filter { it >= 0 }, limit) else emptyList()
+                val l = cat?.let { inCategory(it.id, limit) } ?: shownIn(all, limit)
                 emit(l)
                 if (l.size < limit) break
             }
-        } }
+        } } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** The in-category search bar's text; [matches] null = no query, show the normal rows/grid. */
@@ -397,7 +399,12 @@ class VodViewModel(private val app: Application) : AndroidViewModel(app) {
         else c.db.seriesDao().inCategory(categoryId, limit, sort).map { it.item() }
     }
 
-    // shortcut: All as one list covers this playlist only (the rows view adds the other playlists in use); widen if asked.
+    private suspend fun shownIn(playlists: List<Long>, limit: Int): List<VodItem> {
+        if (playlists.isEmpty()) return emptyList()
+        val by = c.settings.settings.first().vodSort.name
+        return if (kind.value == Kind.MOVIE) c.db.movieDao().shownIn(playlists, limit, by).map { it.item() } else c.db.seriesDao().shownIn(playlists, limit, by).map { it.item() }
+    }
+
     private suspend fun inCategories(ids: List<Long>, limit: Int = GRID_LIMIT, sort: String? = null): List<VodItem> {
         if (ids.isEmpty()) return emptyList()
         val by = sort ?: c.settings.settings.first().vodSort.name

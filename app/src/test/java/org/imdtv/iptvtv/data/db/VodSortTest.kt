@@ -36,6 +36,11 @@ class VodSortTest {
         fun m(name: String, cat: Long, added: Long) = MovieEntity(providerId = p, categoryId = cat, remoteId = name, name = name, poster = null, year = null, rating = null, streamUrl = null, addedAt = added)
         db.movieDao().upsert(listOf(m("Old", a, 10), m("New", b, 30), m("Mid", a, 20), m("Secret", hidden, 40)))
         assertEquals(listOf("New", "Mid", "Old"), db.movieDao().inCategories(listOf(a, b), 10, "ADDED").map { it.name })
+        db.categoryDao().setHidden(hidden, true)
+        val q = db.insertTestProvider()
+        db.categoryDao().upsert(listOf(CategoryEntity(providerId = q, kind = Kind.MOVIE, remoteId = "9", name = "C9")))
+        db.movieDao().upsert(listOf(m("Theirs", db.categoryDao().allKinds(q).single().id, 25).copy(providerId = q)))
+        assertEquals(listOf("New", "Theirs", "Mid", "Old"), db.movieDao().shownIn(listOf(p, q), 10, "ADDED").map { it.name })
     }
 
     @Test fun titlesOfALibraryBiggerThanAPage() = runTest {

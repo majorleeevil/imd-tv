@@ -186,6 +186,8 @@ class CatalogueSync(
         }
         val existing = dao.byRemoteIds(providerId, kind).associateBy { it.remoteId }
         val language = keepLanguage()
+        // Films that load after the channels (Stalker) keep to the countries picked meanwhile.
+        val leftOut = if (kind == Kind.LIVE || existing.isNotEmpty()) emptySet() else dao.all(providerId, Kind.LIVE).filter { it.country != null }.groupBy { it.country }.filterValues { l -> l.all { it.hidden } }.keys
         var nextOrder = (existing.values.maxOfOrNull { it.sortOrder } ?: -1) + 1
         var newlyHidden = 0
         val unique = incoming.distinctBy { it.remoteId }
@@ -199,7 +201,7 @@ class CatalogueSync(
                 e.copy(name = c.name, country = country, hidden = e.hidden || nowForeign)
             } ?: run {
                 val country = detectCountry(c.name)
-                val hidden = hideRules.any { it.containsMatchIn(c.name) } || (language != null && !matchesLanguage(country, language))
+                val hidden = hideRules.any { it.containsMatchIn(c.name) } || (language != null && !matchesLanguage(country, language)) || country in leftOut
                 if (hidden) newlyHidden++
                 CategoryEntity(providerId = providerId, kind = kind, remoteId = c.remoteId, name = c.name,
                     sortOrder = nextOrder++, hidden = hidden, country = country)

@@ -36,6 +36,7 @@
     <string name="vod_all_series">Alla serier</string>
     <string name="vod_search_in">Sök i %1$s…</string>
     <string name="vod_no_matches">Inga träffar</string>
+    <string name="vod_nothing_shown">Inget att visa här än. Om spellistan har filmer eller serier kan deras kategorier vara dolda i Inställningar.</string>
     <string name="vod_nothing_here">Inget här</string>
     <string name="vod_no_channels">Inga kanaler</string>
     <string name="vod_no_guide_info">Ingen guideinformation</string>

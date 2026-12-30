@@ -36,6 +36,7 @@
     <string name="vod_all_series">Todas as séries</string>
     <string name="vod_search_in">Pesquisar %1$s…</string>
     <string name="vod_no_matches">Sem resultados</string>
+    <string name="vod_nothing_shown">Ainda não há nada para mostrar. Se a sua lista tem filmes ou séries, as categorias podem estar ocultas nas Definições.</string>
     <string name="vod_nothing_here">Nada aqui</string>
     <string name="vod_no_channels">Sem canais</string>
     <string name="vod_no_guide_info">Sem informações do guia</string>

@@ -36,6 +36,7 @@
     <string name="vod_all_series">Tüm Diziler</string>
     <string name="vod_search_in">%1$s içinde ara…</string>
     <string name="vod_no_matches">Eşleşme yok</string>
+    <string name="vod_nothing_shown">Burada henüz bir şey yok. Listende film veya dizi varsa kategorileri Ayarlar\'da gizlenmiş olabilir.</string>
     <string name="vod_nothing_here">Burada hiçbir şey yok</string>
     <string name="vod_no_channels">Kanal yok</string>
     <string name="vod_no_guide_info">Rehber bilgisi yok</string>

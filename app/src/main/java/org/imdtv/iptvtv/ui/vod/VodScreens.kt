@@ -221,6 +221,10 @@ fun VodHomeScreen(vm: VodViewModel, nav: @Composable () -> Unit, onOpen: (VodIte
         val rowToTop = with(androidx.compose.ui.platform.LocalDensity.current) { remember { rowToTop(6.dp.toPx()) } }
         Box(Modifier.padding(start = 50.dp, top = 260.dp).fillMaxSize()) {
             val found = matches
+            // Said after a moment (the lists are read first), so an empty tab isn't a riddle.
+            val nothing = found == null && gridCat == null && !vm.updating.collectAsState().value && if (allOneList) grid.isEmpty() else cats.isEmpty() && others.isEmpty()
+            val sayNothing by produceState(false, nothing, kind) { value = false; if (nothing) { delay(3_000); value = true } }
+            if (sayNothing) Text(stringResource(R.string.vod_nothing_shown), fontSize = 15.sp, color = LocalTheme.current.colors.muted, modifier = Modifier.padding(top = 30.dp))
             if (found != null) {
                 if (found.isEmpty()) Text(stringResource(R.string.vod_no_matches), fontSize = 15.sp, color = LocalTheme.current.colors.muted)
                 else androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides rowToTop) { LazyVerticalGrid(GridCells.Fixed(7), verticalArrangement = Arrangement.spacedBy(14.dp),

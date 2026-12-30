@@ -36,6 +36,7 @@
     <string name="vod_all_series">Tutte le serie</string>
     <string name="vod_search_in">Cerca in %1$s…</string>
     <string name="vod_no_matches">Nessuna corrispondenza</string>
+    <string name="vod_nothing_shown">Ancora niente da mostrare. Se la tua playlist ha film o serie, le loro categorie potrebbero essere nascoste nelle Impostazioni.</string>
     <string name="vod_nothing_here">Non c\'è nulla qui</string>
     <string name="vod_no_channels">Nessun canale</string>
     <string name="vod_no_guide_info">Nessuna informazione dalla guida</string>

@@ -33,6 +33,7 @@
     <string name="vod_all_series">Alle series</string>
     <string name="vod_search_in">Zoeken in %1$s…</string>
     <string name="vod_no_matches">Geen resultaten</string>
+    <string name="vod_nothing_shown">Hier is nog niets te zien. Als je playlist films of series heeft, zijn hun categorieën misschien verborgen in Instellingen.</string>
     <string name="vod_nothing_here">Hier staat niets</string>
     <string name="vod_no_channels">Geen zenders</string>
     <string name="vod_no_guide_info">Geen gidsinformatie</string>

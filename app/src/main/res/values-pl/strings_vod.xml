@@ -33,6 +33,7 @@
     <string name="vod_all_series">Wszystkie seriale</string>
     <string name="vod_search_in">Szukaj: %1$s…</string>
     <string name="vod_no_matches">Brak wyników</string>
+    <string name="vod_nothing_shown">Na razie nic tu nie ma. Jeśli playlista zawiera filmy lub seriale, ich kategorie mogą być ukryte w Ustawieniach.</string>
     <string name="vod_nothing_here">Nic tu nie ma</string>
     <string name="vod_no_channels">Brak kanałów</string>
     <string name="vod_no_guide_info">Brak informacji z przewodnika</string>

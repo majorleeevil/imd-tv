@@ -36,6 +36,7 @@
     <string name="vod_all_series">Alle Serien</string>
     <string name="vod_search_in">%1$s durchsuchen…</string>
     <string name="vod_no_matches">Keine Treffer</string>
+    <string name="vod_nothing_shown">Hier gibt es noch nichts. Hat deine Playlist Filme oder Serien, sind deren Kategorien vielleicht in den Einstellungen ausgeblendet.</string>
     <string name="vod_nothing_here">Hier ist nichts</string>
     <string name="vod_no_channels">Keine Sender</string>
     <string name="vod_no_guide_info">Keine Programminformationen</string>

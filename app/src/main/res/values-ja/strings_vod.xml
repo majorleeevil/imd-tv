@@ -40,6 +40,7 @@
     <string name="vod_all_series">すべてのシリーズ</string>
     <string name="vod_search_in">%1$sを検索…</string>
     <string name="vod_no_matches">一致するものがありません</string>
+    <string name="vod_nothing_shown">まだ表示するものがありません。プレイリストに映画やシリーズがある場合、設定でカテゴリーが非表示になっている可能性があります。</string>
     <string name="vod_nothing_here">何もありません</string>
     <string name="vod_no_channels">チャンネルがありません</string>
     <string name="vod_no_guide_info">番組表の情報がありません</string>

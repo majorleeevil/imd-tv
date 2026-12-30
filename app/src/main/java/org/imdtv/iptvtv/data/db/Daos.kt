@@ -116,6 +116,8 @@ abstract class CategoryDao {
     abstract suspend fun setHiddenForCountries(providerId: Long, countries: List<String>, hidden: Boolean)
     @Query("UPDATE category SET hidden = :hidden WHERE providerId = :providerId AND country IS NULL")
     abstract suspend fun setHiddenForNoCountry(providerId: Long, hidden: Boolean)
+    @Query("UPDATE category SET hidden = 1 WHERE providerId = :providerId AND country IS NULL AND kind = 'LIVE'")
+    abstract suspend fun hideLiveForNoCountry(providerId: Long)
     /** The countries a playlist's categories are from, each with its live channels; hidden = all its categories are. */
     @Query("""SELECT c.country AS country, COUNT(ch.id) AS channels, MIN(c.hidden) AS hidden FROM category c LEFT JOIN channel ch ON ch.categoryId = c.id
            WHERE c.providerId = :providerId GROUP BY c.country""")
@@ -392,6 +394,10 @@ abstract class MovieDao {
     @Query("""SELECT * FROM movie WHERE categoryId IN (:categoryIds)
               ORDER BY CASE :sort WHEN 'AZ' THEN name END, CASE :sort WHEN 'ADDED' THEN addedAt END DESC, id LIMIT :limit""")
     abstract suspend fun inCategories(categoryIds: List<Long>, limit: Int, sort: String): List<MovieEntity>
+    /** The same over every shown category of [providerIds] (any number of categories: older Android takes 999 values in one query). */
+    @Query("""SELECT * FROM movie WHERE categoryId IN (SELECT id FROM category WHERE providerId IN (:providerIds) AND hidden = 0)
+              ORDER BY CASE :sort WHEN 'AZ' THEN name END, CASE :sort WHEN 'ADDED' THEN addedAt END DESC, id LIMIT :limit""")
+    abstract suspend fun shownIn(providerIds: List<Long>, limit: Int, sort: String): List<MovieEntity>
     @Query("SELECT * FROM movie WHERE id IN (:ids)") abstract suspend fun byIds(ids: List<Long>): List<MovieEntity>
     @Query(
         """SELECT m.id, m.name, NULL AS customName, NULL AS number, m.categoryId FROM movie m
@@ -445,6 +451,10 @@ abstract class SeriesDao {
     @Query("""SELECT * FROM series WHERE categoryId IN (:categoryIds)
               ORDER BY CASE :sort WHEN 'AZ' THEN name END, CASE :sort WHEN 'ADDED' THEN addedAt END DESC, id LIMIT :limit""")
     abstract suspend fun inCategories(categoryIds: List<Long>, limit: Int, sort: String): List<SeriesEntity>
+    /** The same over every shown category of [providerIds] (any number of categories: older Android takes 999 values in one query). */
+    @Query("""SELECT * FROM series WHERE categoryId IN (SELECT id FROM category WHERE providerId IN (:providerIds) AND hidden = 0)
+              ORDER BY CASE :sort WHEN 'AZ' THEN name END, CASE :sort WHEN 'ADDED' THEN addedAt END DESC, id LIMIT :limit""")
+    abstract suspend fun shownIn(providerIds: List<Long>, limit: Int, sort: String): List<SeriesEntity>
     @Query("SELECT * FROM series WHERE id IN (:ids)") abstract suspend fun byIds(ids: List<Long>): List<SeriesEntity>
     @Query(
         """SELECT s.id, s.name, NULL AS customName, NULL AS number, s.categoryId FROM series s

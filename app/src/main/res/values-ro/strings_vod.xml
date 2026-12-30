@@ -33,6 +33,7 @@
     <string name="vod_all_series">Toate serialele</string>
     <string name="vod_search_in">Caută în %1$s…</string>
     <string name="vod_no_matches">Niciun rezultat</string>
+    <string name="vod_nothing_shown">Nimic de afișat încă. Dacă playlistul are filme sau seriale, categoriile lor pot fi ascunse în Setări.</string>
     <string name="vod_nothing_here">Nimic aici</string>
     <string name="vod_no_channels">Niciun canal</string>
     <string name="vod_no_guide_info">Fără informații de ghid</string>
