@@ -44,7 +44,7 @@ class StreamCapture(
     private val http: OkHttpClient,
     private val clock: () -> Long = System::currentTimeMillis,
     private val sleep: suspend (Long) -> Unit = { delay(it) },
-    private val retryForMs: Long = 60_000,
+    private val retryForMs: Long = 300_000, // a provider can be away for minutes: a match shouldn't end there
 ) {
     private class Ended(val end: CaptureEnd) : Exception()
 
@@ -67,8 +67,8 @@ class StreamCapture(
                 while (true) {
                     currentCoroutineContext().ensureActive()
                     if (clock() >= deadline()) return@withContext CaptureEnd.Finished
+                    val before = w.total
                     try {
-                        val before = w.total
                         val playlist = hls
                         if (playlist == null) {
                             val at = from + w.total
@@ -105,6 +105,7 @@ class StreamCapture(
                         }
                         if (w.total > before) { failingSince = null; backoff = 1_000 }
                     } catch (e: IOException) {
+                        if (w.total > before) { failingSince = null; backoff = 1_000 } // it had come back: a new drop, with its own time to recover
                         if (w.total == 0L && from == 0L) return@withContext CaptureEnd.Refused(null)
                         hls = null // the media/token URL may have expired: retry from the original URL
                         val since = failingSince ?: clock().also { failingSince = it }

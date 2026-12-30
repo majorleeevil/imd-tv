@@ -68,6 +68,14 @@ class StreamCaptureTest {
         assertArrayEquals(bytes(MiB, 1) + bytes(MiB, 2), out.toByteArray())
     }
 
+    /** Email 30 Dec: a provider that closes the stream every few minutes ended the recording at the second drop. */
+    @Test fun dropsFarApartDontAddUp() = runTest {
+        var n = 0
+        route = { now += 150_000; body(bytes(MiB, ++n)) }
+        assertEquals(CaptureEnd.Finished, run("/live/1.ts"))
+        assertTrue(n > 20)
+    }
+
     @Test fun dropAfterDataRetriesThenStreamLost() = runTest {
         var n = 0
         route = { if (n++ == 0) body(bytes(MiB, 1)) else MockResponse().setResponseCode(503) }
