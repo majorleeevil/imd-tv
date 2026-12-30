@@ -67,13 +67,15 @@ class CatalogueSync(
      * A kind [loads] says no to isn't fetched; it syncs as empty, which removes what was there. [loads] is asked again
      * at the end, so a kind switched off while this sync runs (before, during or after its turn) is removed too.
      */
+    /** [kinds]: the others are left as they are, for a later sync. */
     /** [since] (epoch ms): media servers fetch only what changed since then, per library, when nothing was removed there. */
     suspend fun sync(providerId: Long, source: PlaylistSource, loads: suspend (Kind) -> Boolean = { true }, onProgress: (String) -> Unit = {},
-                     onKind: (Kind) -> Unit = {}, since: Long? = null, onStage: (SyncStage) -> Unit = {}): SyncResult {
+                     onKind: (Kind) -> Unit = {}, since: Long? = null, kinds: Set<Kind> = Kind.entries.toSet(), onStage: (SyncStage) -> Unit = {}): SyncResult {
         // The first answer from the provider (its categories; an M3U's whole file) is the connection.
         var connected = false
         onStage(SyncStage.Connecting)
         suspend fun kind(k: Kind, categories: suspend () -> List<Category>, fetch: suspend (List<Category>) -> KindResult): KindResult {
+            if (k !in kinds) { onStage(SyncStage.Loaded(k, null)); return KindResult(0, 0, 0) }
             onKind(k)
             if (!loads(k)) { clear(providerId, k); onStage(SyncStage.Loaded(k, null)); return KindResult(0, 0, 0) }
             if (connected) onStage(SyncStage.Loading(k))
@@ -88,25 +90,32 @@ class CatalogueSync(
             onStage(SyncStage.Loading(k, done, total))
             onProgress("$what… ${n(done)}" + (total?.let { " of ${n(it)}" } ?: "") + (if (savedSoFar.isEmpty()) "" else " · $savedSoFar saved"))
         }
+        // Counts titles as they come. On a playlist's first load they are saved early too: a big Stalker portal takes many minutes, and
+        // nothing showed until its last page (Discord, 24-29 Dec). Nothing is removed by these; the whole list settles that at the end.
+        var hiddenEarly = 0
+        fun <T> arriving(count: (Int) -> Unit, save: suspend (List<T>) -> KindResult): suspend (List<T>) -> Unit {
+            var n = 0; val held = ArrayList<T>()
+            return { got -> n += got.size; count(n); held += got; if (since == null && held.size >= EARLY) { hiddenEarly += save(held.toList()).newlyHidden; held.clear() } }
+        }
         onProgress("Downloading channels…")
         val live = kind(Kind.LIVE, source::liveCategories) { cats -> syncLive(providerId, cats, source.liveChannels()) { d, t -> step(Kind.LIVE, "Saving channels", d, t, "") } }
         val liveSaved = if (live.items > 0) "${n(live.items)} channels" else ""
         onProgress("Downloading movies…" + if (liveSaved.isEmpty()) "" else " · $liveSaved saved")
         val vod = kind(Kind.MOVIE, source::vodCategories) { cats ->
             val lib = byLibrary(cats, { db.movieDao().byCategory(providerId) }, since, { it.remoteId }, { d, t -> step(Kind.MOVIE, "Downloading movies", d, t, liveSaved) }) { c, s, f -> source.moviesIn(c, s, f) }
-            syncMovies(providerId, cats, lib?.items ?: source.movies(), lib?.keep.orEmpty()) { d, t -> step(Kind.MOVIE, "Saving movies", d, t, liveSaved) }
+            syncMovies(providerId, cats, lib?.items ?: source.movies(arriving({ step(Kind.MOVIE, "Downloading movies", it, null, liveSaved) }) { syncMovies(providerId, cats, it, cats.mapTo(HashSet()) { c -> c.remoteId }) }), lib?.keep.orEmpty()) { d, t -> step(Kind.MOVIE, "Saving movies", d, t, liveSaved) }
         }
         val vodSaved = listOf(liveSaved, if (vod.items > 0) "${n(vod.items)} movies" else "").filter { it.isNotEmpty() }.joinToString(", ")
         onProgress("Downloading series…" + if (vodSaved.isEmpty()) "" else " · $vodSaved saved")
         val ser = kind(Kind.SERIES, source::seriesCategories) { cats ->
             val lib = byLibrary(cats, { db.seriesDao().byCategory(providerId) }, since, { it.remoteId }, { d, t -> step(Kind.SERIES, "Downloading series", d, t, vodSaved) }) { c, s, f -> source.seriesIn(c, s, f) }
-            syncSeries(providerId, cats, lib?.items ?: source.series(), lib?.keep.orEmpty()) { d, t -> step(Kind.SERIES, "Saving series", d, t, vodSaved) }
+            syncSeries(providerId, cats, lib?.items ?: source.series(arriving({ step(Kind.SERIES, "Downloading series", it, null, vodSaved) }) { syncSeries(providerId, cats, it, cats.mapTo(HashSet()) { c -> c.remoteId }) }), lib?.keep.orEmpty()) { d, t -> step(Kind.SERIES, "Saving series", d, t, vodSaved) }
         }
         Kind.entries.forEach { if (!loads(it)) clear(providerId, it) } // switched off mid-sync; cheap when already empty
         return SyncResult(
             categories = live.categories + vod.categories + ser.categories,
             channels = live.items, movies = vod.items, series = ser.items,
-            newlyHidden = live.newlyHidden + vod.newlyHidden + ser.newlyHidden,
+            newlyHidden = live.newlyHidden + vod.newlyHidden + ser.newlyHidden + hiddenEarly,
             skipped = source.skipped(),
             channelsChanged = live.changed,
         )
@@ -327,6 +336,7 @@ class CatalogueSync(
     }
 }
 
+private const val EARLY = 500
 private const val WRITE_CHUNK = 2_000
 /** About half a second's writing on a TV box; each commit costs as much as a few thousand rows. */
 private const val INSERT_CHUNK = 10_000

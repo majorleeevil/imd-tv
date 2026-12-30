@@ -242,7 +242,7 @@ class StalkerClient(
     }
 
     /** Every row of a paged `get_ordered_list`, four pages at a time (one by one after a 429). */
-    suspend fun paged(vararg params: Pair<String, String>): List<JsonObject> {
+    suspend fun paged(vararg params: Pair<String, String>, arrived: suspend (List<JsonObject>) -> Unit = {}): List<JsonObject> {
         suspend fun page(p: Int): JsonObject? {
             if (gap > 0) pace.withLock { kotlinx.coroutines.delay(maxOf(gap, pausedUntil - System.currentTimeMillis())) }
             // One dropped connection among thousands of pages lost the whole film list (Discord, 21-24 Dec): the page is asked again first.
@@ -255,13 +255,14 @@ class StalkerClient(
         }
         val first = page(1) ?: return emptyList()
         val rows = first.rows().toMutableList()
+        arrived(rows.toList())
         val perPage = first.str("max_page_items")?.toIntOrNull()?.takeIf { it > 0 } ?: rows.size.takeIf { it > 0 } ?: return rows
         val total = first.str("total_items")?.toIntOrNull() ?: return rows
         val pages = (total + perPage - 1) / perPage
         // shortcut: the whole VOD list is imported (portals give 10–20 rows a page); load per category on demand if that is too slow.
         (2..pages).chunked(4).forEach { chunk ->
             val got = coroutineScope { chunk.map { async { page(it)?.rows().orEmpty() } }.awaitAll() }
-            got.forEach { rows += it }
+            got.flatten().let { rows += it; arrived(it) }
             if (got.any { it.isEmpty() }) return rows // the portal ran out early
         }
         return rows
@@ -356,13 +357,18 @@ class StalkerSource(
     private val vodMutex = Mutex()
     private var vod: Vod? = null
 
+    private var vodCats: List<Category>? = null
+    private suspend fun vodCats() = vodCats ?: categories(client.call("type" to "vod", "action" to "get_categories"), Kind.MOVIE).also { vodCats = it }
+
     /** VOD lists once per instance: movies and the old-style series (is_series=1) come from the same pages. */
-    private suspend fun vod(): Vod = vodMutex.withLock {
+    private suspend fun vod(arrived: suspend (List<Movie>) -> Unit = {}): Vod = vodMutex.withLock {
         vod ?: run {
-            val cats = categories(client.call("type" to "vod", "action" to "get_categories"), Kind.MOVIE)
+            val cats = vodCats()
             val movies = ArrayList<Movie>(); val series = ArrayList<Series>(); val seriesCats = LinkedHashSet<Category>()
             cats.forEach { c ->
-                client.paged("type" to "vod", "category" to c.remoteId, "sortby" to "added").forEach { r ->
+                client.paged("type" to "vod", "category" to c.remoteId, "sortby" to "added") { rows ->
+                    val had = movies.size
+                    rows.forEach { r ->
                     val id = r.str("id") ?: return@forEach
                     val name = r.str("name") ?: r.str("o_name") ?: id
                     if (r.str("is_series") == "1") {
@@ -373,14 +379,17 @@ class StalkerSource(
                         movies += Movie(id, c.remoteId, name, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf),
                             r.str("rating_imdb")?.let(::quickDouble), StalkerLink(providerId, "vod", cmd).toString(), addedMs(r.str("added")))
                     }
+                    }
+                    if (movies.size > had) arrived(movies.subList(had, movies.size).toList())
                 }
             }
             Vod(cats, movies, series, seriesCats.toList()).also { vod = it }
         }
     }
 
-    override suspend fun vodCategories() = vod().categories
+    override suspend fun vodCategories() = vodMutex.withLock { vodCats() }
     override suspend fun movies() = vod().movies
+    override suspend fun movies(arrived: suspend (List<Movie>) -> Unit) = vod(arrived).movies
     override suspend fun movieDetail(id: String): MovieDetail =
         throw UnsupportedOperationException("Stalker movies have no detail call") // VodViewModel doesn't ask (spec)
 
@@ -395,14 +404,16 @@ class StalkerSource(
 
     override suspend fun seriesCategories() = ownSeriesCategories().let { it + vodForSeries(it)?.seriesCategories.orEmpty() }
 
-    override suspend fun series(): List<Series> {
+    override suspend fun series() = series {}
+    override suspend fun series(arrived: suspend (List<Series>) -> Unit): List<Series> {
         val cats = ownSeriesCategories()
+        fun row(c: Category, r: JsonObject): Series? {
+            val id = r.str("id") ?: return null
+            return Series(id, c.remoteId, r.str("name") ?: id, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf), r.str("rating_imdb")?.let(::quickDouble))
+        }
         val own = optional {
             cats.flatMap { c ->
-                client.paged("type" to "series", "category" to c.remoteId).mapNotNull { r ->
-                    val id = r.str("id") ?: return@mapNotNull null
-                    Series(id, c.remoteId, r.str("name") ?: id, logo(r.str("screenshot_uri")), r.str("year")?.let(::yearOf), r.str("rating_imdb")?.let(::quickDouble))
-                }
+                client.paged("type" to "series", "category" to c.remoteId) { l -> arrived(l.mapNotNull { row(c, it) }) }.mapNotNull { row(c, it) }
             }
         }
         return own + vodForSeries(cats)?.series.orEmpty()

@@ -495,6 +495,8 @@
     <string name="set_b_content_load">Wczytaj</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nMoże też wymagać numeru seryjnego i ID urządzenia. Skopiuj je z aplikacji lub dekodera, w którym portal działa.</string>
     <string name="set_b_partly_loaded">Kanały są wczytane, ale nie wszystko się udało: %1$s. Kolejna próba przy następnej aktualizacji. Jeśli nadal się nie udaje, wyłącz Filmy lub Seriale na stronie playlisty w Ustawieniach.</string>
+    <string name="set_b_vod_later">Filmy i seriale wciąż się wczytują. Pojawiają się na bieżąco, więc możesz już oglądać.</string>
+    <string name="set_b_dns_blocked">%1$s jest blokowany przez DNS w tej sieci (bloker reklam lub prywatny DNS)</string>
     <string name="set_b_untrusted_cert">⚠ Certyfikat tego dostawcy jest samopodpisany lub brakuje części jego łańcucha. W sieci domowej jest to bezpieczne, ale w nieznanej lub publicznej sieci ktoś mógłby podsunąć aplikacji fałszywy certyfikat i zobaczyć Twoje dane logowania.</string>
     <string name="set_b_reminder_switch">Przełączaj kanał przy przypomnieniu</string>
     <string name="set_b_reminder_switch_expl">Gdy zaczyna się program z przypomnieniem, a ty nie odpowiesz, jego kanał otworzy się sam. Tylko przy otwartej aplikacji</string>

@@ -232,21 +232,22 @@ class ProviderRepository(
     val syncing = kotlinx.coroutines.flow.MutableStateFlow<Map<Long, org.imdtv.iptvtv.data.model.Kind>>(emptyMap())
 
     // Off the caller's thread: Settings calls from Main, and mapping/diffing 185k movies there froze the app (ANR).
-    suspend fun syncNow(providerId: Long, onStage: (SyncStage) -> Unit = {}, onProgress: (String) -> Unit = {}): SyncResult = withContext(Dispatchers.Default) {
+    /** [kinds]: only these; the playlist counts as updated once its last kind was among them. */
+    suspend fun syncNow(providerId: Long, onStage: (SyncStage) -> Unit = {}, kinds: Set<org.imdtv.iptvtv.data.model.Kind> = org.imdtv.iptvtv.data.model.Kind.entries.toSet(), onProgress: (String) -> Unit = {}): SyncResult = withContext(Dispatchers.Default) {
         val p = db.providerDao().get(providerId) ?: throw NoSuchElementException("No provider $providerId")
         val result = lockFor(providerId).withLock { try { kotlinx.coroutines.coroutineScope {
             // Each kind reads the switch as saved now: it may change while the sync runs.
             // A day's overlap: the TV's and the server's clocks may differ.
             val job = async { sync.sync(providerId, sourceFor(p), { k -> db.providerDao().get(providerId)?.loads(k) ?: false }, onProgress, { k ->
                 syncing.value = syncing.value + (providerId to k)
-            }, since = p.lastSync?.minus(24 * 3600_000L), onStage = onStage) }
+            }, since = p.lastSync?.minus(24 * 3600_000L), kinds = kinds, onStage = onStage) }
             syncJobs[providerId] = job
             job.await() // cancelled by remove(): throws CancellationException, so nothing below runs for a deleted playlist
         } } finally {
             syncJobs.remove(providerId)
             syncing.value = syncing.value - providerId
         } }
-        db.providerDao().setLastSync(providerId, now())
+        if (org.imdtv.iptvtv.data.model.Kind.SERIES in kinds) db.providerDao().setLastSync(providerId, now())
         importResume(providerId, minGapMs = 0)
         runAfterSync(providerId)
         result

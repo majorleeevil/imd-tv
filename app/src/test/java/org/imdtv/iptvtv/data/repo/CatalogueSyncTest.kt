@@ -46,6 +46,31 @@ class CatalogueSyncTest {
             SyncStage.Loading(Kind.MOVIE), SyncStage.Loaded(Kind.MOVIE, 0), SyncStage.Loaded(Kind.SERIES, null)), stages)
     }
 
+    /** Discord, 24-29 Dec: a big Stalker portal's films are there while the rest still loads, and stay when it breaks off. */
+    @Test fun firstLoadSavesFilmsAsTheyArrive() = runTest {
+        val p = db.insertTestProvider()
+        fun films(r: IntRange) = r.map { Movie("m$it", "c", "Film $it", null, null, null, "http://h/$it") }
+        val src = FakeSource(vodCats = listOf(org.imdtv.iptvtv.data.model.Category("c", "Films", Kind.MOVIE)))
+        val counts = ArrayList<Int?>()
+        val slow = object : org.imdtv.iptvtv.data.source.PlaylistSource by src {
+            override suspend fun movies(arrived: suspend (List<Movie>) -> Unit): List<Movie> { arrived(films(1..600)); arrived(films(601..700)); throw java.io.IOException("cut") }
+        }
+        runCatching { sync.sync(p, slow, onStage = { if (it is SyncStage.Loading && it.kind == Kind.MOVIE && it.total == null) counts += it.done }) }
+        assertEquals(600, db.movieDao().counts(p).sumOf { it.n })
+        assertEquals(listOf(600, 700), counts.filterNotNull())
+        src.movieList = films(2..3)
+        sync.sync(p, src)
+        assertEquals(2, db.movieDao().counts(p).sumOf { it.n }) // the whole list settles what stays
+    }
+
+    @Test fun otherKindsAreLeftAlone() = runTest {
+        val p = db.insertTestProvider()
+        val src = FakeSource(liveCats = listOf(live("5", "UK")), channels = listOf(channel("a", "A")))
+        sync.sync(p, src, kinds = setOf(Kind.LIVE))
+        sync.sync(p, src, kinds = setOf(Kind.MOVIE, Kind.SERIES))
+        assertEquals(1, db.channelDao().count(p))
+    }
+
     private suspend fun liveCat(p: Long, remoteId: String) =
         db.categoryDao().byRemoteIds(p, Kind.LIVE).single { it.remoteId == remoteId }
 

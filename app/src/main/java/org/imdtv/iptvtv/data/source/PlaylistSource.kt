@@ -21,6 +21,10 @@ interface PlaylistSource {
     /** Malformed entries dropped while reading the source (call after the lists). */
     suspend fun skipped(): Int = 0
 
+    /** The same lists from a portal that gives them out a page at a time (Stalker: many minutes): [arrived] gets the titles as they come. */
+    suspend fun movies(arrived: suspend (List<Movie>) -> Unit): List<Movie> = movies()
+    suspend fun series(arrived: suspend (List<Series>) -> Unit): List<Series> = series()
+
     /**
      * Media servers: one library's (category's) titles, all of them or, with [since] (epoch ms), only those added or changed
      * since then. [fetched] gets (titles so far, the library's total or null). Null = not supported: sync uses movies().

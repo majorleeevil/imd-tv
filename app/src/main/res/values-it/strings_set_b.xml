@@ -495,6 +495,8 @@
     <string name="set_b_content_load">Carica</string>
     <string name="set_b_st_portal_says_ids">Portale: %1$s\nPotrebbero servire anche il numero di serie e l\'ID dispositivo. Copiali dall\'app o dal box in cui il portale funziona.</string>
     <string name="set_b_partly_loaded">I canali ci sono, ma non tutto è stato caricato: %1$s. Si riproverà al prossimo aggiornamento. Se continua a non riuscire, disattiva Film o Serie nella pagina della playlist nelle Impostazioni.</string>
+    <string name="set_b_vod_later">Film e serie sono ancora in caricamento. Compaiono man mano che arrivano, puoi già iniziare a guardare.</string>
+    <string name="set_b_dns_blocked">%1$s è bloccato dal DNS di questa rete (blocco pubblicità o DNS privato)</string>
     <string name="set_b_untrusted_cert">⚠ Il certificato di questo provider è autofirmato o la sua catena è incompleta. Sulla rete di casa è sicuro, ma su una rete sconosciuta o pubblica qualcuno potrebbe passare all\'app un certificato falso e vedere le tue credenziali.</string>
     <string name="set_b_reminder_switch">Cambia canale ai promemoria</string>
     <string name="set_b_reminder_switch_expl">Quando inizia un programma con promemoria e non hai risposto, il suo canale si apre da solo. Solo con l\'app aperta</string>

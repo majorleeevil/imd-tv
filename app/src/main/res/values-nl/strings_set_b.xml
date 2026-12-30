@@ -495,6 +495,8 @@
     <string name="set_b_content_load">Laden</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nMogelijk zijn ook het serienummer en apparaat-ID nodig. Neem ze over uit de app of box waar de portal werkt.</string>
     <string name="set_b_partly_loaded">De zenders zijn geladen, maar niet alles: %1$s. Bij de volgende update wordt het opnieuw geprobeerd. Blijft het mislukken, zet dan Films of Series uit op de pagina van de playlist in Instellingen.</string>
+    <string name="set_b_vod_later">Films en series worden nog geladen. Ze verschijnen zodra ze binnenkomen, je kunt al kijken.</string>
+    <string name="set_b_dns_blocked">%1$s wordt geblokkeerd door de DNS van dit netwerk (een adblocker of privé-DNS)</string>
     <string name="set_b_untrusted_cert">⚠ Het certificaat van deze provider is zelfondertekend of mist een deel van de keten. Op je thuisnetwerk is dat veilig, maar op een onbekend of openbaar netwerk kan iemand de app een vals certificaat geven en je inloggegevens zien.</string>
     <string name="set_b_reminder_switch">Bij herinnering van zender wisselen</string>
     <string name="set_b_reminder_switch_expl">Begint een programma met herinnering en heb je niet geantwoord, dan opent de zender vanzelf. Alleen als de app open is</string>

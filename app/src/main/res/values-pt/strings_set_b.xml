@@ -495,6 +495,8 @@
     <string name="set_b_content_load">Carregar</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nTalvez também precise do número de série e do ID do dispositivo. Copie-os da app ou box onde o portal funciona.</string>
     <string name="set_b_partly_loaded">Os canais estão prontos, mas nem tudo carregou: %1$s. Nova tentativa na próxima atualização. Se continuar a falhar, desligue Filmes ou Séries na página da lista nas Definições.</string>
+    <string name="set_b_vod_later">Os filmes e séries ainda estão a carregar. Aparecem à medida que chegam, por isso já pode começar a ver.</string>
+    <string name="set_b_dns_blocked">%1$s está bloqueado pelo DNS desta rede (bloqueador de anúncios ou DNS privado)</string>
     <string name="set_b_untrusted_cert">⚠ O certificado deste fornecedor é autoassinado ou falta parte da sua cadeia. É seguro na sua rede doméstica, mas numa rede desconhecida ou pública alguém poderia passar um certificado falso à aplicação e ver os seus dados de acesso.</string>
     <string name="set_b_reminder_switch">Mudar de canal nos lembretes</string>
     <string name="set_b_reminder_switch_expl">Quando começa um programa com lembrete e não respondeste, o canal abre sozinho. Só com a app aberta</string>

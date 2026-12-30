@@ -495,6 +495,8 @@
     <string name="set_b_content_load">Încarcă</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nPoate fi nevoie și de numărul de serie și ID-ul dispozitivului. Copiază-le din aplicația sau boxul unde portalul funcționează.</string>
     <string name="set_b_partly_loaded">Canalele sunt încărcate, dar nu totul: %1$s. Se reîncearcă la următoarea actualizare. Dacă tot eșuează, dezactivează Filme sau Seriale pe pagina listei din Setări.</string>
+    <string name="set_b_vod_later">Filmele și serialele încă se încarcă. Apar pe măsură ce sosesc, așa că poți începe să te uiți.</string>
+    <string name="set_b_dns_blocked">%1$s este blocat de DNS-ul acestei rețele (un blocator de reclame sau DNS privat)</string>
     <string name="set_b_untrusted_cert">⚠ Certificatul acestui furnizor este autosemnat sau îi lipsește o parte din lanț. Este sigur în rețeaua de acasă, dar într-o rețea necunoscută sau publică cineva ar putea da aplicației un certificat fals și ar putea vedea datele tale de conectare.</string>
     <string name="set_b_reminder_switch">Schimbă canalul la mementouri</string>
     <string name="set_b_reminder_switch_expl">Când începe un program cu memento și nu ai răspuns, canalul se deschide singur. Doar cu aplicația deschisă</string>

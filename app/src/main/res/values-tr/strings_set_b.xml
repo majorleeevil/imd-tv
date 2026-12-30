@@ -495,6 +495,8 @@
     <string name="set_b_content_load">Yükle</string>
     <string name="set_b_st_portal_says_ids">Portal: %1$s\nSeri numarası ve cihaz kimliği de gerekebilir. Bunları portalın çalıştığı uygulama veya kutudan kopyalayın.</string>
     <string name="set_b_partly_loaded">Kanallar yüklendi ama her şey yüklenemedi: %1$s. Bir sonraki güncellemede yeniden denenir. Başarısız olmaya devam ederse Ayarlar\'da listenin sayfasından Filmler veya Diziler\'i kapatın.</string>
+    <string name="set_b_vod_later">Filmler ve diziler hâlâ yükleniyor. Geldikçe görünürler, şimdiden izlemeye başlayabilirsin.</string>
+    <string name="set_b_dns_blocked">%1$s bu ağın DNS\'i tarafından engelleniyor (reklam engelleyici veya özel DNS)</string>
     <string name="set_b_untrusted_cert">⚠ Bu sağlayıcının sertifikası kendinden imzalı ya da zinciri eksik. Ev ağınızda sorun değildir, ancak bilinmeyen veya herkese açık bir ağda biri uygulamaya sahte bir sertifika verip giriş bilgilerinizi görebilir.</string>
     <string name="set_b_reminder_switch">Hatırlatıcıda kanal değiştir</string>
     <string name="set_b_reminder_switch_expl">Hatırlatıcı kurduğun program başladığında yanıt vermediysen kanalı kendiliğinden açılır. Yalnızca uygulama açıkken</string>

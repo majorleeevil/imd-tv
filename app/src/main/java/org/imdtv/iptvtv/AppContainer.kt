@@ -46,7 +46,14 @@ class AppContainer(context: Context) {
     /** Playlists, guides, recordings and the stream probe: accepts a panel's self-signed certificate ([org.imdtv.iptvtv.data.net.LenientTls]). */
     val iptvHttp: OkHttpClient by lazy {
         http.newBuilder().sslSocketFactory(org.imdtv.iptvtv.data.net.LenientTls.socketFactory, org.imdtv.iptvtv.data.net.LenientTls.trustManager)
-            .hostnameVerifier(org.imdtv.iptvtv.data.net.LenientTls.hostnames).build()
+            .hostnameVerifier(org.imdtv.iptvtv.data.net.LenientTls.hostnames)
+            // An ad blocker's DNS answers 0.0.0.0, and the error only said it failed to connect to that (#266, #297).
+            .dns(object : okhttp3.Dns {
+                override fun lookup(hostname: String) = okhttp3.Dns.SYSTEM.lookup(hostname).also { l ->
+                    if (l.all { it.isAnyLocalAddress }) throw java.net.UnknownHostException(appContext.getString(R.string.set_b_dns_blocked, hostname))
+                }
+            })
+            .build()
     }
     val json: Json = xtreamJson()
     val onlineSubtitles by lazy { org.imdtv.iptvtv.data.source.OnlineSubtitles(http, appContext.cacheDir) }
