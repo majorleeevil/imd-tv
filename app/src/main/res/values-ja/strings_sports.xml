@@ -8,6 +8,7 @@
     <string name="sports_standings">順位表</string>
     <string name="sports_settings">SportsHubの設定</string>
     <string name="sports_change_sport">競技: %1$s ▾</string>
+    <string name="sports_yesterday">昨日</string>
     <string name="sports_today">今日</string>
     <string name="sports_tomorrow">明日</string>
     <string name="sports_favourites_title">お気に入りのチームと大会</string>

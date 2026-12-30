@@ -122,6 +122,23 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun update(change: (AppSettings) -> AppSettings) { viewModelScope.launch { c.settings.update(change) } }
 
+    /** The sports shown, while one of their games that started yesterday is still on: Games then has a Yesterday button. */
+    val yesterdayOn = MutableStateFlow<List<Sport>?>(null)
+
+    /** Keeps [yesterdayOn] while the caller is alive. After noon nothing from yesterday is still on, so nothing is asked. */
+    suspend fun watchYesterday(sports: List<Sport>) {
+        var live = emptySet<League>()
+        while (true) {
+            // Golf and cricket that go on are among today's.
+            val leagues = dayLeagues(sports - setOf(Sport.GOLF, Sport.CRICKET))
+            val today = LocalDate.now()
+            val got = if (java.time.LocalTime.now().hour >= 12) emptyList() else espn.day(leagues, today.minusDays(1), quiet = leagues.toSet() - live)?.value.orEmpty()
+            live = org.imdtv.iptvtv.data.sports.onSinceYesterday(got, today, java.time.ZoneId.systemDefault()).map { it.league }.toSet()
+            yesterdayOn.value = sports.takeIf { live.isNotEmpty() }
+            delay(60_000)
+        }
+    }
+
     /** Polls while the caller (the screen's LaunchedEffect) is alive: every 60 s with a live game, else at the next kick-off or 15 min. */
     suspend fun poll(sports: List<Sport>, offset: Int, strip: List<String>) {
         // Same sport and day as last time (back from a match page or full screen): keep what's shown, refresh in place.

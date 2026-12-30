@@ -89,4 +89,14 @@ class EspnClientTest {
         repeat(3) { espn.day(listOf(leagueById("basketball/nba")!!), LocalDate.now()) }
         assertEquals(4, asked.size) // today three times, yesterday once
     }
+
+    @Test fun yesterdayHasItsGamesFromJustAfterMidnight() = runBlocking {
+        val yesterday = LocalDate.now().minusDays(1)
+        val start = yesterday.atTime(0, 30).atZone(java.time.ZoneId.systemDefault()).toInstant()
+        fun team(id: Int, at: String) = """{"id":"$id","homeAway":"$at","score":"1","team":{"id":"$id","displayName":"T$id","shortDisplayName":"T$id","abbreviation":"T$id"}}"""
+        val before = "dates=" + yesterday.minusDays(1).toString().replace("-", "")
+        answer = { url -> if (before !in url) """{"events":[]}""" else
+            """{"events":[{"id":"9","date":"$start","status":{"type":{"state":"post","shortDetail":"FT"}},"competitions":[{"competitors":[${team(1, "home")},${team(2, "away")}]}]}]}""" }
+        assertEquals(listOf("9"), espn.day(listOf(leagueById("basketball/nba")!!), yesterday)!!.value.map { it.id })
+    }
 }

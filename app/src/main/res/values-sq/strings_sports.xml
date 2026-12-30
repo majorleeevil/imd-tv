@@ -7,6 +7,7 @@
     <string name="sports_standings">Klasifikimi</string>
     <string name="sports_settings">Cilësimet e SportsHub</string>
     <string name="sports_change_sport">Sporti: %1$s ▾</string>
+    <string name="sports_yesterday">Dje</string>
     <string name="sports_today">Sot</string>
     <string name="sports_tomorrow">Nesër</string>
     <string name="sports_favourites_title">Skuadrat dhe kompeticionet e tua</string>

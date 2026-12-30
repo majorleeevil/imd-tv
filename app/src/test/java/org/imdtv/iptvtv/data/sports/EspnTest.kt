@@ -365,6 +365,14 @@ class EspnTest {
         assertEquals(Long.MAX_VALUE, sdbMaxAge(emptyList(), t.minusDays(2), t))
     }
 
+    @Test fun yesterdayShowsOnlyWhileOneOfItsGamesIsOn() {
+        val today = java.time.LocalDate.of(2026, 12, 5); val utc = java.time.ZoneId.of("UTC")
+        fun on(vararg g: Game) = onSinceYesterday(g.toList(), today, utc).size
+        assertEquals(1, on(at("2026-12-04T23:00:00Z", GameState.IN)))
+        assertEquals(0, on(at("2026-12-04T19:00:00Z", GameState.POST), at("2026-12-04T23:55:00Z"))) // over, or late to start
+        assertEquals(0, on(at("2026-12-05T00:10:00Z", GameState.IN), at("2026-12-02T10:00:00Z", GameState.IN))) // today's own; one that runs for days
+    }
+
     @Test fun gamesAfterMidnightAreInEspnsDayBefore() {
         assertTrue(startsTheDayBefore(leagueById("basketball/nba")!!, 0)); assertTrue(startsTheDayBefore(leagueById("soccer/usa.1")!!, 0))
         assertFalse(startsTheDayBefore(leagueById("soccer/eng.1")!!, 0)); assertTrue(startsTheDayBefore(leagueById("soccer/eng.1")!!, 10))

@@ -7,6 +7,7 @@
     <string name="sports_standings">Tabelle</string>
     <string name="sports_settings">SportsHub-Einstellungen</string>
     <string name="sports_change_sport">Sport: %1$s ▾</string>
+    <string name="sports_yesterday">Gestern</string>
     <string name="sports_today">Heute</string>
     <string name="sports_tomorrow">Morgen</string>
     <string name="sports_favourites_title">Deine Teams und Wettbewerbe</string>

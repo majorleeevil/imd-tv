@@ -529,6 +529,9 @@ internal fun localDay(at: Long, zone: java.time.ZoneId): LocalDate = Instant.ofE
 internal fun startsTheDayBefore(l: League, offsetHours: Int) = l.sport !in setOf(Sport.CRICKET, Sport.F1, Sport.GOLF, Sport.NASCAR, Sport.TENNIS) && !l.sdb &&
     (offsetHours >= 4 || l.region.late && !(l.sport == Sport.RUGBY && l.region == Region.INTERNATIONAL))
 
+/** The [games] that started the day before [today] and are still being played. */
+internal fun onSinceYesterday(games: List<Game>, today: LocalDate, zone: java.time.ZoneId) = games.filter { it.state == GameState.IN && localDay(it.start, zone) == today.minusDays(1) }
+
 /** How long the day before's answer keeps: while one of its games ([spill], those on the day shown) is on, or about to be, not at all. */
 internal fun spillMaxAge(spill: List<Game>, now: Long): Long = when {
     spill.any { it.state != GameState.POST && it.start < now + 90_000 } -> 0L
@@ -903,7 +906,7 @@ class EspnClient(private val http: OkHttpClient, private val json: Json, private
                             Sport.TENNIS -> parseTennis(root, l, day, zone); else -> parseScoreboard(root, l) }
                         // After midnight here: in ESPN's answer for the day before. A game is on both days (the one before says "Wed 00:30").
                         fun spill(root: JsonElement) = games(root).filter { g -> localDay(g.start, zone) == day }
-                        val before = if (day < LocalDate.now() || !startsTheDayBefore(l, offset)) emptyList() else runCatching {
+                        val before = if (day < LocalDate.now().minusDays(1) || !startsTheDayBefore(l, offset)) emptyList() else runCatching {
                             val url = board(l, day.minusDays(1))
                             val now = System.currentTimeMillis()
                             val kept = spills["$day $url"]?.takeIf { (read, list) -> now - read < spillMaxAge(list, now) }?.second

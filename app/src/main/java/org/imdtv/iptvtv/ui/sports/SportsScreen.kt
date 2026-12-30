@@ -257,7 +257,7 @@ fun SportsScreen(vm: SportsViewModel, live: LiveViewModel, nav: @Composable () -
             PagePill(R.string.sports_settings, SportsPage.SETTINGS)
         }
         // Opened from the nav (whose tab left composition with the old screen, taking focus with it): start on the page pills.
-        LaunchedEffect(Unit) { if (!vm.returning) { androidx.compose.runtime.withFrameNanos { }; runCatching { pageFocus.requestFocus() } } }
+        LaunchedEffect(Unit) { if (!vm.returning) { if (vm.dayOffset.value < 0) vm.dayOffset.value = 0; androidx.compose.runtime.withFrameNanos { }; runCatching { pageFocus.requestFocus() } } }
         // Back from a page: focus its row of pills (the page's own items have gone).
         LaunchedEffect(page) { if (pillsAfterBack) { pillsAfterBack = false; androidx.compose.runtime.withFrameNanos { }; runCatching { pageFocus.requestFocus() } } }
         when (page) {
@@ -297,12 +297,14 @@ fun SportsSettingsRows(s: AppSettings, update: ((AppSettings) -> AppSettings) ->
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsViewModel, live: LiveViewModel, s: AppSettings, sports: List<Sport>, screen: Size, onFull: (ChannelEntity) -> Unit, onMatch: (Game) -> Unit, colPreview: Boolean) {
     val offset by vm.dayOffset.collectAsState()
+    val yesterdayOn by vm.yesterdayOn.collectAsState()
     val fetched = vm.games.collectAsState().value.let { f -> if (s.spoilerFree && f != null) f.copy(value = f.value.map { it.spoilerFree() }) else f }
     val failed by vm.failed.collectAsState()
     val pane = vm.pane.collectAsState().value.let { p -> if (s.spoilerFree && p != null) p.copy(game = p.game.spoilerFree()) else p }
     val lineups by vm.lineupsOut.collectAsState()
     val strip by live.strip.collectAsState()
     val colors = LocalTheme.current.colors
+    LaunchedEffect(sports) { vm.watchYesterday(sports) }
     LaunchedEffect(sports, offset) { vm.poll(sports, offset, strip) } // stops when the page closes: no calls off screen
     // The channel search index (47k names) builds while ESPN answers, not after it on the first lookup.
     LaunchedEffect(strip) { vm.warm(strip) }
@@ -310,6 +312,8 @@ private fun androidx.compose.foundation.layout.BoxScope.GamesPage(vm: SportsView
     val driverTeams by vm.driverTeams.collectAsState()
     // Day strip
     Row(Modifier.padding(start = 24.dp, top = 98.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Kept while it is the day shown: its last game may end meanwhile.
+        if (offset < 0 || yesterdayOn == sports) Pill(stringResource(R.string.sports_yesterday), selected = offset < 0) { vm.dayOffset.value = -1 }
         for (d in 0..4) {
             val label = when (d) {
                 0 -> stringResource(R.string.sports_today); 1 -> stringResource(R.string.sports_tomorrow)

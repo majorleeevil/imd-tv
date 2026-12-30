@@ -7,6 +7,7 @@
     <string name="sports_standings">Stand</string>
     <string name="sports_settings">SportsHub-instellingen</string>
     <string name="sports_change_sport">Sport: %1$s ▾</string>
+    <string name="sports_yesterday">Gisteren</string>
     <string name="sports_today">Vandaag</string>
     <string name="sports_tomorrow">Morgen</string>
     <string name="sports_favourites_title">Jouw teams en competities</string>

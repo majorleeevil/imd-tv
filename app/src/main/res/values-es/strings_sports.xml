@@ -7,6 +7,7 @@
     <string name="sports_standings">Clasificación</string>
     <string name="sports_settings">Ajustes de SportsHub</string>
     <string name="sports_change_sport">Deporte: %1$s ▾</string>
+    <string name="sports_yesterday">Ayer</string>
     <string name="sports_today">Hoy</string>
     <string name="sports_tomorrow">Mañana</string>
     <string name="sports_favourites_title">Tus equipos y competiciones</string>
