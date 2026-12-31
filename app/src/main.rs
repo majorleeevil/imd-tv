@@ -1,1 +1,207 @@
-slint::include_modules!(); fn main() {}
+#![cfg_attr(windows, windows_subsystem = "windows")]
+mod engine;
+mod guide;
+mod images;
+mod keys;
+mod live;
+mod play;
+mod script;
+mod search;
+mod settings;
+mod ui;
+mod vod;
+
+use engine::Engine;
+use imd_core::secrets::Secrets;
+use imd_player::{Player, attach, layout::video_rect};
+use slint::{ComponentHandle, Timer, TimerMode};
+use std::{path::PathBuf, process::ExitCode, rc::Rc, sync::{Arc, atomic::{AtomicBool, Ordering}}, time::Duration};
+use ui::{App, app, post, set_app};
+
+slint::include_modules!();
+
+const NO_OPENGL: &str = "IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.";
+
+/// The value after `name` on the command line.
+pub fn arg(name: &str) -> Option<String> { std::env::args().skip_while(|a| a != name).nth(1) }
+
+fn home(var: &str, or: &str) -> PathBuf { std::env::var_os(var).map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or(".".into())).join(or)) }
+/// Where playlists and settings are kept; `--data` for tests.
+pub fn data_dir() -> PathBuf {
+    if let Some(d) = arg("--data") { return d.into(); }
+    #[cfg(windows)] return home("APPDATA", "AppData/Roaming").join("IMD TV");
+    #[cfg(target_os = "macos")] return home("IMDTV_DATA", "Library/Application Support").join("IMD TV");
+    #[cfg(not(any(windows, target_os = "macos")))] home("XDG_DATA_HOME", ".local/share").join("imd-tv")
+}
+fn cache_dir() -> PathBuf {
+    if let Some(d) = arg("--data") { return PathBuf::from(d).join("cache"); }
+    #[cfg(windows)] return home("LOCALAPPDATA", "AppData/Local").join("IMD TV").join("cache");
+    #[cfg(target_os = "macos")] return home("IMDTV_CACHE", "Library/Caches").join("IMD TV");
+    #[cfg(not(any(windows, target_os = "macos")))] home("XDG_CACHE_HOME", ".cache").join("imd-tv")
+}
+
+/// Kept short and beside the settings: the last run's and this one's.
+struct Log(std::sync::Mutex<std::fs::File>);
+impl log::Log for Log {
+    fn enabled(&self, m: &log::Metadata) -> bool { m.level() <= if m.target().starts_with("imd") { log::Level::Info } else { log::Level::Warn } }
+    fn log(&self, r: &log::Record) { if self.enabled(r.metadata()) { use std::io::Write; let _ = writeln!(self.0.lock().unwrap_or_else(|e| e.into_inner()), "{} {} {}: {}", chrono::Local::now().format("%d %b %H:%M:%S"), r.level(), r.target(), r.args()); } }
+    fn flush(&self) {}
+}
+
+fn connect(w: &MainWindow) {
+    macro_rules! on { ($set:ident, |$a:ident $(, $x:ident)*| $do:expr) => { w.$set(move |$($x),*| { if let Some($a) = app() { let $a = &$a; $do; } }) }; }
+    w.on_key(|t, ctrl, shift| app().is_some_and(|a| keys::key(&a, &t, ctrl, shift)));
+    on!(on_go, |a, p| a.go(p));
+    on!(on_rail_chosen, |a, i| { if a.win().get_page() == Page::Live { a.live.open(a, i) } else { a.vod.close(a); a.vod.pick(a, i) } a.win().set_zone(Zone::Main); });
+    on!(on_rail_menu, |a, i, x, y| if a.win().get_page() == Page::Live { a.live.rail_menu(a, i, (x, y)) } else { a.vod.rail_menu(a, i, (x, y)) });
+    on!(on_guide_play, |a, i, twice| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.set_focus(a, None); if !twice { a.live.enter(a, i, None) } else if let Some(c) = a.live.at(i) { a.play.live(a, c, true) } });
+    on!(on_guide_open, |a, i, t| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.enter(a, i, Some(t as i64)) });
+    on!(on_guide_menu, |a, i, t, x, y| a.live.channel_menu(a, i, (t >= 0).then_some(t as i64), (x, y)));
+    on!(on_guide_time, |a, by| a.live.slide(a, by as i64));
+    on!(on_preview_clicked, |a| a.play.full(a, true));
+    on!(on_poster_open, |a, i| { a.win().set_zone(Zone::Main); a.vod.details(a, i) });
+    on!(on_poster_menu, |a, i, x, y| a.vod.poster_menu(a, i, (x, y)));
+    on!(on_columns_wanted, |a, n| a.vod.columns(a, n));
+    on!(on_details_chosen, |a, i, by| a.vod.form.act(a, i, by));
+    on!(on_details_back, |a| a.vod.close(a));
+    on!(on_searched, |a, t| a.search.typed(a, &t));
+    on!(on_result_chosen, |a, i, by| a.search.form.act(a, i, by));
+    on!(on_section_chosen, |a, i| { a.win().set_zone(Zone::Main); a.pages.pick(a, i) });
+    on!(on_setting_chosen, |a, i, by| { a.win().set_zone(Zone::Main); a.pages.form.act(a, i, by) });
+    on!(on_setting_edited, |a, i, t| a.pages.form.edit(a, i, &t));
+    on!(on_dialog_chosen, |a, i, by| a.dialog_act(i, by));
+    on!(on_dialog_edited, |a, i, t| a.dialog_edit(i, &t));
+    on!(on_dialog_accepted, |a| a.dialog_enter());
+    on!(on_dialog_closed, |a| a.cancel_dialog());
+    // Out of a text field with the arrows or Esc: a question's, or the search box.
+    on!(on_dialog_leave, |a, by| {
+        let w = a.win();
+        if w.get_dialog() { if by == 0 { a.cancel_dialog() } else { a.dialog_move(by) } }
+        else if w.get_page() == Page::Search {
+            w.invoke_take_keys();
+            if by > 0 { w.set_results_current(a.search.form.first()); w.invoke_show_result(0); } else if by == 0 { a.go(Page::Live) } else { w.set_tab(3); w.set_zone(Zone::Top) }
+        }
+    });
+    on!(on_menu_chosen, |a, i| a.menu_act(i));
+    on!(on_menu_closed, |a| a.close_menu());
+    on!(on_woke, |a| a.play.wake(a));
+    on!(on_video_clicked, |a| if !a.play.is_live() { a.play.pause(a) });
+    on!(on_back, |a| a.play.full(a, false));
+    on!(on_pause, |a| a.play.pause(a));
+    on!(on_seek, |a, v| a.play.seek(a, v));
+    on!(on_skip, |a, by| a.play.skip(a, by));
+    on!(on_volume, |a, v| a.play.set_volume(a, (v * 100.0).round() as i64));
+    on!(on_mute, |a| a.play.mute(a));
+    on!(on_tracks, |a, x, y| a.play.tracks(a, (x, y)));
+    on!(on_full_wanted, |a, on| a.play.full(a, on));
+    on!(on_wheel, |a, by| a.play.louder(a, by as i64 * 5));
+    on!(on_player_menu, |a, x, y| a.play.menu(a, (x, y)));
+    on!(on_resized, |a| a.live.sized(a));
+}
+
+fn run() -> Result<ExitCode, String> {
+    let dir = data_dir();
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{} can't be used: {e}", dir.display()))?;
+    let _ = std::fs::rename(dir.join("log.txt"), dir.join("log-before.txt"));
+    if let Ok(f) = std::fs::File::create(dir.join("log.txt")) { let _ = log::set_boxed_logger(Box::new(Log(f.into()))).map(|()| log::set_max_level(log::LevelFilter::Info)); }
+    // Two at once would update the same playlists twice and use two of the provider's connections.
+    let alone = std::fs::File::create(dir.join("running")).map_err(|e| e.to_string())?;
+    if alone.try_lock().is_err() { return Err("IMD TV is already open.".into()); }
+
+    let no_opengl = |e: String| format!("{NO_OPENGL}\n({e})");
+    slint::BackendSelector::new().require_opengl().select().map_err(|e| no_opengl(e.to_string()))?;
+    let w = MainWindow::new().map_err(|e| no_opengl(e.to_string()))?;
+    let secrets = if std::env::args().any(|a| a == "--session-secrets") { Secrets::session() } else { Secrets::system() };
+    let e = Arc::new(Engine::open(&dir, &cache_dir(), secrets).map_err(|e| e.to_string())?);
+    // The player tells of every step; the screen hears once for a burst.
+    static TOLD: AtomicBool = AtomicBool::new(false);
+    let player = Player::new(|| if !TOLD.swap(true, Ordering::AcqRel) { post(|a| { TOLD.store(false, Ordering::Release); a.play.changed(a); }); })?;
+    let images = images::Images::new(e.http.clone(), cache_dir().join("images"), || if let Some(a) = app() { a.arrived(); });
+    connect(&w);
+    let a = App::new(&w, e.clone(), player.clone(), images);
+    set_app(Some(a.clone()));
+
+    let broken = Rc::new(std::cell::RefCell::new(None));
+    let b = broken.clone();
+    attach(&w, &player, |w| {
+        if !w.get_video() { return None; }
+        let s = w.window().size();
+        let hole = if w.get_full() { None } else if w.get_preview() { Some((w.get_preview_x(), w.get_preview_y(), w.get_preview_w(), w.get_preview_h())) } else { return None };
+        video_rect((s.width, s.height), hole, w.window().scale_factor())
+    }, move |e| { *b.borrow_mut() = Some(e); let _ = slint::quit_event_loop(); }).map_err(no_opengl)?;
+
+    let (width, height) = (e.number("window-w", 1280.0) as f32, e.number("window-h", 760.0) as f32);
+    w.window().set_size(slint::LogicalSize::new(width.clamp(640.0, 7680.0), height.clamp(420.0, 4320.0)));
+    a.live.begin(&a);
+    a.vod.begin(&a);
+    a.pages.begin(&a);
+    a.play.begin(&a);
+    a.minute();
+    a.data_changed();
+    let first = a.active.get().is_none();
+    if first { a.pages.pick(&a, 0); a.go(Page::Settings); settings::form(&a, None); }
+    else if a.settings().last_channel_on_start {
+        a.job(|e| { let id = e.number("channel", 0.0) as i64; imd_core::lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), &[id], &e.settings()) }, |a, r| if let Some(c) = r.ok().and_then(|l| l.into_iter().next()) && !a.play.anything() { a.play.live(a, c, false) });
+    }
+    if !std::env::args().any(|a| a == "--no-updates") { a.update(false, true); }
+
+    let (tick, minute, due) = (Timer::default(), Timer::default(), Timer::default());
+    tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a) });
+    let mut last = 0;
+    minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } });
+    due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false) });
+    drop(a);
+    let failed = Rc::new(std::cell::Cell::new(false));
+    let _script = arg("--script").map(|f| script::run(&w, &f, failed.clone()));
+
+    w.run().map_err(|e| no_opengl(e.to_string()))?;
+
+    if let Some(a) = app() {
+        let s = w.window().size().to_logical(w.window().scale_factor());
+        if !w.get_full() && !w.window().is_maximized() { e.keep("window-w", s.width); e.keep("window-h", s.height); }
+        a.play.quit(&a);
+    }
+    set_app(None);
+    // The box has what was watched here when someone carries on there; it isn't waited for long.
+    if imd_core::follow::client::follow_state(&e.db).ok().flatten().is_some() {
+        let (done, wait) = std::sync::mpsc::channel();
+        std::thread::spawn(move || { let _ = imd_core::follow::client::send_history(&e.db, &e.http); let _ = done.send(()); });
+        let _ = wait.recv_timeout(Duration::from_secs(4));
+    }
+    drop(alone);
+    match broken.take() { Some(e) => Err(no_opengl(e)), None => Ok(ExitCode::from(failed.get() as u8)) }
+}
+
+impl App {
+    /// More pictures are here: what waits for one is drawn again.
+    fn arrived(self: &Rc<Self>) {
+        thread_local! { static SOON: Timer = Timer::default(); }
+        // Many come at once while scrolling.
+        SOON.with(|t| if !t.running() { t.start(TimerMode::SingleShot, Duration::from_millis(60), || if let Some(a) = app() {
+            if a.win().get_page() == Page::Live { a.live.redraw(); a.live.hero(&a); } else { a.vod.arrived(&a); }
+        }) });
+    }
+}
+
+/// glibc gives every one of mpv's threads its own store of memory and keeps what each has held: 449 MB after 80 channels, against 237 MB with two.
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+fn share_memory() {
+    unsafe extern "C" { fn mallopt(param: i32, value: i32) -> i32; }
+    const M_ARENA_MAX: i32 = -8;
+    // SAFETY: called first in main, before any other thread exists.
+    unsafe { mallopt(M_ARENA_MAX, 2) };
+}
+
+fn main() -> ExitCode {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    share_memory();
+    match run() {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("{e}");
+            log::error!("{e}");
+            let _ = rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title("IMD TV").set_description(&e).show();
+            ExitCode::from(2)
+        }
+    }
+}

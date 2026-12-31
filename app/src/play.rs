@@ -1,0 +1,492 @@
+//! What plays: live, catch-up, films and episodes; the controls over it, where it was left, and the PIN in front of it.
+use crate::{Playing, ui::{App, button, clock, field, info, item, text}};
+use imd_core::{db::rows::{ChannelRow, ProgrammeRow}, edit, epg::guide::CatchUpLeft, lists::{self, ChannelItem, VodItem}, merge, model::*, now_ms, parental::pin_matches, settings::{Settings, VideoAspect}, source::stream_headers::StreamRequest};
+use imd_player::{Aspect, Media, Options, State, Status, Track, Why};
+use std::{cell::{Cell, RefCell}, rc::Rc, sync::Arc, time::{Duration, Instant}};
+
+#[derive(Clone)]
+pub enum What {
+    Live(ChannelItem),
+    /// `links` left to try, the one playing first.
+    CatchUp { channel: ChannelItem, programme: ProgrammeRow, links: Rc<Vec<StreamRequest>>, at: usize },
+    /// `episodes`: the whole series, for the next one.
+    Title { item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>> },
+}
+
+struct Now {
+    what: What,
+    /// The player's number for this stream; 0 until it has been asked to open.
+    play: u64,
+    source: Option<ChannelRow>,
+    on: Option<ProgrammeRow>,
+    since: Instant,
+    measured: bool,
+    counted: bool,
+    saved: Instant,
+    /// A live channel that failed is tried again then.
+    again: Option<Instant>,
+    trouble: String,
+}
+
+#[derive(Default)]
+pub struct Play {
+    now: RefCell<Option<Now>>,
+    /// Counts what was asked for: a slow answer to an earlier one is dropped.
+    asked: Cell<u64>,
+    /// The controls go away then.
+    shown: Cell<Option<Instant>>,
+    digits: RefCell<(String, Option<Instant>)>,
+    volume: Cell<i64>,
+    muted: Cell<bool>,
+    status: RefCell<Status>,
+}
+
+/// Watched long enough to count as recently watched.
+const COUNTS: Duration = Duration::from_secs(10);
+const AGAIN: Duration = Duration::from_secs(10);
+
+fn hms(s: f64) -> String { let s = s.max(0.0) as i64; if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{}:{:02}", s / 60, s % 60) } }
+
+fn trouble(w: Why, live: bool) -> &'static str {
+    match w {
+        Why::Gone => if live { "This channel isn't on the server now" } else { "The server doesn't have this any more" },
+        Why::Refused => "The server refused it: the login may have ended, or too many devices are watching",
+        Why::NoAnswer => "The server isn't answering",
+        Why::Address => "This app can't open that kind of address",
+    }
+}
+fn language(code: &str) -> String { crate::settings::LANGUAGES.iter().find(|l| l.0 == code || l.1 == code).map_or(code.into(), |l| l.2.into()) }
+fn track_name(t: &Track, n: usize) -> String {
+    let l = t.language.as_deref().filter(|l| *l != "und").map(language);
+    match (l, &t.title) { (Some(l), Some(x)) if !x.eq_ignore_ascii_case(&l) => format!("{l} ({x})"), (Some(l), _) => l, (None, Some(x)) => x.clone(), _ => format!("Track {}", n + 1) }
+}
+
+impl Play {
+    pub fn begin(&self, a: &Rc<App>) {
+        self.volume.set(a.e.number("volume", 100.0) as i64);
+        self.muted.set(a.e.number("muted", 0.0) != 0.0);
+        a.player.volume(self.volume.get());
+        a.player.mute(self.muted.get());
+        self.options(a);
+    }
+    pub fn options(&self, a: &Rc<App>) { let live = matches!(self.now.borrow().as_ref().map(|n| &n.what), None | Some(What::Live(_))); a.player.options(options(&a.settings(), live, &a.e.language)); }
+
+    /// The live channel playing or being opened.
+    pub fn channel(&self) -> Option<i64> { match &self.now.borrow().as_ref()?.what { What::Live(c) => Some(c.id), _ => None } }
+    pub fn anything(&self) -> bool { self.now.borrow().is_some() }
+    pub fn is_live(&self) -> bool { self.channel().is_some() }
+    pub fn stream_text(&self, _: &Rc<App>) -> String {
+        let s = self.status.borrow();
+        if s.height == 0 { return String::new(); }
+        let sound = s.audio.iter().find(|t| t.on).and_then(|t| t.codec.clone()).unwrap_or_default().to_uppercase();
+        format!("{}×{}{}  {sound}", s.width, s.height, if s.fps > 1.0 { format!("  {:.0} fps", s.fps) } else { String::new() }).trim_end().into()
+    }
+
+    // --- Starting ---
+
+    fn set(&self, a: &Rc<App>, what: What) -> u64 {
+        self.keep_place(a, false);
+        self.asked.set(self.asked.get() + 1);
+        let now = Instant::now();
+        *self.status.borrow_mut() = Status::default();
+        *self.now.borrow_mut() = Some(Now { what, play: 0, source: None, on: None, since: now, measured: false, counted: false, saved: now, again: None, trouble: String::new() });
+        a.win().set_video(true);
+        self.options(a);
+        a.live.mark_playing(a);
+        self.draw(a);
+        self.asked.get()
+    }
+    fn failed(&self, a: &Rc<App>, asked: u64, e: imd_core::Error) { if self.asked.get() == asked { self.fail(a, e.to_string()); } }
+    /// What to say in place of the picture; live tries again by itself.
+    fn fail(&self, a: &Rc<App>, t: String) {
+        a.player.stop();
+        if let Some(n) = self.now.borrow_mut().as_mut() { n.again = matches!(n.what, What::Live(_)).then(|| Instant::now() + AGAIN); n.trouble = t.clone(); n.play = 0; }
+        if self.is_live() { self.draw(a); a.say(t); } else { self.stop(a); a.say(t); }
+    }
+
+    /// Plays `c`; the one already playing goes full screen instead.
+    pub fn live(&self, a: &Rc<App>, c: ChannelItem, full: bool) {
+        if self.channel() == Some(c.id) && self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) { return self.full(a, true); }
+        self.unlocked(a, c, full, false);
+    }
+    /// `allowed`: the PIN was just given ("Every time" would ask for ever).
+    fn unlocked(&self, a: &Rc<App>, c: ChannelItem, full: bool, allowed: bool) {
+        self.asked.set(self.asked.get() + 1);
+        let asked = self.asked.get();
+        let id = c.id;
+        a.job(move |e| { let on = e.on_now(id, now_ms())?; let pin = !allowed && e.channel_needs_pin(id, on.as_ref().and_then(|p| p.age_rating), &format!("c{id}"))?; Ok::<_, imd_core::Error>((on, pin)) }, move |a, r| {
+            let p = &a.play;
+            if p.asked.get() != asked { return; }
+            match r {
+                Err(e) => a.say(e.to_string()),
+                Ok((on, true)) => {
+                    // What plays now stops first, if it is this channel: it must not be seen behind the question.
+                    if p.channel() == Some(id) { p.stop(a); }
+                    let until = on.map_or(now_ms() + 3_600_000, |p| p.stop);
+                    p.pin(a, &format!("c{id}"), until, move |a| a.play.unlocked(a, c.clone(), full, true));
+                }
+                Ok((on, false)) => p.open(a, c, on, full),
+            }
+        });
+    }
+    fn open(&self, a: &Rc<App>, c: ChannelItem, on: Option<ProgrammeRow>, full: bool) {
+        let id = c.id;
+        let asked = self.set(a, What::Live(c));
+        if let Some(n) = self.now.borrow_mut().as_mut() { n.on = on; }
+        if full { self.full(a, true); } else if a.win().get_full() { self.wake(a); }
+        self.fetch(a, id, asked);
+    }
+    fn fetch(&self, a: &Rc<App>, id: i64, asked: u64) {
+        a.job(move |e| { e.keep("channel", id); e.live(id) }, move |a, r| {
+            let p = &a.play;
+            if p.asked.get() != asked { return; }
+            match r {
+                Err(e) => p.failed(a, asked, e),
+                Ok((row, _)) if row.drm_type.is_some() => { p.fail(a, "This channel is copy-protected, which this app can't play".into()); if let Some(n) = p.now.borrow_mut().as_mut() { n.again = None; } }
+                Ok((row, r)) => {
+                    let play = a.player.play(Media { url: r.url, headers: r.headers, live: true, start: 0.0 });
+                    if let Some(n) = p.now.borrow_mut().as_mut() { n.play = play; n.source = Some(row); n.again = None; }
+                }
+            }
+        });
+    }
+    pub fn catch_up(&self, a: &Rc<App>, c: ChannelItem, p: ProgrammeRow, start_ms: i64) { self.catch_up_unlocked(a, c, p, start_ms, false) }
+    fn catch_up_unlocked(&self, a: &Rc<App>, c: ChannelItem, p: ProgrammeRow, start_ms: i64, allowed: bool) {
+        self.asked.set(self.asked.get() + 1);
+        let asked = self.asked.get();
+        let (id, from, to, age, key) = (c.id, p.start, p.stop, p.age_rating, format!("c{}@{}", c.id, p.start));
+        let k = key.clone();
+        a.job(move |e| { if !allowed && e.channel_needs_pin(id, age, &k)? { return Ok(None); } e.catch_up(id, from, to).map(Some) }, move |a, r| {
+            let me = &a.play;
+            if me.asked.get() != asked { return; }
+            match r {
+                Err(e) => a.say(e.to_string()),
+                Ok(None) => me.pin(a, &key, to, move |a| a.play.catch_up_unlocked(a, c.clone(), p.clone(), start_ms, true)),
+                Ok(Some(l)) if l.is_empty() => a.say("This playlist gives no link for past programmes"),
+                Ok(Some(l)) => { me.set(a, What::CatchUp { channel: c, programme: p, links: Rc::new(l), at: 0 }); me.play_link(a, start_ms as f64 / 1000.0); me.full(a, true); }
+            }
+        });
+    }
+    fn play_link(&self, a: &Rc<App>, start: f64) {
+        let mut n = self.now.borrow_mut();
+        let Some(n) = n.as_mut() else { return };
+        if let What::CatchUp { links, at, .. } = &n.what && let Some(l) = links.get(*at) { n.play = a.player.play(Media { url: l.url.clone(), headers: l.headers.clone(), live: false, start }); }
+    }
+    pub fn title(&self, a: &Rc<App>, item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>>, start_ms: i64) { self.title_unlocked(a, item, kind, episode, episodes, start_ms, false) }
+    #[allow(clippy::too_many_arguments)]
+    fn title_unlocked(&self, a: &Rc<App>, item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>>, start_ms: i64, allowed: bool) {
+        self.asked.set(self.asked.get() + 1);
+        let asked = self.asked.get();
+        let (id, provider, category, link) = (item.id, item.provider_id, item.category_id, episode.as_ref().map(|e| e.stream_url.clone()));
+        let key = format!("v{}{id}", kind.name());
+        a.job(move |e| {
+            if !allowed && e.title_needs_pin(category, &key)? { return Ok(None); }
+            let link = match link { Some(l) => l, None => e.film(id)?.and_then(|m| m.stream_url).ok_or_else(|| imd_core::Error::data("That film is no longer in the playlist"))? };
+            e.providers.play(provider, &link).map(Some)
+        }, move |a, r| {
+            let me = &a.play;
+            if me.asked.get() != asked { return; }
+            match r {
+                Err(e) => a.say(e.to_string()),
+                Ok(None) => me.pin(a, &format!("v{}{id}", kind.name()), i64::MAX, move |a| a.play.title_unlocked(a, item.clone(), kind, episode.clone(), episodes.clone(), start_ms, true)),
+                Ok(Some(r)) => {
+                    me.set(a, What::Title { item, kind, episode, episodes });
+                    let play = a.player.play(Media { url: r.url, headers: r.headers, live: false, start: start_ms as f64 / 1000.0 });
+                    if let Some(n) = me.now.borrow_mut().as_mut() { n.play = play; }
+                    me.full(a, true);
+                }
+            }
+        });
+    }
+
+    /// `yes` once the PIN was given. Nothing else on screen can be reached meanwhile.
+    pub fn pin(&self, a: &Rc<App>, key: &str, until: i64, yes: impl Fn(&Rc<App>) + 'static) {
+        let s = a.settings();
+        if !s.parental_on || s.parental_pin.is_none() { return yes(a); }
+        ask_pin(a, key.into(), until, false, "", Rc::new(yes));
+    }
+
+    /// The PIN even when it was given before and also while parental controls are switched off.
+    pub fn ask_always(&self, a: &Rc<App>, yes: impl Fn(&Rc<App>) + 'static) { ask_pin(a, "settings".into(), 0, false, "", Rc::new(yes)); }
+
+    // --- While it plays ---
+
+    /// The player has something new to say.
+    pub fn changed(&self, a: &Rc<App>) {
+        let s = a.player.status();
+        let Some((play, what)) = self.now.borrow().as_ref().map(|n| (n.play, n.what.clone())) else { return };
+        if play == 0 || s.play != play { return; }
+        *self.status.borrow_mut() = s.clone();
+        match s.state {
+            State::Playing if s.height > 0 => {
+                let first = { let mut n = self.now.borrow_mut(); let n = n.as_mut().unwrap(); n.trouble.clear(); (!std::mem::replace(&mut n.measured, true)).then(|| n.source.as_ref().map(|c| c.stream_url.clone())).flatten() };
+                if let Some(url) = first { let (h, f) = (s.height, s.fps.round() as i64); a.job(move |e| merge::learn(&e.db, &url, h, f), |a, r| { if let Err(e) = r { log::warn!("picture size not kept: {e}"); } a.live.hero(a); }); }
+            }
+            State::Failed(w) => return self.lost(a, what, w),
+            State::Ended => return self.ended(a, what),
+            _ => {}
+        }
+        self.draw(a);
+    }
+    fn lost(&self, a: &Rc<App>, what: What, w: Why) {
+        match what {
+            What::Live(c) => {
+                let source = self.now.borrow().as_ref().and_then(|n| n.source.as_ref().map(|s| s.id));
+                // Another copy of a merged channel may work.
+                if source.is_some_and(|s| a.e.picker.mark_failed(c.id, s)) { let asked = self.asked.get(); if let Some(n) = self.now.borrow_mut().as_mut() { n.play = 0; } return self.fetch(a, c.id, asked); }
+                self.fail(a, format!("{}: {}", c.name, trouble(w, true)));
+            }
+            What::CatchUp { ref links, at, .. } if at + 1 < links.len() => {
+                if let Some(Now { what: What::CatchUp { at, .. }, .. }) = self.now.borrow_mut().as_mut() { *at += 1; }
+                self.play_link(a, 0.0);
+            }
+            _ => self.fail(a, trouble(w, false).into()),
+        }
+    }
+    fn ended(&self, a: &Rc<App>, what: What) {
+        self.keep_place(a, true);
+        if let What::Title { item, kind, episode: Some(e), episodes } = &what && a.settings().autoplay_next && let Some(next) = crate::engine::episode_after(episodes, &e.remote_id) {
+            a.say(format!("Next: {}", episode_name(next)));
+            // Not kept again: the one that ended is watched.
+            *self.now.borrow_mut() = None;
+            return self.title(a, item.clone(), *kind, Some(next.clone()), episodes.clone(), 0);
+        }
+        *self.now.borrow_mut() = None;
+        self.stop(a);
+    }
+    /// Remembers where a film, episode or past programme is.
+    fn keep_place(&self, a: &Rc<App>, ended: bool) {
+        if let Some(f) = self.place(ended) { a.job(move |e| f(e), |a, _| a.vod.progressed(a)); }
+    }
+    fn place(&self, ended: bool) -> Option<impl FnOnce(&crate::engine::Engine) + Send + 'static> {
+        let n = self.now.borrow();
+        let n = n.as_ref().filter(|n| n.play != 0)?;
+        let s = self.status.borrow();
+        if s.play != n.play || s.at <= 0.0 && !ended { return None; }
+        let (at, length) = ((s.at * 1000.0) as i64, (s.length * 1000.0) as i64);
+        let what = match &n.what {
+            What::Live(_) => return None,
+            What::Title { item, kind, episode, .. } => (Some((item.provider_id, *kind, item.id, episode.as_ref().map(|e| e.remote_id.clone()).unwrap_or_default())), None),
+            What::CatchUp { channel, programme: p, .. } => (None, Some(CatchUpLeft { channel_id: channel.id, title: p.title.clone(), desc: p.desc.clone(), start: p.start, stop: p.stop, icon: p.icon.clone(), position_ms: at, at: now_ms() })),
+        };
+        Some(move |e: &crate::engine::Engine| match what {
+            (Some((p, k, id, ep)), _) => { if let Err(x) = lists::save_progress(&e.db, p, k, id, &ep, at, length, ended) { log::warn!("place not kept: {x}"); } }
+            (_, Some(c)) => { let done = ended || lists::is_watched(at, c.stop - c.start); if done || at >= lists::MIN_PROGRESS_MS { e.catch_up.lock().unwrap_or_else(|e| e.into_inner()).save(c, done); } }
+            _ => {}
+        })
+    }
+    /// The window is closing: written before it goes.
+    pub fn quit(&self, a: &Rc<App>) {
+        if let Some(f) = self.place(false) { f(&a.e); }
+        a.e.keep("volume", self.volume.get());
+        a.e.keep("muted", self.muted.get() as i32);
+        *self.now.borrow_mut() = None;
+        a.player.quit();
+    }
+    pub fn stop(&self, a: &Rc<App>) {
+        self.keep_place(a, false);
+        self.asked.set(self.asked.get() + 1);
+        *self.now.borrow_mut() = None;
+        a.player.stop();
+        self.full(a, false);
+        a.win().set_video(false);
+        a.live.mark_playing(a);
+        a.live.hero(a);
+    }
+    /// Another page is shown: nothing plays there unseen.
+    pub fn left(&self, a: &Rc<App>) { if self.anything() { self.stop(a); } }
+
+    pub fn full(&self, a: &Rc<App>, on: bool) {
+        let w = a.win();
+        if on && !self.anything() { return; }
+        w.set_guide_over(false);
+        if w.get_full() != on { w.set_full(on); }
+        if on { a.close_menu(); self.wake(a); w.invoke_take_keys(); }
+        // Only live has a picture outside full screen.
+        else if self.anything() && !self.is_live() { self.stop(a); }
+    }
+    pub fn wake(&self, a: &Rc<App>) {
+        self.shown.set(Some(Instant::now() + Duration::from_secs(a.settings().info_bar_sec.clamp(2, 30) as u64)));
+        self.draw(a);
+    }
+    pub fn controls(&self) -> bool { self.shown.get().is_some() }
+    pub fn hide_controls(&self, a: &Rc<App>) { self.shown.set(None); a.win().set_controls(false); }
+
+    /// Twice a second.
+    pub fn tick(&self, a: &Rc<App>) {
+        let now = Instant::now();
+        if self.shown.get().is_some_and(|t| t < now) && !self.status.borrow().paused { self.shown.set(None); }
+        if self.digits.borrow().1.is_some_and(|t| t < now) { self.dial(a); }
+        let mut n = self.now.borrow_mut();
+        let Some(x) = n.as_mut() else { return };
+        let (mut again, mut count, mut save) = (None, None, false);
+        if let What::Live(c) = &x.what {
+            if x.again.is_some_and(|t| t < now) { x.again = None; again = Some(c.id); }
+            if x.measured && !x.counted && x.since.elapsed() > COUNTS { x.counted = true; count = Some((c.provider_id, c.id)); }
+        } else if x.saved.elapsed() > Duration::from_secs(30) { x.saved = now; save = true; }
+        drop(n);
+        if let Some(id) = again { self.fetch(a, id, self.asked.get()); }
+        if let Some((p, id)) = count { a.job(move |e| lists::watched(&e.db, p, id), |_, r| if let Err(e) = r { log::warn!("not counted as watched: {e}") }); }
+        if save { self.keep_place(a, false); }
+        self.draw(a);
+    }
+    /// What is on may have changed, and with it whether it may be seen.
+    pub fn minute(&self, a: &Rc<App>) {
+        let Some(What::Live(c)) = self.now.borrow().as_ref().map(|n| n.what.clone()) else { return };
+        let was = self.now.borrow().as_ref().and_then(|n| n.on.as_ref().map(|p| p.start));
+        let (id, asked) = (c.id, self.asked.get());
+        a.job(move |e| { let on = e.on_now(id, now_ms())?; let new = on.as_ref().map(|p| p.start) != was; let pin = new && e.channel_needs_pin(id, on.as_ref().and_then(|p| p.age_rating), &format!("c{id}"))?; Ok::<_, imd_core::Error>((on, pin)) }, move |a, r| {
+            if a.play.asked.get() != asked { return; }
+            if let Ok((on, pin)) = r {
+                if pin { let full = a.win().get_full(); a.play.stop(a); return a.play.unlocked(a, c, full, false); }
+                if let Some(n) = a.play.now.borrow_mut().as_mut() { n.on = on; }
+                a.play.draw(a);
+            }
+        });
+    }
+
+    /// Everything the screen shows about it.
+    pub fn draw(&self, a: &Rc<App>) {
+        let w = a.win();
+        w.set_controls(self.shown.get().is_some());
+        w.set_number({ let d = self.digits.borrow(); if d.0.is_empty() { String::new() } else { format!("{}_", d.0) } }.into());
+        let n = self.now.borrow();
+        let Some(n) = n.as_ref() else { return w.set_now(Playing::default()) };
+        let (s, st, now) = (a.settings(), self.status.borrow(), now_ms());
+        let mut p = Playing {
+            paused: st.paused, muted: self.muted.get(), volume: self.volume.get() as f32 / 100.0, stream: self.stream_text(a).into(),
+            opening: n.trouble.is_empty() && (n.play == 0 || matches!(st.state, State::Opening | State::Buffering) || st.play != n.play), ..Default::default()
+        };
+        let mut place = |length: f64| { p.at = hms(st.at).into(); p.length = hms(length).into(); p.done = if length > 0.0 { (st.at / length) as f32 } else { 0.0 }; p.can_seek = st.length > 0.0; };
+        match &n.what {
+            What::Live(c) => {
+                p.live = true;
+                p.title = match c.number.filter(|_| s.show_channel_numbers) { Some(x) => format!("{x}  {}", c.name), None => c.name.clone() }.into();
+                p.logo = a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (112, 68)).unwrap_or_default();
+                if let Some(o) = &n.on {
+                    p.line = o.title.as_str().into();
+                    (p.at, p.length) = (clock(o.start, &s).into(), clock(o.stop, &s).into());
+                    p.done = (now - o.start) as f32 / (o.stop - o.start).max(1) as f32;
+                    if let Some(x) = a.live.programme(c.id, o.stop) { p.next = format!("Next: {}, {}", clock(x.start, &s), x.title).into(); }
+                }
+                if !n.trouble.is_empty() { p.line = n.trouble.as_str().into(); }
+            }
+            What::CatchUp { channel, programme, .. } => { place(if st.length > 0.0 { st.length } else { (programme.stop - programme.start) as f64 / 1000.0 }); p.title = channel.name.as_str().into(); p.line = programme.title.as_str().into(); }
+            What::Title { item, episode, .. } => { place(st.length); p.title = item.name.as_str().into(); p.line = episode.as_ref().map_or(item.name.clone(), episode_name).into(); }
+        }
+        w.set_now(p);
+    }
+
+    // --- Controls ---
+
+    pub fn pause(&self, a: &Rc<App>) { if self.anything() { let on = !self.status.borrow().paused; self.status.borrow_mut().paused = on; a.player.pause(on); self.wake(a); } }
+    pub fn seek(&self, a: &Rc<App>, to: f32) { let l = self.status.borrow().length; if l > 0.0 { a.player.seek_to(l * to as f64); self.wake(a); } }
+    /// Back (-1) or forward (1) by the steps set.
+    pub fn skip(&self, a: &Rc<App>, by: i32) {
+        if self.status.borrow().length <= 0.0 { return; }
+        let s = a.settings();
+        let step = |v: i64, or: i64| if v > 0 { v } else { or } as f64;
+        a.player.seek_by(if by < 0 { -step(s.skip_back_s, 10) } else { step(s.skip_forward_s, 30) });
+        self.wake(a);
+    }
+    pub fn set_volume(&self, a: &Rc<App>, v: i64) {
+        let v = v.clamp(0, 100);
+        self.volume.set(v);
+        a.player.volume(v);
+        if self.muted.replace(false) { a.player.mute(false); }
+        if a.win().get_full() { self.wake(a); } else { a.say(format!("Volume {v}")); }
+    }
+    pub fn louder(&self, a: &Rc<App>, by: i64) { self.set_volume(a, self.volume.get() + by); }
+    pub fn mute(&self, a: &Rc<App>) { let on = !self.muted.get(); self.muted.set(on); a.player.mute(on); if a.win().get_full() { self.wake(a); } else { a.say(if on { "Sound off" } else { "Sound on" }); } }
+    pub fn zap(&self, a: &Rc<App>, by: i32) { if let Some(c) = a.live.beside(a, by) { self.unlocked(a, c, false, false); self.wake(a); } }
+
+    /// A digit of a channel number.
+    pub fn digit(&self, a: &Rc<App>, d: char) {
+        let full = { let mut b = self.digits.borrow_mut(); b.0.push(d); b.1 = Some(Instant::now() + Duration::from_millis(1500)); b.0.len() >= 5 };
+        if !a.win().get_full() { a.say(self.digits.borrow().0.clone()); }
+        if full { self.dial(a); } else { self.draw(a); }
+    }
+    /// The number typed so far; false when there is none.
+    pub fn dial(&self, a: &Rc<App>) -> bool {
+        let t = std::mem::take(&mut *self.digits.borrow_mut()).0;
+        self.draw(a);
+        let Ok(n) = t.parse() else { return false };
+        a.live.number(a, n);
+        true
+    }
+    pub fn undial(&self, a: &Rc<App>) -> bool { let had = !std::mem::take(&mut *self.digits.borrow_mut()).0.is_empty(); if had { self.draw(a); } had }
+
+    pub fn tracks(&self, a: &Rc<App>, at: (f32, f32)) {
+        let s = self.status.borrow().clone();
+        let mut l = vec![];
+        for (i, t) in s.audio.iter().enumerate() { let id = t.id; l.push(item(&format!("Sound: {}", track_name(t, i)), t.on, move |a| a.player.audio_track(id))); }
+        l.push(item("No subtitles", !s.subtitles.iter().any(|t| t.on), |a| a.player.subtitle_track(None)));
+        for (i, t) in s.subtitles.iter().enumerate() { let id = t.id; l.push(item(&format!("Subtitles: {}", track_name(t, i)), t.on, move |a| a.player.subtitle_track(Some(id)))); }
+        let now = a.settings().video_aspect;
+        for (v, t) in [(VideoAspect::Auto, "Picture: as sent"), (VideoAspect::Wide, "Picture: 16:9"), (VideoAspect::Standard, "Picture: 4:3"), (VideoAspect::Fill, "Picture: fill the screen")] { l.push(item(t, v == now, move |a| a.change(|s| s.video_aspect = v))); }
+        a.open_menu("Sound, subtitles and picture", at, l);
+    }
+    pub fn menu(&self, a: &Rc<App>, at: (f32, f32)) {
+        let mut l = vec![item("Leave full screen", false, |a| a.play.full(a, false)), item("Sound, subtitles and picture…", false, move |a| a.play.tracks(a, at))];
+        if let Some(What::Live(c)) = self.now.borrow().as_ref().map(|n| n.what.clone()) {
+            l.push(item("Guide", false, |a| a.win().set_guide_over(true)));
+            let (p, id, fav) = (c.provider_id, c.id, a.live.favourites.borrow().contains(&c.id));
+            l.push(item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, p, Kind::Live, id, !fav))));
+            if c.archive_days.is_some() && a.settings().catch_up_on {
+                if let Some(on) = self.now.borrow().as_ref().and_then(|n| n.on.clone()) { let c = c.clone(); l.push(item("Watch from the start", false, move |a| a.play.catch_up(a, c.clone(), on.clone(), 0))); }
+                l.push(item("Catch-up…", false, move |a| a.live.aired(a, c.clone())));
+            }
+            l.push(item("Hide this channel", false, move |a| { a.play.stop(a); a.alter(move |e| edit::hide_channels(&e.db, &[id], true)); }));
+        }
+        a.open_menu("", at, l);
+    }
+}
+
+pub fn episode_name(e: &Episode) -> String { format!("S{} E{}  {}", e.season, e.number, e.title) }
+
+fn options(s: &Settings, live: bool, language: &str) -> Options {
+    let code = crate::settings::LANGUAGES.iter().find(|l| l.2 == language).map_or("en", |l| l.0);
+    Options {
+        aspect: match s.video_aspect { VideoAspect::Auto => Aspect::Auto, VideoAspect::Wide => Aspect::Wide, VideoAspect::Standard => Aspect::Standard, VideoAspect::Fill => Aspect::Fill },
+        buffer_seconds: s.buffer_seconds, audio_delay_ms: s.audio_delay_ms, subtitles: if live { s.live_subtitles_on } else { s.subtitles_on },
+        subtitle_language: Some(s.subtitle_language.clone().unwrap_or(code.into())), audio_language: s.vod_audio_language.clone().filter(|_| !live), subtitle_background: s.subtitle_background,
+    }
+}
+
+fn ask_pin(a: &Rc<App>, key: String, until: i64, word: bool, wrong: &str, yes: Rc<dyn Fn(&Rc<App>)>) {
+    let t = text("");
+    let ok: crate::ui::Do = {
+        let (t, key, yes) = (t.clone(), key.clone(), yes.clone());
+        Rc::new(move |a| {
+            let (typed, key, s) = (t.borrow().clone(), key.clone(), a.settings());
+            let stored = if word { s.parental_word.clone() } else { s.parental_pin.clone() };
+            // Hashed 20,000 times: quick enough not to be sent away, slow enough to guess at.
+            a.close_dialog();
+            if pin_matches(&typed, stored.as_deref()) { a.e.unlocks.lock().unwrap_or_else(|e| e.into_inner()).unlock(&s, &key, until); yes(a) }
+            else { ask_pin(a, key, until, word, if word { "That isn't the backup word" } else { "That isn't the PIN" }, yes.clone()) }
+        })
+    };
+    let mut rows = vec![field(if word { "Backup word" } else { "PIN" }, "", true, &t)];
+    if !wrong.is_empty() { rows.push(info(wrong)); }
+    { let ok = ok.clone(); rows.push(button("Unlock", "", "", move |a| ok(a))); }
+    if a.settings().parental_word.is_some() { rows.push(button(if word { "Use the PIN" } else { "I forgot the PIN" }, "", "", move |a| { a.close_dialog(); ask_pin(a, key.clone(), until, !word, "", yes.clone()); })); }
+    rows.push(button("Cancel", "", "", |a| a.cancel_dialog()));
+    a.ask_with(if word { "Enter the backup word" } else { "Enter the PIN" }, rows, None, Some(ok), None);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test] fn times_and_tracks_read_well() {
+        assert_eq!((hms(65.4), hms(3725.0), hms(-3.0)), ("1:05".into(), "1:02:05".into(), "0:00".into()));
+        let t = |l: Option<&str>, n: Option<&str>| Track { id: 1, codec: None, on: false, language: l.map(Into::into), title: n.map(Into::into) };
+        assert_eq!(track_name(&t(Some("eng"), None), 0), "English");
+        assert_eq!(track_name(&t(Some("de"), Some("Forced")), 0), "German (Forced)");
+        assert_eq!(track_name(&t(Some("und"), None), 1), "Track 2");
+    }
+    #[test] fn subtitles_follow_what_plays() {
+        let s = Settings { live_subtitles_on: true, vod_audio_language: Some("fr".into()), ..Default::default() };
+        let (l, v) = (options(&s, true, "German"), options(&s, false, "German"));
+        assert_eq!((l.subtitles, v.subtitles, l.audio_language, v.audio_language.as_deref(), l.subtitle_language.as_deref()), (true, false, None, Some("fr"), Some("de")));
+    }
+}

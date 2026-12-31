@@ -213,6 +213,9 @@ pub fn channels_by_number(db: &Db, active: i64, n: i64, s: &Settings) -> Result<
     db.read(|c| rows(c, &format!("{WITH_CATEGORY} WHERE ch.providerId = ?1 AND {SHOWN} AND coalesce(k.hidden, 0) = 0 AND coalesce(ch.customNumber, ch.number) = ?2 ORDER BY ch.customNumber IS NULL, ch.id"), &[active, n], &name_strip(c, active, s)?))
 }
 
+/// These channels, in this order, those still shown.
+pub fn by_ids(db: &Db, active: i64, ids: &[i64], s: &Settings) -> Result<Vec<ChannelItem>> { db.read(|c| channels_by_id(c, ids, true, &name_strip(c, active, s)?)) }
+
 /// Whether the playlist has any live channel at all, hidden ones included.
 pub fn has_channels(db: &Db, provider: i64) -> Result<bool> { db.read(|c| c.query_row("SELECT EXISTS (SELECT 1 FROM channel WHERE providerId = ?)", [provider], |r| r.get(0))) }
 

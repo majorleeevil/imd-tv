@@ -2682,6 +2682,7 @@ dependencies = [
  "slint",
  "slint-build",
  "sys-locale",
+ "url",
 ]
 
 [[package]]

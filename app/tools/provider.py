@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""A pretend Xtream provider for trying the app: channels, a guide, films, series, catch-up and faults. Needs ffmpeg.
+
+Server http://127.0.0.1:8099, username `user`, password `pass w0rd`. Everything else is made up.
+Channels 901 to 905 are bad on purpose: missing, silent, cut off after 4 s, frozen after 4 s, refused.
+"""
+import argparse, gzip, json, os, struct, subprocess, sys, tempfile, threading, time, zlib
+from http.server import ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlparse
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../proof/tools"))
+import streams
+
+USER, PASS = "user", "pass w0rd"
+FAULTS = {901: "missing", 902: "silent", 903: "cut", 904: "frozen", 905: "refused"}
+CATS = ["UK: Entertainment", "UK: News", "UK: Sport", "UK: Films", "US: Entertainment", "DE: Unterhaltung", "Adults"]
+NAMES = ["Morning Live", "The Long Walk Home", "News at Six", "Garden Rescue", "Quiz Night", "Late Film: The Harbour", "Weather", "World Tonight", "Football Focus", "Kitchen Table"]
+args = None
+
+
+def png(n, w, h):
+    r, g, b = (n * 67) % 200 + 30, (n * 131) % 200 + 30, (n * 29) % 200 + 30
+    rows = b"".join(b"\0" + bytes((r, g, b)) * w if (y // 12 + n) % 5 else b"\0" + b"\xff\xff\xff" * w for y in range(h))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+def base(): return f"http://127.0.0.1:{args.port}"
+def ids(): return list(range(1, args.channels + 1)) + list(FAULTS)
+def name(i): return f"UK: Bad {FAULTS[i]}" if i in FAULTS else ["UK: Channel {} HD", "UK: Channel {} FHD", "Channel {}"][i % 3].format(i)
+
+
+def api(action, q):
+    if not action:
+        now = time.time()
+        return {"user_info": {"auth": 1, "status": "Active", "max_connections": "1", "exp_date": None}, "server_info": {"timezone": "Europe/London", "timestamp_now": int(now), "time_now": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now))}}
+    cats = lambda l: [{"category_id": str(n + 1), "category_name": c, "parent_id": 0} for n, c in enumerate(l)]
+    if action == "get_live_categories": return cats(CATS)
+    if action == "get_live_streams":
+        return [{"num": n + 1, "name": name(i), "stream_id": i, "stream_type": "live", "stream_icon": f"{base()}/img/logo/{i}.png", "epg_channel_id": f"ch{i}", "category_id": "1" if i in FAULTS else str(i % len(CATS) + 1),
+                 "tv_archive": 1 if i % 2 else 0, "tv_archive_duration": 3 if i % 2 else 0} for n, i in enumerate(ids())]
+    if action == "get_vod_categories": return cats(["Drama", "Comedy", "Adult films"])
+    if action == "get_vod_streams":
+        return [{"num": i, "name": f"Film {i}: The Harbour", "stream_id": i, "stream_icon": f"{base()}/img/poster/{i}.png", "rating": str(i % 10), "added": str(1_700_000_000 + i), "category_id": str(i % 3 + 1), "container_extension": "mp4", "year": str(1980 + i % 45)} for i in range(1, args.films + 1)]
+    if action == "get_vod_info":
+        return {"info": {"plot": "A boat comes back to a harbour that everyone thought was closed.", "genre": "Drama", "director": "A. Person", "cast": "One, Two, Three", "duration_secs": 180}, "movie_data": {"stream_id": int(q["vod_id"][0]), "name": f"Film {q['vod_id'][0]}", "container_extension": "mp4"}}
+    if action == "get_series_categories": return cats(["Crime", "Children"])
+    if action == "get_series":
+        return [{"num": i, "name": f"Series {i}: Night Shift", "series_id": i, "cover": f"{base()}/img/poster/{i + 500}.png", "plot": "They work while others sleep.", "genre": "Crime", "rating": "7", "last_modified": "1700000000", "category_id": str(i % 2 + 1)} for i in range(1, args.films // 4 + 2)]
+    if action == "get_series_info":
+        i = int(q["series_id"][0])
+        return {"info": {"name": f"Series {i}", "plot": "They work while others sleep.", "genre": "Crime"}, "episodes": {str(s): [{"id": str(i * 1000 + s * 100 + e), "episode_num": e, "title": f"Part {e}", "season": s, "container_extension": "mp4", "info": {"duration_secs": 180, "plot": f"What happened on night {e}."}} for e in range(1, 7)] for s in (1, 2)}}
+    return []
+
+
+def guide():
+    out = ['<?xml version="1.0" encoding="UTF-8"?><tv>']
+    out += [f'<channel id="ch{i}"><display-name>{name(i)}</display-name></channel>' for i in ids()]
+    start = int(time.time()) // 3600 * 3600 - 24 * 3600
+    stamp = lambda t: time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(t))
+    for i in ids():
+        t, n = start - (i % 3) * 600, i
+        while t < start + args.days * 86400 + 86400:
+            length = (30, 60, 45, 90)[n % 4] * 60
+            rating = '<rating><value>18</value></rating>' if n % 40 == 0 else ""
+            out.append(f'<programme start="{stamp(t)}" stop="{stamp(t + length)}" channel="ch{i}"><title>{NAMES[n % 10]}</title><desc>Number {n} on this channel. A longer line about what happens in it, so that there is something to read.</desc>{rating}</programme>')
+            t, n = t + length, n + 1
+    return "".join(out + ["</tv>"]).encode()
+
+
+class Handler(streams.Handler):
+    def handle(self):
+        try: super().handle()
+        except ConnectionError: pass
+
+    def send(self, body, kind="application/json", code=200):
+        self.send_response(code); self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+
+    def file(self, path, kind):
+        """With ranges, so the player can move about in it."""
+        size = os.path.getsize(path)
+        a, b = 0, size - 1
+        r = self.headers.get("Range")
+        if r:
+            x, _, y = r.removeprefix("bytes=").partition("-")
+            a, b = int(x), int(y) if y else size - 1
+        self.send_response(206 if r else 200); self.send_header("Content-Type", kind); self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(b - a + 1))
+        if r: self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
+        self.end_headers()
+        with streams.lock:
+            streams.clients.add(self.connection); streams.seen["total"] += 1; streams.seen["max_open"] = max(streams.seen["max_open"], streams.open_now())
+        try:
+            with open(path, "rb") as f:
+                f.seek(a); left = b - a + 1
+                while left > 0 and (d := f.read(min(65536, left))): self.wfile.write(d); left -= len(d)
+        except OSError: pass
+        finally:
+            with streams.lock: streams.clients.discard(self.connection)
+
+    def do_GET(self):
+        u = urlparse(self.path); q = parse_qs(u.query); p = [unquote(x) for x in u.path.split("/")[1:]]
+        with open(os.path.join(self.server.folder, "asked.txt"), "a") as f: f.write(f"{time.strftime('%H:%M:%S')} {u.path}?{'&'.join(k for k in q)} {q.get('action', [''])[0]}\n")
+        if p[0] in ("player_api.php", "xmltv.php"):
+            if q.get("username") != [USER] or q.get("password") != [PASS]: return self.send(json.dumps({"user_info": {"auth": 0}}).encode())
+            return self.send(json.dumps(api(q.get("action", [""])[0], q)).encode()) if p[0] == "player_api.php" else self.send(self.server.guide, "application/xml")
+        if p[0] == "img":
+            n = int(p[2].split(".")[0])
+            return self.send(png(n, 96, 64) if p[1] == "logo" else png(n, 200, 300), "image/png")
+        if p[0] in ("live", "movie", "series", "timeshift"):
+            if p[1:3] != [USER, PASS]: return self.send(b"", code=403)
+            n = int(p[-1].split(".")[0])
+            if p[0] in ("movie", "series"): return self.file(self.server.film, "video/mp4")
+            if p[0] == "timeshift": return self.file(os.path.join(self.server.folder, f"{n % 4}.ts"), "video/mp2t")
+            fault = FAULTS.get(n)
+            if fault == "missing": return self.send_error(404)
+            if fault == "refused": return self.send_error(403)
+            if fault == "silent": self.path = "/dead"
+            elif fault in ("cut", "frozen"): return self.bad(n, fault)
+            else: self.path = f"/ch/{n}"
+        return super().do_GET()
+
+    def bad(self, n, fault):
+        self.send_response(200); self.send_header("Content-Type", "video/mp2t"); self.end_headers()
+        with open(os.path.join(self.server.folder, "1.ts"), "rb") as f:
+            for _ in range(40):
+                try: self.wfile.write(f.read(110_000))
+                except OSError: return
+                time.sleep(0.1)
+        while fault == "frozen" and streams.alive(self.connection): time.sleep(0.2)
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--port", type=int, default=8099); a.add_argument("--channels", type=int, default=60); a.add_argument("--films", type=int, default=80); a.add_argument("--days", type=int, default=2)
+    a.add_argument("--folder", help="keep the clips and the list of what was asked for here")
+    args = a.parse_args()
+    with tempfile.TemporaryDirectory() as t:
+        folder = args.folder or t
+        os.makedirs(folder, exist_ok=True)
+        if not os.path.exists(os.path.join(folder, "3.ts")): streams.make_clips(folder)
+        film = os.path.join(folder, "film.mp4")
+        if not os.path.exists(film):
+            subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=25", "-f", "lavfi", "-i", "sine=frequency=220", "-f", "lavfi", "-i", "sine=frequency=880",
+                "-t", "180", "-map", "0", "-map", "1", "-map", "2", "-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=fre", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "faststart", film], check=True)
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        server.daemon_threads = True
+        server.folder, server.film, server.guide = folder, film, guide()
+        print("Ready", flush=True)
+        try: server.serve_forever()
+        except KeyboardInterrupt: pass

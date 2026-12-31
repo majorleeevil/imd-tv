@@ -1,0 +1,86 @@
+//! `--script FILE`: uses the app as a person would, for tests. One step a line: `key Down`, `type text`, `click X Y`, `right X Y`,
+//! `wheel X Y N`, `size W H`, `wait MS`, `shot FILE`, `say` (prints where the app is), `expect WORD` (fails unless `say` has it), `quit`.
+use crate::MainWindow;
+use slint::{ComponentHandle, LogicalPosition, LogicalSize, Model, SharedString, Timer, TimerMode, platform::{Key, PointerEventButton, WindowEvent}};
+use std::{cell::Cell, collections::VecDeque, rc::Rc, time::{Duration, Instant}};
+
+fn key(name: &str) -> SharedString {
+    let k = match name { "Up" => Key::UpArrow, "Down" => Key::DownArrow, "Left" => Key::LeftArrow, "Right" => Key::RightArrow, "PageUp" => Key::PageUp, "PageDown" => Key::PageDown, "Home" => Key::Home, "End" => Key::End,
+        "Enter" => Key::Return, "Esc" => Key::Escape, "Tab" => Key::Tab, "Menu" => Key::Menu, "F11" => Key::F11, "Backspace" => Key::Backspace, "Space" => return " ".into(), other => return other.into() };
+    char::from(k).into()
+}
+fn send(w: &MainWindow, name: &str) {
+    let (ctrl, name) = name.strip_prefix("Ctrl+").map_or((false, name), |n| (true, n));
+    let c = SharedString::from(char::from(Key::Control));
+    if ctrl { w.window().dispatch_event(WindowEvent::KeyPressed { text: c.clone() }); }
+    let text = key(name);
+    w.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    w.window().dispatch_event(WindowEvent::KeyReleased { text });
+    if ctrl { w.window().dispatch_event(WindowEvent::KeyReleased { text: c }); }
+}
+/// Everything a step can look for, on one line.
+fn state(w: &MainWindow) -> String {
+    let rows = |m: slint::ModelRc<crate::FormRow>| m.iter().map(|r| format!("{}{}{}", r.title, if r.value.is_empty() { String::new() } else { format!("={}", r.value) }, if r.on { "[on]" } else { "" })).collect::<Vec<_>>().join("|");
+    let g = w.get_guide_rows();
+    let row = g.row_data(w.get_guide_current() as usize);
+    let n = w.get_now();
+    let mut s = format!("page={:?} zone={:?} full={} over={} video={} rail={}/{} guide={}/{} at={} focus={} day={} hero=[{} / {} / {}] playing={} posters={} poster={} now=[{} / {} / {} {}-{} seek={} paused={} opening={}] toast=[{}] busy=[{}] number=[{}]",
+        w.get_page(), w.get_zone(), w.get_full(), w.get_guide_over(), w.get_video(), w.get_rail_current(), w.get_rail_rows().row_count(), w.get_guide_current(), g.row_count(), row.map_or(String::new(), |r| r.name.into()), w.get_guide_focus(), w.get_guide_day(),
+        w.get_hero_channel(), w.get_hero_title(), w.get_hero_stream(), w.get_guide_playing(), w.get_posters().iter().map(|r| r.items.row_count()).sum::<usize>(), w.get_poster_current(),
+        n.title, n.line, n.stream, n.at, n.length, n.can_seek, n.paused, n.opening, w.get_toast(), w.get_busy(), w.get_number());
+    if w.get_details() { s += &format!(" details=[{} / {} / {}] at={}", w.get_details_title(), w.get_details_facts(), rows(w.get_details_rows()), w.get_details_current()); }
+    if w.get_menu() { s += &format!(" menu=[{}: {}]", w.get_menu_title(), w.get_menu_items().iter().map(|i| i.text.to_string()).collect::<Vec<_>>().join("|")); }
+    if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={}", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current()); }
+    if w.get_page() == crate::Page::Settings { s += &format!(" settings=[{}: {}] at={}", w.get_section_title(), rows(w.get_settings()), w.get_settings_current()); }
+    if w.get_page() == crate::Page::Search { s += &format!(" query={} results=[{}] at={}", w.get_query(), rows(w.get_results()), w.get_results_current()); }
+    s
+}
+fn shot(w: &MainWindow, file: &str) {
+    match w.window().take_snapshot() {
+        Ok(p) => if let Err(e) = image::RgbaImage::from_raw(p.width(), p.height(), p.as_bytes().to_vec()).map_or(Ok(()), |i| image::DynamicImage::from(i).into_rgb8().save(file)) { println!("no picture: {e}"); },
+        Err(e) => println!("no picture: {e}"),
+    }
+}
+
+/// The caller keeps the timer. `failed` is set when something expected wasn't there.
+pub fn run(w: &MainWindow, file: &str, failed: Rc<Cell<bool>>) -> Timer {
+    let mut steps: VecDeque<String> = std::fs::read_to_string(file).unwrap_or_else(|e| { println!("FAIL {file}: {e}"); failed.set(true); "quit".into() }).lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
+    let (weak, timer) = (w.as_weak(), Timer::default());
+    // `expect` waits up to ten seconds for what it looks for.
+    let (mut until, mut trying) = (Instant::now(), None::<Instant>);
+    timer.start(TimerMode::Repeated, Duration::from_millis(60), move || {
+        let Some(w) = weak.upgrade() else { return };
+        if Instant::now() < until { return; }
+        let Some(step) = steps.front().cloned() else { return };
+        let (what, rest) = step.split_once(' ').unwrap_or((&step, ""));
+        let n: Vec<f32> = rest.split(' ').filter_map(|x| x.parse().ok()).collect();
+        let at = || LogicalPosition::new(n.first().copied().unwrap_or(0.0), n.get(1).copied().unwrap_or(0.0));
+        let press = |button| { let position = at(); for e in [WindowEvent::PointerMoved { position }, WindowEvent::PointerPressed { position, button }, WindowEvent::PointerReleased { position, button }] { w.window().dispatch_event(e); } };
+        match what {
+            "key" => for k in rest.split(' ') { send(&w, k); },
+            "type" => for c in rest.chars() { send(&w, &c.to_string()); },
+            "click" => press(PointerEventButton::Left),
+            "right" => press(PointerEventButton::Right),
+            "move" => w.window().dispatch_event(WindowEvent::PointerMoved { position: at() }),
+            "wheel" => w.window().dispatch_event(WindowEvent::PointerScrolled { position: at(), delta_x: 0.0, delta_y: n.get(2).copied().unwrap_or(-96.0) }),
+            "size" => w.window().set_size(LogicalSize::new(at().x, at().y)),
+            "wait" => until = Instant::now() + Duration::from_millis(rest.parse().unwrap_or(0)),
+            "shot" => shot(&w, rest),
+            "say" => println!("{}", state(&w)),
+            "expect" | "refuse" => {
+                let s = state(&w);
+                if s.contains(rest) != (what == "expect") {
+                    let since = *trying.get_or_insert_with(Instant::now);
+                    if since.elapsed() < Duration::from_secs(10) { return; }
+                    println!("FAIL {step}\n     {s}");
+                    failed.set(true);
+                } else { println!("ok   {step}"); }
+            }
+            "quit" => { let _ = slint::quit_event_loop(); }
+            other => { println!("FAIL no such step: {other}"); failed.set(true); }
+        }
+        trying = None;
+        steps.pop_front();
+    });
+    timer
+}

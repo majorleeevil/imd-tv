@@ -12,6 +12,7 @@ imd-player = { path = "../player" }
 log = "0.4"
 serde_json = "1"
 sha2 = "0.10"
+url = "2"
 rfd = "0.18"
 sys-locale = "0.3"
 slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "accessibility", "raw-window-handle-06"] }
