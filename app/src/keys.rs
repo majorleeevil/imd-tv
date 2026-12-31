@@ -213,7 +213,7 @@ fn crossed(a: &Rc<App>, g: Go) -> bool {
     let list = matches!(p, Page::Live | Page::Movies | Page::Series);
     let rows = w.get_rail_rows();
     use slint::Model;
-    let (at, len) = if list { (w.get_rail_current(), rows.row_count() as i32) } else { (w.get_cross_item(), if p == Page::Settings { crate::settings::SECTIONS.len() as i32 } else { 1 }) };
+    let (at, len) = if list { (w.get_rail_current(), rows.row_count() as i32) } else { (w.get_cross_item(), if p == Page::Settings { crate::settings::sections(&a.settings()).len() as i32 } else { 1 }) };
     if let Some(i) = moved(g, at, len, 8) {
         if !list { w.set_cross_item(i); return true; }
         let heading = |i: i32| rows.row_data(i as usize).is_some_and(|r| r.header);
@@ -238,13 +238,14 @@ fn rail(a: &Rc<App>, g: Go, c: char) -> bool {
     if w.get_page() == Page::Settings {
         let at = w.get_section();
         if g == Go::Up && at == 0 { to_top(a); return true; }
-        if let Some(i) = moved(g, at, crate::settings::SECTIONS.len() as i32, 5) { a.pages.pick(a, i); w.invoke_show_section(i); return true; }
+        if let Some(i) = moved(g, at, crate::settings::sections(&a.settings()).len() as i32, 5) { a.pages.pick(a, i); w.invoke_show_section(i); return true; }
         return match g { Go::Back if matches!(a.look(), Look::Game | Look::Xcube) => { to_top(a); true } Go::Right | Go::Enter => { w.set_zone(Zone::Main); if a.pages.form.kind(w.get_settings_current()).is_none() { w.set_settings_current(a.pages.form.first()); } true } Go::Back => { a.go(a.base()); true } _ => false };
     }
     let (at, rows) = (w.get_rail_current(), w.get_rail_rows());
     use slint::Model;
     let len = rows.row_count() as i32;
-    let heading = |i: i32| rows.row_data(i as usize).is_some_and(|r| r.header);
+    let heading = |i: i32| rows.row_data(i as usize).is_some_and(|r| r.header && r.fold.is_empty());
+    let name = |i: i32| rows.row_data(i as usize).is_some_and(|r| r.header);
     let live = w.get_page() == Page::Live;
     // Celestial +'s tabs lie over the guide; the one the highlight comes to is opened.
     if live && a.look() == Look::Plus {
@@ -269,10 +270,11 @@ fn rail(a: &Rc<App>, g: Go, c: char) -> bool {
     if let Some(mut i) = moved(g, at, len, if bars(a) { 9 } else { 10 }) {
         let by = if i < at { -1 } else { 1 };
         while heading(i) && (0..len).contains(&(i + by)) { i += by; }
-        if !heading(i) { w.set_rail_current(i); w.invoke_show_rail(i); if w.get_page() == Page::Live && a.settings().on("railOpenOnFocus") { a.live.open(a, i); } if !live && a.look() == Look::Xcube { a.vod.pick(a, i); w.set_zone(Zone::Rail); } }
+        if !heading(i) { w.set_rail_current(i); w.invoke_show_rail(i); if w.get_page() == Page::Live && a.settings().on("railOpenOnFocus") && !name(i) { a.live.open(a, i); } if !live && a.look() == Look::Xcube { a.vod.pick(a, i); w.set_zone(Zone::Rail); } }
         return true;
     }
     match g {
+        Go::Enter | Go::Right | Go::Other(' ') if name(at) => { if live { a.live.fold(a, at) } else { a.vod.fold(a, at) }; w.invoke_show_rail(w.get_rail_current()); }
         Go::Enter | Go::Right | Go::Other(' ') => { if live { a.live.open(a, at) } else { a.vod.pick(a, at) } w.set_zone(Zone::Main); }
         Go::Menu => if live { a.live.rail_menu(a, at, (120.0, 140.0)) } else { a.vod.rail_menu(a, at, (120.0, 140.0)) },
         Go::Back => w.set_zone(Zone::Main),

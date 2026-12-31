@@ -30,6 +30,7 @@ fn state(w: &MainWindow) -> String {
         w.get_hero_channel(), w.get_hero_title(), w.get_hero_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "), w.get_guide_playing(), 
         n.title, n.line, n.stream, n.at, n.length, n.can_seek, n.paused, n.opening, w.get_toast(), w.get_busy(), w.get_number());
     if w.get_hint() != "" { s += &format!(" hint=[{}] carried={}", w.get_hint(), w.get_guide_carried()); }
+    if w.get_zone() == crate::Zone::Rail || w.get_rail_rows().iter().any(|r| r.header) { s += &format!(" list=[{}]", w.get_rail_rows().iter().map(|r| format!("{}{}", r.text, r.fold)).collect::<Vec<_>>().join("|")); }
     if w.get_cross() { s += &format!(" cross={:?}/{}", w.get_cross_page(), w.get_cross_item()); }
     if w.get_full() {
         let names = |m: slint::ModelRc<crate::OsdButton>| m.iter().map(|b| b.name.to_string()).collect::<Vec<_>>().join("|");

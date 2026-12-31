@@ -71,7 +71,7 @@ key Home
 key Menu
 expect menu=[UK: Channel 7 FHD: Watch full screen
 shot menu.png
-key Down Down Enter
+pick Add to Favourites
 key Ctrl+1
 expect rail=
 wait 500
@@ -81,7 +81,7 @@ right 150 466
 expect Remove from Favourites
 key Esc
 right 150 466
-key Down Down Down Down Enter
+pick Guide Options
 say
 key Esc
 key Esc
@@ -99,7 +99,7 @@ expect guide=0/33
 key s
 key 1 5
 expect now=[15 
-expect guide=13/33
+expect guide=7/33
 key Ctrl+f
 type channel 16
 expect results=[Channels  1: UK: Channel 16

@@ -17,7 +17,7 @@ impl AgeLimit { pub fn age(self) -> i64 { match self { Self::Pg => 8, Self::A12 
 /// All are 1.5's defaults but `guideDisplay`: logos show in the guide.
 static EXTRA: LazyLock<Map<String, Value>> = LazyLock::new(|| serde_json::from_str(r#"{
         "autoplayOnScroll": false, "okFullScreen": false, "askFromStart": false, "showLiveBadge": true, "wrapChannelList": false, "guideTimeoutSec": 0,
-        "nameGuideAuto": false, "nameGuideChannels": [], "simpleMode": false, "autoGuide": false, "autoGuideCountry": "", "genreGroups": false, "guideDisplay": "BOTH", "arrowsSkip": true, "showPing": false,
+        "nameGuideAuto": false, "nameGuideChannels": [], "simpleMode": false, "whatsNewOn": true, "channelTiles": false, "groupsAbovePlaylists": false, "autoGuide": false, "autoGuideCountry": "", "genreGroups": false, "guideDisplay": "BOTH", "arrowsSkip": true, "showPing": false,
         "guideRows": 5, "headerSize": "LARGE", "previewFade": true, "multiLineGuide": false, "channelWidth": "MEDIUM", "markPlaying": false,
         "playlistColours": false, "playlistInGuide": false, "playlistInPlayer": false, "playerTags": true, "playerDescription": false, "playerClockMode": "OFF",
         "titleSize": "LARGE", "epgTextSize": "MEDIUM", "descScrollSec": 3, "logoSize": "MEDIUM", "logoEven": false, "logoLeft": false, "vodTitleSize": "LARGE", "dateFormat": "DM",

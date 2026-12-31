@@ -2,7 +2,8 @@ import { Theme, Grid, Look } from "theme.slint";
 import { Label, Words, ScrollingText, Logo } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
-export struct RailRow { text: string, count: string, header: bool, locked: bool }
+// `fold`: the arrow of a playlist's name, which opens and closes its categories.
+export struct RailRow { text: string, count: string, header: bool, locked: bool, fold: string, deep: bool }
 // `when`: 0 still to come, 1 on now, 2 over, 3 over and can be watched. `start` and `end` are minutes from the guide's first day.
 // `rec`: a recording of it waits or runs.
 // `before`, `after`: it runs on past the shown time.
@@ -31,17 +32,18 @@ export component Rail inherits Rectangle {
             height: row-h;
             Rectangle {
                 x: pad; y: 0; width: parent.width - 2 * pad; height: 33 * u; border-radius: 5 * u;
-                property <bool> here: i == current && !row.header;
-                background: here && active ? Theme.focus : here || (t.has-hover && !row.header) ? Theme.cell-dim : transparent;
+                property <bool> dead: row.header && row.fold == "";
+                property <bool> here: i == current && !dead;
+                background: here && active ? Theme.focus : here || (t.has-hover && !dead) ? Theme.cell-dim : transparent;
                 property <color> ink: here && active ? Theme.on-focus : Theme.text;
                 accessible-role: list-item; accessible-label: row.text; accessible-item-selected: here; accessible-item-index: i;
-                accessible-action-default => { if (!row.header) { root.chosen(i); } }
-                Words { u: root.u; x: 11 * u; width: parent.width - 28 * u - n.preferred-width; height: 100%; text: row.text; color: ink; font-weight: row.header || (here && !active) ? 600 : 400; }
-                n := Words { u: root.u; x: parent.width - self.preferred-width - 11 * u; width: self.preferred-width; height: 100%; text: (row.locked ? "🔒 " : "") + row.count; color: here && active ? ink : Theme.muted; size: 11; overflow: clip; }
+                accessible-action-default => { if (!dead) { root.chosen(i); } }
+                Words { u: root.u; x: (row.deep ? 25 : 11) * u; width: parent.width - self.x - 17 * u - n.preferred-width; height: 100%; text: row.text; color: ink; font-weight: row.header || (here && !active) ? 600 : 400; }
+                n := Words { u: root.u; x: parent.width - self.preferred-width - 11 * u; width: self.preferred-width; height: 100%; text: row.header ? row.fold : (row.locked ? "🔒 " : "") + row.count; color: here && active ? ink : Theme.muted; size: 11; overflow: clip; }
             }
             t := TouchArea {
-                mouse-cursor: row.header ? default : pointer;
-                clicked => { if (!row.header) { root.chosen(i); } }
+                mouse-cursor: row.header && row.fold == "" ? default : pointer;
+                clicked => { if (!row.header || row.fold != "") { root.chosen(i); } }
                 pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down && !row.header) { root.menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
             }
         }

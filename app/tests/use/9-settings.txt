@@ -98,7 +98,33 @@ wait 3000
 expect page=Live
 wait 1500
 say
-shot second.png
+# Two playlists: a name opens and closes its categories
+key Left
+expect zone=Rail
+expect list=[Second⌃|
+key Home Enter
+expect list=[Second⌄|127.0.0.1⌄]
+expect guide=0/12
+key Down Right
+expect list=[Second⌄|127.0.0.1⌃|
+shot folds.png
+key Enter Up Enter
+expect list=[Second⌃|Catch-Up|
+expect |127.0.0.1⌄]
+click 100 118
+expect list=[Second⌄|127.0.0.1⌄]
+key Ctrl+3
+wait 500
+key Left
+expect |127.0.0.1⌄]
+say
+key Ctrl+,
+wait 300
+section Channels & Categories/Categories
+pick Favourites and Your Categories First
+key Ctrl+1
+wait 500
+expect list=[Catch-Up|All Channels|Second⌄|127.0.0.1⌄]
 key Ctrl+,
 wait 300
 section Playlists & Servers/Playlists

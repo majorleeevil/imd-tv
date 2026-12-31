@@ -1,6 +1,6 @@
 //! Films and series, as 1.5's VodScreens.kt has them: a row of posters for each category, one category as a grid, and a title's own page.
-use crate::{Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{category_items, put, rail_rows}, play::episode_name, ui::{App, Do, app, item}};
-use imd_core::{db::rows::ProgressRow, lists::{self, Selection, VodItem}, model::*, names::search_match::query_words, search, settings::Settings};
+use crate::{Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{Entry, Folds, Part, category_items, put}, play::episode_name, ui::{App, Do, app, item}};
+use imd_core::{db::rows::ProgressRow, lists::{self, RailItem, Selection, VodItem}, model::*, names::search_match::query_words, search, settings::Settings};
 use slint::{Image, Model, ModelNotify, ModelRc, ModelTracker, Timer, TimerMode, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
 
@@ -10,9 +10,7 @@ const BEHIND: (u32, u32) = (1280, 1280);
 /// Read for a row; the widest window shows fewer.
 const SHELF: usize = 26;
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct Entry { provider: i64, sel: Selection, title: String, locked: bool }
-impl Entry { fn is(&self, o: &Entry) -> bool { self.provider == o.provider && self.sel == o.sel } }
+impl Entry { pub fn is(&self, o: &Entry) -> bool { self.provider == o.provider && self.sel == o.sel } }
 
 /// A category's row. `old`: what it holds is from before a change, and is asked for again when next drawn.
 struct Shelf { entry: Entry, title: String, items: Vec<VodItem>, read: bool, old: bool, asked: bool }
@@ -49,6 +47,8 @@ pub struct Vod {
     lines: Rc<Lines<PosterRow>>,
     cards: Rc<Lines<EpisodeRow>>,
     rail: Rc<VecModel<RailRow>>,
+    parts: RefCell<Vec<Part>>,
+    folds: Folds,
     open: RefCell<Option<Open>>,
     /// The pages it was opened from, with the row and place the highlight had.
     trail: RefCell<Vec<(Open, i32, i32)>>,
@@ -223,7 +223,7 @@ impl Vod {
             let v = &a.vod;
             if v.asked.get() != asked || !v.on_screen(a) { return; }
             let s = a.settings();
-            let (mut rows, mut entries, mut shelves) = (vec![], vec![], vec![]);
+            let (mut parts, mut shelves) = (vec![], vec![]);
             match r {
                 Err(e) => return a.say(e.to_string()),
                 Ok(None) => {}
@@ -231,23 +231,21 @@ impl Vod {
                     if old { a.job(move |e| e.auto_again(k, active), |a, r| match r { Ok(()) => a.vod.reload(a), Err(e) => log::warn!("the automatic library: {e}") }); }
                     *v.favourites.borrow_mut() = favourites;
                     *v.progress.borrow_mut() = progress;
-                    rows.push(RailRow { text: "All".into(), ..Default::default() });
-                    entries.push(Some(Entry { provider: active, sel: Selection::All, title: v.all_title().into(), locked: false }));
-                    for (name, p, items) in std::iter::once((None, active, own)).chain(others.into_iter().map(|o| (Some(o.name), o.provider_id, o.items))) {
+                    for (name, p, items) in std::iter::once((None, active, own.clone())).chain(others.iter().map(|o| (Some(o.name.clone()), o.provider_id, o.items.clone()))) {
                         // All covers every playlist in use, also when the list leaves the others out.
                         for i in &items {
                             let title = name.as_ref().map_or(i.title.clone(), |n| format!("{n} › {}", i.title));
                             shelves.push(Shelf { entry: Entry { provider: p, sel: i.selection, title: i.title.clone(), locked: i.locked }, title, items: vec![], read: false, old: true, asked: false });
                         }
-                        if name.is_some() && !s.rail_other_playlists { continue; }
-                        if let Some(n) = name { rows.push(RailRow { text: n.into(), header: true, ..Default::default() }); entries.push(None); }
-                        rows.extend(rail_rows(&items, s.show_category_counts, s.parental_on));
-                        entries.extend(items.into_iter().map(|i| Some(Entry { provider: p, sel: i.selection, title: i.title, locked: i.locked })));
                     }
+                    let mut items = vec![RailItem { selection: Selection::All, title: "All".into(), count: 0, locked: false }];
+                    items.extend(own);
+                    parts.push(Part { provider: active, name: a.playlist(active).0, items });
+                    if s.rail_other_playlists { parts.extend(others.into_iter().map(|o| Part { provider: o.provider_id, name: o.name, items: o.items })); }
                 }
             }
-            put(&v.rail, rows);
-            *v.entries.borrow_mut() = entries;
+            *v.parts.borrow_mut() = parts;
+            v.build(a);
             // A category that is gone (hidden, or its last title watched) gives way to all of them.
             let gone = v.grid.borrow().as_ref().is_some_and(|g| !shelves.iter().any(|s: &Shelf| s.entry.is(g)));
             if gone { *v.grid.borrow_mut() = None; }
@@ -264,6 +262,23 @@ impl Vod {
             }
             v.show_list(a, false);
         });
+    }
+    fn build(&self, a: &Rc<App>) {
+        let parts = self.parts.borrow();
+        // All and the ones made here (Continue Watching, Trending, genres) stay above the playlist's name.
+        let lead = parts.first().map_or(0, |p| p.items.iter().take_while(|i| !matches!(i.selection, Selection::Category(_))).count());
+        let (mut rows, mut entries) = self.folds.rows(a, &parts, lead);
+        if let Some(r) = rows.first_mut() { r.count = Default::default(); }
+        if let Some(Some(e)) = entries.first_mut() { e.title = self.all_title().into(); }
+        put(&self.rail, rows);
+        *self.entries.borrow_mut() = entries;
+    }
+    /// Row `i` is a playlist's name: opens or closes it.
+    pub fn fold(&self, a: &Rc<App>, i: i32) -> bool {
+        let Some(p) = self.folds.turn(i) else { return false };
+        self.build(a);
+        a.win().set_rail_current(self.folds.head_of(p).unwrap_or(i));
+        true
     }
     fn query(&self, a: &Rc<App>) -> String { a.win().get_vod_query().trim().to_string() }
     /// The grid, the matches or the rows, whichever is asked for. `new`: from the top.
@@ -838,7 +853,7 @@ impl Vod {
     }
     pub fn rail_menu(&self, a: &Rc<App>, i: i32, at: (f32, f32)) {
         let Some(e) = self.entries.borrow().get(i as usize).cloned().flatten() else { return };
-        if let Selection::Category(id) = e.sel { a.open_menu(&e.title, at, category_items(id, &e.title, e.locked, a.settings().parental_on)); }
+        if let Selection::Category(id) = e.sel && !a.settings().on("simpleMode") { a.open_menu(&e.title, at, category_items(id, &e.title, e.locked, a.settings().parental_on)); }
     }
 
     /// For tests: what is on the screen.

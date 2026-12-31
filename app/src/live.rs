@@ -33,6 +33,45 @@ pub struct Live {
     pub model: Rc<GuideModel>,
     rail: Rc<VecModel<RailRow>>,
     carried: RefCell<Option<Carried>>,
+    parts: RefCell<Vec<Part>>,
+    pub folds: Folds,
+}
+/// A playlist's part of a category list. Closed, only its name shows.
+pub struct Part { pub provider: i64, pub name: String, pub items: Vec<RailItem> }
+/// Which playlists are open in a category list, until the app closes: the one in use is, the others aren't.
+#[derive(Default)]
+pub struct Folds { closed: Cell<bool>, open: RefCell<HashSet<i64>>, heads: RefCell<HashMap<i32, i64>>, active: Cell<i64> }
+impl Folds {
+    /// The rows of a list and what each opens. `parts`: the playlist in use, then the others; `lead`: how many of its rows stay above its name.
+    pub fn rows(&self, a: &App, parts: &[Part], lead: usize) -> (Vec<RailRow>, Vec<Option<Entry>>) {
+        let s = a.settings();
+        // Celestial +'s tabs, Retro's pages and the blades have no names to open: all of it shows.
+        let folds = !matches!(a.look(), crate::Look::Plus | crate::Look::Retro | crate::Look::Xcube | crate::Look::Game);
+        let (mut rows, mut entries, mut heads) = (vec![], vec![], HashMap::new());
+        self.active.set(parts.first().map_or(0, |p| p.provider));
+        for (n, p) in parts.iter().enumerate() {
+            let open = !folds || if n == 0 { !self.closed.get() || parts.len() == 1 } else { self.open.borrow().contains(&p.provider) };
+            let lead = if n > 0 { 0 } else if parts.len() == 1 || !folds { p.items.len() } else { lead.min(p.items.len()) };
+            let mut add = |l: &[RailItem], head: Option<RailRow>| {
+                rows.extend(rail_rows(l, s.show_category_counts, s.parental_on).into_iter().map(|r| RailRow { deep: n > 0 && folds, ..r }));
+                entries.extend(l.iter().map(|i| Some(Entry { provider: p.provider, sel: i.selection, title: i.title.clone(), locked: i.locked })));
+                if let Some(h) = head { heads.insert(rows.len() as i32, p.provider); rows.push(h); entries.push(None); }
+            };
+            let head = (n > 0 || folds && parts.len() > 1).then(|| RailRow { text: p.name.as_str().into(), header: true, fold: if !folds { "" } else if open { "⌃" } else { "⌄" }.into(), ..Default::default() });
+            add(&p.items[..lead], head);
+            if open { add(&p.items[lead..], None); }
+        }
+        *self.heads.borrow_mut() = heads;
+        (rows, entries)
+    }
+    /// Opens or closes the playlist whose name is in row `i`; gives it.
+    pub fn turn(&self, i: i32) -> Option<i64> {
+        let p = self.heads.borrow().get(&i).copied()?;
+        if p == self.active.get() { self.closed.set(!self.closed.get()); } else if !self.open.borrow_mut().remove(&p) { self.open.borrow_mut().insert(p); }
+        Some(p)
+    }
+    pub fn show(&self, provider: i64) { if provider != self.active.get() { self.open.borrow_mut().insert(provider); } }
+    pub fn head_of(&self, provider: i64) -> Option<i32> { self.heads.borrow().iter().find(|h| *h.1 == provider).map(|h| *h.0) }
 }
 /// A channel picked up in the guide: to go somewhere else in the list, or into another channel.
 struct Carried { channel: ChannelItem, from: usize, merge: bool }
@@ -44,7 +83,7 @@ pub fn put<T: Clone + PartialEq + 'static>(m: &VecModel<T>, new: Vec<T>) {
 }
 
 pub fn rail_rows(items: &[RailItem], counts: bool, parental: bool) -> Vec<RailRow> {
-    items.iter().map(|i| RailRow { text: i.title.as_str().into(), count: if counts { i.count.to_string().into() } else { Default::default() }, header: false, locked: i.locked && parental }).collect()
+    items.iter().map(|i| RailRow { text: i.title.as_str().into(), count: if counts { i.count.to_string().into() } else { Default::default() }, header: false, locked: i.locked && parental, fold: Default::default(), deep: false }).collect()
 }
 
 impl Live {
@@ -119,30 +158,30 @@ impl Live {
         }, move |a, r| {
             let l = &a.live;
             if l.railed.get() != asked { return; }
-            let (mut rows, mut entries) = (vec![], vec![]);
-            let mut last = None;
+            let (mut parts, mut last) = (vec![], None);
             match r {
                 Err(e) => return a.say(e.to_string()),
                 Ok(None) => {}
                 Ok(Some((active, own, others, was))) => {
                     last = was;
-                    let s = a.settings();
-                    let entry = |p: i64, i: &RailItem| Some(Entry { provider: p, sel: i.selection, title: i.title.clone(), locked: i.locked });
-                    entries.extend(own.iter().map(|i| entry(active, i)));
-                    rows.extend(rail_rows(&own, s.show_category_counts, s.parental_on));
-                    for o in &others {
-                        rows.push(RailRow { text: o.name.as_str().into(), header: true, ..Default::default() });
-                        entries.push(None);
-                        entries.extend(o.items.iter().map(|i| entry(o.provider_id, i)));
-                        rows.extend(rail_rows(&o.items, s.show_category_counts, s.parental_on));
-                    }
+                    parts.push(Part { provider: active, name: a.playlist(active).0, items: own });
+                    parts.extend(others.into_iter().map(|o| Part { provider: o.provider_id, name: o.name, items: o.items }));
                 }
             }
-            put(&l.rail, rows);
+            let first = l.parts.replace(parts).is_empty();
+            // Left on another playlist's category: that one is open when the app starts.
+            if first && let Some(p) = last.as_ref().and_then(|k: &String| k.split(' ').next()?.parse().ok()) { l.folds.active.set(a.active.get().unwrap_or(0)); l.folds.show(p); }
+            let entries = l.build(a);
             let find = |f: &dyn Fn(&Entry) -> bool| entries.iter().position(|e| e.as_ref().is_some_and(f));
             let s = a.settings();
             let now = l.entry.borrow().clone();
-            let at = now.as_ref().and_then(|n| find(&|e| e.provider == n.provider && e.sel == n.sel))
+            // Its playlist is closed in the list, but it is still there.
+            if let Some(n) = now.as_ref().filter(|n| !entries.iter().flatten().any(|e| e.is(n)) && l.parts.borrow().iter().any(|p| p.provider == n.provider && p.items.iter().any(|i| i.selection == n.sel))) {
+                *l.entries.borrow_mut() = entries;
+                if a.win().get_page() == crate::Page::Live { a.win().set_rail_current(l.folds.head_of(n.provider).unwrap_or(0)); }
+                return l.list(a, n.clone(), false);
+            }
+            let at = now.as_ref().and_then(|n| find(&|e| e.is(n)))
                 .or_else(|| last.filter(|_| !s.start_on_favourite).and_then(|k| find(&|e| key(e) == k)))
                 .or_else(|| s.start_on_favourite.then(|| find(&|e| e.sel == Selection::Favourites)).flatten())
                 .or_else(|| find(&|e| matches!(e.sel, Selection::Category(_)))).or_else(|| find(&|_| true));
@@ -152,6 +191,20 @@ impl Live {
                 None => { *l.entry.borrow_mut() = None; l.listed(a, vec![], Default::default(), true); }
             }
         });
+    }
+    fn build(&self, a: &Rc<App>) -> Vec<Option<Entry>> {
+        let parts = self.parts.borrow();
+        let lead = if a.settings().on("groupsAbovePlaylists") { parts.first().map_or(0, |p| p.items.iter().take_while(|i| !matches!(i.selection, Selection::Category(_) | Selection::Genre(_))).count()) } else { 0 };
+        let (rows, entries) = self.folds.rows(a, &parts, lead);
+        put(&self.rail, rows);
+        entries
+    }
+    /// Row `i` is a playlist's name: opens or closes it.
+    pub fn fold(&self, a: &Rc<App>, i: i32) -> bool {
+        let Some(p) = self.folds.turn(i) else { return false };
+        *self.entries.borrow_mut() = self.build(a);
+        a.win().set_rail_current(self.folds.head_of(p).unwrap_or(i));
+        true
     }
     /// Opens the category in row `i`.
     pub fn open(&self, a: &Rc<App>, i: i32) {
@@ -206,7 +259,7 @@ impl Live {
     pub fn shown(&self, a: &Rc<App>) {
         // Films and series put their categories in the same place.
         a.win().set_rail_rows(ModelRc::from(self.rail.clone()));
-        let at = { let now = self.entry.borrow(); now.as_ref().and_then(|n| self.entries.borrow().iter().position(|e| e.as_ref().is_some_and(|e| e.provider == n.provider && e.sel == n.sel))) };
+        let at = { let now = self.entry.borrow(); now.as_ref().and_then(|n| self.entries.borrow().iter().position(|e| e.as_ref().is_some_and(|e| e.is(n)))) };
         a.win().set_rail_current(at.unwrap_or(0) as i32);
         self.mark_playing(a); self.hero(a);
     }
@@ -600,6 +653,7 @@ impl Live {
     pub fn rail_menu(&self, a: &Rc<App>, i: i32, at: (f32, f32)) {
         let Some(e) = self.entries.borrow().get(i as usize).cloned().flatten() else { return };
         let s = a.settings();
+        if s.on("simpleMode") { return; }
         let mut l = vec![];
         let sort = |l: &mut Vec<_>| {
             let e = e.clone();

@@ -19,6 +19,7 @@ mod selftest;
 mod servers;
 mod settings;
 mod sports;
+mod system;
 mod ui;
 mod vod;
 
@@ -65,7 +66,7 @@ fn connect(w: &MainWindow) {
     macro_rules! on { ($set:ident, |$a:ident $(, $x:ident)*| $do:expr) => { w.$set(move |$($x),*| { if let Some($a) = app() { let $a = &$a; $a.touched.set(std::time::Instant::now()); $do; } }) }; }
     w.on_key(|t, ctrl, shift| app().is_some_and(|a| keys::key(&a, &t, ctrl, shift)));
     on!(on_go, |a, p| a.go(p));
-    on!(on_rail_chosen, |a, i| { if a.win().get_page() == Page::Live { a.live.open(a, i) } else { a.vod.pick(a, i) } a.win().set_zone(Zone::Main); });
+    on!(on_rail_chosen, |a, i| { if if a.win().get_page() == Page::Live { a.live.fold(a, i) } else { a.vod.fold(a, i) } { return a.win().set_zone(Zone::Rail); } if a.win().get_page() == Page::Live { a.live.open(a, i) } else { a.vod.pick(a, i) } a.win().set_zone(Zone::Main); });
     on!(on_categories, |a| { let w = a.win(); if w.get_zone() != Zone::Rail { keys::categories(a) } else if w.global::<Theme>().get_look() == Look::Q { keys::to_top(a) } else { w.set_zone(Zone::Main) } });
     on!(on_rail_menu, |a, i, x, y| if a.win().get_page() == Page::Live { a.live.rail_menu(a, i, (x, y)) } else { a.vod.rail_menu(a, i, (x, y)) });
     on!(on_guide_play, |a, i, twice| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.set_focus(a, None); if !twice { a.live.enter(a, i, None) } else if let Some(c) = a.live.at(i) { a.play.live(a, c, true) } });
@@ -229,7 +230,7 @@ fn run() -> Result<ExitCode, String> {
     a.data_changed();
     let first = a.active.get().is_none();
     if first { a.go(Page::Settings); a.pages.show(&a, "Playlists & Servers/Playlists"); settings::form(&a, None); } else if a.base() == Page::Home { a.go(Page::Home); } else if a.look() == Look::Game && !a.settings().last_channel_on_start { keys::cross(&a); }
-    if e.damaged { settings::damaged(&a); }
+    if e.damaged { settings::damaged(&a); } else { system::begin(&a, first); }
     if !first && a.settings().last_channel_on_start {
         a.job(|e| { let id = e.number("channel", 0.0) as i64; imd_core::lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), &[id], &e.settings()) }, |a, r| if let Some(c) = r.ok().and_then(|l| l.into_iter().next()) && !a.play.anything() { a.play.live(a, c, false) });
     }

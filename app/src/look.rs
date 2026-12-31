@@ -203,7 +203,7 @@ pub fn tab_name(s: &Settings, i: usize) -> String {
 /// The pages the bar shows, in order.
 pub fn tabs(s: &Settings) -> Vec<(usize, Page)> {
     let hidden = s.words("topMenuHidden");
-    order(s).into_iter().map(|i| (i, TABS[i].2)).filter(|(i, p)| match p { Page::Settings => true, Page::Home => s.on("homeOn") && has_home(look(s)), Page::Movies | Page::Series if !s.vod_tabs => false, Page::Sports if !s.sports_tab => false, Page::Recordings if !s.on("recordingOn") => false, _ => !hidden.iter().any(|h| h == TABS[*i].0) }).collect()
+    order(s).into_iter().map(|i| (i, TABS[i].2)).filter(|(i, p)| match p { Page::Settings => true, Page::Sports | Page::Recordings if s.on("simpleMode") => false, Page::Home => s.on("homeOn") && has_home(look(s)), Page::Movies | Page::Series if !s.vod_tabs => false, Page::Sports if !s.sports_tab => false, Page::Recordings if !s.on("recordingOn") => false, _ => !hidden.iter().any(|h| h == TABS[*i].0) }).collect()
 }
 
 pub fn apply(a: &Rc<App>) {

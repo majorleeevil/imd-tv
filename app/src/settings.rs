@@ -22,6 +22,7 @@ struct Known {
 impl Known { fn active(&self, a: &App) -> Option<&ProviderRow> { self.playlists.iter().find(|p| Some(p.id) == a.active.get()) } }
 
 /// `path`: the open page, by the names on the way to it ("Appearance/App/Top Menu"). `was`: the row left at each step, to go back to.
+pub fn sections(s: &Settings) -> Vec<&'static str> { SECTIONS.into_iter().filter(|x| !s.on("simpleMode") || ["Playlists & Servers", "App", "About"].contains(x)).collect() }
 #[derive(Default)]
 pub struct Pages { path: RefCell<String>, was: RefCell<Vec<i32>>, known: RefCell<Known>, asked: Cell<u64>, pub form: Form }
 
@@ -29,15 +30,21 @@ const KINDS: [(Kind, &str); 3] = [(Kind::Live, "Live"), (Kind::Movie, "Movies"),
 
 impl Pages {
     pub fn begin(&self, a: &Rc<App>) {
-        a.win().set_sections(ModelRc::from(Rc::new(VecModel::from(SECTIONS.map(|s| RailRow { text: s.into(), ..Default::default() }).to_vec()))));
+        self.list(a);
         *self.path.borrow_mut() = SECTIONS[0].into();
     }
     pub fn open(&self, a: &Rc<App>) { let p = self.path.borrow().split('/').next().unwrap_or("").to_string(); self.show(a, &p); }
-    pub fn pick(&self, a: &Rc<App>, i: i32) { self.show(a, SECTIONS[i.clamp(0, SECTIONS.len() as i32 - 1) as usize]); }
+    /// The sections; those of Simple Mode are few.
+    fn list(&self, a: &Rc<App>) {
+        let l = sections(&a.settings());
+        a.win().set_sections(ModelRc::from(Rc::new(VecModel::from(l.iter().map(|s| RailRow { text: (*s).into(), ..Default::default() }).collect::<Vec<_>>()))));
+        a.win().set_section(l.iter().position(|s| *s == self.path.borrow().split('/').next().unwrap_or("")).unwrap_or(0) as i32);
+    }
+    pub fn pick(&self, a: &Rc<App>, i: i32) { let l = sections(&a.settings()); self.show(a, l[i.clamp(0, l.len() as i32 - 1) as usize]); }
     /// Opens a page by its path. False: its first part is no section.
     pub fn show(&self, a: &Rc<App>, path: &str) -> bool {
         let first = path.split('/').next().unwrap_or("");
-        let Some(i) = SECTIONS.iter().position(|s| *s == first) else { return false };
+        let Some(i) = sections(&a.settings()).iter().position(|s| *s == first) else { return false };
         self.was.borrow_mut().resize(path.matches('/').count(), -1);
         self.turn(a, i as i32, path, -1);
         true
@@ -152,11 +159,19 @@ impl Pages {
             ("Keyboard", _) => keyboard(&s),
             ("Parental Controls", _) => parental(&s),
             ("SportsHub", _) => sports(&s),
-            ("App", _) => vec![
+            ("App", _) => { let mut l = vec![
                 header("General"),
-                later("Start on Boot", "Open the app when the computer starts", ""), later("Language", "The app's language", "English"), later("Show What's New", "Shows the list of changes once after an update", ""), later("Check for Updates", "Looks for a new version when the app opens", ""),
+                switch("Simple Mode", "Only what's needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.", s.on("simpleMode"), |a, on| { a.change(|s| s.set("simpleMode", on)); a.pages.list(a); }),
+                switch("Start on Boot", "Open the app when the computer starts", a.e.db.state("startOnBoot").ok().flatten().is_some(), |a, on| match crate::system::start_on_boot(on) {
+                    Ok(()) => { if let Err(e) = a.e.db.set_state("startOnBoot", on.then_some("on")) { a.say(e.to_string()); } a.pages.refresh(a); }
+                    Err(e) => { log::warn!("start on boot: {e}"); a.say("The computer didn't allow that"); }
+                }),
+                later("Language", "The app's language", "English"), on(&s, "Show What's New", "Shows the list of changes once after an update", "whatsNewOn"), later("Check for Updates", "Looks for a new version when the app opens", ""),
                 button("Clear Watch History", "Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist", "", |a| a.confirm("Clear watch history?", "Recently watched channels, and where every film and episode was left.", "Clear", |a| { a.alter(|x| x.clear_history()); a.say("Watch history cleared"); })),
-            ],
+            ];
+                if s.on("simpleMode") { l.truncate(2); l.push(later("Language", "The app's language", "English")); }
+                l
+            }
             ("Backup & Sync", _) => boxes(&s, &k),
             ("About", _) => vec![
                 header("Support"), button("Support IMD TV", "Free and open source. Buy me a coffee if you'd like", "ko-fi.com/majorleeevil", |a| crate::servers::open(a, "https://ko-fi.com/majorleeevil")),
@@ -593,7 +608,7 @@ fn channels(a: &Rc<App>, page: &str, s: &Settings, k: &Known) -> Vec<Row> {
                 flag("Other Playlists in the Category List", "On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories", s.rail_other_playlists, |s, v| s.rail_other_playlists = v),
                 flag("Your Categories in Every Playlist", "Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do", s.global_groups, |s, v| s.global_groups = v),
             ];
-            if s.rail_other_playlists { l.push(later("Favourites and Your Categories First", "They stay above the playlists in the category list", "Always")); }
+            if s.rail_other_playlists { l.push(on(s, "Favourites and Your Categories First", "They stay above the playlists in the category list, also when a playlist is closed", "groupsAbovePlaylists")); }
             l.push(flag("Favourites per Playlist", "Favourites show only the favourites of the playlist in use, not those of every playlist", s.favourites_per_playlist, |s, v| s.favourites_per_playlist = v));
             if !s.on("autoGuide") { l.push(on(s, "Genres", "Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name", "genreGroups")); }
             l
