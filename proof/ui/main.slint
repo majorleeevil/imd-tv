@@ -8,12 +8,13 @@ export component MainWindow inherits Window {
     title: "IMD TV proof";
     preferred-width: 1280px;
     preferred-height: 720px;
-    // The video is drawn before this, so nothing here may cover it by accident.
-    background: transparent;
+    // The video is drawn before this, so nothing here may cover it by accident. Until there is one, a hole would show the desktop.
+    background: video ? transparent : black;
     full-screen: mode == Mode.full;
 
     in property <[GuideRow]> rows;
     in-out property <Mode> mode: preview;
+    in property <bool> video;
     in-out property <string> message;
     in-out property <length> guide-y <=> list.content-y;
     in-out property <int> current: 0;

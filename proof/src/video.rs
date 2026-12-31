@@ -40,7 +40,8 @@ impl Player {
         Ok(Player { mpv: Box::leak(Box::new(mpv)) })
     }
 
-    /// Before the window has first drawn, this waits: mpv drops the video of anything it opens without somewhere to draw.
+    /// The first one waits for the window to draw, which sets up `Surface`: mpv drops the video of anything it opens without somewhere to
+    /// draw. The caller asks for that drawing.
     pub fn play(&self, url: &str) {
         if SURFACE.with_borrow(Option::is_none) {
             WAITING.set(Some(url.into()));
@@ -224,23 +225,22 @@ pub fn attach(window: &MainWindow, player: &Player, mut on_frame: impl FnMut(Fra
         .set_rendering_notifier(move |state, api| {
             let Some(window) = weak.upgrade() else { return };
             match state {
-                RenderingState::RenderingSetup => {
-                    let GraphicsAPI::NativeOpenGL { get_proc_address } = api else { return on_error("not OpenGL".into()) };
-                    match Surface::new(&window, &player, get_proc_address) {
-                        Ok(s) => {
-                            SURFACE.set(Some(s));
-                            if let Some(url) = WAITING.take() {
-                                player.play(&url);
-                            }
+                RenderingState::BeforeRendering => {
+                    // Not before the first channel: the graphics driver's decoder support takes about 100 MB.
+                    if let Some(url) = WAITING.take() {
+                        let GraphicsAPI::NativeOpenGL { get_proc_address } = api else { return on_error("not OpenGL".into()) };
+                        match Surface::new(&window, &player, get_proc_address) {
+                            Ok(s) => SURFACE.set(Some(s)),
+                            Err(e) => return on_error(e),
                         }
-                        Err(e) => on_error(e),
+                        player.play(&url);
                     }
+                    SURFACE.with_borrow_mut(|s| {
+                        let (Some(s), Some(rect)) = (s.as_mut(), place(&window)) else { return };
+                        had_picture = NEW_PICTURE.take();
+                        s.draw(rect, had_picture);
+                    });
                 }
-                RenderingState::BeforeRendering => SURFACE.with_borrow_mut(|s| {
-                    let (Some(s), Some(rect)) = (s.as_mut(), place(&window)) else { return };
-                    had_picture = NEW_PICTURE.take();
-                    s.draw(rect, had_picture);
-                }),
                 RenderingState::AfterRendering => {
                     SURFACE.with_borrow(|s| {
                         if let Some(s) = s {
