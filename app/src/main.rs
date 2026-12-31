@@ -5,6 +5,7 @@ mod guide;
 mod images;
 mod keys;
 mod live;
+mod page;
 mod play;
 mod script;
 mod search;
@@ -102,7 +103,12 @@ fn connect(w: &MainWindow) {
     on!(on_full_wanted, |a, on| a.play.full(a, on));
     on!(on_wheel, |a, by| a.play.louder(a, by as i64 * 5));
     on!(on_player_menu, |a, x, y| a.play.menu(a, (x, y)));
-    on!(on_resized, |a| a.live.sized(a));
+    on!(on_resized, |a| { a.live.sized(a); page(&a.win()); });
+}
+
+fn page(w: &MainWindow) {
+    let s = w.window().size().to_logical(w.window().scale_factor());
+    w.set_page_picture(slint::Image::from_rgba8_premultiplied(page::pixels((s.width, s.height), w.get_hole().then(|| (w.get_preview_x(), w.get_preview_h())))));
 }
 
 fn run() -> Result<ExitCode, String> {
@@ -141,6 +147,7 @@ fn run() -> Result<ExitCode, String> {
 
     let (width, height) = (e.number("window-w", 1280.0) as f32, e.number("window-h", 760.0) as f32);
     w.window().set_size(slint::LogicalSize::new(width.clamp(640.0, 7680.0), height.clamp(420.0, 4320.0)));
+    page(&w);
     a.live.begin(&a);
     a.vod.begin(&a);
     a.pages.begin(&a);

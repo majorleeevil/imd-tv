@@ -75,21 +75,25 @@ key Down Down Enter
 key Ctrl+1
 expect rail=
 wait 500
-click 340 410
+click 150 519
 expect playing=
-right 340 364
+right 150 466
 expect Remove from Favourites
 key Esc
-right 340 364
+right 150 466
 key Down Down Down Down Enter
 say
 key Esc
 key Esc
 wheel 700 560 -300
 wait 300
-click 100 71
+click 100 395
+expect zone=Rail
+click 100 118
 expect guide=0/1 
-click 100 109
+click 100 395
+expect zone=Rail
+click 100 166
 expect guide=0/33
 # Found by number and by search: its category opens, and down goes on from there
 key s

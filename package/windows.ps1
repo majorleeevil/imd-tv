@@ -22,5 +22,5 @@ $env:RUSTFLAGS = "-C target-feature=+crt-static -L native=$((Resolve-Path target
 $env:PATH += ";$((Resolve-Path target\mpv).Path)"
 cargo test --release --workspace
 cargo build --release -p imd-tv
-Compress-Archive -Force target\release\imd-tv.exe, target\mpv\libmpv-2.dll, package\TESTING.md, LICENSE dist\IMD-TV-windows.zip
+Compress-Archive -Force target\release\imd-tv.exe, target\mpv\libmpv-2.dll, package\TESTING.md, LICENSE, app\ui\inter-OFL.txt dist\IMD-TV-windows.zip
 Get-ChildItem dist

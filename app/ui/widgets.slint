@@ -3,6 +3,14 @@ import { ListView } from "std-widgets.slint";
 
 export component Label inherits Text { color: Theme.text; font-size: 14px; vertical-alignment: center; overflow: elide; }
 
+// Text as 1.5 sets it. `u`: how big one of its units is here.
+export component Words inherits Label {
+    in property <length> u;
+    in property <float> size: 14;
+    font-size: size * u;
+    letter-spacing: 0.5 * u;
+}
+
 export component Button inherits Rectangle {
     in property <string> text;
     in property <bool> current;

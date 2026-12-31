@@ -1,0 +1,29 @@
+# The category list kept open beside the guide; a small window has no room for it.
+expect guide=0/13
+key Ctrl+,
+wait 300
+key Home Down Down Down Down
+expect settings=[Live TV
+click 1048 613
+expect Keep the category list open[on]
+key Ctrl+1
+wait 500
+shot docked.png
+# Its second row, with the list never opened
+click 200 472
+expect guide=0/13
+click 200 520
+expect guide=0/9
+expect zone=Main
+key Left
+expect zone=Rail
+key Up Enter
+expect guide=0/13
+click 600 466
+expect playing=0
+size 700 480
+wait 400
+expect zone=Main
+click 50 237
+expect zone=Rail
+quit

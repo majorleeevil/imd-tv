@@ -68,7 +68,6 @@ export component Details inherits Rectangle {
     callback chosen(int, int);
     callback menu(int, length, length);
     callback back;
-    background: Theme.page;
     public function show(i: int) { form.show(i); }
     // What is behind stays out of reach.
     TouchArea { scroll-event(e) => { return accept; } }

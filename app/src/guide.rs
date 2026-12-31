@@ -28,7 +28,9 @@ pub fn cells(programmes: &[ProgrammeRow], from: i64, span: i64, now_ms: i64, arc
 /// `oldest`: nothing before this can be watched or read. Leaving the front, it is on the channel again.
 pub fn step(programmes: &[ProgrammeRow], at: Option<i64>, by: i32, now: i64, oldest: i64) -> Option<i64> {
     let here = |m: i64| programmes.iter().find(|p| p.start <= m * MINUTE && m * MINUTE < p.stop);
-    let Some(at) = at else { return (by > 0).then_some(now) };
+    if at.is_none() && by <= 0 { return None; }
+    // On the channel, its programme on now is lit already.
+    let at = at.unwrap_or(now);
     if by > 0 { return Some(here(at).map_or((at.div_euclid(STEP) + 1) * STEP, |p| (p.stop + MINUTE - 1).div_euclid(MINUTE)).max(at + 1)); }
     let before = here(at).map_or(at.div_euclid(STEP) * STEP, |p| p.start.div_euclid(MINUTE)) - 1;
     // From a later programme back to the one on now: at now, not at its last minute.
@@ -53,14 +55,13 @@ fn row(live: &Live, a: &ui::App, c: &ChannelItem) -> GuideRow {
     let g = live.guide.borrow();
     let programmes = g.held.get(&c.id);
     if programmes.is_none() { live.want(c.id); }
-    let logo = a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (88, 76)).unwrap_or_default();
+    let logo = a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (160, 100)).unwrap_or_default();
     let days = c.archive_days.filter(|_| s.catch_up_on);
     let mut marks = String::new();
-    if days.is_some() { marks.push('↺'); }
     if live.favourites.borrow().contains(&c.id) { marks.push('★'); }
     if c.locked && s.parental_on { marks.push_str("🔒"); }
     GuideRow {
-        number: c.number.filter(|_| s.show_channel_numbers).map(|n| n.to_string()).unwrap_or_default().into(), name: c.name.as_str().into(), logo, marks: marks.into(), wait: programmes.is_none(),
+        number: c.number.filter(|_| s.show_channel_numbers).map(|n| n.to_string()).unwrap_or_default().into(), name: c.name.as_str().into(), logo, marks: marks.into(), aired: days.is_some(), wait: programmes.is_none(),
         cells: ModelRc::from(Rc::new(VecModel::from(programmes.map_or(vec![], |p| cells(p, live.from.get(), live.span.get(), imd_core::now_ms(), days))))),
     }
 }
@@ -80,7 +81,7 @@ mod tests {
     #[test] fn the_highlight_moves_by_programme() {
         let l = [p(0, 60), p(60, 120), p(120, 180), p(180, 200)];
         let go = |at, by, oldest| step(&l, at, by, 130, oldest);
-        assert_eq!(go(None, 1, 130), Some(130));
+        assert_eq!(go(None, 1, 130), Some(180), "the one on now is lit already");
         assert_eq!(go(None, -1, 130), None);
         assert_eq!(go(Some(130), 1, 130), Some(180));
         assert_eq!(go(Some(180), -1, 130), Some(130), "back to the one on now, at now");

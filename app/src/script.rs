@@ -27,7 +27,7 @@ fn state(w: &MainWindow) -> String {
     let n = w.get_now();
     let mut s = format!("page={:?} zone={:?} full={} over={} video={} rail={}/{} guide={}/{} at={} focus={} day={} hero=[{} / {} / {}] playing={} posters={} poster={} now=[{} / {} / {} {}-{} seek={} paused={} opening={}] toast=[{}] busy=[{}] number=[{}]",
         w.get_page(), w.get_zone(), w.get_full(), w.get_guide_over(), w.get_video(), w.get_rail_current(), w.get_rail_rows().row_count(), w.get_guide_current(), g.row_count(), row.map_or(String::new(), |r| r.name.into()), w.get_guide_focus(), w.get_guide_day(),
-        w.get_hero_channel(), w.get_hero_title(), w.get_hero_stream(), w.get_guide_playing(), w.get_posters().iter().map(|r| r.items.row_count()).sum::<usize>(), w.get_poster_current(),
+        w.get_hero_channel(), w.get_hero_title(), w.get_hero_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "), w.get_guide_playing(), w.get_posters().iter().map(|r| r.items.row_count()).sum::<usize>(), w.get_poster_current(),
         n.title, n.line, n.stream, n.at, n.length, n.can_seek, n.paused, n.opening, w.get_toast(), w.get_busy(), w.get_number());
     if w.get_details() { s += &format!(" details=[{} / {} / {}] at={}", w.get_details_title(), w.get_details_facts(), rows(w.get_details_rows()), w.get_details_current()); }
     if w.get_menu() { s += &format!(" menu=[{}: {}]", w.get_menu_title(), w.get_menu_items().iter().map(|i| i.text.to_string()).collect::<Vec<_>>().join("|")); }

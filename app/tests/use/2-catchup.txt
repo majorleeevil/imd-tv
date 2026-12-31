@@ -22,7 +22,7 @@ key Esc
 expect video=false
 expect full=false
 # The guide goes back too
-right 700 364
+right 700 466
 expect About this programme
 key Esc
 quit

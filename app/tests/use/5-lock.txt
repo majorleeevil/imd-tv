@@ -32,7 +32,9 @@ key Enter
 expect Ask for the PIN=Every time
 key Ctrl+1
 wait 300
-right 100 337
+click 100 395
+expect zone=Rail
+right 100 454
 key Down Down Down Down Down
 expect menu=[Adults
 key Enter
@@ -58,7 +60,9 @@ expect dialog=[Enter the PIN
 key Esc
 expect video=false
 key Ctrl+1
-click 100 337
+click 100 395
+expect zone=Rail
+click 100 454
 expect guide=1/8
 key Down
 key Enter
@@ -83,14 +87,14 @@ expect video=false
 # Films
 key Ctrl+2
 expect posters=26
-right 100 147
+right 100 173
 key Down Down
 expect Lock category
 key Enter
 type 1234
 key Enter
 wait 500
-click 100 147
+click 100 173
 expect posters=27
 key Enter
 expect dialog=[Enter the PIN

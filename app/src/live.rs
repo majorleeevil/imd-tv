@@ -53,7 +53,11 @@ impl Live {
         self.sized(a);
     }
     /// How much time fits.
-    pub fn sized(&self, a: &Rc<App>) { let span = if a.win().get_narrow() { 90 } else { 150 }; if self.span.replace(span) != span { self.moved(a); } }
+    pub fn sized(&self, a: &Rc<App>) { 
+        // To the half hour that runs off the right edge.
+        let span = ((a.win().get_guide_minutes() as f64 / STEP as f64).ceil() as i64 * STEP).max(60);
+        if self.span.replace(span) != span { self.moved(a); }
+    }
     pub fn want(&self, channel: i64) {
         self.wanted.borrow_mut().push(channel);
         if !self.reading.running() { self.reading.start(slint::TimerMode::SingleShot, Duration::ZERO, || { if let Some(a) = crate::ui::app() { a.live.read(&a); } }); }
@@ -91,6 +95,8 @@ impl Live {
     pub fn reload(&self, a: &Rc<App>) {
         let asked = self.railed.get() + 1;
         self.railed.set(asked);
+        a.win().set_rail_docked(a.settings().rail_docked);
+        self.sized(a);
         let first = self.entry.borrow().is_none();
         a.job(move |e| -> imd_core::Result<_> {
             let s = e.settings();
@@ -166,6 +172,7 @@ impl Live {
         *self.favourites.borrow_mut() = favourites;
         self.forget_guide();
         self.model.notify.reset();
+        w.set_category(self.entry.borrow().as_ref().map_or("", |e| &e.title).into());
         if new { self.focus.set(None); }
         w.set_guide_current(at as i32);
         w.invoke_show_guide(at as i32);
@@ -226,7 +233,7 @@ impl Live {
     pub fn set_focus(&self, a: &Rc<App>, minute: Option<i64>) {
         self.focus.set(minute);
         let from = self.from.get();
-        let to = match minute { None => guide::first(now_ms()), Some(m) if m < from || m >= from + self.span.get() - 15 => m.div_euclid(STEP) * STEP - if m < from { 0 } else { STEP }, _ => from };
+        let to = match minute { None => guide::first(now_ms()), Some(m) if m < from || m >= from + a.win().get_guide_minutes() as i64 - 15 => m.div_euclid(STEP) * STEP - if m < from { 0 } else { STEP }, _ => from };
         if to != from { self.from.set(to); self.moved(a); }
         self.head(a);
         self.hero(a);
@@ -240,7 +247,7 @@ impl Live {
         let to = { let g = self.guide.borrow(); guide::step(g.held.get(&c.id).map_or(&[][..], |l| l), self.focus.get(), by, now, days.map_or(now, |d| now - d * 1440)) };
         if by > 0 && to.is_some_and(|t| t > now + a.settings().epg_days_to_keep * 1440) { return true; }
         self.set_focus(a, to);
-        true
+        by > 0 || to.is_some()
     }
 
     /// The highlighted channel's programme, next to the picture.
@@ -248,23 +255,25 @@ impl Live {
         let w = a.win();
         let (s, now) = (a.settings(), now_ms());
         let Some(c) = self.at(w.get_guide_current()) else {
-            w.set_hero_channel("".into()); w.set_hero_title("".into()); w.set_hero_time("".into()); w.set_hero_about("".into()); w.set_hero_done(-1.0); w.set_hero_logo(Default::default());
+            w.set_hero_channel("".into()); w.set_hero_title("".into()); w.set_hero_line("".into()); w.set_hero_note("".into()); w.set_hero_about("".into()); w.set_hero_done(-1.0); w.set_hero_logo(Default::default()); w.set_hero_badges(Default::default());
             return;
         };
         let at = self.focus.get().map_or(now, |m| m * MINUTE + MINUTE / 2);
         let p = self.programme(c.id, at);
         w.set_hero_channel(match c.number.filter(|_| s.show_channel_numbers) { Some(n) => format!("{n}  {}", c.name), None => c.name.clone() }.into());
-        w.set_hero_logo(a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (112, 68)).unwrap_or_default());
+        w.set_hero_logo(a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (240, 172)).unwrap_or_default());
         match p {
-            None => { w.set_hero_title("".into()); w.set_hero_time("".into()); w.set_hero_about("".into()); w.set_hero_done(-1.0); }
+            None => { w.set_hero_title(c.name.as_str().into()); w.set_hero_line(c.name.as_str().into()); w.set_hero_note("No guide information".into()); w.set_hero_about("".into()); w.set_hero_done(-1.0); }
             Some(p) => {
                 w.set_hero_title(p.title.as_str().into());
-                w.set_hero_time(times(&p, &s).into());
+                w.set_hero_line(headline(&p, now, &s).into());
+                w.set_hero_note("".into());
                 w.set_hero_about(p.desc.clone().unwrap_or_default().into());
-                w.set_hero_done(if p.start <= now && now < p.stop { (now - p.start) as f32 / (p.stop - p.start).max(1) as f32 } else { -1.0 });
+                w.set_hero_done(if p.id != 0 && p.start <= now && now < p.stop { (now - p.start) as f32 / (p.stop - p.start).max(1) as f32 } else { -1.0 });
             }
         }
-        w.set_hero_stream(if a.play.channel() == Some(c.id) { a.play.stream_text(a) } else { String::new() }.into());
+        let known = if a.play.channel() == Some(c.id) { a.play.badges() } else { vec![] };
+        w.set_hero_badges(ModelRc::from(Rc::new(VecModel::from(known.into_iter().map(Into::into).collect::<Vec<slint::SharedString>>()))));
     }
 
     pub fn select(&self, a: &Rc<App>, i: i32) {
@@ -458,5 +467,41 @@ pub fn category_items(id: i64, title: &str, locked: bool, parental: bool) -> Vec
 }
 
 fn key(e: &Entry) -> String { format!("{} {}", e.provider, e.sel.key()) }
+/// "55m · Started at 02:50".
+pub fn headline(p: &ProgrammeRow, now: i64, s: &imd_core::settings::Settings) -> String {
+    if p.id == 0 { return String::new(); }
+    let m = (p.stop - p.start) / MINUTE;
+    let long = if m >= 60 { format!("{}h {}m", m / 60, m % 60) } else { format!("{m}m") };
+    let (when, on) = (if p.start > now { "Starts" } else if p.stop <= now { "Aired" } else { "Started" }, day(p.start));
+    format!("{long} · {when} at {}{}", clock(p.start, s), if p.stop <= now && on != day(now) { format!(" · {on}") } else { String::new() })
+}
+/// What is known of the picture, as 1.5 words it.
+pub fn badges(height: i64, fps: f64) -> Vec<String> {
+    if height == 0 { return vec![]; }
+    let size = match height { ..720 => "SD", 720 => "HD", 721..=1440 => "FULL HD", _ => "4K" };
+    std::iter::once(size.into()).chain((fps > 1.0).then(|| format!("{fps:.0} FPS"))).collect()
+}
+
 pub fn times(p: &ProgrammeRow, s: &imd_core::settings::Settings) -> String { format!("{} – {}", clock(p.start, s), clock(p.stop, s)) }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test] fn the_headline_says_when() {
+        let s = imd_core::settings::Settings::default();
+        let p = |from: i64, to: i64| ProgrammeRow { id: 1, start: from * MINUTE, stop: to * MINUTE, ..Default::default() };
+        let now = now_ms() / MINUTE;
+        let t = |m: i64| clock(m * MINUTE, &s);
+        assert_eq!(headline(&p(now - 5, now + 50), now * MINUTE, &s), format!("55m · Started at {}", t(now - 5)));
+        assert_eq!(headline(&p(now + 5, now + 145), now * MINUTE, &s), format!("2h 20m · Starts at {}", t(now + 5)));
+        assert_eq!(headline(&p(now, now + 60), (now + 60) * MINUTE, &s), format!("1h 0m · Aired at {}", t(now)));
+        let old = p(now - 3 * 1440, now - 3 * 1440 + 30);
+        assert_eq!(headline(&old, now * MINUTE, &s), format!("30m · Aired at {} · {}", t(now), day(old.start)));
+        assert_eq!(headline(&ProgrammeRow { id: 0, ..p(now, now + 60) }, now * MINUTE, &s), "", "made from the channel's name");
+    }
+    #[test] fn badges_are_worded_as_on_the_tv() {
+        assert_eq!(badges(1080, 50.0), ["FULL HD", "50 FPS"]);
+        assert_eq!(badges(720, 24.97), ["HD", "25 FPS"]);
+        assert_eq!((badges(576, 0.0), badges(2160, 1.0), badges(0, 25.0)), (vec!["SD".to_string()], vec!["4K".to_string()], vec![]));
+    }
+}

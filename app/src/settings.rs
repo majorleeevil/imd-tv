@@ -73,6 +73,7 @@ impl Pages {
                 flag("Recently watched", "", s.show_recent, |s, v| s.show_recent = v),
                 flag("All channels", "One list of every category shown", s.all_channels, |s, v| s.all_channels = v),
                 flag("Other playlists in the category list", "", s.rail_other_playlists, |s, v| s.rail_other_playlists = v),
+                flag("Keep the category list open", "Beside the guide, where the window is wide enough", s.rail_docked, |s, v| s.rail_docked = v),
                 flag("Your categories in every playlist", "", s.global_groups, |s, v| s.global_groups = v),
                 flag("Favourites for each playlist", "Off: one list for all", s.favourites_per_playlist, |s, v| s.favourites_per_playlist = v),
                 flag("Categories from A to Z", "", s.categories_az, |s, v| s.categories_az = v),

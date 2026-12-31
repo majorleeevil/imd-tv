@@ -1,31 +1,15 @@
 import { Theme } from "theme.slint";
-import { Label, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuItem } from "widgets.slint";
+import { Label, Words, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuItem } from "widgets.slint";
 import { Rail, RailRow, Guide, GuideRow, Cell, Hero } from "live.slint";
 import { PosterGrid, PosterRow, Poster, Details } from "vod.slint";
+import { TopBar } from "top.slint";
+import "inter.ttf";
 import { Controls, Playing } from "player.slint";
 
 export { Theme, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Playing }
 
 export enum Page { live, movies, series, search, settings }
 export enum Zone { top, rail, main }
-
-component Piece inherits Rectangle {
-    in property <length> full-w; in property <length> full-h; in property <float> shade;
-    clip: true;
-    Rectangle { x: -root.x; y: -root.y; width: full-w; height: full-h; background: Theme.page; opacity: shade; }
-}
-
-// The page's colours everywhere but in the hole the video shows through.
-component Backdrop inherits Rectangle {
-    in property <bool> hole;
-    in property <length> hx; in property <length> hy; in property <length> hw; in property <length> hh;
-    in property <float> shade: 1;
-    if !hole: Piece { x: 0; y: 0; width: root.width; height: root.height; full-w: root.width; full-h: root.height; shade: root.shade; }
-    if hole: Piece { x: 0; y: 0; width: root.width; height: hy; full-w: root.width; full-h: root.height; shade: root.shade; }
-    if hole: Piece { x: 0; y: hy + hh; width: root.width; height: max(0px, root.height - hy - hh); full-w: root.width; full-h: root.height; shade: root.shade; }
-    if hole: Piece { x: 0; y: hy; width: hx; height: hh; full-w: root.width; full-h: root.height; shade: root.shade; }
-    if hole: Piece { x: hx + hw; y: hy; width: max(0px, root.width - hx - hw); height: hh; full-w: root.width; full-h: root.height; shade: root.shade; }
-}
 
 export component MainWindow inherits Window {
     title: "IMD TV";
@@ -34,6 +18,7 @@ export component MainWindow inherits Window {
     preferred-height: 760px;
     min-width: 640px;
     min-height: 420px;
+    default-font-family: "Inter";
     default-font-size: 14px;
     // The video is drawn before this. Until there is one, a hole would show the desktop.
     background: video ? transparent : Theme.deep;
@@ -53,7 +38,8 @@ export component MainWindow inherits Window {
     in property <[RailRow]> rail-rows;
     in-out property <int> rail-current;
     in-out property <length> rail-w: 220px;
-    in-out property <bool> rail-hidden;
+    in property <bool> rail-docked;
+    in property <string> category;
     in property <[GuideRow]> guide-rows;
     in property <[string]> guide-times;
     in property <string> guide-day;
@@ -62,7 +48,7 @@ export component MainWindow inherits Window {
     in property <int> guide-focus: -1;
     in property <int> guide-playing: -1;
     in property <string> guide-empty;
-    in property <string> hero-channel; in property <string> hero-title; in property <string> hero-time; in property <string> hero-about; in property <string> hero-stream;
+    in property <string> hero-channel; in property <string> hero-title; in property <string> hero-line; in property <string> hero-note; in property <string> hero-about; in property <[string]> hero-badges;
     in property <float> hero-done: -1;
     in property <image> hero-logo;
 
@@ -107,13 +93,20 @@ export component MainWindow inherits Window {
     in property <string> toast;
 
     out property <bool> narrow: root.width < 900px;
-    property <length> top-h: 52px;
-    property <length> rail-now: rail-hidden || (narrow && zone != Zone.rail) || page == Page.settings || page == Page.search ? 0px : min(rail-w, root.width * 0.5);
+    in property <image> page-picture;
+    // One of 1.5's units (a TV is 960 by 540 of them): the window as it opens looks as the TV does, a bigger one holds more.
+    out property <length> u: max(0.8px, min(1.4px, min(root.width / 960, root.height / 540)));
+    property <length> top-h: 64 * u;
+    property <length> rail-now: (narrow && zone != Zone.rail) || page == Page.settings || page == Page.search ? 0px : min(rail-w, root.width * 0.5);
     out property <bool> preview: page == Page.live && !full;
-    out property <length> preview-x: rail-now + 12px;
-    out property <length> preview-y: top-h + 8px;
-    out property <length> preview-w: min(root.width * 0.34, (root.height * 0.32) * 16 / 9);
-    out property <length> preview-h: preview-w * 9 / 16;
+    out property <bool> hole: preview && video;
+    out property <length> preview-h: max(300 * u, min(root.height * 0.38, root.width * 0.55 * 9 / 16));
+    out property <length> preview-w: preview-h * 16 / 9;
+    out property <length> preview-x: root.width - preview-w;
+    out property <length> preview-y: 0px;
+    // The category list lies over the guide while it is used, or beside it.
+    property <bool> beside: rail-docked && !narrow;
+    out property <float> guide-minutes: guide.minutes;
     property <bool> chrome: !full || guide-over;
 
     callback key(string, bool, bool) -> bool;
@@ -131,6 +124,8 @@ export component MainWindow inherits Window {
     callback resized;
     changed width => { resized(); }
     changed height => { resized(); }
+    changed hole => { resized(); }
+    changed beside => { resized(); }
 
     public function show-rail(i: int) { rail.show(i); }
     public function show-guide(i: int) { guide.show(i); }
@@ -141,7 +136,7 @@ export component MainWindow inherits Window {
     public function show-result(i: int) { results-form.show(i); }
     public function show-detail(i: int) { detail-page.show(i); }
     public function show-dialog-row(i: int) { dialog-form.show(i); }
-    public function guide-page() -> int { return Math.max(1, Math.floor(guide.visible-h / 46px)); }
+    public function guide-page() -> int { return guide.page; }
     public function take-keys() { keys.focus(); }
     public function type-search() { search-field.take(); }
 
@@ -149,48 +144,31 @@ export component MainWindow inherits Window {
     keys := FocusScope {
         key-pressed(e) => { return root.key(e.text, e.modifiers.control, e.modifiers.shift) ? accept : reject; }
 
-        if chrome: Backdrop {
-            hole: root.preview && root.video; hx: preview-x; hy: preview-y; hw: preview-w; hh: preview-h; shade: guide-over ? 0.72 : 1;
-        }
-
-        // The bar at the top
-        Rectangle {
-            visible: chrome;
-            y: 0; height: top-h; background: Theme.panel.with-alpha(0.5);
-            Label { x: 16px; height: 100%; text: "IMD TV"; font-size: 18px; font-weight: 800; }
-            HorizontalLayout {
-                x: 104px; width: parent.width - 104px; padding-top: 9px; padding-bottom: 9px; padding-right: 14px; spacing: 6px;
-                if narrow && !rail-hidden && !details && (page == Page.live || page == Page.movies || page == Page.series): Button { text: "Categories"; current: zone == Zone.rail; clicked => { root.categories(); } }
-                for t[i] in [{ p: Page.live, n: "Live TV" }, { p: Page.movies, n: "Movies" }, { p: Page.series, n: "Series" }]: Button { text: t.n; current: (page == t.p && zone != Zone.top) || (zone == Zone.top && tab == i); clicked => { root.go(t.p); } }
-                Rectangle { horizontal-stretch: 1; Label { width: 100%; height: 100%; horizontal-alignment: right; text: busy; color: Theme.muted; font-size: 13px; } }
-                Button { text: "Search"; current: (page == Page.search && zone != Zone.top) || (zone == Zone.top && tab == 3); clicked => { root.go(Page.search); } }
-                Button { text: "Settings"; current: (page == Page.settings && zone != Zone.top) || (zone == Zone.top && tab == 4); clicked => { root.go(Page.settings); } }
-                if !narrow: Label { text: clock; font-size: 15px; font-weight: 600; min-width: self.preferred-width; }
-            }
-        }
-
-        rail := Rail {
-            visible: chrome && rail-now > 0px;
-            x: 0; y: top-h; width: rail-now; height: parent.height - top-h;
-            rows: rail-rows; current <=> rail-current; active: zone == Zone.rail && !dialog && !menu;
-            chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); }
-        }
-        if chrome && rail-now > 0px: TouchArea {
-            x: rail-now - 4px; y: top-h; width: 8px; height: parent.height - top-h; mouse-cursor: ew-resize;
-            moved => { rail-w = clamp(rail-w + self.mouse-x - self.pressed-x, 140px, 420px); }
-        }
+        if chrome: Image { width: 100%; height: 100%; source: page-picture; image-fit: fill; opacity: guide-over ? 0.72 : 1; }
 
         Rectangle {
             visible: chrome && page == Page.live;
-            x: rail-now; y: top-h; width: parent.width - rail-now; height: parent.height - top-h;
-            if !video || full: Rectangle { x: 12px; y: 8px; width: preview-w; height: preview-h; border-radius: 6px; background: full ? transparent : Theme.panel; if !video: Label { width: 100%; height: 100%; horizontal-alignment: center; text: ready ? "Choose a channel" : "No playlist yet"; color: Theme.muted; } }
-            TouchArea { x: 12px; y: 8px; width: preview-w; height: preview-h; mouse-cursor: video ? pointer : default; clicked => { root.preview-clicked(); } }
+            TouchArea { x: preview-x; y: 0; width: preview-w; height: preview-h; enabled: hole; mouse-cursor: pointer; clicked => { root.preview-clicked(); } }
             Hero {
-                x: preview-w + 28px; y: 8px; width: max(0px, parent.width - self.x - 12px); height: preview-h; clip: true;
-                channel: hero-channel; title: hero-title; time: hero-time; about: hero-about; stream: hero-stream; done: hero-done; logo: hero-logo;
+                u: root.u; x: 24 * u; y: 80 * u; width: min(parent.width - 48 * u, max(575 * u, parent.width * 0.6)); height: preview-h - 94 * u;
+                channel: hero-channel; title: hero-title; line: hero-line; note: hero-note; badges: hero-badges; about: hero-about; done: hero-done; logo: hero-logo;
             }
+            if hole && now.live && !now.opening: Rectangle {
+                x: parent.width - self.width - 45 * u; y: 62 * u; width: 46 * u; height: 18 * u; border-radius: 9 * u; background: #00000059;
+                Rectangle { x: 7 * u; width: 5 * u; height: 5 * u; border-radius: 2.5 * u; background: #FF3B3B; }
+                Words { u: root.u; x: 17 * u; width: parent.width - self.x; height: 100%; text: "LIVE"; size: 10; font-weight: 600; overflow: clip; }
+            }
+            chip := Rectangle {
+                x: guide.x; y: preview-h - 12 * u; width: min(chip-name.preferred-width + 14 * u, 300 * u); height: 17 * u; border-radius: 8.5 * u;
+                visible: category != "";
+                background: chip-touch.has-hover ? Theme.cell : Theme.cell-dim;
+                accessible-role: button; accessible-label: "Categories: " + category; accessible-action-default => { root.categories(); }
+                chip-name := Words { u: root.u; x: 7 * u; width: parent.width - 14 * u; height: 100%; text: "◀ " + category; size: 11; }
+                chip-touch := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
+            }
+            Words { u: root.u; x: chip.x + chip.width + 8 * u; y: chip.y; width: max(0px, parent.width - self.x - 12 * u); height: 17 * u; text: busy; size: 11; color: Theme.muted; }
             guide := Guide {
-                x: 8px; y: preview-h + 18px; width: parent.width - 12px; height: max(0px, parent.height - self.y);
+                u: root.u; x: beside ? 292 * u : 24 * u; y: preview-h + 6 * u; width: parent.width - self.x; height: max(0px, parent.height - self.y - 12 * u);
                 rows: guide-rows; times: guide-times; day: guide-day; now-x: guide-now; current <=> guide-current; focus-time: guide-focus; playing: guide-playing; empty: guide-empty;
                 active: zone == Zone.main && !dialog && !menu;
                 play(i, twice) => { root.guide-play(i, twice); } open(i, t) => { root.guide-open(i, t); } menu(i, t, x, y) => { root.guide-menu(i, t, x, y); } move-time(by) => { root.guide-time(by); }
@@ -198,7 +176,7 @@ export component MainWindow inherits Window {
         }
 
         grid := PosterGrid {
-            visible: chrome && (page == Page.movies || page == Page.series);
+            visible: chrome && !details && (page == Page.movies || page == Page.series);
             x: rail-now + 8px; y: top-h + 6px; width: max(1px, parent.width - self.x - 4px); height: parent.height - self.y;
             rows: posters; columns: poster-columns; current <=> poster-current; empty: poster-empty; active: zone == Zone.main && !dialog && !menu;
             open(i) => { root.poster-open(i); } menu(i, x, y) => { root.poster-menu(i, x, y); } columns-wanted(n) => { root.columns-wanted(n); }
@@ -224,13 +202,44 @@ export component MainWindow inherits Window {
         Rectangle {
             visible: chrome && page == Page.settings;
             y: top-h; height: parent.height - top-h;
-            section-rail := Rail { x: 0; width: narrow ? 160px : 220px; height: 100%; rows: sections; current <=> section; active: zone == Zone.rail && !dialog && !menu; chosen(i) => { root.section-chosen(i); } }
+            section-rail := Rail { x: 0; width: narrow ? 160px : 220px; background: Theme.panel.with-alpha(0.55); height: 100%; rows: sections; current <=> section; active: zone == Zone.rail && !dialog && !menu; chosen(i) => { root.section-chosen(i); } }
             Label { x: section-rail.width + 24px; y: 10px; height: 34px; text: section-title; font-size: 22px; font-weight: 700; }
             settings-form := Form {
                 x: section-rail.width + 16px; y: 52px; width: min(860px, parent.width - self.x - 8px); height: parent.height - 56px;
                 rows: settings; current <=> settings-current; active: zone == Zone.main && !dialog && !menu;
                 chosen(id, by) => { root.setting-chosen(id, by); } edited(id, t) => { root.setting-edited(id, t); }
             }
+        }
+
+        TopBar {
+            visible: chrome; y: 0; width: 100%;
+            u: root.u; short: narrow; clock: narrow && page != Page.live ? "" : root.clock; note: page == Page.live ? "" : busy;
+            current: page == Page.live ? 0 : page == Page.movies ? 1 : page == Page.series ? 2 : page == Page.search ? 3 : 4; tab: root.tab; active: zone == Zone.top && !dialog && !menu;
+            chosen(i) => { root.go(i == 0 ? Page.live : i == 1 ? Page.movies : i == 2 ? Page.series : i == 3 ? Page.search : Page.settings); }
+        }
+        if chrome && narrow && !details && (page == Page.movies || page == Page.series): Button { x: parent.width - self.width - 12px; y: 22 * u; width: self.min-width; text: "Categories"; current: zone == Zone.rail; clicked => { root.categories(); } }
+
+        // Over the guide: anywhere else closes it.
+        if chrome && page == Page.live && !beside && zone == Zone.rail: TouchArea { clicked => { root.categories(); } scroll-event(e) => { return accept; } }
+        rail := Rail {
+            property <bool> over: page == Page.live && !beside;
+            property <bool> docked: page == Page.live && beside;
+            visible: chrome && (page == Page.live ? beside || zone == Zone.rail : rail-now > 0px && !details);
+            u: page == Page.live ? root.u : 1px;
+            x: docked ? 24 * root.u : 0px; y: over ? 0px : docked ? preview-h - 12 * root.u : top-h;
+            width: page == Page.live ? 260 * root.u : rail-now; height: parent.height - self.y - (docked ? 12 * root.u : 0px);
+            pad: over ? 20 * root.u : docked ? 12 * root.u : 6px; top-pad: over ? 72 * root.u : docked ? 12 * root.u : 0px;
+            background: over ? Theme.panel : docked ? #2F4EA459 : Theme.panel.with-alpha(0.55);
+            border-radius: docked ? 4 * root.u : 0px; border-width: docked ? 1 * root.u : 0px; border-color: #FFFFFF29;
+            drop-shadow-blur: over ? 30 * root.u : 0px; drop-shadow-color: #000000A0;
+            rows: rail-rows; current <=> rail-current; active: zone == Zone.rail && !dialog && !menu;
+            chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); }
+            if rail.over: Words { u: root.u; x: 20 * root.u; y: 38 * root.u; height: 16 * root.u; text: "CATEGORIES"; size: 12; font-weight: 600; color: Theme.muted; letter-spacing: 2 * root.u; }
+            if rail.over: Image { x: parent.width - self.width - 20 * root.u; y: 35 * root.u; height: 22 * root.u; width: self.height * 910.74 / 248.58; source: @image-url("logo.svg"); }
+        }
+        if chrome && !details && (page == Page.movies || page == Page.series) && rail-now > 0px: TouchArea {
+            x: rail-now - 4px; y: top-h; width: 8px; height: parent.height - top-h; mouse-cursor: ew-resize;
+            moved => { rail-w = clamp(rail-w + self.mouse-x - self.pressed-x, 140px, 420px); }
         }
 
         if full && !guide-over: Controls {

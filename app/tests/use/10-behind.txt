@@ -10,7 +10,7 @@ expect rail=0/3
 wait 800
 key Enter
 expect details=[Film
-click 100 130
+click 100 145
 wait 300
 expect details=[Film
 click 1000 650
@@ -60,7 +60,7 @@ key Enter
 expect details=[Series
 expect 1. Part 1
 shot series.png
-right 700 400
+right 700 433
 
 expect Mark this and earlier as watched
 key Esc
@@ -70,7 +70,7 @@ key Ctrl+1
 wait 400
 expect zone=Main
 shot categories.png
-click 150 26
+click 50 237
 expect zone=Rail
 shot categories-open.png
 quit

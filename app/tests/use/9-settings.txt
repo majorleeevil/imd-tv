@@ -44,7 +44,9 @@ type Mine
 key Enter
 expect rail=3/10
 key Ctrl+1
-click 100 71
+click 100 395
+expect zone=Rail
+click 100 118
 wait 500
 say
 # Hide a category and bring it back

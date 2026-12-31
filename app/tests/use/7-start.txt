@@ -4,7 +4,7 @@ key 1 4
 expect now=[14 
 expect opening=false
 key Down
-right 340 410
+right 150 519
 expect menu=[Channel 14
 key End
 key Esc
@@ -17,7 +17,7 @@ key Enter
 expect toast=[PIN set
 key Ctrl+1
 wait 300
-right 340 410
+right 150 519
 expect Lock channel
 key End Enter
 expect dialog=[Enter the PIN

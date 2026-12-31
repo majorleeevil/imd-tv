@@ -87,6 +87,8 @@ impl Play {
         format!("{}×{}{}  {sound}", s.width, s.height, if s.fps > 1.0 { format!("  {:.0} fps", s.fps) } else { String::new() }).trim_end().into()
     }
 
+    pub fn badges(&self) -> Vec<String> { let s = self.status.borrow(); crate::live::badges(s.height, s.fps) }
+
     // --- Starting ---
 
     fn set(&self, a: &Rc<App>, what: What) -> u64 {

@@ -169,7 +169,7 @@ impl App {
     /// Once a minute: the clock and what is on now.
     pub fn minute(self: &Rc<Self>) {
         let (s, now) = (self.settings(), imd_core::now_ms());
-        let c = if !s.show_date_time { String::new() } else if s.show_date { format!("{}  {}", chrono::Local::now().format("%a %-d %b"), clock(now, &s)) } else { clock(now, &s) };
+        let c = if !s.show_date_time { String::new() } else if s.show_date { format!("{} {}", clock(now, &s), chrono::Local::now().format("%a %-d/%-m")) } else { clock(now, &s) };
         self.win().set_clock(c.into());
         self.live.minute(self);
         self.play.minute(self);
