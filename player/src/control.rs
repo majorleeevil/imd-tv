@@ -147,7 +147,7 @@ fn listen(mpv: &Mpv, to: &Sender<Order>) {
 }
 
 /// What plays now.
-struct Now { id: u64, media: Media, rules: Rules, shown: bool, again: Option<Duration>, why: Why, paused: bool, stuck: bool }
+struct Now { id: u64, media: Media, rules: Rules, shown: bool, again: Option<Duration>, why: Why, paused: bool, stuck: bool, /** Where it was last sent by hand, and when: `Status::at` is behind for a moment. */ sent: Option<(f64, Duration)> }
 
 struct Control { mpv: &'static Mpv, status: Arc<Mutex<Status>>, on_change: Box<dyn Fn() + Send>, now: Option<Now>, /** mpv numbers what it opens, upwards: the one it has begun, and the first that counts. A stream that is a list of others gets new numbers for those. */ begun: i64, asked: i64, volume: i64, options: Options, /** mpv drops the video of anything it opens without somewhere to draw. */ ready: bool, clock: Instant }
 
@@ -183,15 +183,20 @@ impl Control {
         match o {
             Order::Play(id, media) => {
                 let ok = allowed(&media.url);
-                self.now = Some(Now { id, rules: Rules::new(media.live, t), media, shown: false, again: None, why: Why::NoAnswer, paused: false, stuck: false });
+                self.now = Some(Now { id, rules: Rules::new(media.live, t), media, shown: false, again: None, why: Why::NoAnswer, paused: false, stuck: false, sent: None });
                 *self.status.lock().unwrap() = Status { play: id, state: State::Opening, ..Default::default() };
                 if ok { self.open(); } else { let _ = self.mpv.command("stop", &[]); self.give_up(Why::Address); }
                 (self.on_change)();
             }
             Order::Stop => { self.now = None; let _ = self.mpv.command("stop", &[]); }
             Order::Pause(on) => if let Some(n) = &mut self.now { n.paused = on; self.set("pause", if on { "yes" } else { "no" }); },
-            Order::To(at) => { let _ = self.mpv.command("seek", &[&at.max(0.0).to_string(), "absolute"]); }
-            Order::By(by) => { let _ = self.mpv.command("seek", &[&by.to_string(), "relative"]); }
+            Order::To(at) => { if let Some(n) = &mut self.now { n.sent = Some((at, t)); } let _ = self.mpv.command("seek", &[&at.max(0.0).to_string(), "absolute"]); }
+            Order::By(by) => {
+                let at = self.float("time-pos");
+                // Several at once add up before mpv has moved.
+                if let Some(n) = &mut self.now { n.sent = Some((n.sent.filter(|s| t - s.1 < Duration::from_secs(1)).map_or(at, |s| s.0) + by, t)); }
+                let _ = self.mpv.command("seek", &[&by.to_string(), "relative"]);
+            }
             Order::Volume(v) => { self.volume = v; let _ = self.mpv.set_property("volume", v); }
             Order::Mute(on) => { let _ = self.mpv.set_property("mute", on); }
             Order::Audio(id) => { let _ = self.mpv.set_property("aid", id); self.tracks(); }
@@ -206,6 +211,7 @@ impl Control {
                 if self.begun < self.asked { return; } // the one before it
                 let (at, length) = { let s = self.status.lock().unwrap(); (s.at, s.length) };
                 let Some(n) = self.now.as_mut().filter(|n| n.again.is_none() && !n.stuck) else { return };
+                let at = n.sent.filter(|s| t - s.1 < Duration::from_secs(5)).map_or(at, |s| s.0.max(at));
                 let next = if how { n.rules.ended(at, length) } else { n.rules.failed(n.why == Why::Gone) };
                 self.act(next);
             }
