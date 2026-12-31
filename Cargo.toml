@@ -1,0 +1,16 @@
+[workspace]
+members = ["core"]
+exclude = ["proof", ".worktrees"]
+resolver = "3"
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Reading and hashing big files is unusably slow without this, in tests too.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
