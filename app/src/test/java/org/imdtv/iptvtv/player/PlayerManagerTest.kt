@@ -396,6 +396,15 @@ class PlayerManagerTest {
     }
 
     @Test
+    fun catchUpKeepsClippingAcrossBackgroundAndForeground() {
+        manager.play("http://x/catchup.m3u8", null, vod = true, lengthMs = 1_800_000)
+        manager.toBackground()
+        manager.toForeground()
+        assertEquals("http://x/catchup.m3u8", manager.player.currentMediaItem?.localConfiguration?.uri.toString())
+        assertEquals(1_800_000L, manager.player.currentMediaItem?.clippingConfiguration?.endPositionMs)
+    }
+
+    @Test
     fun amlogicCodec2CheckIsCaseInsensitiveAndExcludesOmx() {
         assertTrue(isAmlogicCodec2("c2.amlogic.avc.decoder"))
         assertTrue(isAmlogicCodec2("C2.Amlogic.hevc.decoder"))

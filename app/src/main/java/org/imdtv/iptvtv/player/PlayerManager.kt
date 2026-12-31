@@ -134,7 +134,7 @@ class PlayerManager(private val context: Context) {
         if (player.playbackState != Player.STATE_IDLE || wantedDecoder == audioDecoder && wantedBufferSeconds == bufferSeconds) return
         // Idle with a stream (a failed one waiting to retry): the new player must load it again, or it stays empty.
         val u = url
-        if (u != null) { this.url = null; reload(u, userAgent, login, vod, drm, null) } else applyDecoder()
+        if (u != null) { this.url = null; reload(u, userAgent, login, vod, drm, null, clipMs) } else applyDecoder()
     }
 
     /** Media3 1.5's subtitle renderer never forgets a network error, and from then on can keep the player buffering for good,
@@ -642,7 +642,8 @@ class PlayerManager(private val context: Context) {
             else -> afterLast(http)
         }
         // #50: a live .ts whose PMT declares no captions (IPTV restreams drop it) got no caption track; HLS already gets CC1.
-        val factory = if (vod) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
+        // Regular VOD (vod && clipMs == 0) stays on DefaultExtractorsFactory; catch-up passes vod = true with clipMs > 0.
+        val factory = if (vod && clipMs == 0L) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
             else DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter),
                 GuardedExtractors(LIVE_CAPTIONS))
         spec?.let { factory.setDrmSessionManagerProvider(drmSessions(it, http)) }
@@ -929,11 +930,11 @@ class PlayerManager(private val context: Context) {
         if (startMs > 0) player.seekTo(startMs)
     }
 
-    private fun reload(u: String, userAgent: String?, login: Login?, vod: Boolean, drm: Drm?, positionMs: Long?) {
+    private fun reload(u: String, userAgent: String?, login: Login?, vod: Boolean, drm: Drm?, positionMs: Long?, lengthMs: Long = 0) {
         val server = serverRecording?.takeIf { it.first == u }
         if (server != null) playRecording(u, positionMs ?: 0, server.second)
         else if (org.imdtv.iptvtv.recording.isRecordingLocation(u)) playRecording(u, positionMs ?: 0)
-        else play(u, userAgent, login, vod, drm, startMs = positionMs ?: 0)
+        else play(u, userAgent, login, vod, drm, startMs = positionMs ?: 0, lengthMs = lengthMs)
     }
 
     /** Moves the player to [view] without re-preparing, so playback continues uninterrupted. */
@@ -998,7 +999,7 @@ class PlayerManager(private val context: Context) {
     /** The stream playing now, or the one [toForeground] will resume. */
     val currentUrl: String? get() = url ?: resume?.url
 
-    private data class Resume(val url: String, val userAgent: String?, val login: Login?, val positionMs: Long?, val vod: Boolean, val drm: Drm?, val paused: Boolean)
+    private data class Resume(val url: String, val userAgent: String?, val login: Login?, val positionMs: Long?, val vod: Boolean, val drm: Drm?, val paused: Boolean, val clipMs: Long = 0)
     private var login: Login? = null
     private var drm: Drm? = null
     private var resume: Resume? = null
@@ -1007,7 +1008,7 @@ class PlayerManager(private val context: Context) {
     fun toBackground() {
         val u = url ?: return
         val vod = player.isCurrentMediaItemSeekable && player.duration != C.TIME_UNSET
-        resume = Resume(u, userAgent, login, if (vod) player.currentPosition else null, this.vod, drm, paused = this.vod && !player.playWhenReady)
+        resume = Resume(u, userAgent, login, if (vod) player.currentPosition else null, this.vod, drm, paused = this.vod && !player.playWhenReady, clipMs = clipMs)
         stop()
     }
 
@@ -1015,7 +1016,7 @@ class PlayerManager(private val context: Context) {
     fun toForeground() {
         val r = resume ?: return
         resume = null
-        reload(r.url, r.userAgent, r.login, r.vod, r.drm, r.positionMs)
+        reload(r.url, r.userAgent, r.login, r.vod, r.drm, r.positionMs, r.clipMs)
         if (r.paused) player.playWhenReady = false
     }
 
