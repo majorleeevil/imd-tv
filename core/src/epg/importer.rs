@@ -91,11 +91,11 @@ fn retry<T>(f: impl Fn() -> Result<T>) -> Result<T> {
 struct Spool(PathBuf);
 impl Drop for Spool { fn drop(&mut self) { let _ = std::fs::remove_file(&self.0); } }
 
-/// To a file first, so reading it doesn't depend on a server that stays.
-fn download(http: &Http, url: &str, agent: Option<&str>) -> Result<Spool> {
-    let mut b = [0u8; 8];
-    getrandom::fill(&mut b).map_err(|_| Error::data("No random numbers"))?;
-    let spool = Spool(std::env::temp_dir().join(format!("imd-guide-{:x}.xml", u64::from_le_bytes(b))));
+/// To a file first, so reading it doesn't depend on a server that stays. Beside the database: /tmp is often memory, and a guide can be
+/// hundreds of megabytes. One name, as only one is read at a time: what a crash leaves is written over.
+fn download(db: &Db, http: &Http, url: &str, agent: Option<&str>) -> Result<Spool> {
+    let dir = db.read(|c| Ok(c.path().and_then(|p| Some(std::path::Path::new(p).parent()?.to_path_buf()))))?;
+    let spool = Spool(dir.unwrap_or_else(std::env::temp_dir).join("guide.part"));
     retry(|| {
         // no-cache: a cache in between may hold an old guide.
         let answer = http.get(url, &Req { user_agent: agent, headers: &[("Cache-Control", "no-cache")], ..Default::default() })?;
@@ -134,7 +134,7 @@ fn import_source(db: &Db, http: &Http, source: &EpgSourceRow, o: &Opts, on: &mut
     // The playlist's own user agent on its own server only.
     let host = |u: &str| url::Url::parse(u).ok().and_then(|u| u.host_str().map(str::to_string));
     let agent = provider.user_agent.as_deref().filter(|_| host(&source.url) == host(&provider.url));
-    let file = download(http, &with_login(&source.url, provider.login().as_ref()), agent)?;
+    let file = download(db, http, &with_login(&source.url, provider.login().as_ref()), agent)?;
     on(Step::Downloaded);
     // The generation from the database: the caller's copy of the source may be older than the last import.
     let Some(shown) = db.read(|c| one(c, "SELECT gen FROM epg_source WHERE id = ?", [source.id], |r| r.get::<_, i64>(0)))? else { return Ok(0) };

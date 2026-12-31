@@ -58,12 +58,13 @@ def guide():
     out += [f'<channel id="ch{i}"><display-name>{name(i)}</display-name></channel>' for i in ids()]
     start = int(time.time()) // 3600 * 3600 - 24 * 3600
     stamp = lambda t: time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(t))
+    more = " A longer line about what happens in it, so that there is something to read." if args.channels < 5000 else ""
     for i in ids():
         t, n = start - (i % 3) * 600, i
         while t < start + args.days * 86400 + 86400:
             length = (30, 60, 45, 90)[n % 4] * 60
             rating = '<rating><value>18</value></rating>' if n % 40 == 0 else ""
-            out.append(f'<programme start="{stamp(t)}" stop="{stamp(t + length)}" channel="ch{i}"><title>{NAMES[n % 10]}</title><desc>Number {n} on this channel. A longer line about what happens in it, so that there is something to read.</desc>{rating}</programme>')
+            out.append(f'<programme start="{stamp(t)}" stop="{stamp(t + length)}" channel="ch{i}"><title>{NAMES[n % 10]}</title><desc>Number {n} on this channel.{more}</desc>{rating}</programme>')
             t, n = t + length, n + 1
     return "".join(out + ["</tv>"]).encode()
 
