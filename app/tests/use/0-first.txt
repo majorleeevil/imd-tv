@@ -20,11 +20,17 @@ expect Invalid username or password
 key Down Down Down
 type pass w0rd
 key Enter
-expect page=Live
+# It opens on Home; the other tests begin on Live TV, 20-home switches it on again
+expect page=Home
+expect empty=[Nothing here yet.
 expect guide=0/13
 expect UK: Channel 7 FHD / 
 key Ctrl+,
 wait 300
+section Home
+expect settings=[Home: Home Page[on]|Sport On Now|Show on Home[on]|Position=1  Sport On Now
+key Right Enter
+expect settings=[Home: Home Page]
 section TV Guide (EPG)
 expect Third Priority=Open-Source Guide
 key Right

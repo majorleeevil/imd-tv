@@ -3,8 +3,8 @@ use crate::{Page, RowKind, Zone, ui::{App, Form}};
 use slint::platform::Key;
 use std::rc::Rc;
 
-/// Ctrl+1 to Ctrl+6, whatever order the bar has.
-const TABS: [Page; 6] = [Page::Live, Page::Movies, Page::Series, Page::Sports, Page::Search, Page::Settings];
+/// Ctrl+0 to Ctrl+6, whatever order the bar has.
+const TABS: [Page; 7] = [Page::Home, Page::Live, Page::Movies, Page::Series, Page::Sports, Page::Search, Page::Settings];
 fn tabs(a: &App) -> Vec<Page> { crate::look::tabs(&a.settings()).into_iter().map(|t| t.1).collect() }
 /// The highlight on another tab; it opens after a rest, if that is set.
 fn tab(a: &Rc<App>, by: i32) {
@@ -75,7 +75,7 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
     if ctrl && c == 'q' { let _ = slint::quit_event_loop(); return true; }
     if ctrl && c == 'f' || is(Key::F3) { a.go(Page::Search); return true; }
     if ctrl && c == ',' { a.go(Page::Settings); return true; }
-    if ctrl && let Some(i) = c.to_digit(10).filter(|i| (1..=6).contains(i)) { let p = TABS[i as usize - 1]; if tabs(a).contains(&p) { a.go(p); } return true; }
+    if ctrl && let Some(i) = c.to_digit(10).filter(|i| *i <= 6) { let p = TABS[i as usize]; if tabs(a).contains(&p) { a.go(p); } return true; }
     if ctrl { return false; }
     if a.play.anything() {
         match c { 'm' => { a.play.mute(a); return true; } '+' | '=' => { a.play.louder(a, 5); return true; } '-' => { a.play.louder(a, -5); return true; } _ => {} }
@@ -150,7 +150,7 @@ fn rail(a: &Rc<App>, g: Go) -> bool {
         let at = w.get_section();
         if g == Go::Up && at == 0 { to_top(a); return true; }
         if let Some(i) = moved(g, at, crate::settings::SECTIONS.len() as i32, 5) { a.pages.pick(a, i); w.invoke_show_section(i); return true; }
-        return match g { Go::Right | Go::Enter => { w.set_zone(Zone::Main); if a.pages.form.kind(w.get_settings_current()).is_none() { w.set_settings_current(a.pages.form.first()); } true } Go::Back => { a.go(Page::Live); true } _ => false };
+        return match g { Go::Right | Go::Enter => { w.set_zone(Zone::Main); if a.pages.form.kind(w.get_settings_current()).is_none() { w.set_settings_current(a.pages.form.first()); } true } Go::Back => { a.go(a.base()); true } _ => false };
     }
     let (at, rows) = (w.get_rail_current(), w.get_rail_rows());
     use slint::Model;
@@ -176,6 +176,7 @@ fn rail(a: &Rc<App>, g: Go) -> bool {
 fn main(a: &Rc<App>, g: Go, c: char) -> bool {
     let w = a.win();
     match w.get_page() {
+        Page::Home => a.home.key(a, g, c),
         Page::Live => {
             let at = w.get_guide_current();
             let last = a.live.channels.borrow().len() as i32 - 1;

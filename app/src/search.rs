@@ -36,7 +36,7 @@ fn when(start: i64, stop: i64, now: i64, s: &Settings) -> String {
 }
 /// How high a row is, in 1.5's units.
 fn height(l: &Line, many: bool) -> f32 {
-    let tiles = if l.items.is_empty() { 31.0 } else { match l.kind { HitKind::Channel => 139.0, HitKind::Programme => 122.0, HitKind::Title => if many { 237.0 } else { 221.0 } } };
+    let tiles = if l.items.is_empty() { 31.0 } else { match l.kind { HitKind::Channel | HitKind::Now => 139.0, HitKind::Programme => 122.0, HitKind::Title => if many { 237.0 } else { 221.0 } } };
     (if l.group.is_empty() { 0.0 } else { 42.0 }) + 34.0 + tiles
 }
 
@@ -100,7 +100,7 @@ impl Search {
                 }
             }).collect();
             at += h;
-            HitRow { kind: l.kind, group: l.group.into(), title: l.title.as_str().into(), none: l.none.into(), tiles: model(tiles), at: at - h, h }
+            HitRow { kind: l.kind, group: l.group.into(), title: l.title.as_str().into(), none: l.none.into(), tiles: model(tiles), at: at - h, h, ..Default::default() }
         }).collect();
         if new { self.cols.borrow_mut().clear(); w.set_hit_row(-1); w.set_hit_col(0); w.invoke_top_hits(); }
         w.set_hits(model(rows));
@@ -127,7 +127,7 @@ impl Search {
     /// Out of the field: the first tile, the top bar or the page before.
     pub fn leave(&self, a: &Rc<App>, by: i32) {
         a.win().invoke_take_keys();
-        match by { 0 => a.go(Page::Live), 1.. => if let Some(r) = self.first() { self.go_to(a, r, 0) }, _ => crate::keys::to_top(a) }
+        match by { 0 => a.go(a.base()), 1.. => if let Some(r) = self.first() { self.go_to(a, r, 0) }, _ => crate::keys::to_top(a) }
     }
     fn type_on(&self, a: &Rc<App>) { a.win().set_hit_row(-1); a.win().invoke_type_search(); }
     /// The film's page or the channel is left: the result again.
@@ -141,7 +141,7 @@ impl Search {
         let w = a.win();
         let (r, at) = (w.get_hit_row(), w.get_hit_col());
         if r < 0 {
-            match g { Go::Back => a.go(Page::Live), Go::Up => crate::keys::to_top(a), Go::Down => if let Some(r) = self.first() { self.go_to(a, r, 0) }, _ => { w.invoke_type_search(); return matches!(g, Go::Enter); } }
+            match g { Go::Back => a.go(a.base()), Go::Up => crate::keys::to_top(a), Go::Down => if let Some(r) = self.first() { self.go_to(a, r, 0) }, _ => { w.invoke_type_search(); return matches!(g, Go::Enter); } }
             return true;
         }
         let next = |by: i32| { let l = self.lines.borrow(); let mut i = r + by; while let Some(x) = usize::try_from(i).ok().and_then(|i| l.get(i)) { if !x.items.is_empty() { return Some(i as usize); } i += by; } None };

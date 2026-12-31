@@ -126,10 +126,7 @@ impl Pages {
         match (first, rest.rsplit('/').next().unwrap_or("")) {
             ("Playlists & Servers", "") => vec![sub("Playlists", "Add, update and manage your playlists", k.playlists.len().to_string()), later("Media Servers", "Plex, Jellyfin, Emby, Stremio and network folders", "")],
             ("Playlists & Servers", _) => playlists(a, &k),
-            ("Home", _) => vec![
-                info("Home isn't in the desktop app yet, so the app opens on Live TV."),
-                later("Home Page", "Off: no Home tab, and the app opens on Live TV.", ""), later("Rows on Home", "Which rows Home shows, and their order", ""), later("Channels", "Where Starting Soon and Tonight look for programmes", ""),
-            ],
+            ("Home", _) => home(&s, &k),
             ("Live TV", _) => live(&s),
             ("TV Guide (EPG)", "") => guide(&s, &k),
             ("TV Guide (EPG)", _) => sources(&s, &k),
@@ -219,6 +216,27 @@ fn priorities<T: Copy + PartialEq + 'static>(first: &str, order: &[T], all: &[(T
     }).collect()
 }
 
+fn home(s: &Settings, k: &Known) -> Vec<Row> {
+    use imd_core::home::{ROWS, move_row, row_order};
+    let mut l = vec![on(s, "Home Page", "Off: no Home tab, and the app opens on Live TV.", "homeOn")];
+    if !s.on("homeOn") { return l; }
+    let (order, hidden) = (row_order(&s.words("homeOrder")), s.words("homeHidden"));
+    let name = |key: &str| ROWS.iter().find(|r| r.0 == key).map_or("", |r| r.1);
+    for (i, key) in order.iter().copied().enumerate() {
+        l.push(header(name(key)));
+        l.push(switch("Show on Home", "Shown on Home when it has something in it", !hidden.iter().any(|h| h == key), move |a, on| a.change(|s| { let mut h = s.words("homeHidden"); h.retain(|x| x != key); if !on { h.push(key.into()); } s.set("homeHidden", h) })));
+        l.push(choice("Position", format!("Row {} of {} on Home", i + 1, order.len()), order.iter().enumerate().map(|(n, k)| format!("{}  {}", n + 1, name(k))).collect(), i, move |a, to| a.change(|s| { let o: Vec<String> = move_row(&s.words("homeOrder"), key, to).into_iter().map(Into::into).collect(); s.set("homeOrder", o) })));
+    }
+    let now = s.word("homeChannels");
+    let mut from: Vec<String> = vec!["".into(), "fav".into()];
+    for n in k.groups.iter().map(|g| g.name.clone()).chain(Some(now.to_string())) { if !from.contains(&n) { from.push(n); } }
+    let at = from.iter().position(|f| f == now).unwrap_or(0);
+    l.push(header("Starting Soon · Tonight"));
+    l.push(choice("Channels", "Where these two rows look for programmes", from.iter().map(|f| match f.as_str() { "" => "Favourites and Recent Channels".into(), "fav" => "Favourites".into(), n => n.to_string() }).collect(), at, move |a, i| { let v = from[i].clone(); a.change(|s| s.set("homeChannels", v)) }));
+    l.push(header("Playing"));
+    l.push(on(s, "Autoplay While Scrolling", "Preview the focused channel after a short pause; when off, press Enter or click to preview", "autoplayOnScroll"));
+    l
+}
 fn live(s: &Settings) -> Vec<Row> {
     let mut l = vec![
         header("Playing"),
@@ -743,7 +761,7 @@ fn load_new(a: &Rc<App>, id: i64, undo: Option<ProviderRow>) {
             Err(e) => { a.data_changed(); if let Some(f) = failed.filter(|_| watched) { f(a, &e.to_string()); } else { a.say(format!("The playlist wasn't added. {e}")); } }
             Ok(()) => {
                 a.data_changed();
-                if new && watched { a.go(Page::Live); }
+                if new && watched { a.go(a.base()); }
                 a.say("The playlist is ready. Its guide is loading.");
                 a.job(move |e| e.load_guide(id, &App::busy), |a, _| { a.win().set_busy(Default::default()); a.data_changed(); });
             }

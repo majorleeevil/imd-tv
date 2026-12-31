@@ -77,6 +77,9 @@ fn game_sports(s: &Settings) -> Vec<Sport> { if s.sports_sport == ALL { offered(
 /// The leagues a day is asked of: those that come on request only when followed.
 fn day_leagues(sports: &[Sport], s: &Settings) -> Vec<&'static League> { LEAGUES.iter().filter(|l| sports.contains(&l.sport) && (!l.opt_in || s.sports_leagues.contains(&l.id()))).collect() }
 
+/// Today's games as they were last read, without asking anyone.
+pub fn saved_today(e: &crate::engine::Engine, s: &Settings) -> Vec<Game> { if !s.sports_tab { return vec![]; } e.sports.day(&day_leagues(Sport::ALL, s), Local::now().date_naive(), true, &HashSet::new()).map_or(vec![], |f| f.value) }
+
 /// "Thu 31/12"
 fn day_date(ms: i64) -> String { Local.timestamp_millis_opt(ms).single().map_or(String::new(), |t| t.format("%a %-d/%-m").to_string()) }
 fn start_time(g: &Game, s: &Settings) -> String { if g.timed { clock(g.start, s) } else { day_date(g.start) } }
@@ -188,7 +191,7 @@ impl Sports {
         self.tv.borrow_mut().clear();
         self.remind_due.set(0);
         if w.get_page() != Page::Sports { return; }
-        if !s.sports_tab { return a.go(Page::Live); }
+        if !s.sports_tab { return a.go(a.base()); }
         w.set_sports_sport(if self.part.get() == SportsPart::Games && s.sports_sport == ALL { "All Sports" } else { sport(&s).name() }.into());
         if self.open.borrow().is_some() { return self.draw_game(a); }
         match self.part.get() {
@@ -932,7 +935,7 @@ impl Sports {
         if c == '/' { a.go(Page::Search); return true; }
         if self.open.borrow().is_some() { return self.game_key(a, g); }
         let (r, col) = self.at(a);
-        if g == Go::Back { if self.part.get() != SportsPart::Games { self.show_part(a, SportsPart::Games); self.spot(a, 0, 1); } else if r > 0 { self.spot(a, 0, 1); a.win().invoke_top_games(); } else { a.go(Page::Live); } return true; }
+        if g == Go::Back { if self.part.get() != SportsPart::Games { self.show_part(a, SportsPart::Games); self.spot(a, 0, 1); } else if r > 0 { self.spot(a, 0, 1); a.win().invoke_top_games(); } else { a.go(a.base()); } return true; }
         if r == 0 {
             match g {
                 Go::Up => keys::to_top(a), Go::Left => self.spot(a, 0, (col - 1).max(0)), Go::Right => self.spot(a, 0, (col + 1).min(5)), Go::Home => self.spot(a, 0, 0), Go::End => self.spot(a, 0, 5),

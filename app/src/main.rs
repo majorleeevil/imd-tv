@@ -2,6 +2,7 @@
 mod awake;
 mod engine;
 mod guide;
+mod home;
 mod images;
 mod keys;
 mod live;
@@ -105,6 +106,8 @@ fn connect(w: &MainWindow) {
     on!(on_search_leave, |a, by| a.search.leave(a, by));
     on!(on_hit_open, |a, r, c| a.search.open(a, r, c));
     on!(on_hit_menu, |a, r, c, x, y| a.search.menu(a, r, c, (x, y)));
+    on!(on_home_open, |a, r, c| a.home.enter(a, r, c));
+    on!(on_home_menu, |a, r, c, x, y| a.home.menu(a, r, c, (x, y)));
     on!(on_section_chosen, |a, i| { a.win().set_zone(Zone::Main); a.pages.pick(a, i) });
     on!(on_setting_chosen, |a, i, by| { a.win().set_zone(Zone::Main); a.pages.form.act(a, i, by) });
     on!(on_section_up_to, |a, i| { a.win().set_zone(Zone::Main); a.pages.up_to(a, i) });
@@ -143,7 +146,7 @@ fn page(w: &MainWindow) {
     let s = w.window().size().to_logical(w.window().scale_factor());
     w.set_page_picture(slint::Image::from_rgba8_premultiplied(page::pixels((s.width, s.height), app().map_or_else(|| look::page(&Default::default()), |a| look::page(&a.settings())), w.get_hole().then(|| {
         let at = (w.get_preview_x(), w.get_preview_y(), w.get_preview_w(), w.get_preview_h());
-        if w.get_page() == Page::Sports { page::Hole::boxed(at, !w.get_sports_pane().framed) } else if w.get_preview_fade() { page::Hole::corner(at.0, at.2, at.3) } else { page::Hole::framed(at) }
+        if w.get_page() == Page::Sports { page::Hole::boxed(at, !w.get_sports_pane().framed) } else if w.get_preview_fade() || w.get_page() == Page::Home { page::Hole::corner(at.0, at.2, at.3) } else { page::Hole::framed(at) }
     }))));
 }
 
@@ -189,10 +192,11 @@ fn run() -> Result<ExitCode, String> {
     a.sports.begin(&a);
     a.pages.begin(&a);
     a.play.begin(&a);
+    a.home.begin(&a);
     a.minute();
     a.data_changed();
     let first = a.active.get().is_none();
-    if first { a.go(Page::Settings); a.pages.show(&a, "Playlists & Servers/Playlists"); settings::form(&a, None); }
+    if first { a.go(Page::Settings); a.pages.show(&a, "Playlists & Servers/Playlists"); settings::form(&a, None); } else if a.base() == Page::Home { a.go(Page::Home); }
     if e.damaged { settings::damaged(&a); }
     if !first && a.settings().last_channel_on_start {
         a.job(|e| { let id = e.number("channel", 0.0) as i64; imd_core::lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), &[id], &e.settings()) }, |a, r| if let Some(c) = r.ok().and_then(|l| l.into_iter().next()) && !a.play.anything() { a.play.live(a, c, false) });
@@ -233,7 +237,7 @@ impl App {
         thread_local! { static SOON: Timer = Timer::default(); }
         // Many come at once while scrolling.
         SOON.with(|t| if !t.running() { t.start(TimerMode::SingleShot, Duration::from_millis(60), || if let Some(a) = app() {
-            if a.win().get_page() == Page::Live { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else if a.win().get_page() == Page::Search { a.search.arrived(&a); } else { a.vod.arrived(&a); }
+            if a.win().get_page() == Page::Live { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Home { a.home.draw(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else if a.win().get_page() == Page::Search { a.search.arrived(&a); } else { a.vod.arrived(&a); }
         }) });
     }
 }

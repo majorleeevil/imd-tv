@@ -6,6 +6,7 @@ pub mod edit;
 pub mod epg;
 pub mod error;
 pub mod follow;
+pub mod home;
 pub mod http;
 pub mod lists;
 pub mod logos;

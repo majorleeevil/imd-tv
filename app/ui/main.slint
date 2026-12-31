@@ -5,6 +5,7 @@ import { VodHome, PosterRow, Poster, Fact, EpisodeCard, EpisodeRow, Details } fr
 import { SportsHub, MatchView, SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine } from "sports.slint";
 import { TopBar, Brand, Page, TabLook } from "top.slint";
 import { SettingsView } from "settings.slint";
+import { HomeView } from "home.slint";
 import { SearchView, HitRow, HitKind, Hit } from "search.slint";
 import "inter.ttf";
 import { Controls, Playing, OsdButton, OsdCard, UpRow, Osd } from "player.slint";
@@ -91,6 +92,10 @@ export component MainWindow inherits Window {
     in property <[HitRow]> hits;
     in-out property <int> hit-row: -1; in-out property <int> hit-col;
 
+    // Home
+    in property <[HitRow]> home-rows; in property <int> home-row; in property <int> home-col; in property <string> home-empty;
+    in property <string> home-line; in property <string> home-title; in property <string> home-note; in property <string> home-hint; in property <string> home-about;
+
     // Settings
     in property <[RailRow]> sections;
     in-out property <int> section;
@@ -124,13 +129,15 @@ export component MainWindow inherits Window {
     out property <length> u: max(0.8px, min(1.4px, min(root.width / 960, root.height / 540)));
     property <length> top-h: 64 * u;
     property <bool> sports: page == Page.sports;
-    out property <bool> preview: !full && (page == Page.live || (sports && sports-pane.video && !game-open));
+    property <bool> home: page == Page.home;
+    out property <bool> preview: !full && (page == Page.live || home || (sports && sports-pane.video && !game-open));
     out property <bool> hole: preview && video;
-    property <length> head-h: max(300 * u, min(root.height * 0.38, root.width * 0.55 * 9 / 16)) * (300 - header-shift) / 300;
-    out property <length> preview-h: sports ? hub.pane-height : preview-fade ? head-h : head-h - 78 * u;
+    property <length> home-h: max(300 * u, min(root.height * 0.38, root.width * 0.55 * 9 / 16));
+    property <length> head-h: home-h * (300 - header-shift) / 300;
+    out property <length> preview-h: sports ? hub.pane-height : home ? home-h : preview-fade ? head-h : head-h - 78 * u;
     out property <length> preview-w: preview-h * 16 / 9;
-    out property <length> preview-x: sports ? hub.pane-x : root.width - preview-w - (preview-fade ? 0px : 30 * u);
-    out property <length> preview-y: sports ? hub.pane-y : preview-fade ? 0px : 62 * u;
+    out property <length> preview-x: sports ? hub.pane-x : root.width - preview-w - (preview-fade || home ? 0px : 30 * u);
+    out property <length> preview-y: sports ? hub.pane-y : preview-fade || home ? 0px : 62 * u;
     // The category list lies over the guide while it is used, or beside it.
     property <bool> beside: rail-docked && !narrow;
     out property <float> guide-minutes: guide.minutes;
@@ -148,6 +155,7 @@ export component MainWindow inherits Window {
     callback sports-open-game(int, int); callback sports-game-pointed(int, int); callback sports-game-menu(int, int, length, length); callback sports-slide(int, int);
     callback sports-pick-league(int); callback sports-drop-team(int); callback sports-pick-team(int, int); callback sports-pick-comp(int, int); callback sports-pick-table; callback sports-setting(int, int); callback sports-sized;
     callback game-chip(int, int); callback game-back;
+    callback home-open(int, int); callback home-menu(int, int, length, length);
     callback searched(string); callback search-leave(int); callback hit-open(int, int); callback hit-menu(int, int, length, length);
     in property <bool> vod-back-on; callback vod-back;
     callback section-chosen(int); callback setting-chosen(int, int); callback section-back; callback section-up-to(int);
@@ -181,6 +189,7 @@ export component MainWindow inherits Window {
     public function top-settings() { settings-view.top(); }
     public function show-section(i: int) { settings-view.show-section(i); }
     public function show-hit(from: float, to: float) { search-view.show(from, to); }
+    public function show-home(from: float, to: float) { home-view.show(from, to); }
     public function top-hits() { search-view.top(); }
     public function show-dialog-row(i: int) { dialog-form.show(i); }
     public function guide-page() -> int { return guide.page; }
@@ -203,11 +212,6 @@ export component MainWindow inherits Window {
                 channel: hero-channel; title: hero-title; line: hero-line; note: hero-note; badges: hero-badges; about: hero-about; on: chrome && page == Page.live; done: hero-done; logo: hero-logo;
             }
             if hole && !preview-fade: Rectangle { x: preview-x - 1 * u; y: preview-y - 1 * u; width: preview-w + 2 * u; height: preview-h + 2 * u; border-width: 1 * u; border-color: #FFFFFF40; }
-            if hole && now.live && !now.opening && Theme.live-tag: Rectangle {
-                x: preview-fade ? parent.width - self.width - 45 * u : preview-x + preview-w - self.width - 8 * u; y: preview-fade ? 62 * u : preview-y + 8 * u; width: 46 * u; height: 18 * u; border-radius: 9 * u; background: #00000059;
-                Rectangle { x: 7 * u; width: 5 * u; height: 5 * u; border-radius: 2.5 * u; background: #FF3B3B; }
-                Words { u: root.u; x: 17 * u; width: parent.width - self.x; height: 100%; text: "LIVE"; size: 10; font-weight: 600; overflow: clip; }
-            }
             chip := Rectangle {
                 x: guide.x; y: head-h - 12 * u; width: min(chip-name.preferred-width + 14 * u, 300 * u); height: 17 * u; border-radius: 8.5 * u;
                 visible: category != "";
@@ -256,6 +260,20 @@ export component MainWindow inherits Window {
             visible: chrome && sports && game-open; u: root.u; width: 100%; height: 100%;
             m: game-page; watch: game-watch; waiting: game-waiting; at-row: spot-row; at-col: spot-col; active: zone == Zone.main && !dialog && !menu;
             open-chip(r, c) => { root.game-chip(r, c); } back => { root.game-back(); }
+        }
+
+        if chrome && hole && (home || page == Page.live) && now.live && !now.opening && Theme.live-tag: Rectangle {
+            x: preview-fade || home ? parent.width - self.width - 45 * u : preview-x + preview-w - self.width - 8 * u; y: preview-fade || home ? 62 * u : preview-y + 8 * u; width: 46 * u; height: 18 * u; border-radius: 9 * u; background: #00000059;
+            Rectangle { x: 7 * u; width: 5 * u; height: 5 * u; border-radius: 2.5 * u; background: #FF3B3B; }
+            Words { u: root.u; x: 17 * u; width: parent.width - self.x; height: 100%; text: "LIVE"; size: 10; font-weight: 600; overflow: clip; }
+        }
+
+        home-view := HomeView {
+            visible: chrome && home; u: root.u; width: 100%; height: 100%; head: home-h;
+            line: home-line; title: home-title; note: home-note; hint: home-hint; about: home-about; rows: home-rows; at-row: home-row; at-col: home-col; empty: home-empty;
+            on: chrome && home; active: zone == Zone.main && !dialog && !menu;
+            open(r, c) => { root.home-open(r, c); } menu(r, c, x, y) => { root.home-menu(r, c, x, y); }
+            TouchArea { x: preview-x; y: 60 * u; width: preview-w; height: max(0px, home-h - 100 * u); enabled: hole; mouse-cursor: pointer; clicked => { root.preview-clicked(); } }
         }
 
         search-view := SearchView {

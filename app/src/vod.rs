@@ -134,8 +134,8 @@ impl Vod {
         (c < self.shown(a, s).0).then(|| s.items[c].clone())
     }
     pub fn picture(&self, a: &Rc<App>, x: &VodItem) -> Option<Image> { a.images.get(places(&[&x.poster]), POSTER) }
-    fn poster(&self, a: &Rc<App>, x: &VodItem, cont: bool, wide: bool) -> Poster {
-        let (k, s) = (self.kind.get(), a.settings());
+    pub fn poster(&self, a: &Rc<App>, x: &VodItem, k: Kind, cont: bool, wide: bool) -> Poster {
+        let s = a.settings();
         let next = cont && k == Kind::Series && s.continue_episode;
         if wide || next { self.ask(a, x, k); }
         let d = self.detail(k, x.id);
@@ -150,7 +150,7 @@ impl Vod {
     fn line(&self, a: &Rc<App>, r: usize) -> Option<PosterRow> {
         if let Some(l) = &*self.flat.borrow() {
             let (n, cont) = (columns(self.across.get()), self.query(a).is_empty() && self.grid.borrow().as_ref().is_some_and(|g| g.sel == Selection::Continue));
-            return Some(PosterRow { items: model(l.get(r * n..l.len().min((r + 1) * n))?.iter().map(|x| self.poster(a, x, cont, false)).collect()), ..Default::default() });
+            return Some(PosterRow { items: model(l.get(r * n..l.len().min((r + 1) * n))?.iter().map(|x| self.poster(a, x, self.kind.get(), cont, false)).collect()), ..Default::default() });
         }
         self.read_shelf(a, r);
         let l = self.shelves.borrow();
@@ -158,7 +158,7 @@ impl Vod {
         let (cont, wide) = (s.entry.sel == Selection::Continue, s.entry.sel == Selection::Continue && a.settings().continue_wide);
         let (n, more) = self.shown(a, s);
         // Empty cards until they are read, as many as a row holds.
-        let items = if s.read { s.items[..n].iter().map(|x| self.poster(a, x, cont, wide)).collect() } else { vec![Poster { done: -1.0, ..Default::default() }; fits(self.across.get(), wide, a.settings().vod_two_rows, SHELF).0] };
+        let items = if s.read { s.items[..n].iter().map(|x| self.poster(a, x, self.kind.get(), cont, wide)).collect() } else { vec![Poster { done: -1.0, ..Default::default() }; fits(self.across.get(), wide, a.settings().vod_two_rows, SHELF).0] };
         Some(PosterRow { title: s.title.as_str().into(), items: model(items), more, wide })
     }
     fn read_shelf(&self, a: &Rc<App>, r: usize) {
@@ -367,7 +367,10 @@ impl Vod {
     }
     fn detail(&self, k: Kind, id: i64) -> Option<Rc<Detail>> { self.details.borrow().get(&(k, id)).cloned().flatten() }
     /// Once for each title.
-    fn ask(&self, a: &Rc<App>, x: &VodItem, k: Kind) {
+    pub fn plot(&self, k: Kind, id: i64) -> String { self.detail(k, id).map_or(String::new(), |d| d.plot.clone()) }
+    /// How far everything is, as Home read it.
+    pub fn watched(&self, l: Vec<ProgressRow>) { *self.progress.borrow_mut() = l; }
+    pub fn ask(&self, a: &Rc<App>, x: &VodItem, k: Kind) {
         let id = x.id;
         {
             let mut l = self.details.borrow_mut();
@@ -395,6 +398,7 @@ impl Vod {
             let v = &a.vod;
             let d = Rc::new(r.unwrap_or_else(|e| Detail { trouble: e.to_string(), ..Default::default() }));
             v.details.borrow_mut().insert((k, id), Some(d));
+            if a.win().get_page() == Page::Home { return a.home.draw(a); }
             if v.kind.get() != k { return; }
             if v.open.borrow().as_ref().is_some_and(|o| o.item.id == id) { v.page(a); }
             if v.on_screen(a) { let (r, c) = v.at(a); if v.title_at(a, r, c).is_some_and(|x| x.id == id) { v.hero(a); } if v.flat.borrow().is_none() || v.grid.borrow().as_ref().is_some_and(|g| g.sel == Selection::Continue) { v.redraw(); } }
@@ -512,7 +516,7 @@ impl Vod {
         w.set_details_note(match &d { None if k == Kind::Series => "Loading episodes…".into(), Some(d) if !d.trouble.is_empty() => d.trouble.as_str().into(), Some(d) if k == Kind::Series && d.episodes.is_empty() => "No episodes".into(), _ => Default::default() });
         w.set_details_picture(self.behind(a, &x, d.as_deref()));
         let (n, see) = fits(self.across.get(), false, false, more.len());
-        w.set_details_more(PosterRow { items: model(more[..n].iter().map(|m| self.poster(a, m, false, false)).collect()), more: see, ..Default::default() });
+        w.set_details_more(PosterRow { items: model(more[..n].iter().map(|m| self.poster(a, m, self.kind.get(), false, false)).collect()), more: see, ..Default::default() });
         let (seasons, season) = (self.seasons(), self.season());
         w.set_details_season(seasons.iter().position(|s| Some(*s) == season).map_or(-1, |i| i as i32));
         w.set_details_seasons(model(seasons.iter().map(|s| if *s == 0 { "Specials".into() } else { format!("Season {s}").into() }).collect()));
@@ -520,7 +524,7 @@ impl Vod {
     }
     pub fn close(&self, a: &Rc<App>) {
         a.play.forget(); *self.open.borrow_mut() = None; a.win().set_details(false); a.win().invoke_take_keys(); self.redraw();
-        if self.from.take() == Some(Page::Search) { a.search.back(a); }
+        match self.from.take() { Some(Page::Search) => a.search.back(a), Some(Page::Home) => a.home.back(a), _ => {} }
     }
     pub fn press(&self, a: &Rc<App>, i: i32) { a.win().set_details_row(0); a.win().set_details_col(i); let f = self.buttons.borrow().get(i as usize).cloned(); if let Some(f) = f { f(a); } }
     pub fn more_open(&self, a: &Rc<App>, c: i32) {
@@ -557,6 +561,7 @@ impl Vod {
     }
     /// Something was watched or marked: the page and the posters show it.
     pub fn progressed(&self, a: &Rc<App>) {
+        a.home.reload(a);
         let k = self.kind.get();
         self.reload(a);
         let Some((p, id)) = self.open.borrow().as_ref().map(|o| (o.item.provider_id, o.item.id)) else { return };
@@ -620,8 +625,9 @@ impl Vod {
         self.select(a, r as usize, c as usize, false);
         self.title_menu(a, x, at);
     }
-    fn title_menu(&self, a: &Rc<App>, x: VodItem, at: (f32, f32)) {
-        let (k, p, id, fav, y) = (self.kind.get(), x.provider_id, x.id, self.favourites.borrow().contains(&x.id), x.clone());
+    fn title_menu(&self, a: &Rc<App>, x: VodItem, at: (f32, f32)) { self.menu_of(a, x, self.kind.get(), at) }
+    pub fn menu_of(&self, a: &Rc<App>, x: VodItem, k: Kind, at: (f32, f32)) {
+        let (k, p, id, fav, y) = (k, x.provider_id, x.id, self.favourites.borrow().contains(&x.id), x.clone());
         let mut l = vec![item("Open", false, move |a| a.vod.show(a, y.clone(), k)), item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, p, k, id, !fav)))];
         if self.progress.borrow().iter().any(|r| r.kind == k && r.item_id == id) { l.push(item("Remove from Continue Watching", false, move |a| a.alter(move |e| lists::remove_from_continue(&e.db, p, k, id)))); }
         a.open_menu(&x.name, at, l);

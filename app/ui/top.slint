@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Words } from "widgets.slint";
 
-export enum Page { live, movies, series, sports, search, settings }
+export enum Page { home, live, movies, series, sports, search, settings }
 export struct TabLook { page: Page, name: string, icon: bool, named: bool }
 
 // Whole pixels: in between, its edges smear.
@@ -53,7 +53,7 @@ export component TopBar inherits Rectangle {
                     accessible-action-default => { root.chosen(t.page); }
                     if icon: Image {
                         x: named ? 13 * u : 9 * u; width: 14 * u; height: 14 * u; colorize: ink;
-                        source: t.page == Page.live ? @image-url("icons/live.svg") : t.page == Page.movies ? @image-url("icons/movies.svg") : t.page == Page.series ? @image-url("icons/series.svg")
+                        source: t.page == Page.home ? @image-url("icons/home.svg") : t.page == Page.live ? @image-url("icons/live.svg") : t.page == Page.movies ? @image-url("icons/movies.svg") : t.page == Page.series ? @image-url("icons/series.svg")
                             : t.page == Page.sports ? @image-url("icons/sports.svg") : t.page == Page.search ? @image-url("icons/search.svg") : @image-url("icons/settings.svg");
                     }
                     name := Words { u: root.u; visible: named; x: icon ? 33 * u : 13 * u; width: min(self.preferred-width, 160 * u); height: 100%; text: t.name; size: 12; font-weight: 500; color: ink; }

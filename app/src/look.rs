@@ -57,8 +57,8 @@ pub fn set_header(s: &mut Settings, to: &str) {
     s.set("headerSize", to);
 }
 
-/// 1.5's names for the tabs, what they say, and the page here; Home and Recordings are kept in their places.
-pub const TABS: [(&str, &str, Option<Page>); 8] = [("HOME", "Home", None), ("LIVE", "Live", Some(Page::Live)), ("MOVIES", "Movies", Some(Page::Movies)), ("SERIES", "Series", Some(Page::Series)),
+/// 1.5's names for the tabs, what they say, and the page here; Recordings is kept in its place.
+pub const TABS: [(&str, &str, Option<Page>); 8] = [("HOME", "Home", Some(Page::Home)), ("LIVE", "Live", Some(Page::Live)), ("MOVIES", "Movies", Some(Page::Movies)), ("SERIES", "Series", Some(Page::Series)),
     ("RECORDINGS", "Recordings", None), ("SPORTS", "SportsHub", Some(Page::Sports)), ("SEARCH", "Search", Some(Page::Search)), ("SETTINGS", "Settings", Some(Page::Settings))];
 /// Every tab's place in [`TABS`], in the order picked; one the order doesn't name goes right after the one before it.
 pub fn order(s: &Settings) -> Vec<usize> {
@@ -71,7 +71,7 @@ pub fn tab_name(s: &Settings, i: usize) -> String { s.names("topMenuNames").get(
 /// The pages the bar shows, in order.
 pub fn tabs(s: &Settings) -> Vec<(usize, Page)> {
     let hidden = s.words("topMenuHidden");
-    order(s).into_iter().filter_map(|i| Some((i, TABS[i].2?))).filter(|(i, p)| match p { Page::Settings => true, Page::Movies | Page::Series if !s.vod_tabs => false, Page::Sports if !s.sports_tab => false, _ => !hidden.iter().any(|h| h == TABS[*i].0) }).collect()
+    order(s).into_iter().filter_map(|i| Some((i, TABS[i].2?))).filter(|(i, p)| match p { Page::Settings => true, Page::Home => s.on("homeOn"), Page::Movies | Page::Series if !s.vod_tabs => false, Page::Sports if !s.sports_tab => false, _ => !hidden.iter().any(|h| h == TABS[*i].0) }).collect()
 }
 
 pub fn apply(a: &Rc<App>) {
@@ -143,11 +143,11 @@ mod tests {
     }
     #[test] fn tabs_follow_the_order_and_what_is_hidden() {
         let shown = |s: &Settings| tabs(s).into_iter().map(|t| TABS[t.0].0).collect::<Vec<_>>().join(" ");
-        assert_eq!(shown(&Settings::default()), "LIVE MOVIES SERIES SPORTS SEARCH SETTINGS");
-        assert_eq!(shown(&with(&[("topMenuOrder", serde_json::json!(["SPORTS", "NEW", "LIVE", "SPORTS"]))])), "SPORTS SEARCH SETTINGS LIVE MOVIES SERIES");
+        assert_eq!(shown(&Settings::default()), "HOME LIVE MOVIES SERIES SPORTS SEARCH SETTINGS");
+        assert_eq!(shown(&with(&[("topMenuOrder", serde_json::json!(["SPORTS", "NEW", "LIVE", "SPORTS"]))])), "HOME SPORTS SEARCH SETTINGS LIVE MOVIES SERIES");
         // Settings can't be hidden, or nobody could bring the others back.
-        assert_eq!(shown(&with(&[("topMenuHidden", serde_json::json!(["SETTINGS", "SEARCH"]))])), "LIVE MOVIES SERIES SPORTS SETTINGS");
-        assert_eq!(shown(&Settings { vod_tabs: false, sports_tab: false, ..Default::default() }), "LIVE SEARCH SETTINGS");
+        assert_eq!(shown(&with(&[("topMenuHidden", serde_json::json!(["SETTINGS", "SEARCH"]))])), "HOME LIVE MOVIES SERIES SPORTS SETTINGS");
+        assert_eq!(shown(&Settings { vod_tabs: false, sports_tab: false, ..with(&[("homeOn", false.into())]) }), "LIVE SEARCH SETTINGS");
         assert_eq!((tab_name(&with(&[("topMenuNames", serde_json::json!({"LIVE": "Telly"}))]), 1), tab_name(&with(&[("topMenuNames", serde_json::json!({"LIVE": ""}))]), 1)), ("Telly".into(), "Live".into()));
     }
     #[test] fn colours_are_read_and_darkened() {

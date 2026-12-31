@@ -336,11 +336,12 @@ impl Live {
         self.menu_of(a, c, p, at);
     }
     /// What can be done to a channel, wherever it is shown; `p`: the programme it was opened on.
-    pub fn menu_of(&self, a: &Rc<App>, c: ChannelItem, p: Option<ProgrammeRow>, at: (f32, f32)) {
+    pub fn menu_of(&self, a: &Rc<App>, c: ChannelItem, p: Option<ProgrammeRow>, at: (f32, f32)) { self.menu_with(a, c, p, vec![], at) }
+    /// `l`: what comes first.
+    pub fn menu_with(&self, a: &Rc<App>, c: ChannelItem, p: Option<ProgrammeRow>, mut l: Vec<(String, bool, Do)>, at: (f32, f32)) {
         let (s, id) = (a.settings(), c.id);
         let fav = self.favourites.borrow().contains(&id);
         let entry = self.entry.borrow().clone().filter(|_| a.win().get_page() == crate::Page::Live);
-        let mut l = vec![];
         { let c = c.clone(); l.push(item("Watch full screen", false, move |a| a.play.live(a, c.clone(), true))); }
         if let Some(p) = p { let c = c.clone(); l.push(item("About this programme", false, move |a| a.live.about(a, &c, &p))); }
         if c.archive_days.is_some() && s.catch_up_on { let c = c.clone(); l.push(item("Catch-up", false, move |a| a.live.aired(a, c.clone()))); }
@@ -432,6 +433,9 @@ impl Live {
                 sort(&mut l);
                 for (t, by) in [("Move up", -1), ("Move down", 1)] { l.push(item(t, false, move |a| a.alter(move |x| edit::move_category(&x.db, id, by, true)))); }
                 l.extend(category_items(id, &e.title, e.locked, s.parental_on));
+                if a.base() == crate::Page::Home { let p = e.provider; l.push(item("Sport On Now on Home…", false, move |a| a.job(move |x| imd_core::home::has_sport(&x.db, p, id, &x.settings()), move |a, r| { if let Ok(on) = r {
+                    a.ask("Sport On Now on Home", vec![crate::ui::switch("Look for sport in this category", "With none picked, the categories named like “Sport”", on, move |a, _| { a.close_dialog(); a.alter(move |x| { let l = imd_core::home::toggle_sport(&x.db, p, id, &x.settings())?; x.change(|s| s.set("homeSportCats", l)) }); })]);
+                } }))); }
             }
             Selection::Group(id) => {
                 sort(&mut l);

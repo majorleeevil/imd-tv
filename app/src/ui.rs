@@ -10,6 +10,7 @@ pub struct App {
     pub e: Arc<Engine>,
     pub player: Player,
     pub images: Images,
+    pub home: crate::home::Home,
     pub live: Live,
     pub vod: Vod,
     pub sports: Sports,
@@ -140,7 +141,7 @@ impl App {
     pub fn new(win: &MainWindow, e: Arc<Engine>, player: Player, images: Images) -> Rc<App> {
         let settings = RefCell::new(Rc::new(e.settings()));
         let active = Cell::new(e.providers.active().ok().flatten());
-        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), live: Live::default(), vod: Vod::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
+        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), live: Live::default(), vod: Vod::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
     }
     /// Only called while the window is there: the app is taken away before it goes.
     pub fn win(&self) -> MainWindow { self.win.unwrap() }
@@ -174,6 +175,7 @@ impl App {
         *self.playlists.borrow_mut() = l.into_iter().enumerate().map(|(i, (id, name))| (id, (name, i))).collect();
         crate::look::apply(self);
         self.told();
+        self.home.reload(self);
         self.live.reload(self);
         self.vod.reload(self);
         self.sports.reload(self);
@@ -204,6 +206,7 @@ impl App {
         let (s, now) = (self.settings(), imd_core::now_ms());
         let c = if !s.show_date_time { String::new() } else if s.show_date { format!("{} {}", clock(now, &s), crate::look::date(chrono::Local::now(), s.word("dateFormat"))) } else { clock(now, &s) };
         self.win().set_clock(c.into());
+        self.home.reload(self);
         self.live.minute(self);
         self.play.minute(self);
     }
@@ -213,6 +216,8 @@ impl App {
         self.toast.start(slint::TimerMode::SingleShot, Duration::from_secs(5), || { if let Some(a) = app() { a.win().set_toast(Default::default()); } });
     }
 
+    /// The page the app opens on, and goes back to.
+    pub fn base(&self) -> Page { if crate::look::tabs(&self.settings()).iter().any(|t| t.1 == Page::Home) { Page::Home } else { Page::Live } }
     pub fn go(self: &Rc<Self>, p: Page) {
         let w = self.win();
         if p == Page::Settings && self.settings().lock_settings && w.get_page() != Page::Settings && self.settings().parental_on {
@@ -233,8 +238,9 @@ impl App {
         w.invoke_take_keys();
         self.told();
         // Films and series play on their own screen; live carries on in the corner when the guide is back.
-        if p != Page::Live { self.play.left(self); }
+        if !matches!(p, Page::Live | Page::Home) { self.play.left(self); }
         match p {
+            Page::Home => self.home.open(self),
             Page::Live => self.live.shown(self),
             Page::Movies => self.vod.open(self, imd_core::model::Kind::Movie),
             Page::Series => self.vod.open(self, imd_core::model::Kind::Series),

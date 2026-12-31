@@ -397,6 +397,7 @@ impl Play {
         self.hide_controls(a);
         if on { a.close_menu(); w.invoke_take_keys(); self.draw(a); }
         // Only live has a picture outside full screen.
+        else if a.win().get_page() == crate::Page::Home && self.is_live() { a.home.reload(a); }
         else if self.anything() && (!self.is_live() || w.get_page() == crate::Page::Search) { self.stop(a); } else { a.sports.back(a); }
     }
     fn while_shown(&self, a: &Rc<App>) -> Instant { Instant::now() + Duration::from_secs(a.settings().info_bar_sec.clamp(2, 30) as u64) }
