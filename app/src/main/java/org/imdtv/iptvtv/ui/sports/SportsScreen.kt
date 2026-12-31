@@ -249,6 +249,7 @@ fun SportsScreen(vm: SportsViewModel, live: LiveViewModel, nav: @Composable () -
             DropDown(stringResource(R.string.sports_change_sport, if (all) allLabel else sportName(sport)), listOf(allLabel) + sports.map { sportName(it) }, if (all) 0 else sports.indexOf(sport) + 1) { i ->
                 vm.update { it.copy(sportsSport = if (i == 0) ALL_SPORTS else sports[i - 1].key) }
                 if (i == 0) vm.page.value = SportsPage.GAMES
+                if (vm.dayOffset.value < 0) vm.dayOffset.value = 0 // the sport picked may have none of yesterday's games still on
             }
             PagePill(R.string.sports_games, SportsPage.GAMES)
             PagePill(R.string.sports_fav_teams, SportsPage.TEAMS)
