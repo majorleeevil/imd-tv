@@ -63,7 +63,7 @@ impl<T: 'static> Model for Lines<T> {
 impl Default for Lines<PosterRow> { fn default() -> Self { Self { notify: Default::default(), count: |a| a.vod.line_count(&a.settings()), line: |a, r| a.vod.line(a, r) } } }
 impl Default for Lines<EpisodeRow> { fn default() -> Self { Self { notify: Default::default(), count: |a| a.vod.of_season().len().div_ceil(a.vod.tiles()), line: |a, r| a.vod.tile_line(a, r) } } }
 
-fn length(ms: i64) -> String { let m = ms / 60_000; if m >= 60 { format!("{}h {}m", m / 60, m % 60) } else { format!("{m}m") } }
+pub fn length(ms: i64) -> String { let m = ms / 60_000; if m >= 60 { format!("{}h {}m", m / 60, m % 60) } else { format!("{m}m") } }
 fn resolution(height: i64) -> &'static str { match height { ..720 => "SD", 720 => "HD", ..=1440 => "FULL HD", _ => "4K" } }
 /// How far in its last play got; none if never played, or watched to the end.
 fn part(k: Kind, id: i64, rows: &[ProgressRow]) -> Option<f32> { rows.iter().find(|p| p.kind == k && p.item_id == id).filter(|p| !p.completed && p.duration_ms > 0).map(|p| (p.position_ms as f32 / p.duration_ms as f32).clamp(0.0, 1.0)) }
@@ -360,6 +360,11 @@ impl Vod {
 
     // --- What the server says about a title ---
 
+    /// "2022 · Drama · ★ 7.7", over the player.
+    pub fn info(&self, k: Kind, x: &VodItem) -> String {
+        let genre = self.detail(k, x.id).map(|d| d.genre.split(',').map(str::trim).filter(|g| !g.is_empty()).collect::<Vec<_>>().join(" · ")).unwrap_or_default();
+        [x.year.map(|y| y.to_string()).unwrap_or_default(), genre, x.rating.filter(|r| *r > 0.0).map(|r| format!("★ {r:.1}")).unwrap_or_default()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("  ·  ")
+    }
     fn detail(&self, k: Kind, id: i64) -> Option<Rc<Detail>> { self.details.borrow().get(&(k, id)).cloned().flatten() }
     /// Once for each title.
     fn ask(&self, a: &Rc<App>, x: &VodItem, k: Kind) {

@@ -105,6 +105,7 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
 
 fn full(a: &Rc<App>, g: Go, c: char) -> bool {
     let live = a.play.is_live();
+    if a.play.osd_key(a, g) { return true; }
     match g {
         Go::PageUp if live => a.play.zap(a, -1),
         Go::PageDown if live => a.play.zap(a, 1),
@@ -112,14 +113,14 @@ fn full(a: &Rc<App>, g: Go, c: char) -> bool {
         Go::Down if live => arrow(a, "DOWN"),
         Go::Left if live => arrow(a, "LEFT"),
         Go::Right if live => arrow(a, "RIGHT"),
-        Go::Left | Go::Right if !a.play.controls() && !a.settings().on("arrowsSkip") => a.play.wake(a),
+        Go::Left | Go::Right if !a.settings().on("arrowsSkip") => a.play.open_osd(a),
         Go::Up => a.play.louder(a, 5),
         Go::Down => a.play.louder(a, -5),
         Go::Left => a.play.skip(a, -1),
         Go::Right => a.play.skip(a, 1),
-        Go::Enter => if a.play.controls() && !live { a.play.pause(a) } else { a.play.wake(a) },
+        Go::Enter => if !a.play.play_next(a) { a.play.open_osd(a) },
         Go::Back if live && a.settings().on("backLastChannel") && a.play.flip(a) => {}
-        Go::Back => if a.play.controls() && live { a.play.hide_controls(a); a.play.full(a, false) } else { a.play.full(a, false) },
+        Go::Back => if !a.play.stay(a) { a.play.full(a, false) },
         Go::Menu => a.play.menu(a, (60.0, 90.0)),
         Go::Other(' ') => a.play.pause(a),
         _ if c == 'c' => a.play.tracks(a, (60.0, 90.0)),
@@ -134,8 +135,8 @@ fn arrow(a: &Rc<App>, key: &str) {
     let over = |z| { if w.get_page() != Page::Live { a.go(Page::Live); w.set_zone(z); } else { w.set_guide_over(true); w.set_zone(z); if z == Zone::Rail { w.invoke_show_rail(w.get_rail_current()); } } };
     match crate::settings::arrow(&a.settings(), key) {
         "CHANNEL_PREV" => a.play.zap(a, -1), "CHANNEL_NEXT" => a.play.zap(a, 1),
-        "WATCHED_BACK" => if !a.play.watched(a, -1) { a.play.wake(a) }, "WATCHED_FORWARD" => if !a.play.watched(a, 1) { a.play.wake(a) },
-        "GUIDE" | "CHANNEL_LIST" => over(Zone::Main), "CATEGORIES" => over(Zone::Rail), "INFO" => a.play.wake(a), "SETTINGS" => a.go(Page::Settings), "MULTI_WATCH" => a.say("Multi-Watch isn't in the desktop app yet"),
+        "WATCHED_BACK" => { a.play.watched(a, -1); } "WATCHED_FORWARD" => { a.play.watched(a, 1); }
+        "GUIDE" => over(Zone::Main), "CHANNEL_LIST" => a.play.osd_open(a, crate::Osd::Guide), "CATEGORIES" => over(Zone::Rail), "INFO" => a.play.open_osd(a), "SETTINGS" => a.go(Page::Settings), "MULTI_WATCH" => a.say("Multi-Watch isn't in the desktop app yet"),
         _ => {}
     }
 }

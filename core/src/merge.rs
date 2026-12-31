@@ -73,6 +73,18 @@ pub fn sources(db: &Db, head: i64) -> Result<Vec<ChannelRow>> {
         Ok(out)
     })
 }
+/// The UHD versions of a channel in its own playlist: the same name but for its tags, not another country's. None for one that is UHD itself.
+pub fn uhd_of(db: &Db, id: i64, strip: &[String]) -> Result<Vec<i64>> {
+    db.read(|c| {
+        let Some(ch) = channel(c, id)? else { return Ok(vec![]) };
+        let key = merge_key(&ch.name, strip);
+        if key.is_empty() || quality_rank(&ch.name) == 4 { return Ok(vec![]); }
+        let country = |k: Option<i64>| -> rusqlite::Result<Option<String>> { match k { None => Ok(None), Some(k) => Ok(one(c, "SELECT country FROM category WHERE id = ?", [k], |r| r.get(0))?.flatten()) } };
+        let own = country(ch.category_id)?;
+        let rows = all(c, "SELECT x.id, x.name, k.country FROM channel x LEFT JOIN category k ON k.id = x.categoryId WHERE x.providerId = ? AND x.hidden = 0 AND coalesce(k.hidden, 0) = 0 ORDER BY x.id", [ch.provider_id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<String>>(2)?)))?;
+        Ok(rows.into_iter().filter(|(i, n, k)| *i != id && quality_rank(n) == 4 && (own.is_none() || k.is_none() || *k == own) && merge_key(n, strip) == key).map(|r| r.0).collect())
+    })
+}
 /// The channel, or the one it has since been merged into: a saved channel plays the merged one's best copy.
 pub fn merged(db: &Db, id: i64) -> Result<Option<ChannelRow>> {
     db.read(|c| {
@@ -176,6 +188,13 @@ mod tests {
         assert!(!chan(&db, a, "1").unwrap().merge_head);
         merge(&db, x, x).unwrap(); // into itself: nothing
         assert_eq!(chan(&db, a, "1").unwrap().merged_into, None);
+    }
+    #[test] fn the_uhd_channels_of_the_same_name_and_country() {
+        let (_d, db) = test_db(); let p = provider(&db);
+        let l = [("1", "BBC One HD"), ("2", "BBC One UHD"), ("3", "BBC Two UHD"), ("4", "BBC One 4K")];
+        run(&db, p, &Fake { live_cats: vec![live("5", "UK")], channels: l.map(|(i, n)| channel(i, n)).into(), ..Default::default() });
+        assert_eq!(uhd_of(&db, id(&db, p, "1"), &[]).unwrap(), [id(&db, p, "2"), id(&db, p, "4")]);
+        assert!(uhd_of(&db, id(&db, p, "2"), &[]).unwrap().is_empty()); // already UHD
     }
     #[test] fn merges_per_category_and_undoes() {
         let (_d, db) = test_db(); let p = provider(&db);

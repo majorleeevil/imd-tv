@@ -22,7 +22,7 @@ pub enum Why { /** The server has no such stream. */ Gone, /** It refused the lo
 pub enum State { #[default] Stopped, /** Also while it is tried again. */ Opening, Playing, Buffering, Ended, Failed(Why) }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Track { pub id: i64, pub title: Option<String>, pub language: Option<String>, pub codec: Option<String>, pub on: bool }
+pub struct Track { pub id: i64, pub title: Option<String>, pub language: Option<String>, pub codec: Option<String>, pub channels: i64, pub on: bool }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Status {
@@ -40,6 +40,9 @@ pub struct Status {
     pub subtitles: Vec<Track>,
     /// Decoding on the graphics card.
     pub hardware: Option<String>,
+    pub speed: f64,
+    /// Lines about the stream, while [`Player::stats`] is on.
+    pub stats: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -58,7 +61,7 @@ pub struct Options {
     pub subtitle_background: bool,
 }
 
-enum Order { Play(u64, Media), Stop, Pause(bool), To(f64), By(f64), Volume(i64), Mute(bool), Audio(i64), Subtitle(Option<i64>), Options(Options), Begun(i64), Shown, /** `true`: without an error. */ Over(bool), Tracks, Said(Why), Surface(bool), Quit(Sender<()>) }
+enum Order { Play(u64, Media), Stop, Pause(bool), To(f64), By(f64), Volume(i64), Mute(bool), Audio(i64), Subtitle(Option<i64>), Options(Options), Speed(f64), Stats(bool), Begun(i64), Shown, /** `true`: without an error. */ Over(bool), Tracks, Said(Why), Surface(bool), Quit(Sender<()>) }
 
 /// Addresses mpv may open: it has others of its own that read files or start programs.
 pub fn allowed(url: &str) -> bool {
@@ -98,7 +101,7 @@ impl Player {
         let (out, tell) = (orders.clone(), status.clone());
         let spawn = |name: &str, f: Box<dyn FnOnce() + Send>| std::thread::Builder::new().name(name.into()).spawn(f).map_err(|e| e.to_string());
         spawn("mpv events", Box::new(move || listen(mpv, &out)))?;
-        spawn("mpv control", Box::new(move || Control { mpv, status: tell, on_change: Box::new(on_change), now: None, begun: 0, asked: 0, volume: 100, options: Options::default(), ready, clock: Instant::now() }.run(inbox)))?;
+        spawn("mpv control", Box::new(move || Control { mpv, status: tell, on_change: Box::new(on_change), now: None, begun: 0, asked: 0, volume: 100, options: Options::default(), stats: false, ready, clock: Instant::now() }.run(inbox)))?;
         Ok(Player { mpv, orders, status, plays: Default::default(), wanted: Default::default(), redraw: Default::default() })
     }
 
@@ -118,6 +121,9 @@ impl Player {
     pub fn mute(&self, on: bool) { self.order(Order::Mute(on)) }
     pub fn audio_track(&self, id: i64) { self.order(Order::Audio(id)) }
     pub fn subtitle_track(&self, id: Option<i64>) { self.order(Order::Subtitle(id)) }
+    /// Of what plays now; the next one starts at 1.
+    pub fn speed(&self, by: f64) { self.order(Order::Speed(by)) }
+    pub fn stats(&self, on: bool) { self.order(Order::Stats(on)) }
     pub fn options(&self, o: Options) { self.order(Order::Options(o)) }
     pub fn status(&self) -> Status { self.status.lock().unwrap().clone() }
     /// Closes the stream, waiting a moment for it, so the provider sees it go before the app does.
@@ -149,7 +155,7 @@ fn listen(mpv: &Mpv, to: &Sender<Order>) {
 /// What plays now.
 struct Now { id: u64, media: Media, rules: Rules, shown: bool, again: Option<Duration>, why: Why, paused: bool, stuck: bool, /** Where it was last sent by hand, and when: `Status::at` is behind for a moment. */ sent: Option<(f64, Duration)> }
 
-struct Control { mpv: &'static Mpv, status: Arc<Mutex<Status>>, on_change: Box<dyn Fn() + Send>, now: Option<Now>, /** mpv numbers what it opens, upwards: the one it has begun, and the first that counts. A stream that is a list of others gets new numbers for those. */ begun: i64, asked: i64, volume: i64, options: Options, /** mpv drops the video of anything it opens without somewhere to draw. */ ready: bool, clock: Instant }
+struct Control { mpv: &'static Mpv, status: Arc<Mutex<Status>>, on_change: Box<dyn Fn() + Send>, now: Option<Now>, /** mpv numbers what it opens, upwards: the one it has begun, and the first that counts. A stream that is a list of others gets new numbers for those. */ begun: i64, asked: i64, volume: i64, options: Options, stats: bool, /** mpv drops the video of anything it opens without somewhere to draw. */ ready: bool, clock: Instant }
 
 impl Control {
     fn run(mut self, inbox: Receiver<Order>) {
@@ -184,6 +190,7 @@ impl Control {
             Order::Play(id, media) => {
                 let ok = allowed(&media.url);
                 self.now = Some(Now { id, rules: Rules::new(media.live, t), media, shown: false, again: None, why: Why::NoAnswer, paused: false, stuck: false, sent: None });
+                let _ = self.mpv.set_property("speed", 1.0);
                 *self.status.lock().unwrap() = Status { play: id, state: State::Opening, ..Default::default() };
                 if ok { self.open(); } else { let _ = self.mpv.command("stop", &[]); self.give_up(Why::Address); }
                 (self.on_change)();
@@ -202,6 +209,8 @@ impl Control {
             Order::Audio(id) => { let _ = self.mpv.set_property("aid", id); self.tracks(); }
             Order::Subtitle(id) => { match id { Some(id) => { let _ = self.mpv.set_property("sid", id); } None => self.set("sid", "no") } self.tracks(); }
             Order::Options(o) => { self.options = o; self.set_options(); }
+            Order::Speed(by) => { let _ = self.mpv.set_property("speed", by.clamp(0.25, 4.0)); }
+            Order::Stats(on) => self.stats = on,
             Order::Begun(id) => self.begun = id,
             // Shown while waiting to try again: mpv went on to the next of a list by itself.
             Order::Shown => if self.begun >= self.asked && let Some(n) = &mut self.now && !n.stuck { (n.shown, n.again) = (true, None); },
@@ -278,7 +287,24 @@ impl Control {
         new.state = if !n.shown { State::Opening } else if self.flag("paused-for-cache") { State::Buffering } else { State::Playing };
         // Neither is there once the file has closed: the last known stand.
         if n.shown && let Ok(at) = self.mpv.get_property("time-pos") { (new.at, new.length) = (at, self.float("duration")); }
+        new.speed = self.float("speed");
+        new.stats = if self.stats && n.shown { self.about() } else { vec![] };
         self.put(new);
+    }
+    /// 1.5's "Stats for Geeks", in its words.
+    fn about(&self) -> Vec<String> {
+        let rate = |name: &str| Some(self.float(name)).filter(|b| *b > 0.0).map(|b| format!("{:.1} Mbit/s", b / 1e6));
+        let (video, fps) = (self.text("video-codec"), Some(self.float("estimated-vf-fps")).filter(|f| *f > 0.0).unwrap_or(self.float("container-fps")));
+        [
+            video.as_ref().map(|v| format!("Video {}x{} {v} {fps:.2} fps", self.number("video-params/w"), self.number("video-params/h"))),
+            rate("video-bitrate").map(|r| format!("Video bitrate {r}")),
+            video.as_ref().map(|_| format!("Video decoder {}", self.text("hwdec-current").filter(|h| h != "no").unwrap_or("software".into()))),
+            video.map(|_| format!("Frames dropped {}", self.number("frame-drop-count") + self.number("decoder-frame-drop-count"))),
+            self.text("audio-codec-name").map(|a| format!("Audio {a} {} ch {} Hz", self.number("audio-params/channel-count"), self.number("audio-params/samplerate"))),
+            rate("audio-bitrate").map(|r| format!("Audio bitrate {r}")),
+            Some(format!("Buffer {:.1} s", self.float("demuxer-cache-duration"))),
+            Some(self.float("cache-speed")).filter(|b| *b > 0.0).map(|b| format!("Connection {:.1} Mbit/s", b * 8.0 / 1e6)),
+        ].into_iter().flatten().collect()
     }
     fn put(&self, new: Status) {
         let mut s = self.status.lock().unwrap();
@@ -290,7 +316,7 @@ impl Control {
         (new.audio, new.subtitles) = (vec![], vec![]);
         for i in 0..self.number("track-list/count") {
             let get = |what: &str| self.text(&format!("track-list/{i}/{what}"));
-            let t = Track { id: self.number(&format!("track-list/{i}/id")), title: get("title"), language: get("lang"), codec: get("codec"), on: self.flag(&format!("track-list/{i}/selected")) };
+            let t = Track { id: self.number(&format!("track-list/{i}/id")), title: get("title"), language: get("lang"), codec: get("codec"), channels: self.number(&format!("track-list/{i}/demux-channel-count")), on: self.flag(&format!("track-list/{i}/selected")) };
             match get("type").as_deref() { Some("audio") => new.audio.push(t), Some("sub") => new.subtitles.push(t), _ => {} }
         }
         (new.width, new.height, new.fps) = (self.number("video-params/w"), self.number("video-params/h"), self.float("container-fps"));

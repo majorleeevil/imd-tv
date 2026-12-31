@@ -50,6 +50,37 @@ impl Model for GuideModel {
     fn as_any(&self) -> &dyn std::any::Any { self }
 }
 
+/// The open list over full-screen video, with what is on now and next (1.5's Up guide).
+#[derive(Default)]
+pub struct UpModel { pub notify: ModelNotify }
+impl Model for UpModel {
+    type Data = crate::UpRow;
+    fn row_count(&self) -> usize { ui::app().map_or(0, |a| a.live.channels.borrow().len()) }
+    fn row_data(&self, i: usize) -> Option<crate::UpRow> {
+        let a = ui::app()?;
+        let c = a.live.channels.borrow().get(i)?.clone();
+        let (s, now) = (a.settings(), imd_core::now_ms());
+        let g = a.live.guide.borrow();
+        let held = g.held.get(&c.id);
+        if held.is_none() { a.live.want(c.id); }
+        let (on, next) = now_next(held.map_or(&[][..], |l| l), now);
+        Some(crate::UpRow {
+            name: c.name.as_str().into(), title: on.map_or("No guide information", |p| p.title.as_str()).into(), next: next.map_or(String::new(), |p| format!("{}  {}", ui::clock(p.start, &s), p.title)).into(),
+            logo: a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (160, 100)).unwrap_or_default(),
+            done: on.map_or(-1.0, |p| (now - p.start) as f32 / (p.stop - p.start).max(1) as f32), playing: a.play.channel() == Some(c.id),
+        })
+    }
+    fn model_tracker(&self) -> &dyn ModelTracker { &self.notify }
+    fn as_any(&self) -> &dyn std::any::Any { self }
+}
+/// What is on and what comes after it; ones made from the channel's name are neither.
+pub fn now_next(l: &[ProgrammeRow], now: i64) -> (Option<&ProgrammeRow>, Option<&ProgrammeRow>) {
+    let real = || l.iter().filter(|p| p.id != 0);
+    let on = real().find(|p| p.start <= now && now < p.stop);
+    let from = on.map_or(now, |p| p.stop);
+    (on, real().filter(|p| p.start >= from).min_by_key(|p| p.start))
+}
+
 fn row(live: &Live, a: &ui::App, c: &ChannelItem) -> GuideRow {
     let s = a.settings();
     let g = live.guide.borrow();
@@ -70,6 +101,11 @@ fn row(live: &Live, a: &ui::App, c: &ChannelItem) -> GuideRow {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn now_and_next_pass_over_names_as_guides() {
+        let l = [ProgrammeRow { id: 0, start: 0, stop: 100, ..Default::default() }, ProgrammeRow { id: 1, start: 10, stop: 20, ..Default::default() }, ProgrammeRow { id: 2, start: 30, stop: 40, ..Default::default() }];
+        let ids = |t| { let (a, b) = now_next(&l, t); (a.map(|p| p.id), b.map(|p| p.id)) };
+        assert_eq!((ids(15), ids(25), ids(35)), ((Some(1), Some(2)), (None, Some(2)), (Some(2), None)));
+    }
     fn p(from: i64, to: i64) -> ProgrammeRow { ProgrammeRow { start: from * MINUTE, stop: to * MINUTE, title: format!("{from}"), ..Default::default() } }
 
     #[test] fn cells_are_cut_to_the_shown_time() {

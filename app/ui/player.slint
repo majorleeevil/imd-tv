@@ -1,102 +1,270 @@
 import { Theme } from "theme.slint";
-import { Label, Button } from "widgets.slint";
+import { Words, Logo, BackButton } from "widgets.slint";
+import { ListView } from "std-widgets.slint";
 
+// `badges`: the picture's size and rate, the sound's kind. `left`: "55m left". `info`: a film's year, genre and rating; `ends`: when it is over.
+// `next-shade`: the Next Episode button, how far its shade has come; below 0 = not there. `counts`: the next one starts by itself.
 export struct Playing {
     title: string, line: string, next: string, logo: image, live: bool, paused: bool, opening: bool,
     at: string, length: string, done: float, muted: bool, volume: float, stream: string, can-seek: bool, about: string, playlist: string, dot: color,
+    left: string, info: string, ends: string, trouble: string, next-shade: float, counts: bool, skipped: string, skip-back: bool, catch-up: bool, stats: string,
 }
+// `text`: drawn instead of the picture, or in it (the seconds a skip has).
+export struct OsdButton { id: int, name: string, icon: image, text: string, size: int, off: bool, red: bool }
+export struct OsdCard { title: string, line: string, logo: image }
+export struct UpRow { name: string, title: string, next: string, logo: image, done: float, playing: bool }
+// What the arrow keys move in, over full-screen video.
+export enum Osd { none, buttons, bar, tools, cards, guide }
 
 component Round inherits Rectangle {
-    in property <string> sign;
-    in property <string> name;
-    callback clicked;
-    width: 44px; height: 44px; border-radius: 22px;
-    background: t.has-hover ? Theme.light : Theme.cell;
-    accessible-role: button; accessible-label: name;
-    accessible-action-default => { clicked(); }
-    Label { width: 100%; height: 100%; horizontal-alignment: center; text: sign; font-size: 18px; }
-    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    in property <length> u;
+    in property <OsdButton> b;
+    in property <bool> here;
+    callback clicked(length, length);
+    callback pointed(bool);
+    property <bool> lit: here || (touch.has-hover && !b.off);
+    property <color> ink: lit ? Theme.on-mark : Theme.text;
+    width: b.size * u; height: self.width; border-radius: self.width / 2;
+    background: lit ? Theme.mark : transparent; border-width: lit ? 0px : (b.size > 50 ? 2 : 1.5) * u; border-color: Theme.focus;
+    opacity: b.off ? 0.4 : 1;
+    accessible-role: button; accessible-label: b.name; accessible-enabled: !b.off; accessible-action-default => { if (!b.off) { root.clicked(self.absolute-position.x, self.absolute-position.y); } }
+    if b.icon.width > 0: Image { width: (b.size > 40 ? (b.text == "" ? 20 : 28) : 17) * u; height: self.width; source: b.icon; colorize: b.red ? #E5332A : ink; }
+    if b.text != "": Words { u: root.u; y: (b.icon.width > 0 ? 2 : 0) * u; width: 100%; height: 100%; text: b.text; size: b.icon.width > 0 ? 9 : 10; font-weight: 700; letter-spacing: 0; horizontal-alignment: center; color: ink; overflow: clip; }
+    touch := TouchArea { mouse-cursor: b.off ? default : pointer; clicked => { if (!b.off) { root.clicked(root.absolute-position.x, root.absolute-position.y); } } changed has-hover => { root.pointed(self.has-hover); } }
 }
 
 component Bar inherits Rectangle {
+    in property <length> u;
     in property <float> value;
     in property <string> name;
     in property <bool> enabled: true;
+    in property <bool> here;
+    in property <float> thin: 3;
     callback moved(float);
-    height: 18px;
+    height: 22 * u;
+    property <float> to: touch.pressed ? clamp(touch.mouse-x / touch.width, 0, 1) : clamp(value, 0, 1);
+    property <length> thick: (here || (enabled && touch.has-hover) ? 6 : thin) * u;
     accessible-role: slider; accessible-label: name; accessible-value: Math.round(value * 100); accessible-value-minimum: 0; accessible-value-maximum: 100;
-    Rectangle { y: 6px; height: 6px; border-radius: 3px; background: Theme.cell; Rectangle { x: 0; width: parent.width * clamp(value, 0, 1); height: 100%; border-radius: 3px; background: Theme.accent; } }
-    TouchArea { enabled: root.enabled; mouse-cursor: root.enabled ? pointer : default; clicked => { root.moved(clamp(self.mouse-x / self.width, 0, 1)); } }
+    Rectangle { height: thick; border-radius: thick / 2; background: #FFFFFF33; Rectangle { x: 0; width: parent.width * to; height: 100%; border-radius: thick / 2; background: Theme.focus; } }
+    if enabled && (here || touch.has-hover): Rectangle { x: clamp(parent.width * to - 6 * u, 0px, parent.width - self.width); width: 12 * u; height: 12 * u; border-radius: 6 * u; background: Theme.mark; }
+    touch := TouchArea { enabled: root.enabled; mouse-cursor: root.enabled ? pointer : default; clicked => { root.moved(clamp(self.mouse-x / self.width, 0, 1)); } }
 }
 
-// Over full-screen video. It shows on movement and hides itself again.
+component Tag inherits Rectangle {
+    in property <length> u;
+    in property <string> text;
+    width: word.preferred-width + 10 * u; height: 15 * u; border-radius: 3 * u; border-width: 1 * u; border-color: #FFFFFFB3;
+    word := Words { u: root.u; x: 5 * u; width: self.preferred-width; height: 100%; text: root.text; size: 10; font-weight: 600; overflow: clip; }
+}
+
+// "⌃ TV Guide", "⌄ Recent Channels": what Up and Down do from the buttons.
+component Hint inherits Rectangle {
+    in property <length> u;
+    in property <bool> up;
+    in property <string> text;
+    callback clicked;
+    width: 20 * u + word.preferred-width; height: 19 * u; accessible-role: button; accessible-label: text; accessible-action-default => { root.clicked(); }
+    Image { x: 0; width: 13 * u; height: 13 * u; source: up ? @image-url("icons/player/up.svg") : @image-url("icons/player/down.svg"); }
+    word := Words { u: root.u; x: 18 * u; width: self.preferred-width; height: 100%; text: root.text; size: 12; color: touch.has-hover ? Theme.text : #FFFFFFD9; overflow: clip; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component Card inherits Rectangle {
+    in property <length> u;
+    in property <OsdCard> c;
+    in property <bool> here;
+    callback clicked;
+    callback menu(length, length);
+    property <bool> lit: here || touch.has-hover;
+    width: 190 * u; height: 78 * u; border-radius: 6 * u; background: lit ? Theme.focus : #FFFFFF33;
+    accessible-role: button; accessible-label: c.title; accessible-description: c.line; accessible-action-default => { root.clicked(); }
+    Logo { x: 11 * u; y: 25 * u; width: 42 * u; height: 28 * u; source: c.logo; }
+    Words { u: root.u; x: 64 * u; y: 13 * u; width: 118 * u; height: 16 * u; text: c.title; size: 12 * Theme.title-k; font-weight: 600; color: lit ? Theme.on-focus : Theme.text; }
+    Text { x: 64 * u; y: 31 * u; width: 118 * u; height: 32 * u; text: c.line; font-size: 11 * Theme.title-k * u; letter-spacing: 0.5 * u; color: (lit ? Theme.on-focus : Theme.text).with-alpha(0.75); wrap: word-wrap; overflow: elide; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
+}
+
+// Over full-screen video (LiveOverlay.kt and PlayerScreen.kt). It shows on movement or Enter and hides itself again.
 export component Controls inherits Rectangle {
+    in property <length> u;
     in property <Playing> now;
+    in property <[string]> badges;
     in property <bool> shown;
+    in property <bool> banner; // the channel changed with the keys: what it is, without taking them
     in property <string> number; // digits being typed
     in property <string> clock; // always there, if asked for
+    in property <Osd> spot;
+    in property <int> at;
+    in property <[OsdButton]> buttons;
+    in property <[OsdButton]> tools; // under a film's bar, on the right
+    in property <[OsdCard]> cards;
+    in property <bool> cards-open;
+    in property <[UpRow]> up;
+    in property <bool> up-open;
+    in property <bool> up-there;
+    in property <bool> cards-there;
     callback woke;
     callback clicked;
     callback back;
-    callback pause;
+    callback pressed(int, length, length);
     callback seek(float);
-    callback skip(int);
     callback volume(float);
-    callback mute;
-    callback tracks(length, length);
     callback leave-full;
     callback wheel(int);
     callback menu(length, length);
+    callback open-cards(bool); callback open-guide(bool); callback card(int); callback card-menu(int, length, length); callback up-pick(int); callback play-next;
+    property <string> label;
+    property <length> side: 48 * u;
+    property <string> named: spot == Osd.buttons && at >= 0 && at < buttons.length ? buttons[at].name : spot == Osd.tools && at >= 0 && at < tools.length ? tools[at].name : label;
+    public function show-up(i: int) { list.content-y = min(0px, max(-(i - 2) * 52 * u, list.visible-height - up.length * 52 * u)); }
+    public function reach-up(i: int) { if (i * 52 * u + list.content-y < 0px) { list.content-y = -i * 52 * u; } else if ((i + 1) * 52 * u + list.content-y > list.visible-height) { list.content-y = list.visible-height - (i + 1) * 52 * u; } }
+    public function up-at() -> int { return round(-list.content-y / (52 * u)); }
     TouchArea {
         mouse-cursor: shown ? default : none;
         moved => { woke(); }
         changed mouse-x => { woke(); }
+        changed mouse-y => { woke(); }
         clicked => { woke(); root.clicked(); }
         double-clicked => { leave-full(); }
         pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(self.mouse-x, self.mouse-y); } }
         scroll-event(e) => { root.wheel(e.delta-y > 0 ? 1 : -1); return accept; }
     }
-    if now.opening: Rectangle {
-        width: 46px; height: 46px; border-radius: 23px; border-width: 4px; border-color: Theme.focus.with-alpha(0.35 + 0.35 * sin(animation-tick() / 1s * 360deg)); background: transparent;
-        accessible-role: text; accessible-label: "Loading";
+    if now.opening && now.trouble == "": Image {
+        width: 40 * u; height: 40 * u; source: @image-url("icons/player/spinner.svg"); transform-rotation: mod(animation-tick() / 0.9s, 1) * 360deg;
+        accessible-role: image; accessible-label: "Loading";
     }
-    if number != "": Rectangle { x: parent.width - 150px; y: 30px; width: 120px; height: 56px; border-radius: 10px; background: Theme.panel; Label { width: 100%; height: 100%; horizontal-alignment: center; font-size: 30px; font-weight: 700; text: number; } }
-    if shown: Rectangle {
-        y: 0; height: 70px; background: @linear-gradient(180deg, #000000C0, #00000000);
-        Button { x: 16px; y: 14px; width: 92px; text: "‹ Back"; clicked => { root.back(); } }
-        if now.playlist != "": Label { x: 134px; y: 3px; width: parent.width - 254px; height: 15px; text: now.playlist; color: Theme.muted; font-size: 11px; }
-        if now.dot.alpha > 0: Rectangle { x: 121px; y: 7px; width: 7px; height: 7px; border-radius: 3.5px; background: now.dot; }
-        Label { x: 120px; y: 14px; width: parent.width - 240px; height: 34px; text: now.title; font-size: 18px; font-weight: 700; }
-        Label { x: parent.width - 330px; width: 310px - (clock == "" ? 0px : 80px); y: 14px; height: 34px; horizontal-alignment: right; text: now.stream; color: Theme.muted; font-size: 13px; }
-    }
-    if clock != "": Label { x: parent.width - 140px; y: 14px; width: 120px; height: 34px; horizontal-alignment: right; text: clock; font-size: 18px; font-weight: 600; }
-    if shown && now.about != "": Rectangle {
-        y: parent.height - 132px - self.height; height: said.height + 14px; background: #00000099;
-        said := Text { x: 24px; y: 7px; width: min(parent.width - 48px, 900px); height: min(self.preferred-height, 76px); text: now.about; color: Theme.text; font-size: 14px; wrap: word-wrap; overflow: elide; }
+    if now.trouble != "": Rectangle {
+        width: min(said.preferred-width, parent.width - 96 * u) + 48 * u; height: said.preferred-height + 48 * u; background: #000000CC; border-radius: 12 * u;
+        said := Text { x: 24 * u; y: 24 * u; width: parent.width - 48 * u; text: now.trouble; font-size: 14 * u; letter-spacing: 0.5 * u; color: Theme.text; horizontal-alignment: center; wrap: word-wrap; }
     }
     if shown: Rectangle {
-        y: parent.height - 132px; height: 132px; background: @linear-gradient(0deg, #000000D0, #00000000);
-        VerticalLayout {
-            padding-left: 24px; padding-right: 24px; padding-bottom: 14px; spacing: 8px; alignment: end;
-            HorizontalLayout { spacing: 12px;
-                Image { width: now.live ? 60px : 0px; height: 36px; source: now.logo; image-fit: contain; }
-                VerticalLayout { horizontal-stretch: 1; Label { text: now.line; font-size: 17px; font-weight: 600; } if now.next != "": Label { text: now.next; color: Theme.muted; font-size: 13px; } }
+        background: up-open || cards-open ? @linear-gradient(180deg, #00000000 20%, #000000B3 55%, #000000E6 100%) : now.live ? @linear-gradient(180deg, #00000000 40%, #000000B3 72%, #000000E6 100%) : @linear-gradient(180deg, #000000B3 0%, #00000000 30%, #00000000 50%, #00000099 78%, #000000E6 100%);
+    }
+    if number != "": Rectangle { x: parent.width - self.width - side; y: 60 * u; width: 110 * u; height: 48 * u; border-radius: 10 * u; background: #000000CC; Words { u: root.u; width: 100%; height: 100%; horizontal-alignment: center; size: 26; font-weight: 700; text: number; } }
+    // Its shadow keeps it readable on a bright picture.
+    if clock != "": Words { u: root.u; x: parent.width - self.width - side + 1 * u; y: 27 * u + 1 * u; width: self.preferred-width; height: 24 * u; text: clock; size: shown ? 20 : 14; font-weight: shown ? 600 : 400; color: #000000B0; overflow: clip; }
+    if clock != "": Words { u: root.u; x: parent.width - self.width - side; y: 27 * u; width: self.preferred-width; height: 24 * u; text: clock; size: shown ? 20 : 14; font-weight: shown ? 600 : 400; overflow: clip; }
+    if shown && !now.live && now.ends != "": Words { u: root.u; x: parent.width - self.width - side; y: (clock == "" ? 30 : 52) * u; width: self.preferred-width; height: 16 * u; text: now.ends; size: 12; color: #FFFFFFCC; overflow: clip; }
+    if now.stats != "": Rectangle {
+        x: side; y: 64 * u; width: about-it.preferred-width + 20 * u; height: about-it.preferred-height + 12 * u; border-radius: 8 * u; background: #000000B3; visible: !shown || now.live;
+        about-it := Text { x: 10 * u; y: 6 * u; text: now.stats; color: Theme.text; font-size: 11 * u; font-family: "monospace"; }
+    }
+    if now.skipped != "": Rectangle {
+        x: now.skip-back ? 64 * u : parent.width - self.width - 64 * u; width: far.preferred-width + 36 * u; height: 38 * u; border-radius: 19 * u; background: #00000099;
+        far := Words { u: root.u; x: 18 * u; width: self.preferred-width; height: 100%; text: now.skipped; size: 18; overflow: clip; }
+    }
+
+    // --- A film, an episode or a past programme ---
+    if shown: BackButton { u: root.u; x: side; y: 24 * u; clicked => { root.back(); } }
+    if shown && !now.live: VerticalLayout {
+        x: side; y: 64 * u; width: parent.width - 260 * u; spacing: 5 * u; alignment: start;
+        Words { u: root.u; text: now.title; size: 26 * Theme.film-k; font-weight: 600; }
+        if now.info != "": Words { u: root.u; text: now.info; size: 13; color: #FFFFFFCC; }
+        HorizontalLayout { height: 15 * u; spacing: 6 * u; alignment: start; for b in badges: Tag { u: root.u; text: b; } }
+    }
+    if shown && !now.live: Rectangle {
+        y: parent.height - 146 * u; height: 146 * u;
+        HorizontalLayout { x: (parent.width - self.width) / 2; y: 0; width: self.preferred-width; height: 56 * u; spacing: 14 * u; for b[i] in buttons: VerticalLayout { alignment: center; Round { u: root.u; b: b; here: spot == Osd.buttons && at == i; clicked(x, y) => { root.pressed(b.id, x, y); } pointed(on) => { label = on ? b.name : ""; } } } }
+        Bar { u: root.u; x: side; y: 62 * u; width: parent.width - 2 * side; value: now.done; name: "Position"; enabled: now.can-seek; here: spot == Osd.bar; moved(v) => { root.seek(v); } }
+        Words { u: root.u; x: side; y: 88 * u; width: 200 * u; height: 38 * u; text: now.at + "  ·  " + now.length; size: 13; }
+        Words { u: root.u; x: (parent.width - self.width) / 2; y: 88 * u; width: 260 * u; height: 38 * u; text: named; size: 13; horizontal-alignment: center; }
+        HorizontalLayout {
+            x: parent.width - self.width - side; y: 88 * u; width: self.preferred-width; height: 38 * u; spacing: 12 * u;
+            Bar { u: root.u; width: 80 * u; y: 8 * u; value: now.muted ? 0 : now.volume; name: "Volume"; moved(v) => { root.volume(v); } }
+            for b[i] in tools: Round { u: root.u; b: b; here: spot == Osd.tools && at == i; clicked(x, y) => { root.pressed(b.id, x, y); } pointed(on) => { label = on ? b.name : ""; } }
+        }
+    }
+    if now.next-shade >= 0: Rectangle {
+        x: parent.width - self.width - side; y: parent.height - self.height - (shown ? 156 : 110) * u; width: offer.preferred-width + 36 * u; height: 36 * u; border-radius: 8 * u; clip: true; background: now.counts ? #A6ACB8 : white;
+        accessible-role: button; accessible-label: "Next Episode"; accessible-action-default => { root.play-next(); }
+        if now.counts: Rectangle { x: 0; width: parent.width * now.next-shade; background: white; }
+        offer := Words { u: root.u; x: 18 * u; width: self.preferred-width; height: 100%; text: "Next Episode"; size: 15; color: black; overflow: clip; }
+        TouchArea { mouse-cursor: pointer; clicked => { root.play-next(); } }
+    }
+
+    // --- Live ---
+    if shown && now.live: VerticalLayout {
+        x: 0; y: 0; width: 100%; height: 100%; padding-bottom: 18 * u; alignment: end;
+        if !up-open: VerticalLayout {
+            padding-left: side; padding-right: side;
+            Rectangle { height: 40 * Theme.logo-k * u; Logo { x: 0; width: 64 * Theme.logo-k * u; height: 100%; source: now.logo; } }
+            Words { u: root.u; height: 44 * u; text: now.line != "" ? now.line : now.title; size: 30 * Theme.title-k; font-weight: 600; }
+            HorizontalLayout {
+                height: 18 * u; spacing: 8 * u; alignment: start;
+                if now.dot.alpha > 0: VerticalLayout { alignment: center; Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: now.dot; } }
+                if now.line != "": Words { u: root.u; text: now.title; size: 13; color: #FFFFFFD9; overflow: clip; }
+                if now.playlist != "": Words { u: root.u; text: now.playlist; size: 13; font-weight: 700; overflow: clip; }
+                if now.catch-up: VerticalLayout { alignment: center; Image { width: 11 * u; height: 11 * u; source: @image-url("icons/clock.svg"); colorize: Theme.text; } }
+                for b in badges: VerticalLayout { alignment: center; Tag { u: root.u; text: b; } }
             }
-            HorizontalLayout { spacing: 10px;
-                Label { text: now.at; font-size: 13px; }
-                Bar { horizontal-stretch: 1; value: now.done; name: "Position"; enabled: now.can-seek; moved(v) => { root.seek(v); } }
-                Label { text: now.length; font-size: 13px; }
+            if now.about != "": Rectangle {
+                height: plot.height + 8 * u;
+                plot := Text { x: 0; y: 8 * u; width: min(640 * u, parent.width); height: min(self.preferred-height, 54 * u); text: now.about; color: #FFFFFFD9; font-size: 13 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
             }
-            HorizontalLayout { spacing: 10px; height: 44px;
-                Round { sign: now.paused ? "▶" : "⏸"; name: now.paused ? "Play" : "Pause"; clicked => { root.pause(); } }
-                if now.can-seek: Round { sign: "⏪"; name: "Back"; clicked => { root.skip(-1); } }
-                if now.can-seek: Round { sign: "⏩"; name: "Forward"; clicked => { root.skip(1); } }
-                Round { sign: now.muted ? "🔇" : "🔊"; name: "Mute"; clicked => { root.mute(); } }
-                Bar { width: 110px; y: 13px; value: now.muted ? 0 : now.volume; name: "Volume"; moved(v) => { root.volume(v); } }
-                Rectangle { horizontal-stretch: 1; }
-                tracks := Button { text: "Sound and subtitles"; clicked => { root.tracks(self.absolute-position.x, self.absolute-position.y - 200px); } }
-                Button { text: "Leave full screen"; clicked => { root.leave-full(); } }
+            HorizontalLayout {
+                height: 32 * u; padding-top: 10 * u;
+                Words { u: root.u; width: 64 * u; text: now.at; size: 13; }
+                Bar { u: root.u; horizontal-stretch: 1; value: now.done; name: "Position"; enabled: false; }
+                Words { u: root.u; width: max(84 * u, self.preferred-width + 12 * u); text: now.left; size: 13; horizontal-alignment: right; }
+            }
+            Rectangle {
+                height: 68 * u;
+                HorizontalLayout {
+                    x: (parent.width - self.width) / 2; y: 12 * u; width: self.preferred-width; height: 56 * u; spacing: 14 * u;
+                    for b[i] in buttons: VerticalLayout { alignment: center; Round { u: root.u; b: b; here: spot == Osd.buttons && at == i; clicked(x, y) => { root.pressed(b.id, x, y); } pointed(on) => { label = on ? b.name : ""; } } }
+                    VerticalLayout { alignment: center; Bar { u: root.u; width: 80 * u; value: now.muted ? 0 : now.volume; name: "Volume"; moved(v) => { root.volume(v); } } }
+                    if up-there || cards-there: VerticalLayout {
+                        alignment: center; padding-left: 4 * u;
+                        if up-there: Hint { u: root.u; up: true; text: "TV Guide"; clicked => { root.open-guide(true); } }
+                        if cards-there: Hint { u: root.u; up: false; text: "Recent Channels"; clicked => { root.open-cards(!cards-open); } }
+                    }
+                }
+            }
+            Words { u: root.u; height: 24 * u; text: named; size: 13; horizontal-alignment: center; }
+        }
+        if cards-open: Rectangle {
+            height: 88 * u;
+            shelf := Flickable {
+                y: 10 * u; height: 78 * u; content-width: max(self.width, 2 * side + cards.length * 200 * u); content-height: self.height;
+                content-x: spot == Osd.cards ? clamp(shelf.width - side - (at + 1) * 200 * u, min(0px, shelf.width - self.content-width), 0px) : 0px;
+                for c[i] in cards: Card { u: root.u; x: side + i * 200 * u; y: 0; c: c; here: spot == Osd.cards && at == i; clicked => { root.card(i); } menu(x, y) => { root.card-menu(i, x, y); } }
             }
         }
+        if up-open: Rectangle { height: 260 * u; }
+    }
+    list := ListView {
+        visible: shown && now.live && up-open; x: side; y: parent.height - 278 * u; width: parent.width - 2 * side; height: 260 * u;
+        for r[i] in up: Rectangle {
+            property <bool> here: spot == Osd.guide && at == i;
+            property <color> ink: here ? Theme.on-mark : Theme.text;
+            height: 52 * u;
+            Rectangle {
+                y: 2 * u; width: parent.width - 12 * u; x: 0; height: 48 * u; border-radius: 6 * u; background: here ? Theme.mark : row-touch.has-hover ? #FFFFFF38 : #FFFFFF1F;
+                accessible-role: list-item; accessible-label: r.name; accessible-description: r.title; accessible-action-default => { root.up-pick(i); }
+                if r.playing: Words { u: root.u; x: 10 * u; width: 16 * u; height: 100%; text: "▶"; size: 11; color: ink; overflow: clip; }
+                Logo { x: 26 * u; y: 11 * u; width: 44 * u; height: 26 * u; source: r.logo; }
+                HorizontalLayout { x: 80 * u; y: 6 * u; width: parent.width - 90 * u; height: 18 * u; alignment: start;
+                    Words { u: root.u; max-width: 260 * u; text: r.name; size: 13; font-weight: 600; color: ink; }
+                    Words { u: root.u; text: "   " + r.title; size: 13; color: ink; horizontal-stretch: 1; }
+                }
+                if r.done >= 0: Rectangle { x: 80 * u; y: 32 * u; width: 120 * u; height: 3 * u; border-radius: 1.5 * u; background: ink.with-alpha(0.25); Rectangle { x: 0; width: parent.width * clamp(r.done, 0, 1); height: 100%; border-radius: 1.5 * u; background: here ? ink : Theme.focus; } }
+                Words { u: root.u; x: (r.done >= 0 ? 212 : 80) * u; y: 26 * u; width: parent.width - self.x - 10 * u; height: 15 * u; text: r.next; size: 11; color: ink.with-alpha(0.7); }
+                row-touch := TouchArea { mouse-cursor: pointer; clicked => { root.up-pick(i); } }
+            }
+        }
+    }
+    if shown && now.live && !up-open && !cards-open: HorizontalLayout {
+        x: parent.width - self.width - side; y: parent.height - 40 * u; width: self.preferred-width; height: 18 * u; spacing: 8 * u;
+        VerticalLayout { alignment: center; Rectangle { width: 8 * u; height: 8 * u; border-radius: 4 * u; background: #E5332A; } }
+        Words { u: root.u; text: "LIVE"; size: 13; font-weight: 600; overflow: clip; }
+    }
+    // ZapBanner.kt
+    if banner && !shown && now.live: Rectangle {
+        property <length> w: max(who.preferred-width, max(what.preferred-width, then.preferred-width));
+        x: side; y: parent.height - self.height - 32 * u; width: min(w + 110 * u, parent.width - 2 * side); height: 78 * u; border-radius: 12 * u; background: #000000D9;
+        Logo { x: 16 * u; width: 64 * u; height: 44 * u; source: now.logo; }
+        who := Words { u: root.u; x: 94 * u; y: (now.next == "" ? 17 : 9) * u; width: parent.width - 110 * u; height: 22 * u; text: now.title; size: 17; font-weight: 600; }
+        what := Words { u: root.u; x: 94 * u; y: who.y + 23 * u; width: parent.width - 110 * u; height: 18 * u; text: now.line == "" ? "" : now.at + " – " + now.length + "  " + now.line; size: 14; }
+        then := Words { u: root.u; x: 94 * u; y: who.y + 42 * u; width: parent.width - 110 * u; height: 17 * u; text: now.next; size: 13; color: #FFFFFFB3; }
     }
 }

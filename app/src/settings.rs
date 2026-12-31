@@ -346,7 +346,7 @@ fn date_time(s: &Settings) -> Vec<Row> {
     l.extend([
         header("Date"), one(s, "Date Format", "How dates show next to the clock. Each choice shows today as an example", "dateFormat", &shown.each_ref().map(|x| (x.0, x.1.as_str()))),
         header("Full Screen"), one(s, "Clock in Player", "Show the time in the top-right corner of full screen", "playerClockMode", &[("OFF", "Off"), ("LIVE", "On (Live TV Only)"), ("ALL", "On (Universal)")]),
-        later("Recent Channels in Info Bar", "The recently watched channel cards in the info bar over full-screen live TV", ""),
+        on(s, "Recent Channels in Info Bar", "The recently watched channel cards in the info bar over full-screen live TV", "showOverlayRecents"),
     ]);
     l
 }

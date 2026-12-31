@@ -23,7 +23,7 @@ static EXTRA: LazyLock<Map<String, Value>> = LazyLock::new(|| serde_json::from_s
         "titleSize": "LARGE", "epgTextSize": "MEDIUM", "descScrollSec": 3, "logoSize": "MEDIUM", "logoEven": false, "logoLeft": false, "vodTitleSize": "LARGE", "dateFormat": "DM",
         "topMenuOrder": [], "topMenuNames": {}, "topMenuHidden": [], "topMenuStyle": "ICON_NAME", "topMenuDim": "LIGHT", "topMenuOpenOnHighlight": false, "autoHideMenu": false,
         "themeColour": "DEFAULT", "themeDark": false, "customColours": "", "dpadKeys": "", "zapLeftRight": false, "backLastChannel": false,
-        "backToFullScreen": false, "backToCategories": false, "railOpenOnFocus": false
+        "showOverlayRecents": true, "channelAudioDelays": "", "backToFullScreen": false, "backToCategories": false, "railOpenOnFocus": false
     }"#).expect("the usual settings"));
 
 pub const UPDATE_HOURS: [i64; 4] = [6, 12, 24, 48];

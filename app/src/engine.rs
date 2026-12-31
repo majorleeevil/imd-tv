@@ -41,6 +41,7 @@ fn language_name(code: &str) -> &'static str {
 #[derive(Clone, Default)]
 pub struct Typed { pub kind: ProviderType, pub name: String, pub url: String, pub user: String, pub pass: String, pub agent: String, pub guides: String, pub off: String }
 
+fn delays(s: &str) -> std::collections::BTreeMap<String, i64> { s.lines().filter_map(|l| { let (k, v) = l.rsplit_once('=')?; Some((k.to_string(), v.parse().ok()?)).filter(|x| !x.0.is_empty()) }).collect() }
 fn some(s: &str) -> Option<String> { Some(s.trim()).filter(|s| !s.is_empty()).map(Into::into) }
 
 /// The playlist to save, or what is wrong with what was typed.
@@ -168,6 +169,17 @@ impl Engine {
         let row = self.picker.pick(&self.db, &self.http, channel, self.settings().merge_by)?.ok_or_else(|| Error::data("That channel is no longer in the playlist"))?;
         let r = self.providers.play(row.provider_id, &row.stream_url)?;
         Ok((row, r))
+    }
+
+    /// A channel's own sound delay (1.5's "key=ms" lines; an address in a key may hold "=", never a line break).
+    pub fn channel_delay(&self, channel: i64) -> Result<Option<i64>> {
+        let Some(c) = self.channel(channel)? else { return Ok(None) };
+        Ok(delays(self.settings().word("channelAudioDelays")).remove(&format!("{}:{}", c.provider_id, c.remote_id)))
+    }
+    pub fn set_channel_delay(&self, channel: i64, ms: Option<i64>) -> Result<()> {
+        let Some(c) = self.channel(channel)? else { return Ok(()) };
+        let key = format!("{}:{}", c.provider_id, c.remote_id);
+        self.change(|s| { let mut l = delays(s.word("channelAudioDelays")); match ms { Some(ms) => { l.insert(key, ms); } None => { l.remove(&key); } } s.set("channelAudioDelays", l.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n")); })
     }
 
     /// The copy of a channel that has the archive: itself, else the one merged into it that keeps the most days.

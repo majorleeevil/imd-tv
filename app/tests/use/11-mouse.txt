@@ -19,7 +19,7 @@ click 150 466
 expect playing=0
 expect opening=false
 expect hero=[7  UK: Channel 7 FHD / 
-expect / FULL HD 50 FPS]
+expect / FULL HD 50 FPS MONO]
 picture
 shot corner.png
 click 1000 200

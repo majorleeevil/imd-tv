@@ -84,8 +84,9 @@ impl Live {
             let Ok((ids, mut m)) = r.inspect_err(|e| log::warn!("guide not read: {e}")) else { return };
             { let mut g = l.guide.borrow_mut(); for id in &ids { g.held.insert(*id, m.remove(id).unwrap_or_default()); } }
             let at: Vec<usize> = { let r = l.rows.borrow(); ids.iter().filter_map(|id| r.get(id).copied()).collect() };
-            for i in at { l.model.notify.row_changed(i); }
+            for i in at { l.model.notify.row_changed(i); a.play.up.notify.row_changed(i); }
             l.hero(a);
+            a.play.draw(a);
         });
     }
     /// Rows drawn again, with what is known.
@@ -172,6 +173,7 @@ impl Live {
         *self.favourites.borrow_mut() = favourites;
         self.forget_guide();
         self.model.notify.reset();
+        a.play.up.notify.reset();
         w.set_category(self.entry.borrow().as_ref().map_or("", |e| &e.title).into());
         a.told();
         if new { self.focus.set(None); }
@@ -360,7 +362,7 @@ impl Live {
         }
         a.open_menu(&c.name, at, l);
     }
-    fn groups(&self, a: &Rc<App>, id: i64) {
+    pub fn groups(&self, a: &Rc<App>, id: i64) {
         a.job(move |e| { let s = e.settings(); let active = e.providers.active()?.unwrap_or(0); Ok::<_, imd_core::Error>((lists::groups(&e.db, active, &s)?, lists::groups_of(&e.db, id)?, active)) }, move |a, r| {
             let (all, has, active) = match r { Ok(x) => x, Err(e) => return a.say(e.to_string()) };
             let mut rows: Vec<Row> = all.into_iter().map(|g| { let on = has.contains(&g.id); crate::ui::switch(g.name, "", on, move |a, on| {

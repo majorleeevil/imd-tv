@@ -83,7 +83,7 @@ pub(crate) fn playlists(db: &Db) -> Result<Vec<Playlist>> {
 }
 
 /// The channel clean-up list in use: the active playlist's, for every channel shown.
-pub(crate) fn name_strip(c: &Connection, active: i64, s: &Settings) -> rusqlite::Result<Vec<String>> {
+pub fn name_strip(c: &Connection, active: i64, s: &Settings) -> rusqlite::Result<Vec<String>> {
     let own = one(c, "SELECT nameStrip FROM provider WHERE id = ?", [active], |r| r.get::<_, String>(0))?;
     Ok(channel_strip(own.as_deref(), s.remove_name_symbols, s.capitalise_names))
 }

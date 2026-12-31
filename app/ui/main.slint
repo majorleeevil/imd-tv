@@ -7,9 +7,9 @@ import { TopBar, Brand, Page, TabLook } from "top.slint";
 import { SettingsView } from "settings.slint";
 import { SearchView, HitRow, HitKind, Hit } from "search.slint";
 import "inter.ttf";
-import { Controls, Playing } from "player.slint";
+import { Controls, Playing, OsdButton, OsdCard, UpRow, Osd } from "player.slint";
 
-export { Theme, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing }
+export { Theme, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing, OsdButton, OsdCard, UpRow, Osd }
 export { SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine }
 export { HitRow, HitKind, Hit }
 
@@ -100,7 +100,8 @@ export component MainWindow inherits Window {
 
     // Player
     in property <Playing> now;
-    in property <bool> controls;
+    in property <bool> controls; in property <bool> banner; in property <[string]> osd-badges;
+    in property <Osd> osd; in property <int> osd-at; in property <[OsdButton]> osd-buttons; in property <[OsdButton]> osd-tools; in property <[OsdCard]> osd-cards; in property <[UpRow]> osd-up; in property <bool> osd-up-there;
     in property <string> number;
     in property <string> player-clock;
 
@@ -152,7 +153,7 @@ export component MainWindow inherits Window {
     callback section-chosen(int); callback setting-chosen(int, int); callback section-back; callback section-up-to(int);
     callback dialog-chosen(int, int); callback dialog-edited(int, string); callback dialog-accepted; callback dialog-closed; callback dialog-leave(int);
     callback menu-chosen(int); callback menu-closed;
-    callback woke; callback video-clicked; callback back; callback pause; callback seek(float); callback skip(int); callback volume(float); callback mute; callback tracks(length, length); callback full-wanted(bool); callback wheel(int); callback player-menu(length, length);
+    callback woke; callback video-clicked; callback back; callback pause; callback seek(float); callback volume(float); callback full-wanted(bool); callback osd-pressed(int, length, length); callback osd-open(Osd); callback osd-card(int); callback osd-card-menu(int, length, length); callback osd-pick(int); callback play-next; callback wheel(int); callback player-menu(length, length);
     callback resized;
     changed width => { resized(); }
     changed height => { resized(); }
@@ -183,6 +184,8 @@ export component MainWindow inherits Window {
     public function top-hits() { search-view.top(); }
     public function show-dialog-row(i: int) { dialog-form.show(i); }
     public function guide-page() -> int { return guide.page; }
+    public function show-up(i: int) { controls-view.show-up(i); }
+    public function reach-up(i: int) { controls-view.reach-up(i); }
     public function take-keys() { keys.focus(); }
     public function type-search() { search-view.take(); }
 
@@ -294,10 +297,13 @@ export component MainWindow inherits Window {
             if rail.over: Brand { u: root.u; size: 22; x: round((parent.width - self.width - 20 * root.u) / 1px) * 1px; y: round(35 * root.u / 1px) * 1px; }
         }
 
-        if full && !guide-over: Controls {
-            now: root.now; shown: controls; number: root.number; clock: player-clock;
-            woke => { root.woke(); } clicked => { root.video-clicked(); } back => { root.back(); } pause => { root.pause(); } seek(v) => { root.seek(v); } skip(n) => { root.skip(n); } volume(v) => { root.volume(v); } mute => { root.mute(); }
-            tracks(x, y) => { root.tracks(x, y); } leave-full => { root.full-wanted(false); } wheel(n) => { root.wheel(n); } menu(x, y) => { root.player-menu(x, y); }
+        controls-view := Controls {
+            visible: full && !guide-over; u: root.u; width: 100%; height: 100%;
+            now: root.now; badges: osd-badges; shown: controls; banner: root.banner; number: root.number; clock: player-clock; spot: osd; at: osd-at; buttons: osd-buttons; tools: osd-tools;
+            cards: osd-cards; cards-open: osd == Osd.cards; cards-there: osd-cards.length > 0; up: osd-up; up-open: osd == Osd.guide; up-there: osd-up-there;
+            woke => { root.woke(); } clicked => { root.video-clicked(); } back => { root.back(); } pressed(id, x, y) => { root.osd-pressed(id, x, y); } seek(v) => { root.seek(v); } volume(v) => { root.volume(v); }
+            leave-full => { root.full-wanted(false); } wheel(n) => { root.wheel(n); } menu(x, y) => { root.player-menu(x, y); }
+            open-cards(on) => { root.osd-open(on ? Osd.cards : Osd.buttons); } open-guide(on) => { root.osd-open(on ? Osd.guide : Osd.buttons); } card(i) => { root.osd-card(i); } card-menu(i, x, y) => { root.osd-card-menu(i, x, y); } up-pick(i) => { root.osd-pick(i); } play-next => { root.play-next(); }
         }
 
         if dialog: Rectangle {
