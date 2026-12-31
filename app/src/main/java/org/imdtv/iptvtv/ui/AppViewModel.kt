@@ -495,8 +495,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 for (hide in listOf(true, false)) {
                     val cs = changed.filter { it.hidden != hide }.map { it.country }
                     cs.filterNotNull().takeIf { it.isNotEmpty() }?.let { c.db.categoryDao().setHiddenForCountries(id, it, hide) }
-                    // Films and series are mostly sorted by genre, with no country: leaving Other out emptied both tabs (Discord, 30 Dec).
-                    if (null in cs) c.db.categoryDao().run { if (hide) hideLiveForNoCountry(id) else setHiddenForNoCountry(id, false) }
+                    if (null in cs) c.db.categoryDao().setHiddenForNoCountry(id, hide)
                 }
             }
             val popular = if (s.result?.channels == 0) emptyList() else popularIn(id)

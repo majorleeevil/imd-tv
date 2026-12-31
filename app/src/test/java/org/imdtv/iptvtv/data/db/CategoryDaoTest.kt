@@ -64,14 +64,19 @@ class CategoryDaoTest {
         val dao = db.categoryDao()
         fun c(kind: Kind, r: String, country: String?) =
             CategoryEntity(providerId = p, kind = kind, remoteId = r, name = r, country = country)
-        dao.upsert(listOf(c(Kind.LIVE, "l1", "GB"), c(Kind.MOVIE, "m1", "GB"), c(Kind.LIVE, "l2", "US"), c(Kind.SERIES, "s1", null)))
+        dao.upsert(listOf(c(Kind.LIVE, "l1", "GB"), c(Kind.MOVIE, "m1", "GB"), c(Kind.LIVE, "l2", "US"), c(Kind.LIVE, "l3", null), c(Kind.SERIES, "s1", null)))
 
         dao.setHiddenForCountries(p, listOf("GB"), true)
-        assertEquals(listOf("l2"), dao.observeVisible(p, Kind.LIVE).first().map { it.name })
+        assertEquals(listOf("l2", "l3"), dao.observeVisible(p, Kind.LIVE).first().map { it.name })
         assertEquals(emptyList<String>(), dao.observeVisible(p, Kind.MOVIE).first().map { it.name })
 
         dao.setHiddenForNoCountry(p, true)
-        assertEquals(emptyList<String>(), dao.observeVisible(p, Kind.SERIES).first().map { it.name })
+        assertEquals(listOf("l2"), dao.observeVisible(p, Kind.LIVE).first().map { it.name })
+        assertEquals("series by genre stay", listOf("s1"), dao.observeVisible(p, Kind.SERIES).first().map { it.name })
+        dao.setHiddenForKind(p, Kind.SERIES, true)
+        dao.setHiddenForNoCountry(p, false)
+        assertEquals(listOf("l2", "l3"), dao.observeVisible(p, Kind.LIVE).first().map { it.name })
+        assertEquals("shown again", listOf("s1"), dao.observeVisible(p, Kind.SERIES).first().map { it.name })
         assertEquals(setOf("GB", "US", null), dao.countries(p).toSet())
     }
 }

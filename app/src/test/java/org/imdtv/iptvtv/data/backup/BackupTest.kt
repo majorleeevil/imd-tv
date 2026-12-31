@@ -552,7 +552,7 @@ class BackupTest {
         assertEquals(a.db.categoryDao().observeAllKinds(p).first().map { it.country }.toSet(), rows.map { it.country }.toSet())
         a.db.categoryDao().setHiddenForNoCountry(p, true)
         rows.mapNotNull { it.country }.takeIf { it.isNotEmpty() }?.let { a.db.categoryDao().setHiddenForCountries(p, it, true) }
-        assertTrue(a.db.categoryDao().countryCounts(p).all { it.hidden })
+        assertTrue(a.db.categoryDao().countryCounts(p).all { it.hidden || it.country == null }) // no country: its films stay
     }
 
     @Test fun mirrorSkipsAPlaylistThatCantDownload() = runTest {

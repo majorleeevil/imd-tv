@@ -1,0 +1,23 @@
+package org.imdtv.iptvtv.ui.settings
+
+import org.imdtv.iptvtv.data.db.CategoryEntity
+import org.imdtv.iptvtv.data.model.Kind
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class LanguageRowsTest {
+    private fun cat(kind: Kind, country: String?, hidden: Boolean) = CategoryEntity(providerId = 1, kind = kind, remoteId = "$kind$country$hidden", name = "n", country = country, hidden = hidden)
+    private fun rows(vararg c: CategoryEntity) = languageRows(c.toList()).flatMap { l -> l.countries.map { it.country to it.shown } }
+
+    @Test fun otherGoesByLiveCategories() {
+        assertEquals("films still showing: Other can be switched on again", listOf(null to false), rows(cat(Kind.LIVE, null, true), cat(Kind.MOVIE, null, false)))
+        assertEquals(listOf(null to true), rows(cat(Kind.LIVE, null, false), cat(Kind.MOVIE, null, true)))
+    }
+
+    @Test fun otherWithFilmsOnly() {
+        assertEquals("nothing it could hide", listOf("GB" to true), rows(cat(Kind.LIVE, "GB", false), cat(Kind.MOVIE, null, false)))
+        assertEquals("hidden by an older version: the way back", listOf("GB" to true, null to false), rows(cat(Kind.LIVE, "GB", false), cat(Kind.MOVIE, null, true)))
+    }
+
+    @Test fun aCountryGoesByEveryKind() = assertEquals(listOf("GB" to true), rows(cat(Kind.LIVE, "GB", true), cat(Kind.MOVIE, "GB", false)))
+}

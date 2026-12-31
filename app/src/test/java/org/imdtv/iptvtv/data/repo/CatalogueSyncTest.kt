@@ -68,7 +68,7 @@ class CatalogueSyncTest {
         fun film(id: String, name: String) = org.imdtv.iptvtv.data.model.Category(id, name, Kind.MOVIE)
         val src = FakeSource(liveCats = listOf(live("1", "FR| Sport"), live("2", "UK| News"), live("3", "Radio")), vodCats = listOf(film("4", "FR| Films"), film("5", "UK| Films"), film("6", "Action")))
         sync.sync(p, src, kinds = setOf(Kind.LIVE))
-        db.categoryDao().setHiddenForCountries(p, listOf("FR"), true); db.categoryDao().hideLiveForNoCountry(p)
+        db.categoryDao().setHiddenForCountries(p, listOf("FR"), true); db.categoryDao().setHiddenForNoCountry(p, true)
         sync.sync(p, src, kinds = setOf(Kind.MOVIE, Kind.SERIES))
         assertEquals(listOf("1", "3", "4"), db.categoryDao().allKinds(p).filter { it.hidden }.map { it.remoteId }.sorted())
     }

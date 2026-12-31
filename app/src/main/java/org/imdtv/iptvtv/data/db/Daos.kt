@@ -114,10 +114,9 @@ abstract class CategoryDao {
     abstract suspend fun setHiddenForKind(providerId: Long, kind: Kind, hidden: Boolean)
     @Query("UPDATE category SET hidden = :hidden WHERE providerId = :providerId AND country IN (:countries)")
     abstract suspend fun setHiddenForCountries(providerId: Long, countries: List<String>, hidden: Boolean)
-    @Query("UPDATE category SET hidden = :hidden WHERE providerId = :providerId AND country IS NULL")
+    /** Hides only live ones, shows every kind: films and series are mostly sorted by genre, with no country, so leaving Other out emptied both tabs (Discord, 30 Dec). */
+    @Query("UPDATE category SET hidden = :hidden WHERE providerId = :providerId AND country IS NULL AND (kind = 'LIVE' OR NOT :hidden)")
     abstract suspend fun setHiddenForNoCountry(providerId: Long, hidden: Boolean)
-    @Query("UPDATE category SET hidden = 1 WHERE providerId = :providerId AND country IS NULL AND kind = 'LIVE'")
-    abstract suspend fun hideLiveForNoCountry(providerId: Long)
     /** The countries a playlist's categories are from, each with its live channels; hidden = all its categories are. */
     @Query("""SELECT c.country AS country, COUNT(ch.id) AS channels, MIN(c.hidden) AS hidden FROM category c LEFT JOIN channel ch ON ch.categoryId = c.id
            WHERE c.providerId = :providerId GROUP BY c.country""")
