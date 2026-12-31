@@ -59,15 +59,17 @@ import org.imdtv.iptvtv.data.settings.GuideKind
 import org.imdtv.iptvtv.work.EpgRefreshWorker
 
 data class CategoryRow(val category: CategoryEntity, val count: Int)
-data class CountryRow(val country: String?, val label: String, val shown: Boolean)
+/** [idle]: shown, and switching it off would hide nothing. */
+data class CountryRow(val country: String?, val label: String, val shown: Boolean, val idle: Boolean = false)
 data class LanguageRow(val language: String, val countries: List<CountryRow>)
 
 /** Languages A–Z ("Other" last), each with its countries; a country is shown when any of its categories is. */
 internal fun languageRows(cats: List<CategoryEntity>): List<LanguageRow> = cats.groupBy { it.country }
-    .mapNotNull { (code, list) ->
-        // No country: the row hides live categories only, so it goes by those; with none it is there just to show hidden films and series again.
-        val by = if (code != null) list else list.filter { it.kind == Kind.LIVE }.ifEmpty { list.filter { it.hidden } }
-        if (by.isEmpty()) null else CountryRow(code, countryLabel(code), by.any { !it.hidden })
+    .map { (code, list) ->
+        // No country: the row hides live categories only, so it goes by those; with none it is there just to bring back films and series when all are hidden.
+        val live = list.filter { it.kind == Kind.LIVE }
+        if (code != null || live.isNotEmpty()) CountryRow(code, countryLabel(code), (if (code == null) live else list).any { !it.hidden })
+        else list.any { !it.hidden }.let { CountryRow(null, countryLabel(null), shown = it, idle = it) }
     }
     .groupBy { languageOf(it.country) }
     .map { (lang, list) -> LanguageRow(lang, list.sortedBy { it.label }) }

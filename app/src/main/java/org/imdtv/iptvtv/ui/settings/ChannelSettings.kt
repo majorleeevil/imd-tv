@@ -507,7 +507,8 @@ private fun LanguagesPage(vm: SettingsViewModel, first: FocusRequester) {
         // #278: categories shown by hand since: the switch, already on, had nothing to do.
         if (s.matchTvLanguage) SettingRow(stringResource(R.string.set_a_match_again), stringResource(R.string.set_a_match_again_expl, vm.tvLanguage), null, Modifier.padding(bottom = 12.dp)) { vm.setMatchTvLanguage(true) }
         if (langs.isEmpty()) Text(stringResource(R.string.set_a_no_categories), fontSize = 15.sp, color = LocalTheme.current.colors.muted)
-        langs.forEach { l ->
+        val listed = remember { HashSet<String>() } // a row just used up stays till the page is left: the highlight is on it
+        langs.filter { l -> (l.language in listed || l.countries.any { !it.idle }).also { if (it) listed += l.language } }.forEach { l ->
             val shown = l.countries.count { it.shown }
             val value = when (shown) { l.countries.size -> stringResource(R.string.set_a_shown); 0 -> stringResource(R.string.set_a_hidden); else -> stringResource(R.string.set_a_partly) }
             val explanation = if (l.countries.size == 1) l.countries[0].label else pluralStringResource(R.plurals.set_a_n_countries, l.countries.size, l.countries.size)

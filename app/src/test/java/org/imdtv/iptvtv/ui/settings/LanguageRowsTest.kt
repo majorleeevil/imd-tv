@@ -7,7 +7,7 @@ import org.junit.Test
 
 class LanguageRowsTest {
     private fun cat(kind: Kind, country: String?, hidden: Boolean) = CategoryEntity(providerId = 1, kind = kind, remoteId = "$kind$country$hidden", name = "n", country = country, hidden = hidden)
-    private fun rows(vararg c: CategoryEntity) = languageRows(c.toList()).flatMap { l -> l.countries.map { it.country to it.shown } }
+    private fun rows(vararg c: CategoryEntity) = languageRows(c.toList()).flatMap { l -> l.countries.filter { !it.idle }.map { it.country to it.shown } }
 
     @Test fun otherGoesByLiveCategories() {
         assertEquals("films still showing: Other can be switched on again", listOf(null to false), rows(cat(Kind.LIVE, null, true), cat(Kind.MOVIE, null, false)))
@@ -16,6 +16,7 @@ class LanguageRowsTest {
 
     @Test fun otherWithFilmsOnly() {
         assertEquals("nothing it could hide", listOf("GB" to true), rows(cat(Kind.LIVE, "GB", false), cat(Kind.MOVIE, null, false)))
+        assertEquals("one hidden by hand", listOf("GB" to true), rows(cat(Kind.LIVE, "GB", false), cat(Kind.MOVIE, null, false), cat(Kind.SERIES, null, true)))
         assertEquals("hidden by an older version: the way back", listOf("GB" to true, null to false), rows(cat(Kind.LIVE, "GB", false), cat(Kind.MOVIE, null, true)))
     }
 
