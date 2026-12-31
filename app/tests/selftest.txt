@@ -1,0 +1,68 @@
+expect guide=0/20
+expect rail=0/
+key Enter
+expect opening=false
+picture
+key Enter
+expect full=true
+expect 128×72
+picture
+key Down
+expect playing=1
+expect opening=false
+key g
+expect over=true
+picture
+key Esc
+key Esc
+expect full=false
+key 5
+expect now=[5 
+click 100 109
+expect rail=1/
+key Menu
+expect menu=[Test channel
+key Esc
+key Ctrl+2
+expect posters=40
+key Enter
+expect details=[Test film
+key Enter
+expect full=true
+expect opening=false
+picture
+key Esc
+expect full=false
+key Ctrl+3
+expect posters=1
+key Enter
+expect Season 1
+key Ctrl+f
+type channel 42
+expect results=[Channels
+key Ctrl+,
+expect settings=[Playlists
+key Down
+expect settings=[Categories
+key Down
+expect settings=[Languages
+key Down
+expect settings=[Guide
+key Down
+expect settings=[Live TV
+key Down
+expect settings=[Films and series
+key Down
+expect settings=[Playback
+key Down
+expect settings=[Parental controls
+key Down
+expect settings=[Backup and TV box
+key Down
+expect settings=[About
+size 640 420
+wait 400
+key Ctrl+1
+wait 400
+size 1280 760
+quit

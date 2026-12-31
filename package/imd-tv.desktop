@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=IMD TV
+Comment=Live TV, films and series from your own playlists
+Exec=imd-tv
+Icon=imd-tv
+Categories=AudioVideo;Video;Player;TV;
+Terminal=false

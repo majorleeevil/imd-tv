@@ -4,11 +4,10 @@
 Server http://127.0.0.1:8099, username `user`, password `pass w0rd`. Everything else is made up.
 Channels 901 to 905 are bad on purpose: missing, silent, cut off after 4 s, frozen after 4 s, refused.
 """
-import argparse, gzip, json, os, struct, subprocess, sys, tempfile, threading, time, zlib
+import argparse, json, os, struct, subprocess, sys, tempfile, threading, time, zlib
 from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../proof/tools"))
 import streams
 
 USER, PASS = "user", "pass w0rd"

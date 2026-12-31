@@ -7,6 +7,7 @@ mod live;
 mod play;
 mod script;
 mod search;
+mod selftest;
 mod settings;
 mod ui;
 mod vod;
@@ -28,12 +29,14 @@ pub fn arg(name: &str) -> Option<String> { std::env::args().skip_while(|a| a != 
 fn home(var: &str, or: &str) -> PathBuf { std::env::var_os(var).map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| PathBuf::from(std::env::var_os("HOME").unwrap_or(".".into())).join(or)) }
 /// Where playlists and settings are kept; `--data` for tests.
 pub fn data_dir() -> PathBuf {
+    if selftest::on() { return selftest::folder(); }
     if let Some(d) = arg("--data") { return d.into(); }
     #[cfg(windows)] return home("APPDATA", "AppData/Roaming").join("IMD TV");
     #[cfg(target_os = "macos")] return home("IMDTV_DATA", "Library/Application Support").join("IMD TV");
     #[cfg(not(any(windows, target_os = "macos")))] home("XDG_DATA_HOME", ".local/share").join("imd-tv")
 }
 fn cache_dir() -> PathBuf {
+    if selftest::on() { return selftest::folder().join("cache"); }
     if let Some(d) = arg("--data") { return PathBuf::from(d).join("cache"); }
     #[cfg(windows)] return home("LOCALAPPDATA", "AppData/Local").join("IMD TV").join("cache");
     #[cfg(target_os = "macos")] return home("IMDTV_CACHE", "Library/Caches").join("IMD TV");
@@ -111,10 +114,11 @@ fn run() -> Result<ExitCode, String> {
     let no_opengl = |e: String| format!("{NO_OPENGL}\n({e})");
     slint::BackendSelector::new().require_opengl().select().map_err(|e| no_opengl(e.to_string()))?;
     let w = MainWindow::new().map_err(|e| no_opengl(e.to_string()))?;
-    let secrets = if std::env::args().any(|a| a == "--session-secrets") { Secrets::session() }
+    let secrets = if selftest::on() || std::env::args().any(|a| a == "--session-secrets") { Secrets::session() }
         // Tests that close the app and open it again, without touching the person's key store.
         else if arg("--script").is_some() && std::env::args().any(|a| a == "--test-secrets") { Secrets::with_key(&[7; 32]) } else { Secrets::system() };
     let e = Arc::new(Engine::open(&dir, &cache_dir(), secrets).map_err(|e| e.to_string())?);
+    if selftest::on() { selftest::prepare(&e, &dir).map_err(|e| e.to_string())?; }
     // The player tells of every step; the screen hears once for a burst.
     static TOLD: AtomicBool = AtomicBool::new(false);
     let player = Player::new(|| if !TOLD.swap(true, Ordering::AcqRel) { post(|a| { TOLD.store(false, Ordering::Release); a.play.changed(a); }); })?;
@@ -145,7 +149,7 @@ fn run() -> Result<ExitCode, String> {
     else if a.settings().last_channel_on_start {
         a.job(|e| { let id = e.number("channel", 0.0) as i64; imd_core::lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), &[id], &e.settings()) }, |a, r| if let Some(c) = r.ok().and_then(|l| l.into_iter().next()) && !a.play.anything() { a.play.live(a, c, false) });
     }
-    if !std::env::args().any(|a| a == "--no-updates") { a.update(false, true); }
+    if !selftest::on() && !std::env::args().any(|a| a == "--no-updates") { a.update(false, true); }
 
     let (tick, minute, due) = (Timer::default(), Timer::default(), Timer::default());
     tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a) });
@@ -154,7 +158,7 @@ fn run() -> Result<ExitCode, String> {
     due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false) });
     drop(a);
     let failed = Rc::new(std::cell::Cell::new(false));
-    let _script = arg("--script").map(|f| script::run(&w, &f, failed.clone()));
+    let _script = if selftest::on() { Some(script::play(&w, selftest::SCRIPT, failed.clone())) } else { arg("--script").map(|f| script::run(&w, &f, failed.clone())) };
 
     w.run().map_err(|e| no_opengl(e.to_string()))?;
 
@@ -171,6 +175,7 @@ fn run() -> Result<ExitCode, String> {
         let _ = wait.recv_timeout(Duration::from_secs(4));
     }
     drop(alone);
+    if selftest::on() { selftest::finish(!failed.get() && broken.borrow().is_none(), script::told(), &dir); }
     match broken.take() { Some(e) => Err(no_opengl(e)), None => Ok(ExitCode::from(failed.get() as u8)) }
 }
 

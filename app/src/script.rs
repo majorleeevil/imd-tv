@@ -1,5 +1,6 @@
 //! `--script FILE`: uses the app as a person would, for tests. One step a line: `key Down`, `type text`, `click X Y`, `right X Y`,
-//! `wheel X Y N`, `size W H`, `wait MS`, `shot FILE`, `say` (prints where the app is), `expect WORD` (fails unless `say` has it), `quit`.
+//! `wheel X Y N`, `size W H`, `wait MS`, `shot FILE`, `say` (prints where the app is), `expect WORD` (fails unless `say` has it),
+//! `picture` (fails unless the video moves), `quit`.
 use crate::MainWindow;
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, Model, SharedString, Timer, TimerMode, platform::{Key, PointerEventButton, WindowEvent}};
 use std::{cell::Cell, collections::VecDeque, rc::Rc, time::{Duration, Instant}};
@@ -35,19 +36,30 @@ fn state(w: &MainWindow) -> String {
     if w.get_page() == crate::Page::Search { s += &format!(" query={} results=[{}] at={}", w.get_query(), rows(w.get_results()), w.get_results_current()); }
     s
 }
+thread_local! { static TOLD: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+/// Kept as well as printed: a Windows app has nowhere to print to.
+fn tell(t: String) { println!("{t}"); TOLD.with_borrow_mut(|s| { s.push_str(&t); s.push('\n'); }); }
+pub fn told() -> String { TOLD.take() }
+fn moving(a: &[u8], b: &[u8]) -> bool { let varied = |l: &[u8]| l.chunks_exact(4).any(|p| p[..3] != l[..3]); varied(a) && varied(b) && a != b }
+
 fn shot(w: &MainWindow, file: &str) {
     match w.window().take_snapshot() {
-        Ok(p) => if let Err(e) = image::RgbaImage::from_raw(p.width(), p.height(), p.as_bytes().to_vec()).map_or(Ok(()), |i| image::DynamicImage::from(i).into_rgb8().save(file)) { println!("no picture: {e}"); },
-        Err(e) => println!("no picture: {e}"),
+        Ok(p) => if let Err(e) = image::RgbaImage::from_raw(p.width(), p.height(), p.as_bytes().to_vec()).map_or(Ok(()), |i| image::DynamicImage::from(i).into_rgb8().save(file)) { tell(format!("no picture: {e}")); },
+        Err(e) => tell(format!("no picture: {e}")),
     }
 }
 
 /// The caller keeps the timer. `failed` is set when something expected wasn't there.
 pub fn run(w: &MainWindow, file: &str, failed: Rc<Cell<bool>>) -> Timer {
-    let mut steps: VecDeque<String> = std::fs::read_to_string(file).unwrap_or_else(|e| { println!("FAIL {file}: {e}"); failed.set(true); "quit".into() }).lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
+    let text = std::fs::read_to_string(file).unwrap_or_else(|e| { tell(format!("FAIL {file}: {e}")); failed.set(true); "quit".into() });
+    play(w, &text, failed)
+}
+pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
+    let mut steps: VecDeque<String> = text.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
     let (weak, timer) = (w.as_weak(), Timer::default());
     // `expect` waits up to six seconds for what it looks for.
     let (mut until, mut trying) = (Instant::now(), None::<Instant>);
+    let mut looks: Vec<Vec<u8>> = vec![];
     timer.start(TimerMode::Repeated, Duration::from_millis(60), move || {
         let Some(w) = weak.upgrade() else { return };
         if Instant::now() < until { return; }
@@ -66,21 +78,36 @@ pub fn run(w: &MainWindow, file: &str, failed: Rc<Cell<bool>>) -> Timer {
             "size" => w.window().set_size(LogicalSize::new(at().x, at().y)),
             "wait" => until = Instant::now() + Duration::from_millis(rest.parse().unwrap_or(0)),
             "shot" => shot(&w, rest),
-            "say" => println!("{}", state(&w)),
+            "say" => tell(state(&w)),
+            // The video's own pixels, twice: not all one colour, and not the same.
+            "picture" => {
+                if trying.replace(Instant::now()).is_some() { looks.push(imd_player::looked()); }
+                if looks.len() < 2 { imd_player::look(); w.window().request_redraw(); until = Instant::now() + Duration::from_millis(500); return; }
+                let (a, b) = (looks.pop().unwrap_or_default(), looks.pop().unwrap_or_default());
+                if moving(&a, &b) { tell("ok   picture".into()); } else { tell("FAIL picture: black or still".into()); failed.set(true); }
+            }
             "expect" | "refuse" => {
                 let s = state(&w);
                 if s.contains(rest) != (what == "expect") {
                     let since = *trying.get_or_insert_with(Instant::now);
                     if since.elapsed() < Duration::from_secs(6) { return; }
-                    println!("FAIL {step}\n     {s}");
+                    tell(format!("FAIL {step}\n     {s}"));
                     failed.set(true);
-                } else { println!("ok   {step}"); }
+                } else { tell(format!("ok   {step}")); }
             }
             "quit" => { let _ = slint::quit_event_loop(); }
-            other => { println!("FAIL no such step: {other}"); failed.set(true); }
+            other => { tell(format!("FAIL no such step: {other}")); failed.set(true); }
         }
         trying = None;
         steps.pop_front();
     });
     timer
+}
+
+#[cfg(test)]
+mod tests {
+    #[test] fn black_or_still_is_not_a_picture() {
+        let (black, one, two) = ([0u8, 0, 0, 255].repeat(3), [0, 0, 0, 255, 9, 0, 0, 255], [0, 0, 0, 255, 0, 9, 0, 255]);
+        assert!(super::moving(&one, &two) && !super::moving(&one, &one) && !super::moving(&black, &one) && !super::moving(&[], &one));
+    }
 }

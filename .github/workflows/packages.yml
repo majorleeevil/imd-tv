@@ -1,5 +1,5 @@
-# Started by hand. Shows that the proof builds on each system and gives a package to try; it can't show that the picture is right.
-name: Proof
+# Started by hand. Shows that the app builds on each system and gives a package to try; it can't show that the picture is right.
+name: Packages
 on: workflow_dispatch
 permissions:
   contents: read
@@ -13,13 +13,10 @@ jobs:
           - { os: windows-2025, name: windows }
           - { os: macos-15, name: macos }
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: proof
     steps:
       - uses: actions/checkout@v4
       - if: matrix.name == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y libmpv-dev libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0
+        run: sudo apt-get update && sudo apt-get install -y libmpv-dev libfontconfig1-dev libxkbcommon-dev libdbus-1-dev libxkbcommon-x11-0
       - if: matrix.name == 'windows'
         shell: pwsh
         run: ./package/windows.ps1 -MpvUrl '${{ vars.MPV_WINDOWS_URL }}' -MpvSha256 '${{ vars.MPV_WINDOWS_SHA256 }}'
@@ -27,6 +24,6 @@ jobs:
         run: ./package/${{ matrix.name }}.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: imd-tv-proof-${{ matrix.name }}
-          path: proof/dist/
+          name: imd-tv-${{ matrix.name }}
+          path: dist/
           if-no-files-found: error
