@@ -25,12 +25,14 @@ expect guide=0/13
 expect UK: Channel 7 FHD / 
 key Ctrl+,
 wait 300
-section Guide
-expect settings=[Guide
+section TV Guide (EPG)
+expect Third Priority=Open-Source Guide
 key Right
-key Down Down Down Down Down Down Down
+key Down Down Down
 key Enter
-expect Open guides|
+expect dialog=[Third Priority
+key Down Enter
+expect Third Priority=None
 wait 500
 wait 25000
 expect busy=[]

@@ -1,10 +1,11 @@
-//! The settings pages: playlists, categories, guide, looks, playback, parental controls, backups and the TV box.
-use crate::{Page, RailRow, engine::{Typed, playlist_of}, ui::{App, Do, Form, Row, Text, button, choice, day, field, header, info, switch, text}};
-use imd_core::{backup::file::Backup, db::rows::{CategoryRow, EpgSourceRow, ProviderRow}, edit, epg::status, follow::{client, discover::{self, FoundBox}}, lists, model::*, names::{countries, display_name::{category_name, parse_strip_list}}, parental::pin_hash, secrets::Login, settings::*};
+//! The settings pages: 1.5's groups, pages, names and words, for what this app can do so far. What it can't yet is listed too, greyed.
+use crate::{Page, RailRow, engine::{Typed, playlist_of}, look, ui::{App, Do, Form, Row, Text, button, choice, day, field, header, info, later, switch, text}};
+use imd_core::{backup::file::Backup, db::rows::{CategoryRow, CustomGroupRow, EpgSourceRow, ProviderRow}, edit, epg::{matcher, status}, follow::{client, discover::{self, FoundBox}}, lists, logos::LogoPacks, model::*, names::{countries, display_name::{category_name, display_name, parse_strip_list}, logo_key::{LOGO_FOLDERS, LOGO_REGIONS}}, parental::pin_hash, secrets::Login, settings::*};
 use slint::{ModelRc, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
 
-pub const SECTIONS: [&str; 11] = ["Playlists", "Categories", "Languages and countries", "Guide", "Live TV", "Films and series", "SportsHub", "Playback", "Parental controls", "Backup and TV box", "About"];
+/// Keyboard is 1.5's Remote Control.
+pub const SECTIONS: [&str; 15] = ["Playlists & Servers", "Home", "Live TV", "TV Guide (EPG)", "Channels & Categories", "Movies & Series", "Recording & Live Pause", "Picture & Sound", "Appearance", "Keyboard", "Parental Controls", "SportsHub", "App", "Backup & Sync", "About"];
 
 /// Two letters, three letters, name.
 pub const LANGUAGES: &[(&str, &str, &str)] = &[("ar", "ara", "Arabic"), ("bg", "bul", "Bulgarian"), ("cs", "cze", "Czech"), ("da", "dan", "Danish"), ("nl", "dut", "Dutch"), ("en", "eng", "English"), ("et", "est", "Estonian"),
@@ -14,37 +15,88 @@ pub const LANGUAGES: &[(&str, &str, &str)] = &[("ar", "ara", "Arabic"), ("bg", "
 
 /// What a page needs from the database, read before it is shown.
 #[derive(Default)]
-struct Known { playlists: Vec<ProviderRow>, counts: HashMap<i64, i64>, categories: Vec<CategoryRow>, countries: Vec<edit::CountryCount>, sources: Vec<(String, EpgSourceRow)>, follows: Option<client::Following> }
+struct Known {
+    playlists: Vec<ProviderRow>, counts: HashMap<i64, i64>, categories: Vec<(CategoryRow, i64)>, countries: Vec<edit::CountryCount>, sources: Vec<(i64, EpgSourceRow)>, follows: Option<client::Following>,
+    groups: Vec<CustomGroupRow>, folders: Vec<&'static str>, logos: HashMap<String, usize>, packed: i64, names: Vec<String>,
+}
+impl Known { fn active(&self, a: &App) -> Option<&ProviderRow> { self.playlists.iter().find(|p| Some(p.id) == a.active.get()) } }
 
+/// `path`: the open page, by the names on the way to it ("Appearance/App/Top Menu"). `was`: the row left at each step, to go back to.
 #[derive(Default)]
-pub struct Pages { section: Cell<i32>, kind: Cell<Kind>, known: RefCell<Known>, asked: Cell<u64>, pub form: Form }
+pub struct Pages { path: RefCell<String>, was: RefCell<Vec<i32>>, known: RefCell<Known>, asked: Cell<u64>, pub form: Form }
+
+const KINDS: [(Kind, &str); 3] = [(Kind::Live, "Live"), (Kind::Movie, "Movies"), (Kind::Series, "Series")];
 
 impl Pages {
-    pub fn begin(&self, a: &Rc<App>) { a.win().set_sections(ModelRc::from(Rc::new(VecModel::from(SECTIONS.map(|s| RailRow { text: s.into(), ..Default::default() }).to_vec())))); }
-    pub fn open(&self, a: &Rc<App>) { self.pick(a, self.section.get()); }
-    pub fn pick(&self, a: &Rc<App>, i: i32) {
-        let i = i.clamp(0, SECTIONS.len() as i32 - 1);
-        self.section.set(i);
+    pub fn begin(&self, a: &Rc<App>) {
+        a.win().set_sections(ModelRc::from(Rc::new(VecModel::from(SECTIONS.map(|s| RailRow { text: s.into(), ..Default::default() }).to_vec()))));
+        *self.path.borrow_mut() = SECTIONS[0].into();
+    }
+    pub fn open(&self, a: &Rc<App>) { let p = self.path.borrow().split('/').next().unwrap_or("").to_string(); self.show(a, &p); }
+    pub fn pick(&self, a: &Rc<App>, i: i32) { self.show(a, SECTIONS[i.clamp(0, SECTIONS.len() as i32 - 1) as usize]); }
+    /// Opens a page by its path. False: its first part is no section.
+    pub fn show(&self, a: &Rc<App>, path: &str) -> bool {
+        let first = path.split('/').next().unwrap_or("");
+        let Some(i) = SECTIONS.iter().position(|s| *s == first) else { return false };
+        self.was.borrow_mut().resize(path.matches('/').count(), -1);
+        self.turn(a, i as i32, path, -1);
+        true
+    }
+    fn turn(&self, a: &Rc<App>, section: i32, path: &str, at: i32) {
+        *self.path.borrow_mut() = path.into();
         let w = a.win();
-        w.set_section(i);
-        w.set_section_title(SECTIONS[i as usize].into());
+        w.set_section(section);
+        w.invoke_show_section(section);
+        w.set_section_title(SECTIONS[section as usize].into());
+        w.set_section_sub(path.split_once('/').map_or("", |p| p.1).replace('/', "  ›  ").into());
+        w.set_settings_current(-1);
         w.set_settings(self.form.show(vec![]));
-        self.load(a, true);
+        w.invoke_top_settings();
+        self.load(a, Some(at));
+    }
+    /// A page within the open one.
+    fn enter(&self, a: &Rc<App>, name: &str) {
+        let w = a.win();
+        self.was.borrow_mut().push(w.get_settings_current());
+        let path = format!("{}/{name}", self.path.borrow());
+        self.turn(a, w.get_section(), &path, -1);
+    }
+    /// Out of a page within another; false when none is open.
+    pub fn back(&self, a: &Rc<App>) -> bool {
+        let Some(up) = self.path.borrow().rsplit_once('/').map(|p| p.0.to_string()) else { return false };
+        let at = self.was.borrow_mut().pop().unwrap_or(-1);
+        self.turn(a, a.win().get_section(), &up, at);
+        true
     }
     /// After a change: the same page, as it is now.
-    pub fn refresh(&self, a: &Rc<App>) { if a.win().get_page() == Page::Settings { self.load(a, false); } }
-    fn load(&self, a: &Rc<App>, new: bool) {
+    pub fn refresh(&self, a: &Rc<App>) { if a.win().get_page() == Page::Settings { self.load(a, None); } }
+    /// `at`: a page just opened, with the highlight on that row (below 0 = its first).
+    fn load(&self, a: &Rc<App>, at: Option<i32>) {
         let asked = self.asked.get() + 1;
         self.asked.set(asked);
-        let (i, kind) = (self.section.get(), self.kind.get());
+        let path = self.path.borrow().clone();
         a.job(move |e| -> imd_core::Result<Known> {
             let mut k = Known { playlists: e.providers.in_order()?, follows: client::follow_state(&e.db)?, ..Default::default() };
-            let active = e.providers.active()?;
-            match (i, active) {
-                (0, _) => k.counts = e.db.read(|c| imd_core::db::all(c, "SELECT providerId, count(*) FROM channel GROUP BY providerId", [], |r| Ok((r.get(0)?, r.get(1)?))))?.into_iter().collect(),
-                (1, Some(p)) => k.categories = lists::categories(&e.db, p, kind)?,
-                (2, Some(p)) => k.countries = edit::country_counts(&e.db, p)?,
-                (3, _) => for p in &k.playlists { k.sources.extend(e.db.epg_sources(p.id)?.into_iter().map(|s| (p.name.clone(), s))); },
+            let Some(p) = e.providers.active()? else { return Ok(k) };
+            let of = |k: &mut Known, kind: Kind| -> imd_core::Result<()> {
+                let table = match kind { Kind::Live => "channel", Kind::Movie => "movie", Kind::Series => "series" };
+                let n: HashMap<i64, i64> = e.db.read(|c| imd_core::db::all(c, &format!("SELECT categoryId, count(*) FROM {table} WHERE providerId = ? AND categoryId IS NOT NULL GROUP BY categoryId"), [p], |r| Ok((r.get(0)?, r.get(1)?))))?.into_iter().collect();
+                k.categories = lists::categories(&e.db, p, kind)?.into_iter().map(|c| { let n = n.get(&c.id).copied().unwrap_or(0); (c, n) }).collect();
+                Ok(())
+            };
+            match path.rsplit('/').next().unwrap_or("") {
+                "Playlists" => k.counts = e.db.read(|c| imd_core::db::all(c, "SELECT providerId, count(*) FROM channel GROUP BY providerId", [], |r| Ok((r.get(0)?, r.get(1)?))))?.into_iter().collect(),
+                "TV Guide (EPG)" => { k.countries = edit::country_counts(&e.db, p)?; for x in &k.playlists { k.sources.extend(e.db.epg_sources(x.id)?.into_iter().map(|s| (x.id, s))); } }
+                "EPG Sources" => for x in &k.playlists { k.sources.extend(e.db.epg_sources(x.id)?.into_iter().map(|s| (x.id, s))); },
+                "Languages & Countries" => k.countries = edit::country_counts(&e.db, p)?,
+                "Categories" | "Your Categories" => k.groups = lists::groups(&e.db, p, &e.settings())?,
+                "Live" | "Manage Channels" => of(&mut k, Kind::Live)?,
+                "Movies" => of(&mut k, Kind::Movie)?,
+                "Series" => of(&mut k, Kind::Series)?,
+                "Open-Source Logos" => { let s = e.settings(); k.folders = e.logos.folders(&e.db, s.logo_countries.as_deref())?; k.logos = e.logos.counts(); }
+                "Channel Logos" => k.packed = LogoPacks::count(&e.db, p)?,
+                "Channel Name Clean-Up" => k.names = e.db.read(|c| imd_core::db::all(c, "SELECT DISTINCT name FROM channel WHERE providerId = ? ORDER BY sortOrder LIMIT 5000", [p], |r| r.get(0)))?,
+                "Category Name Clean-Up" => k.names = e.db.read(|c| imd_core::db::all(c, "SELECT DISTINCT name FROM category WHERE providerId = ? ORDER BY sortOrder", [p], |r| r.get(0)))?,
                 _ => {}
             }
             Ok(k)
@@ -53,85 +105,74 @@ impl Pages {
             if p.asked.get() != asked { return; }
             match r { Ok(k) => *p.known.borrow_mut() = k, Err(e) => return a.say(e.to_string()) }
             let rows = p.rows(a);
-            if new { a.win().set_settings(p.form.show(rows)); a.win().set_settings_current(p.form.first()); a.win().invoke_show_setting(0); } else { p.form.update(rows); }
+            let Some(at) = at else { return p.form.update(rows) };
+            let w = a.win();
+            w.set_settings(p.form.show(rows));
+            let at = if at >= 0 && at < p.form.len() { at } else { p.form.first() };
+            w.set_settings_current(at);
+            w.invoke_show_setting(at.max(0));
         });
     }
 
     fn rows(&self, a: &Rc<App>) -> Vec<Row> {
-        let (s, k) = (a.settings(), self.known.borrow());
-        match self.section.get() {
-            0 => playlists(a, &k),
-            1 => self.categories(a, &k),
-            2 => languages(a, &s, &k),
-            3 => guide(&s, &k),
-            4 => vec![
-                flag("Merge duplicate channels", "The same channel in several qualities is shown once", s.merge_channels, |s, v| s.merge_channels = v),
-                flag("Merge across categories", "", s.merge_across, |s, v| s.merge_across = v),
-                pick("Copy to play", "Of a merged channel", &[(MergeBy::Resolution, "The best picture"), (MergeBy::Latency, "The quickest to answer")], s.merge_by, |s, v| s.merge_by = v),
-                flag("Catch-up", "Watch programmes that have been on, where the playlist keeps them", s.catch_up_on, |s, v| s.catch_up_on = v),
-                flag("Catch-up category", "", s.show_catch_up_category, |s, v| s.show_catch_up_category = v),
-                flag("Recently watched", "", s.show_recent, |s, v| s.show_recent = v),
-                flag("All channels", "One list of every category shown", s.all_channels, |s, v| s.all_channels = v),
-                flag("Other playlists in the category list", "", s.rail_other_playlists, |s, v| s.rail_other_playlists = v),
-                flag("Keep the category list open", "Beside the guide, where the window is wide enough", s.rail_docked, |s, v| s.rail_docked = v),
-                flag("Your categories in every playlist", "", s.global_groups, |s, v| s.global_groups = v),
-                flag("Favourites for each playlist", "Off: one list for all", s.favourites_per_playlist, |s, v| s.favourites_per_playlist = v),
-                flag("Categories from A to Z", "", s.categories_az, |s, v| s.categories_az = v),
-                flag("Category counts", "", s.show_category_counts, |s, v| s.show_category_counts = v),
-                flag("Channel numbers", "", s.show_channel_numbers, |s, v| s.show_channel_numbers = v),
-                flag("Number each category from 1", "", s.number_per_category, |s, v| s.number_per_category = v),
-                flag("Hide heading channels", "Rows like ##### SPORT #####", s.hide_header_channels, |s, v| s.hide_header_channels = v),
-                flag("Remove symbols from names", "", s.remove_name_symbols, |s, v| s.remove_name_symbols = v),
-                flag("Tidy capitals in names", "", s.capitalise_names, |s, v| s.capitalise_names = v),
-                header("When the app starts"),
-                flag("Play the last channel", "", s.last_channel_on_start, |s, v| s.last_channel_on_start = v),
-                flag("Open Favourites", "", s.start_on_favourite, |s, v| s.start_on_favourite = v),
-                header("Clock"),
-                flag("Show the time", "", s.show_date_time, |s, v| s.show_date_time = v),
-                flag("Show the date", "", s.show_date, |s, v| s.show_date = v),
-                flag("24-hour clock", "", s.clock_24h, |s, v| s.clock_24h = v),
-                header("Logos, in this order"),
-                logo_row(&s),
+        let (s, k, path) = (a.settings(), self.known.borrow(), self.path.borrow().clone());
+        let (first, rest) = path.split_once('/').unwrap_or((&path, ""));
+        // Two sections have a page of the same name.
+        match (first, rest.rsplit('/').next().unwrap_or("")) {
+            ("Playlists & Servers", "") => vec![sub("Playlists", "Add, update and manage your playlists", k.playlists.len().to_string()), later("Media Servers", "Plex, Jellyfin, Emby, Stremio and network folders", "")],
+            ("Playlists & Servers", _) => playlists(a, &k),
+            ("Home", _) => vec![
+                info("Home isn't in the desktop app yet, so the app opens on Live TV."),
+                later("Home Page", "Off: no Home tab, and the app opens on Live TV.", ""), later("Rows on Home", "Which rows Home shows, and their order", ""), later("Channels", "Where Starting Soon and Tonight look for programmes", ""),
             ],
-            5 => vec![
-                pick("Sort by", "", &[(VodSort::Playlist, "Playlist's order"), (VodSort::Az, "A to Z"), (VodSort::Added, "Newest first")], s.vod_sort, |s, v| s.vod_sort = v),
-                flag("Tidy titles", "Leaves out tags like |EN| and 4K", s.vod_tidy_titles, |s, v| s.vod_tidy_titles = v),
-                flag("Recently added", "", s.vod_recently_added, |s, v| s.vod_recently_added = v),
-                flag("Unwatched favourites", "", s.vod_unwatched_favs, |s, v| s.vod_unwatched_favs = v),
-                flag("Continue watching first", "", s.continue_first, |s, v| s.continue_first = v),
-                flag("Play the next episode by itself", "", s.autoplay_next, |s, v| s.autoplay_next = v),
+            ("Live TV", _) => live(&s),
+            ("TV Guide (EPG)", "") => guide(&s, &k),
+            ("TV Guide (EPG)", _) => sources(&s, &k),
+            ("Movies & Series", _) => films(&s),
+            ("Recording & Live Pause", _) => vec![
+                info("Recording and live pause aren't in the desktop app yet."),
+                header("Recording"), later("Recording", "Record live channels from the guide", ""), later("Save Recordings To", "Where new recordings go", ""), later("Record Buttons in the Player", "Record and Stop Recording in the live player", ""),
+                later("Series and Keywords", "Records every new episode of a series, or every programme with your words in its title", ""),
+                header("Live Pause"), later("Live Pause and Rewind", "Keeps the channel you are watching on this computer, so you can pause and go back", ""), later("Save Live Pause To", "Where live pause keeps the channel", ""),
+                header("Timing"), later("Start Early", "Guide times drift: scheduled recordings start this much earlier", ""), later("End Late", "…and end this much later", ""), later("Download One at a Time", "Films and episodes you save wait for each other instead of all downloading at once", ""),
             ],
-            6 => sports(&s),
-            7 => playback(a, &s),
-            8 => parental(&s),
-            9 => boxes(&s, &k),
-            _ => vec![
-                info(format!("IMD TV {} for Linux, Windows and macOS.", env!("CARGO_PKG_VERSION"))),
-                info("Free software under the GNU General Public License, version 3 or later. It comes with no warranty."),
+            ("Picture & Sound", "") => playback(a, &s),
+            ("Picture & Sound", _) => subtitles(a, &s),
+            ("Appearance", "") => vec![sub("App", "Theme, colours, date and time", ""), sub("Live TV", "Guide rows, header and titles", ""), sub("Movies & Series", "Rows and titles", "")],
+            ("Appearance", "App") => appearance(&s),
+            ("Appearance", "Live TV") => appearance_live(&s),
+            ("Appearance", "Movies & Series") => vec![
+                pick("Movies & Series Rows", "How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters", &[(false, "1 row"), (true, "2 rows")], s.vod_two_rows, |s, v| s.vod_two_rows = v),
+                one(&s, "Text Sizing", "Size of movie, series and episode titles", "vodTitleSize", &SIZES),
+            ],
+            ("Appearance", "Date and Time") => date_time(&s),
+            ("Appearance", _) => top_menu(&s),
+            ("Keyboard", _) => keyboard(&s),
+            ("Parental Controls", _) => parental(&s),
+            ("SportsHub", _) => sports(&s),
+            ("App", _) => vec![
+                header("General"),
+                later("Start on Boot", "Open the app when the computer starts", ""), later("Language", "The app's language", "English"), later("Show What's New", "Shows the list of changes once after an update", ""), later("Check for Updates", "Looks for a new version when the app opens", ""),
+                button("Clear Watch History", "Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist", "", |a| a.confirm("Clear watch history?", "Recently watched channels, and where every film and episode was left.", "Clear", |a| { a.alter(|x| lists::clear_history(&x.db)); a.say("Watch history cleared"); })),
+            ],
+            ("Backup & Sync", _) => boxes(&s, &k),
+            ("About", _) => vec![
+                header("Support"), button("Support IMD TV", "Free and open source. Buy me a coffee if you'd like", "ko-fi.com/majorleeevil", |_| ()),
+                header("IMD TV"), button("Website", "News and help", "imd-tv.com", |_| ()), button("Contact", "Questions and feedback", "support@imd-tv.com", |_| ()), button("Licence", "Free and open source software. It comes with no warranty", "GPL-3.0", |_| ()),
+                button("Version", "IMD TV for Linux, Windows and macOS", env!("CARGO_PKG_VERSION"), |_| ()),
                 info("It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add."),
                 info(format!("Your playlists, settings and log are in {}", crate::data_dir().display())),
             ],
+            (_, page) => channels(a, page, &s, &k),
         }
-    }
-    fn categories(&self, a: &Rc<App>, k: &Known) -> Vec<Row> {
-        let Some(p) = k.playlists.iter().find(|p| Some(p.id) == a.active.get()) else { return vec![info("Add a playlist first.")] };
-        let kinds = [Kind::Live, Kind::Movie, Kind::Series];
-        let at = kinds.iter().position(|x| *x == self.kind.get()).unwrap_or(0);
-        let (id, kind) = (p.id, self.kind.get());
-        let mut l = vec![
-            choice("Categories of", p.name.clone(), ["Live TV", "Films", "Series"].map(String::from).to_vec(), at, move |a, i| { a.pages.kind.set(kinds[i]); a.pages.load(a, false); }),
-            button("Show all", "", "", move |a| a.alter(move |e| edit::hide_kind(&e.db, &[id], kind, false))), button("Hide all", "", "", move |a| a.alter(move |e| edit::hide_kind(&e.db, &[id], kind, true))),
-        ];
-        let strip = parse_strip_list(&p.category_strip);
-        for c in &k.categories {
-            let id = c.id;
-            l.push(switch(category_name(&c.name, c.custom_name.as_deref(), &strip), if c.parental_lock { "Locked" } else { "" }, !c.hidden, move |a, on| a.alter(move |e| edit::hide_category(&e.db, id, !on))));
-            if kind == Kind::Live && !c.hidden { l.push(button("    Its channels…", "", "", move |a| channels_of(a, id))); }
-        }
-        l
     }
 }
 
+const SIZES: [(&str, &str); 3] = [("LARGE", "Large"), ("MEDIUM", "Medium"), ("SMALL", "Small")];
+const FOUR_SIZES: [(&str, &str); 4] = [("SMALL", "Small"), ("MEDIUM", "Medium"), ("LARGE", "Large"), ("XLARGE", "X-Large")];
+
+/// Opens the page called `title` within this one.
+fn sub(title: &'static str, note: &str, value: impl Into<String>) -> Row { let v: String = value.into(); button(title, note, if v.is_empty() { "›".into() } else { format!("{v}  ›") }, move |a| a.pages.enter(a, title)) }
 fn flag(title: &str, note: &str, on: bool, f: fn(&mut Settings, bool)) -> Row { switch(title, note, on, move |a, v| a.change(|s| f(s, v))) }
 fn pick<T: Copy + PartialEq + 'static>(title: &str, note: &str, all: &[(T, &str)], now: T, f: fn(&mut Settings, T)) -> Row {
     let values: Vec<T> = all.iter().map(|x| x.0).collect();
@@ -140,6 +181,409 @@ fn pick<T: Copy + PartialEq + 'static>(title: &str, note: &str, all: &[(T, &str)
 fn numbers(title: &str, note: &str, all: Vec<(i64, String)>, now: i64, f: fn(&mut Settings, i64)) -> Row {
     let l: Vec<(i64, &str)> = all.iter().map(|x| (x.0, x.1.as_str())).collect();
     pick(title, note, &l, now, f)
+}
+/// The same for a setting read by its name in 1.5.
+fn on(s: &Settings, title: &str, note: &str, key: &'static str) -> Row { switch(title, note, s.on(key), move |a, v| a.change(|s| s.set(key, v))) }
+fn one(s: &Settings, title: &str, note: &str, key: &'static str, all: &[(&'static str, &str)]) -> Row {
+    let values: Vec<&'static str> = all.iter().map(|x| x.0).collect();
+    choice(title, note, all.iter().map(|x| x.1.to_string()).collect(), values.iter().position(|v| *v == s.word(key)).unwrap_or(0), move |a, i| { let v = values[i]; a.change(|s| s.set(key, v)) })
+}
+
+/// What a level of an order can be: any kind, one that is lower down changing places with it, or none, which ends the order there.
+fn with_priority<T: Copy + PartialEq>(order: &[T], level: usize, to: Option<T>) -> Vec<T> {
+    let mut l = order.to_vec();
+    let Some(to) = to else { l.truncate(level); return l };
+    match l.iter().position(|x| *x == to) {
+        Some(i) if level < l.len() => l.swap(i, level),
+        Some(_) => {}
+        None if level < l.len() => l[level] = to,
+        None => l.push(to),
+    }
+    l
+}
+/// 1.5's First to Fourth Priority; a level shows once the one above it is set.
+fn priorities<T: Copy + PartialEq + 'static>(first: &str, order: &[T], all: &[(T, &str)], f: fn(&Rc<App>, Vec<T>)) -> Vec<Row> {
+    (0..all.len().min(order.len() + 1)).map(|level| {
+        // Not the kinds above it. The first can't be none: something has to be used.
+        let mut offered: Vec<(Option<T>, String)> = all.iter().filter(|x| !order[..level].contains(&x.0)).map(|x| (Some(x.0), x.1.into())).collect();
+        if level > 0 { offered.push((None, "None".into())); }
+        let now = order.get(level).copied();
+        let at = offered.iter().position(|x| x.0 == now).unwrap_or(0);
+        let (order, values) = (order.to_vec(), offered.iter().map(|x| x.0).collect::<Vec<_>>());
+        choice(["First Priority", "Second Priority", "Third Priority", "Fourth Priority"][level], if level == 0 { first } else { "Used when the ones above have none" }, offered.into_iter().map(|x| x.1).collect(), at, move |a, i| f(a, with_priority(&order, level, values[i])))
+    }).collect()
+}
+
+fn live(s: &Settings) -> Vec<Row> {
+    let mut l = vec![
+        header("Playing"),
+        on(s, "Autoplay While Scrolling", "Preview the focused channel after a short pause; when off, press Enter or click to preview", "autoplayOnScroll"),
+        on(s, "OK Opens Full Screen", "One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews", "okFullScreen"),
+        flag("Catch-Up", "Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes", s.catch_up_on, |s, v| s.catch_up_on = v),
+    ];
+    if s.catch_up_on { l.push(on(s, "Ask to Watch from the Start", "Opening a catch-up channel in full screen asks: live, or the programme from its start", "askFromStart")); }
+    l.extend([
+        flag("Catch-Up Category", "Catch-up in the live category list (catch-up from the guide still works)", s.show_catch_up_category, |s, v| s.show_catch_up_category = v),
+        on(s, "LIVE Tag on the Preview", "The red LIVE tag over the TV guide's preview picture", "showLiveBadge"),
+        flag("Last Channel on Start", "Open the last live channel when the app starts", s.last_channel_on_start, |s, v| s.last_channel_on_start = v),
+        flag("Start on First Favourite", "The app starts in Favourites instead of the last category", s.start_on_favourite, |s, v| s.start_on_favourite = v),
+        header("TV Guide"),
+        on(s, "Wrap Around the Channel List", "Up on the first channel goes to the last, and Down on the last goes to the first", "wrapChannelList"),
+        later("Switch Channel on Reminders", "When a programme you set a reminder for starts and you haven't answered, its channel opens by itself", ""),
+        numbers("Full Screen After", "Go full screen after this long without a key or a click in the TV guide", [0, 30, 60, 120, 300, 600, 1800].map(|n| (n, match n { 0 => "Off".into(), ..60 => format!("{n} s"), _ => format!("{} min", n / 60) })).to_vec(), s.num("guideTimeoutSec"), |s, v| s.set("guideTimeoutSec", v)),
+    ]);
+    l
+}
+fn films(s: &Settings) -> Vec<Row> {
+    vec![
+        header("Tabs & Layout"),
+        flag("Show Movies & Series Tabs", "Off hides both tabs, for live TV only. Playlists keep their movies and series", s.vod_tabs, |s, v| s.vod_tabs = v),
+        pick("Sort By", "Order of movies and series in every category", &[(VodSort::Playlist, "Playlist"), (VodSort::Az, "Alphabetical"), (VodSort::Added, "Recently Added")], s.vod_sort, |s, v| s.vod_sort = v),
+        flag("All as One List", "Movies and Series show everything in one grid under All, in the Sort By order, instead of a row per category", s.vod_all_one_list, |s, v| s.vod_all_one_list = v),
+        flag("Remove Title Prefixes", "Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles", s.vod_tidy_titles, |s, v| s.vod_tidy_titles = v),
+        flag("Continue Watching First", "Puts the Continue Watching row above Favourites", s.continue_first, |s, v| s.continue_first = v),
+        flag("Wide Continue Watching Cards", "Shows Continue Watching as landscape pictures instead of posters", s.continue_wide, |s, v| s.continue_wide = v),
+        flag("Episode on Continue Watching Cards", "Shows which episode is next and how many are left on each series", s.continue_episode, |s, v| s.continue_episode = v),
+        header("Categories"),
+        flag("Recently Added Category", "A category of the newest movies and series (by the date the playlist gives) after Continue Watching", s.vod_recently_added, |s, v| s.vod_recently_added = v),
+        flag("Unwatched Favourites", "Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.", s.vod_unwatched_favs, |s, v| s.vod_unwatched_favs = v),
+        later("Trending", "This week's most popular films and series on TMDB that your playlists have", ""),
+        later("Automatic Library", "Sorts movies and series into Horror, Action, Comedy and more, using TMDB", ""),
+        header("Playing"),
+        flag("Auto-Play Next Episode", "When an episode ends, the next one starts", s.autoplay_next, |s, v| s.autoplay_next = v),
+        later("External Player", "Opens films, episodes and live channels in another video app", ""),
+        header("TMDB & Trakt"),
+        later("TMDB Ratings", "Shows each movie's and series' TMDB score on its poster and page", ""),
+        later("Trakt", "Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist", ""),
+    ]
+}
+
+// --- Appearance ---
+
+/// 1.5's list for Reset Appearance.
+const LOOKS: [&str; 24] = ["theme", "appFont", "themeColour", "themeDark", "guideRows", "headerSize", "previewFade", "multiLineGuide", "channelWidth", "markPlaying", "playlistInPlayer", "playlistInGuide", "autoHideMenu", "playerClockMode", "epgTextSize", "logoSize", "customColours", "dateFormat",
+    "topMenuOrder", "topMenuNames", "topMenuHidden", "topMenuStyle", "topMenuDim", "topMenuOpenOnHighlight"];
+
+fn appearance(s: &Settings) -> Vec<Row> {
+    let colours = look::COLOURS.map(|c| (c.0, c.1));
+    let mut l = vec![
+        header("Theme"), later("Theme", "How the whole app looks", "Celestial Glass"),
+        one(s, "Theme Colour", "Background colour of Celestial Glass", "themeColour", &colours),
+    ];
+    if s.word("themeColour") == "CUSTOM" {
+        let now = look::custom(s);
+        for (i, t) in ["Accent Colour", "Background Colour", "Text Colour", "Accent Text Colour"].into_iter().enumerate() {
+            let shown = now[i].map(|c| format!("#{c:06X}"));
+            let was = shown.clone().unwrap_or_default();
+            l.push(button(t, "A hex colour such as #E5A00D. Leave it empty for the theme's own", shown.unwrap_or("Default".into()), move |a| a.prompt(t, "#E5A00D", &was, move |a, v| {
+                let c = look::hex(&v);
+                if c.is_none() && !v.is_empty() { return a.say("Enter six letters and digits, such as #E5A00D"); }
+                a.change(|s| { let mut all = look::custom(s); all[i] = c; s.set("customColours", all.map(|c| c.map_or(String::new(), |c| format!("#{c:06X}"))).join(",")); });
+            })));
+        }
+    }
+    l.extend([
+        choice("Theme Mode", "Dark uses near-black versions of the theme colour", vec!["Light".into(), "Dark".into()], s.on("themeDark") as usize, |a, i| a.change(|s| s.set("themeDark", i == 1))),
+        later("Font", "The lettering used across the app", "The Theme’s Own"),
+        header("Menu & Top Bar"),
+        on(s, "Hide the Menu Until It's Used", "The menu fades away and comes back when you move onto it, like an auto-hiding taskbar", "autoHideMenu"),
+        sub("Date and Time", "The clock and date at the top of the screen, and in the player", ""), sub("Top Menu", "Tabs, their order and names, and how the menu looks", ""),
+        on(s, "Show Ping", "Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds", "showPing"),
+        header("Category List"),
+        flag("Channel Count in Categories", "The number of channels or titles beside each category name", s.show_category_counts, |s, v| s.show_category_counts = v),
+        header("Reset"),
+        button("Reset Appearance", "Theme, colours, guide layout and clock back to their defaults", "", |a| a.confirm("Reset Appearance?", "Puts every Appearance setting back to its default.", "Reset", |a| {
+            a.change(|s| { let d = Settings::default(); s.reset(&LOOKS); (s.rail_docked, s.show_date_time, s.show_date, s.clock_24h, s.clock_12_colon) = (d.rail_docked, d.show_date_time, d.show_date, d.clock_24h, d.clock_12_colon); });
+            a.say("Appearance settings reset to default");
+        })),
+    ]);
+    l
+}
+fn appearance_live(s: &Settings) -> Vec<Row> {
+    let offered = look::rows_offered(s.word("headerSize"));
+    let sizes = SIZES.map(|x| x.0);
+    vec![
+        header("Guide Layout"),
+        numbers("Channels in Guide", "How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more", offered.iter().map(|n| (*n, n.to_string())).collect(), s.num("guideRows").clamp(offered[0], offered[offered.len() - 1]), |s, v| s.set("guideRows", v)),
+        choice("Header Size", "A smaller header makes the guide taller, with more channels", SIZES.map(|x| x.1.to_string()).to_vec(), sizes.iter().position(|x| *x == s.word("headerSize")).unwrap_or(0), move |a, i| a.change(|s| look::set_header(s, sizes[i]))),
+        on(s, "Preview Fade", "Blend the preview into the background; off shows it as a framed box", "previewFade"),
+        flag("Keep Categories on the Left", "Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it", s.rail_docked, |s, v| s.rail_docked = v),
+        later("Channel Tiles", "Live TV shows big tiles beside the category list instead of the guide", ""),
+        on(s, "Multi-Line Names", "Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide", "multiLineGuide"),
+        header("Channel Names"),
+        one(s, "Channel Name Width", "How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top", "channelWidth", &FOUR_SIZES),
+        on(s, "Mark the Playing Channel", "A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide", "markPlaying"),
+        header("Playlist Name"),
+        on(s, "Playlist Colours", "A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart", "playlistColours"),
+        on(s, "Playlist Name in the Guide", "Shows which playlist the guide is from, under the clock", "playlistInGuide"),
+        on(s, "Playlist Name in the Player", "Shows which playlist the playing channel is from, above the channel name", "playlistInPlayer"),
+        header("Player Info"),
+        numbers("Info Bar Stays For", "How long the channel info stays on screen in full screen, after a key, the mouse or a channel change", [3, 5, 10, 15, 30].map(|n| (n, format!("{n} s"))).to_vec(), s.info_bar_sec, |s, v| s.info_bar_sec = v),
+        on(s, "Stream Tags", "Shows the picture's size and rate, and the sound's kind, in the player", "playerTags"),
+        on(s, "Programme Description", "Shows what the programme is about in the live player", "playerDescription"),
+        header("Text"),
+        one(s, "Text Sizing", "Size of channel names and programme titles", "titleSize", &SIZES),
+        one(s, "Channel Logo Size", "Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller", "logoSize", &FOUR_SIZES),
+        on(s, "Even Logo Sizes", "Makes square logos smaller, so they look about as big as wide ones.", "logoEven"),
+        on(s, "Logos on the Left", "Lines channel logos up on the left instead of centring them.", "logoLeft"),
+        one(s, "Text Size", "Size of all text in the TV guide", "epgTextSize", &FOUR_SIZES),
+        later("Description Time to Scroll", "How long a long programme description waits before it scrolls", ""),
+    ]
+}
+fn date_time(s: &Settings) -> Vec<Row> {
+    let mut l = vec![
+        header("Clock"), flag("Clock", "The time at the top of the screen", s.show_date_time, |s, v| s.show_date_time = v), flag("Date", "The date beside the clock", s.show_date, |s, v| s.show_date = v),
+        flag("24-Hour Clock", "13:05 instead of 1.05pm", s.clock_24h, |s, v| s.clock_24h = v),
+    ];
+    if !s.clock_24h { l.push(flag("Colon in Times", "On: 11:20pm. Off: 11.20pm", s.clock_12_colon, |s, v| s.clock_12_colon = v)); }
+    let now = chrono::Local::now();
+    let shown = ["DM", "MD", "DMY", "MDY", "D_MON", "MON_D", "D_MON_Y", "ISO", "FULL"].map(|f| (f, look::date(now, f)));
+    l.extend([
+        header("Date"), one(s, "Date Format", "How dates show next to the clock. Each choice shows today as an example", "dateFormat", &shown.each_ref().map(|x| (x.0, x.1.as_str()))),
+        header("Full Screen"), one(s, "Clock in Player", "Show the time in the top-right corner of full screen", "playerClockMode", &[("OFF", "Off"), ("LIVE", "On (Live TV Only)"), ("ALL", "On (Universal)")]),
+        later("Recent Channels in Info Bar", "The recently watched channel cards in the info bar over full-screen live TV", ""),
+    ]);
+    l
+}
+fn top_menu(s: &Settings) -> Vec<Row> {
+    let mut l = vec![
+        header("Look"),
+        one(s, "Style", "How each tab is drawn in the top menu", "topMenuStyle", &[("ICON_NAME", "Icon & Name"), ("NAME", "Name Only"), ("ICON", "Icon Only")]),
+        one(s, "Dim Behind", "How much the picture behind the top menu is darkened", "topMenuDim", &[("LIGHT", "Light"), ("STRONG", "Strong")]),
+        on(s, "Open Tabs on Highlight", "Resting on a tab with the arrow keys opens it, without pressing Enter. Search and Settings still need Enter", "topMenuOpenOnHighlight"),
+    ];
+    let order = look::order(s);
+    let names: Vec<String> = order.iter().enumerate().map(|(i, &t)| format!("{}  {}", i + 1, look::tab_name(s, t))).collect();
+    let hidden = s.words("topMenuHidden");
+    for (at, &t) in order.iter().enumerate() {
+        let (key, usual, page) = look::TABS[t];
+        let (shown, o) = (look::tab_name(s, t), order.clone());
+        l.push(header(shown.clone()));
+        if page.is_none() { l.push(info("Not in the desktop app yet; its place is kept.")); }
+        let was = if shown == usual { String::new() } else { shown.clone() };
+        l.push(button("Rename", "Leave empty for the usual name", shown, move |a| a.prompt("Rename", usual, &was, move |a, v| a.change(|s| {
+            let mut n = s.names("topMenuNames");
+            let v: String = v.chars().take(24).collect();
+            if v.is_empty() || v == usual { n.remove(key); } else { n.insert(key.into(), v.into()); }
+            s.set("topMenuNames", n);
+        }))));
+        l.push(choice("Position", format!("Number {} of {} in the top menu", at + 1, order.len()), names.clone(), at, move |a, to| { let mut o = o.clone(); o.swap(at, to); a.change(|s| s.set("topMenuOrder", o.iter().map(|&i| look::TABS[i].0.to_string()).collect::<Vec<_>>())); }));
+        if matches!(key, "HOME" | "SETTINGS") { l.push(info("Always shown, so the menu can't lock you out")); }
+        else { l.push(switch("Show in Top Menu", "", !hidden.iter().any(|h| h == key), move |a, on| a.change(|s| { let mut h = s.words("topMenuHidden"); h.retain(|x| x != key); if !on { h.push(key.into()); } s.set("topMenuHidden", h); }))); }
+    }
+    l.extend([header("Reset"), button("Reset Top Menu", "The usual order, names and look", "", |a| a.change(|s| s.reset(&["topMenuOrder", "topMenuNames", "topMenuHidden", "topMenuStyle", "topMenuDim", "topMenuOpenOnHighlight"])))]);
+    l
+}
+
+// --- Keyboard ---
+
+const ARROW_ACTIONS: [(&str, &str); 11] = [("CHANNEL_PREV", "Previous Channel"), ("CHANNEL_NEXT", "Next Channel"), ("WATCHED_BACK", "Back Through Watched Channels"), ("WATCHED_FORWARD", "Forward Through Watched Channels"), ("CHANNEL_LIST", "Channel List"),
+    ("GUIDE", "TV Guide"), ("CATEGORIES", "Categories"), ("INFO", "Info Overlay"), ("SETTINGS", "Settings"), ("MULTI_WATCH", "Multi-Watch"), ("NOTHING", "Nothing")];
+/// What an arrow does over full-screen live TV: 1.5's `dpadAction`. `key`: UP, DOWN, LEFT or RIGHT.
+pub fn arrow(s: &Settings, key: &str) -> &'static str {
+    let set = s.word("dpadKeys").split(',').filter_map(|p| p.split_once('=')).find(|p| p.0.trim() == key).map(|p| p.1.trim().to_string());
+    if let Some(a) = set.as_deref().and_then(|v| ARROW_ACTIONS.iter().find(|a| a.0 == v)) { return a.0; }
+    let first = matches!(key, "UP" | "LEFT");
+    // The other pair goes through the channels watched; "CHANNEL" and "PREVIOUS" are how older versions kept these.
+    let zaps = match set.as_deref() { Some("CHANNEL") => true, Some("PREVIOUS") => false, _ => matches!(key, "LEFT" | "RIGHT") == s.on("zapLeftRight") };
+    match (zaps, first) { (true, true) => "CHANNEL_PREV", (true, false) => "CHANNEL_NEXT", (false, true) => "WATCHED_FORWARD", (false, false) => "WATCHED_BACK" }
+}
+fn keyboard(s: &Settings) -> Vec<Row> {
+    let offered: Vec<(&str, &str)> = ARROW_ACTIONS.into_iter().filter(|a| a.0 != "MULTI_WATCH").collect();
+    let mut l = vec![header("Full Screen")];
+    for (key, title) in [("UP", "Up While Watching"), ("DOWN", "Down While Watching"), ("LEFT", "Left While Watching"), ("RIGHT", "Right While Watching")] {
+        let (now, values) = (arrow(s, key), offered.iter().map(|a| a.0).collect::<Vec<_>>());
+        l.push(choice(title, "Full screen live TV: what this arrow does", offered.iter().map(|a| a.1.to_string()).collect(), values.iter().position(|v| *v == now).unwrap_or(values.len() - 1), move |a, i| {
+            let v = values[i];
+            a.change(|s| { let mut l: Vec<String> = s.word("dpadKeys").split(',').filter(|p| !p.is_empty() && p.split('=').next() != Some(key)).map(Into::into).collect(); l.push(format!("{key}={v}")); s.set("dpadKeys", l.join(",")); });
+        }));
+    }
+    let back = if s.on("backToFullScreen") { 2 } else if s.on("backToCategories") { 1 } else { 0 };
+    l.extend([
+        on(s, "Back Goes to Last Channel", "In full screen Live TV, Esc flips between the last two channels. F or a double click leaves full screen", "backLastChannel"),
+        header("TV Guide"),
+        choice("Back in TV Guide", "What Esc does in the live TV guide while a channel is playing", ["Go to the Menu", "Go to the Categories", "Go to Full Screen"].map(String::from).to_vec(), back, |a, i| a.change(|s| { s.set("backToFullScreen", i == 2); s.set("backToCategories", i == 1); })),
+        on(s, "Open Categories as You Move", "Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter", "railOpenOnFocus"),
+        header("Keys"),
+        info("F or F11: full screen. G: the guide over the picture. S: stop. M: sound off. + and −: volume. Space: pause. C: sound, subtitles and picture. 0 to 9: channel number."),
+        info("Ctrl+1 to Ctrl+6: Live, Movies, Series, SportsHub, Search, Settings. Ctrl+F or /: search. Ctrl+Q: close the app. The menu key or a right click: what can be done to a channel, film or category."),
+    ]);
+    l
+}
+
+// --- Channels and categories ---
+
+const LOGOS: [(LogoKind, &str); 4] = [(LogoKind::Playlist, "Playlist"), (LogoKind::OpenSource, "Open-Source Logos"), (LogoKind::Pack, "My Logo Pack"), (LogoKind::Epg, "EPG Logos")];
+const GUIDES: [(GuideKind, &str); 3] = [(GuideKind::Playlist, "Playlist"), (GuideKind::User, "Your EPG Sources"), (GuideKind::OpenSource, "Open-Source Guide")];
+
+/// Logos matched again, and their lists fetched, where open-source ones are used.
+fn logos_again(a: &Rc<App>) {
+    a.job(|e| { let s = e.settings(); if let Ok(Some(p)) = e.providers.active() && s.logo_order.contains(&LogoKind::OpenSource) && let Err(x) = e.logos.refresh(&e.db, p, s.logo_countries.as_deref()) { log::warn!("logos: {x}"); } }, |a, _| a.data_changed());
+}
+fn channels(a: &Rc<App>, page: &str, s: &Settings, k: &Known) -> Vec<Row> {
+    if page.is_empty() { return vec![sub("Channels", "Logos, name clean-up and header channels", ""), sub("Categories", "Show, hide and reorder categories; languages; your own categories", "")]; }
+    let Some(p) = k.active(a).cloned() else { return vec![info("Add a playlist first.")] };
+    match page {
+        "Channels" => {
+            let short = |k: &LogoKind| match k { LogoKind::Playlist => "Playlist", LogoKind::OpenSource => "Open-source", LogoKind::Pack => "My Pack", LogoKind::Epg => "EPG" };
+            let mut l = vec![
+                header("Manage"), sub("Manage Channels", "Show and hide channels, by category", ""),
+                header("Merging"), flag("Merge Channels", "Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.", s.merge_channels, |s, v| s.merge_channels = v),
+            ];
+            if s.merge_channels { l.push(sub("Merge Options", "Merge across, merge by and playlists", "")); }
+            l.extend([
+                header("Logos & Names"),
+                sub("Channel Logos", "Where logos come from, in order; your logo pack", s.logo_order.iter().map(short).collect::<Vec<_>>().join(" → ")),
+                sub("Channel Name Clean-Up", "Remove or rename prefixes and suffixes such as “UK|”", if p.name_strip.is_empty() { "None" } else { &p.name_strip }),
+                flag("Remove Special Characters", "Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names", s.remove_name_symbols, |s, v| s.remove_name_symbols = v),
+                flag("Capitalise Names", "Channel names written all in capitals show as “Sky Movies Action”; initials such as BBC, ITV and HD stay in capitals", s.capitalise_names, |s, v| s.capitalise_names = v),
+                flag("Hide Header Channels", "Hide divider rows such as “#### CHANNEL ####”", s.hide_header_channels, |s, v| s.hide_header_channels = v),
+                flag("Channel Numbers", "Show the number beside channel names", s.show_channel_numbers, |s, v| s.show_channel_numbers = v),
+            ]);
+            if s.show_channel_numbers { l.push(flag("Number from 1 in Each Category", "Counts channels by their place in the category instead of the playlist's numbers. The number keys follow it", s.number_per_category, |s, v| s.number_per_category = v)); }
+            l.push(one(s, "Channel Display", "What the TV guide shows for each channel", "guideDisplay", &[("NAME", "Channel Name"), ("LOGO", "Logo Only"), ("BOTH", "Name + Logo")]));
+            l
+        }
+        "Manage Channels" => {
+            let strip = parse_strip_list(&p.category_strip);
+            let mut l = vec![info("Pick a category to show or hide its channels. To move a channel, right-click it in the guide.")];
+            l.extend(k.categories.iter().map(|(c, n)| { let id = c.id; button(shown_name(c, &strip), format!("{n} channels"), "›", move |a| channels_of(a, id)) }));
+            l
+        }
+        "Merge Options" => vec![
+            pick("Merge Across", "Merge only within each category, or also when the same channel is in different categories", &[(false, "Same Category"), (true, "Across Categories")], s.merge_across, |s, v| s.merge_across = v),
+            pick("Merge by", "Which source a merged channel plays: the best resolution, or the one that answers quickest", &[(MergeBy::Resolution, "Resolution"), (MergeBy::Latency, "Latency")], s.merge_by, |s, v| s.merge_by = v),
+            sub("Playlists", "Which playlists merge their channels", ""),
+        ],
+        "Playlists" => k.playlists.iter().map(|p| { let p = p.clone(); switch(p.name.clone(), "Merge this playlist's duplicate channels", p.merge_on, move |a, on| { let p = ProviderRow { merge_on: on, ..p.clone() }; a.alter(move |e| e.save_playlist(&p)) }) }).collect(),
+        "Channel Logos" => {
+            let mut l = priorities("Where logos come from first", &s.logo_order, &LOGOS, |a, o| { a.change(|s| s.logo_order = o); logos_again(a); });
+            l.push(sub("Open-Source Logos", "On or off, and which countries they come from", if s.logo_order.contains(&LogoKind::OpenSource) { "On" } else { "Off" }));
+            if s.logo_order.contains(&LogoKind::Pack) {
+                l.push(header("My Logo Pack"));
+                l.push(button("Browse Files…", "A .zip file of pictures named like your channels", "", |a| pick_file(a, "Logo pack", &["zip"], |a, f| {
+                    a.job(move |e| { let p = e.providers.active()?.unwrap_or(0); e.packs.import(&e.db, p, &f) }, |a, r| { a.say(match r { Ok(r) => format!("{} logos read, {} channels matched", r.images, r.matched), Err(e) => e.to_string() }); a.data_changed(); });
+                })));
+                if k.packed > 0 { let id = p.id; l.push(button("Remove Logo Pack", format!("{} logos in use", k.packed), "", move |a| a.confirm("Remove your logo pack?", "Channels go back to their other logos.", "Remove", move |a| a.alter(move |e| e.packs.remove(&e.db, id))))); }
+            }
+            l
+        }
+        "Open-Source Logos" => {
+            let used = s.logo_order.contains(&LogoKind::OpenSource);
+            let mut l = vec![switch("Use Open-Source Logos", "Channel logos from the tv-logos collection. Each one is downloaded the first time it is shown", used, |a, on| {
+                if !on && a.settings().logo_order.len() == 1 { return a.say("Pick another kind of logo under Channel Logos first"); }
+                a.change(|s| { s.logo_order.retain(|k| *k != LogoKind::OpenSource); if on { s.logo_order.push(LogoKind::OpenSource); } });
+                logos_again(a);
+            })];
+            if !used { return l; }
+            let now: Vec<String> = k.folders.iter().map(|f| f.to_string()).collect();
+            { let now = now.clone(); l.push(switch("Automatic", "The countries in your playlists and this computer's country", s.logo_countries.is_none(), move |a, on| { a.change(|s| s.logo_countries = (!on).then(|| now.clone())); logos_again(a); })); }
+            for (f, _) in LOGO_FOLDERS {
+                let (now, n) = (now.clone(), k.logos.get(*f));
+                l.push(switch(folder_name(f), n.map_or("Not downloaded".into(), |n| format!("Logos: {n}")), k.folders.contains(f), move |a, on| { let mut l = now.clone(); l.retain(|x| x != f); if on { l.push(f.to_string()); } a.change(|s| s.logo_countries = Some(l)); logos_again(a); }));
+            }
+            l
+        }
+        "Channel Name Clean-Up" | "Category Name Clean-Up" => clean_up(p, k, page.starts_with("Category")),
+        "Categories" => {
+            let mut l = vec![
+                header("Manage"), sub("Languages & Countries", "Show or hide every category of a language or country", ""), sub("Your Categories", "Create, rename and delete your own categories", k.groups.len().to_string()),
+                sub("Category Name Clean-Up", "Remove or rename prefixes and suffixes in category names", if p.category_strip.is_empty() { "" } else { &p.category_strip }), sub("Manage Provider Categories", "Show and hide the playlist's categories", ""),
+                header("Category List"),
+                flag("Recently Watched", "Show the Recently Watched category in the TV guide", s.show_recent, |s, v| s.show_recent = v),
+                flag("All Channels", "Adds a category with every channel of the categories you show (up to 5,000)", s.all_channels, |s, v| s.all_channels = v),
+                flag("Categories A–Z", "The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are", s.categories_az, |s, v| s.categories_az = v),
+                flag("Other Playlists in the Category List", "On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories", s.rail_other_playlists, |s, v| s.rail_other_playlists = v),
+                flag("Your Categories in Every Playlist", "Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do", s.global_groups, |s, v| s.global_groups = v),
+            ];
+            if s.rail_other_playlists { l.push(later("Favourites and Your Categories First", "They stay above the playlists in the category list", "Always")); }
+            l.push(flag("Favourites per Playlist", "Favourites show only the favourites of the playlist in use, not those of every playlist", s.favourites_per_playlist, |s, v| s.favourites_per_playlist = v));
+            if !s.on("autoGuide") { l.push(on(s, "Genres", "Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name", "genreGroups")); }
+            l
+        }
+        "Languages & Countries" => languages(a, s, k),
+        "Your Categories" => {
+            let mut l = vec![button("Add Category", "Create a category of your own", "", |a| a.prompt("Add Category", "Name", "", |a, t| if !t.is_empty() { a.alter(move |e| { let p = e.providers.active()?.unwrap_or(0); edit::create_group(&e.db, p, &t).map(|_| ()) }) })), info("Add channels by right-clicking them in the guide. Move up and Move down there change their order.")];
+            for g in &k.groups {
+                let place = match g.placement { GroupPlacement::Top => "Top of the List", GroupPlacement::Normal => "Above Provider Categories", GroupPlacement::Bottom => "Below Provider Categories" };
+                let (id, name) = (g.id, g.name.clone());
+                l.push(button(name.clone(), place, "›", move |a| group(a, id, &name)));
+            }
+            l
+        }
+        "Manage Provider Categories" => vec![sub("Live", "Live TV categories", ""), sub("Movies", "Movie categories", ""), sub("Series", "Series categories", "")],
+        _ => {
+            let Some((kind, name)) = KINDS.into_iter().find(|x| x.1 == page) else { return vec![] };
+            let (id, strip) = (p.id, parse_strip_list(&p.category_strip));
+            let mut l = vec![
+                button("Show All", format!("Show Every {name} Category"), "", move |a| a.alter(move |e| edit::hide_kind(&e.db, &[id], kind, false))), button("Hide All", format!("Hide Every {name} Category"), "", move |a| a.alter(move |e| edit::hide_kind(&e.db, &[id], kind, true))),
+                info("To move a category, right-click it in the category list."),
+            ];
+            l.extend(k.categories.iter().map(|(c, n)| {
+                let id = c.id;
+                switch(shown_name(c, &strip), format!("{n} {}{}", match kind { Kind::Live => "channels", Kind::Movie => "movies", Kind::Series => "series" }, if c.parental_lock { " · Locked" } else { "" }), !c.hidden, move |a, on| a.alter(move |e| edit::hide_category(&e.db, id, !on)))
+            }));
+            l
+        }
+    }
+}
+fn shown_name(c: &CategoryRow, strip: &[String]) -> String { let n = category_name(&c.name, c.custom_name.as_deref(), strip); if n.is_empty() { "Uncategorised".into() } else { n } }
+fn folder_name(f: &str) -> String {
+    if LOGO_REGIONS.contains(&f) { return match f { "international" => "International", "caribbean" => "Caribbean", "world-africa" => "Africa (Other Countries)", "world-asia" => "Asia (Other Countries)", "world-europe" => "Europe (Other Countries)", "world-latin-america" => "Latin America (Other Countries)", _ => "Middle East" }.into(); }
+    f.split('-').map(|w| { let mut c = w.chars(); c.next().map_or(String::new(), |x| x.to_uppercase().chain(c).collect()) }).collect::<Vec<String>>().join(" ")
+}
+fn group(a: &Rc<App>, id: i64, name: &str) {
+    let (n, m) = (name.to_string(), name.to_string());
+    let mut l = vec![
+        button("Rename…", "", "", move |a| { a.close_dialog(); a.prompt("Rename", "Name", &n, move |a, t| if !t.is_empty() { a.alter(move |e| edit::rename_group(&e.db, id, &t)) }); }),
+        button("Delete", "", "", move |a| { a.close_dialog(); a.confirm(&format!("Delete “{m}”?"), "Its channels stay in their own categories.", "Delete", move |a| a.alter(move |e| edit::delete_group(&e.db, id))); }),
+    ];
+    for (t, by) in [("Move Up", -1), ("Move Down", 1)] { l.push(button(t, "", "", move |a| a.alter(move |e| { let p = e.providers.active()?.unwrap_or(0); edit::move_group(&e.db, p, id, by, &e.settings()) }))); }
+    for (t, at) in [("Top of the List", GroupPlacement::Top), ("Above Provider Categories", GroupPlacement::Normal), ("Below Provider Categories", GroupPlacement::Bottom)] { l.push(button(t, "Priority", "", move |a| { a.close_dialog(); a.alter(move |e| edit::place_group(&e.db, id, at)); })); }
+    l.push(button("Close", "", "", |a| a.close_dialog()));
+    a.ask(&format!("“{name}”"), l);
+}
+/// One saved list: plain words are left out, "find=replace" ones are changed.
+fn clean_up(p: ProviderRow, k: &Known, category: bool) -> Vec<Row> {
+    let now = if category { &p.category_strip } else { &p.name_strip };
+    let part = |renames: bool| now.split(',').map(str::trim).filter(|x| !x.is_empty() && x.contains('=') == renames).collect::<Vec<_>>().join(", ");
+    let mut l = vec![];
+    for (t, note, renames) in [("Prefixes or Suffixes to Remove", "Comma-separated, e.g. UK|, US |, 4K:", false), ("Prefixes or Suffixes to Rename", "Comma-separated find=replace, e.g. 3840P=4K, RAW=", true)] {
+        let (was, other, p) = (part(renames), part(!renames), p.clone());
+        l.push(button(t, note, if was.is_empty() { "None".into() } else { was.clone() }, move |a| { let (p, other) = (p.clone(), other.clone()); a.prompt(t, note, &was, move |a, v| {
+            let wrong = v.split(',').any(|x| !x.trim().is_empty() && x.contains('=') != renames);
+            if wrong { return a.say(if renames { "Write each as find=replace" } else { "Leave out the ="}); }
+            let all = [v, other.clone()].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(", ");
+            let p = if category { ProviderRow { category_strip: all, ..p.clone() } } else { ProviderRow { name_strip: all, ..p.clone() } };
+            a.alter(move |e| e.save_playlist(&p));
+        }) }));
+    }
+    let strip = parse_strip_list(now);
+    let shown = |n: &str| if category { category_name(n, None, &strip) } else { display_name(n, None, &strip) };
+    l.push(header("Preview"));
+    let before = l.len();
+    l.extend(k.names.iter().filter_map(|n| { let to = shown(n); (to != *n).then(|| info(format!("{n}  →  {to}"))) }).take(12));
+    if l.len() == before { l.push(info(if category { "No category names change" } else { "No channel names change" })); }
+    l
+}
+fn languages(a: &Rc<App>, s: &Settings, k: &Known) -> Vec<Row> {
+    let Some(p) = a.active.get() else { return vec![] };
+    let lang = a.e.language.clone();
+    let matching = { let lang = lang.clone(); move |a: &Rc<App>, on: bool| { let lang = lang.clone(); a.alter(move |e| { e.change(|s| s.match_tv_language = on)?; edit::match_language(&e.db, p, &lang, on, true) }); } };
+    let mut l = vec![switch("Match TV Language", format!("Show only {lang} categories and ones with no language; hide the rest"), s.match_tv_language, matching.clone())];
+    if s.match_tv_language { l.push(button("Match Again Now", format!("Hides every category that isn't {lang} again"), "", move |a| matching(a, true))); }
+    // Other is only listed to bring back what it hid, once it has no live channels.
+    let mut by: Vec<(&str, Vec<&edit::CountryCount>)> = vec![];
+    for c in &k.countries { let n = countries::language_of(c.country.as_deref()); match by.iter_mut().find(|x| x.0 == n) { Some(x) => x.1.push(c), None => by.push((n, vec![c])) } }
+    for (name, of) in by {
+        let shown = of.iter().filter(|c| !c.hidden).count();
+        let (all, n): (Vec<Option<String>>, i64) = (of.iter().map(|c| c.country.clone()).collect(), of.iter().map(|c| c.channels).sum());
+        let hide = shown == of.len();
+        let label = if of.len() == 1 { countries::country_label(of[0].country.as_deref()) } else { name.to_string() };
+        l.push(button(label, format!("{n} channels"), if hide { "Shown" } else if shown == 0 { "Hidden" } else { "Partly" }, move |a| { let all = all.clone(); a.alter(move |e| edit::hide_countries(&e.db, p, &all.iter().map(|c| c.as_deref()).collect::<Vec<_>>(), hide)); }));
+        if of.len() > 1 { for c in of { let country = c.country.clone(); l.push(switch(format!("      {}", countries::country_label(c.country.as_deref())), "", !c.hidden, move |a, on| { let c = country.clone(); a.alter(move |e| edit::hide_countries(&e.db, p, &[c.as_deref()], !on)); })); } }
+    }
+    l
 }
 fn channels_of(a: &Rc<App>, category: i64) {
     a.job(move |e| lists::manage_channels(&e.db, category, &e.settings()), |a, r| match r {
@@ -164,20 +608,21 @@ fn channels_of(a: &Rc<App>, category: i64) {
 fn type_name(t: ProviderType) -> &'static str { match t { ProviderType::Xtream => "Xtream", ProviderType::M3u => "M3U", ProviderType::Dispatcharr => "Dispatcharr", ProviderType::Stalker => "Stalker portal", _ => "Not supported" } }
 
 fn playlists(a: &Rc<App>, k: &Known) -> Vec<Row> {
-    let mut l = vec![button("Add a playlist…", "Xtream, M3U, Dispatcharr or Stalker", "", |a| form(a, None))];
+    let s = a.settings();
+    let mut l = vec![
+        header("Add & Update"), button("Add Playlist", "Add another Xtream, M3U, Dispatcharr or Stalker playlist", "", |a| form(a, None)),
+        numbers("Update Playlists Every", "How often every playlist downloads again in the background", UPDATE_HOURS.map(|h| (h, format!("{h} hours"))).to_vec(), s.playlist_update_hours, |s, v| s.playlist_update_hours = v),
+        flag("Update on App Start", "Download every playlist each time the app opens", s.playlist_update_on_start, |s, v| s.playlist_update_on_start = v),
+    ];
+    if !k.playlists.is_empty() { l.push(button("Update Everything Now", "Playlists and guides", "", |a| a.update(true, false))); l.push(header("Your Playlists")); }
     if !a.e.keeps_logins { l.push(info("This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.")); }
     if k.follows.is_some() { l.push(info("Playlists come from the TV box this app follows. Change them there.")); }
     for p in &k.playlists {
         let when = p.last_sync.map_or("not loaded yet".into(), |t| format!("updated {} {}", day(t).to_lowercase(), crate::ui::clock(t, &a.settings())));
         let note = format!("{}, {} channels, {when}{}", type_name(p.r#type), k.counts.get(&p.id).copied().unwrap_or(0), if p.enabled { "" } else { ", switched off" });
         let id = p.id;
-        l.push(button(p.name.clone(), note, if Some(p.id) == a.active.get() { "In use" } else { "" }, move |a| playlist(a, id)));
+        l.push(button(p.name.clone(), note, if Some(p.id) == a.active.get() { "In use  ›" } else { "›" }, move |a| playlist(a, id)));
     }
-    if !k.playlists.is_empty() { l.push(button("Update everything now", "Playlists and guides", "", |a| a.update(true, false))); }
-    let s = a.settings();
-    l.push(header("Updates"));
-    l.push(numbers("Update playlists every", "", UPDATE_HOURS.map(|h| (h, format!("{h} hours"))).to_vec(), s.playlist_update_hours, |s, v| s.playlist_update_hours = v));
-    l.push(flag("Update playlists when the app starts", "", s.playlist_update_on_start, |s, v| s.playlist_update_on_start = v));
     l
 }
 /// Everything about one playlist.
@@ -187,13 +632,13 @@ fn playlist(a: &Rc<App>, id: i64) {
         let again = move |a: &Rc<App>, f: Box<dyn FnOnce(&crate::engine::Engine) -> imd_core::Result<()> + Send>| { a.close_dialogs(); a.job(move |e| f(e), move |a, r| { if let Err(e) = r { a.say(e.to_string()); } a.data_changed(); playlist(a, id); }); };
         let save = move |a: &Rc<App>, p: ProviderRow| again(a, Box::new(move |e| e.save_playlist(&p)));
         let mut l = vec![];
-        if Some(id) != a.active.get() && p.enabled { l.push(button("Use this playlist", "Its channels open first", "", move |a| again(a, Box::new(move |e| e.providers.set_active(id))))); }
-        l.push(button("Update now", "", "", move |a| { a.close_dialogs(); load(a, id); }));
+        if Some(id) != a.active.get() && p.enabled { l.push(button("Use This Playlist", "Its channels open first", "", move |a| again(a, Box::new(move |e| e.providers.set_active(id))))); }
+        l.push(button("Update Playlist Now", "", "", move |a| { a.close_dialogs(); load(a, id); }));
         { let p = p.clone(); l.push(button("Edit…", "Address, login and name", "", move |a| { a.close_dialogs(); form(a, Some(p.clone())); })); }
-        { let q = p.clone(); l.push(switch("Switched on", "Off: kept, but not shown or updated", p.enabled, move |a, on| save(a, ProviderRow { enabled: on, ..q.clone() }))); }
-        for (k, t) in [(Kind::Live, "Load live TV"), (Kind::Movie, "Load films"), (Kind::Series, "Load series")] {
+        { let q = p.clone(); l.push(switch("Switched On", "Off: kept, but not shown or updated", p.enabled, move |a, on| save(a, ProviderRow { enabled: on, ..q.clone() }))); }
+        for (k, t) in [(Kind::Live, "Live TV"), (Kind::Movie, "Movies"), (Kind::Series, "Series")] {
             let q = p.clone();
-            l.push(switch(t, "", p.loads(k), move |a, on| {
+            l.push(switch(t, format!("Load {t} from This Playlist"), p.loads(k), move |a, on| {
                 let last = Kind::ALL.iter().filter(|x| q.loads(**x)).count() == 1;
                 if !on && last { return a.say("A playlist has to load something"); }
                 if !on { return again(a, Box::new(move |e| e.providers.stop_loading(id, k))); }
@@ -202,15 +647,10 @@ fn playlist(a: &Rc<App>, id: i64) {
                 a.say("Update the playlist to load it");
             }));
         }
-        { let q = p.clone(); l.push(switch("Merge duplicate channels here", "When merging is on under Live TV", p.merge_on, move |a, on| save(a, ProviderRow { merge_on: on, ..q.clone() }))); }
-        for (t, now, chan) in [("Leave out of channel names…", &p.name_strip, true), ("Leave out of category names…", &p.category_strip, false)] {
-            let (q, was) = (p.clone(), now.clone());
-            l.push(button(t, "Words to leave out, with commas between", now.clone(), move |a| { let q = q.clone(); a.close_dialogs(); a.prompt("Leave out of names", "UK:, |EN|", &was, move |a, t| { let mut q = q.clone(); if chan { q.name_strip = t } else { q.category_strip = t } save(a, q); }); }));
-        }
         { let q = p.clone(); let steps: Vec<i64> = status::offset_steps().collect(); let at = steps.iter().position(|s| *s == p.catch_up_offset_minutes).unwrap_or(steps.len() / 2);
-          l.push(choice("Catch-up times", "If past programmes start too early or late", steps.iter().map(|m| status::format_offset(*m)).collect(), at, move |a, i| save(a, ProviderRow { catch_up_offset_minutes: steps[i], ..q.clone() }))); }
-        if order.len() > 1 { for (t, by) in [("Move up", -1i64), ("Move down", 1)] { let o = order.clone(); l.push(button(t, "In the list of playlists", "", move |a| { let mut o = o.clone(); let i = o.iter().position(|x| *x == id).unwrap_or(0) as i64; let j = (i + by).clamp(0, o.len() as i64 - 1); o.swap(i as usize, j as usize); again(a, Box::new(move |e| e.providers.set_order(&o))); })); } }
-        { let n = p.name.clone(); l.push(button("Remove…", "", "", move |a| { a.close_dialogs(); a.confirm(&format!("Remove {n}?"), "Its channels, favourites and watch history go too. The provider isn't told.", "Remove", move |a| { a.play.left(a); a.alter(move |e| e.remove(id)); }); })); }
+          l.push(choice("Catch-Up Time Offset", "Moves the times catch-up asks this playlist for, when its catch-up plays the wrong part of a programme", steps.iter().map(|m| status::format_offset(*m)).collect(), at, move |a, i| save(a, ProviderRow { catch_up_offset_minutes: steps[i], ..q.clone() }))); }
+        if order.len() > 1 { for (t, by) in [("Move Up", -1i64), ("Move Down", 1)] { let o = order.clone(); l.push(button(t, "In the list of playlists", "", move |a| { let mut o = o.clone(); let i = o.iter().position(|x| *x == id).unwrap_or(0) as i64; let j = (i + by).clamp(0, o.len() as i64 - 1); o.swap(i as usize, j as usize); again(a, Box::new(move |e| e.providers.set_order(&o))); })); } }
+        { let n = p.name.clone(); l.push(button("Delete Playlist", "Remove this playlist from the app", "", move |a| { a.close_dialogs(); a.confirm(&format!("Delete {n}?"), "Its channels, favourites, your categories and guide links are removed.", "Delete", move |a| { a.play.left(a); a.alter(move |e| e.remove(id)); }); })); }
         l.push(button("Close", "", "", |a| a.close_dialogs()));
         a.ask(&p.name, l);
     });
@@ -246,9 +686,9 @@ fn form_rows(f: &Fields, wrong: &str) -> Vec<Row> {
     l.push(field("User agent", "Optional", false, &f.agent));
     l.push(field("Name", "Optional", false, &f.name));
     if f.old.is_none() {
-        for (k, t) in [(Kind::Live, "Load live TV"), (Kind::Movie, "Load films"), (Kind::Series, "Load series")] {
+        for (k, t) in [(Kind::Live, "Live TV"), (Kind::Movie, "Movies"), (Kind::Series, "Series")] {
             let g = f.clone();
-            l.push(switch(t, "", !f.off.borrow().contains(&k), move |a, on| {
+            l.push(switch(t, format!("Load {t} from This Playlist"), !f.off.borrow().contains(&k), move |a, on| {
                 { let mut o = g.off.borrow_mut(); if on { o.remove(&k); } else if o.len() < 2 { o.insert(k); } }
                 a.dialog_rows(form_rows(&g, ""), Some(a.win().get_dialog_current()));
             }));
@@ -335,82 +775,118 @@ pub fn sports(s: &Settings) -> Vec<Row> {
     l
 }
 
-fn languages(a: &Rc<App>, s: &Settings, k: &Known) -> Vec<Row> {
-    let Some(p) = a.active.get() else { return vec![info("Add a playlist first.")] };
-    let lang = a.e.language.clone();
-    let mut l = vec![switch(format!("Only channels in {lang}"), "Hides live categories of other countries, also new ones", s.match_tv_language, move |a, on| {
-        let lang = lang.clone();
-        a.alter(move |e| { e.change(|s| s.match_tv_language = on)?; edit::match_language(&e.db, p, &lang, on, true) });
-    })];
-    // Other is only listed to bring back what it hid, once it has no live channels.
-    for c in &k.countries {
-        let country = c.country.clone();
-        l.push(switch(countries::country_label(c.country.as_deref()), format!("{} channels", c.channels), !c.hidden, move |a, on| { let c = country.clone(); a.alter(move |e| edit::hide_countries(&e.db, p, &[c.as_deref()], !on)); }));
+/// Channels matched to their guides again; `fetch`: guides that weren't used before are downloaded first.
+fn guides_again(a: &Rc<App>, fetch: bool) {
+    a.job(move |e| {
+        if fetch { return e.update_guides(&App::busy); }
+        let s = e.settings();
+        for p in e.providers.in_order()? { matcher::rematch(&e.db, p.id, &s)?; }
+        Ok::<_, imd_core::Error>(())
+    }, |a, r| { a.win().set_busy(Default::default()); if let Err(e) = r { a.say(e.to_string()); } a.data_changed(); });
+}
+fn guide(s: &Settings, k: &Known) -> Vec<Row> {
+    let mut l = vec![header("Sources"), sub("EPG Sources", "Add, rename, time-shift or remove guide sources", k.sources.len().to_string())];
+    l.extend(priorities("Where guides come from first", &s.guide_kinds, &GUIDES, |a, o| {
+        let new = o.iter().any(|k| !a.settings().guide_kinds.contains(k));
+        a.change(|s| s.guide_kinds = o);
+        guides_again(a, new);
+    }));
+    if s.guide_kinds.contains(&GuideKind::OpenSource) { l.push(switch("Open-Source Guides for Every Playlist", "On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.", s.open_guides_all, |a, on| { a.change(|s| s.open_guides_all = on); if on { guides_again(a, true); } })); }
+    l.extend([
+        header("Missing Guides"),
+        switch("Borrow Guide from Similar Channels", "A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport", s.borrow_sibling_guide, |a, on| { a.change(|s| s.borrow_sibling_guide = on); guides_again(a, false); }),
+        on(s, "Event Channels: Name as Guide", "Channels with no guide whose name looks like an event (it has \"vs\", \"PPV\", \"Event\" or a time, e.g. \"ESPN+ 07: Duke vs UNC 7:00 PM\") show that name as the programme", "nameGuideAuto"),
+        header("Categories"),
+        on(s, "Automatic Guide", "Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories", "autoGuide"),
+    ]);
+    if s.on("autoGuide") {
+        let mut of: Vec<(String, String)> = k.countries.iter().filter(|c| c.channels > 0).filter_map(|c| Some((c.country.clone()?, countries::country_label(c.country.as_deref())))).collect();
+        of.sort_by(|a, b| a.1.cmp(&b.1));
+        of.insert(0, (String::new(), "All Countries".into()));
+        let at = of.iter().position(|c| c.0 == s.word("autoGuideCountry")).unwrap_or(0);
+        l.push(choice("Country", "Only this country's channels in the automatic guide", of.iter().map(|c| c.1.clone()).collect(), at, move |a, i| { let c = of[i].0.clone(); a.change(|s| s.set("autoGuideCountry", c)); }));
+    }
+    let hours = UPDATE_HOURS.map(|h| (h, format!("{h} hours"))).to_vec();
+    l.extend([
+        header("Updates"),
+        button("Update Now", "Download the TV Guide Now", "", |a| guides_again(a, true)),
+        numbers("Update Every", "How often the guide downloads in the background", hours, s.epg_update_interval_hours, |s, v| s.epg_update_interval_hours = v),
+        flag("Update on App Start", "Download the guide each time the app opens", s.epg_update_on_start, |s, v| s.epg_update_on_start = v),
+        flag("Update When the Playlist Changes", "Download the guide after a playlist update", s.epg_update_on_playlist_change, |s, v| s.epg_update_on_playlist_change = v),
+        header("Storage"),
+        numbers("Upcoming Days to Keep", "Days of upcoming programmes stored at each update", (1..=14).map(|d| (d, d.to_string())).collect(), s.epg_days_to_keep, |s, v| s.epg_days_to_keep = v),
+        numbers("Past Days to Keep", "Days of past programmes stored at each update", (0..=7).map(|d| (d, d.to_string())).collect(), s.epg_past_days, |s, v| s.epg_past_days = v),
+        button("Clear Guide Data", "Remove downloaded programmes and automatic channel links", "", |a| a.confirm("Clear guide data?", "The guide stays empty until the next update.", "Clear", |a| a.alter(|e| status::clear_guide(&e.db)))),
+    ]);
+    l
+}
+fn sources(s: &Settings, k: &Known) -> Vec<Row> {
+    let mut l = vec![];
+    if k.playlists.is_empty() { l.push(info("Add a playlist first.")); }
+    for p in &k.playlists {
+        let id = p.id;
+        if k.playlists.len() > 1 { l.push(header(p.name.clone())); }
+        l.push(button("Add Source", "Type or paste an XMLTV guide URL", "", move |a| a.prompt("Add Source", "http://…/guide.xml.gz", "", move |a, t| {
+            if !url::Url::parse(&t).is_ok_and(|u| matches!(u.scheme(), "http" | "https")) { return a.say("Enter the full address, starting with http:// or https://"); }
+            a.alter(move |e| e.providers.add_epg_source(id, &t, None).map(|_| ()));
+            a.say("Added. Update the guide to read it");
+        })));
+        l.extend(k.sources.iter().filter(|x| x.0 == id).map(|x| source(s, &x.1)));
     }
     l
 }
-fn guide(s: &Settings, k: &Known) -> Vec<Row> {
-    let mut l = vec![
-        button("Update the guide now", "", "", |a| { a.job(|e| e.update_guides(&App::busy), |a, r| { a.win().set_busy(Default::default()); if let Err(e) = r { a.say(e.to_string()); } a.data_changed(); }); }),
-        numbers("Update the guide every", "", UPDATE_HOURS.map(|h| (h, format!("{h} hours"))).to_vec(), s.epg_update_interval_hours, |s, v| s.epg_update_interval_hours = v),
-        flag("Update when the app starts", "", s.epg_update_on_start, |s, v| s.epg_update_on_start = v),
-        flag("Update after a playlist changes", "", s.epg_update_on_playlist_change, |s, v| s.epg_update_on_playlist_change = v),
-        numbers("Days to keep ahead", "", (1..=14).map(|d| (d, d.to_string())).collect(), s.epg_days_to_keep, |s, v| s.epg_days_to_keep = v),
-        numbers("Past days to keep", "", (0..=7).map(|d| (d, d.to_string())).collect(), s.epg_past_days, |s, v| s.epg_past_days = v),
-        flag("Use a similar channel's guide", "For a channel that has none", s.borrow_sibling_guide, |s, v| s.borrow_sibling_guide = v),
-        switch("Open guides", "Free guides from epgshare01.online, for channels the playlist has none for", s.guide_kinds.contains(&GuideKind::OpenSource), |a, on| a.change(|s| { s.guide_kinds.retain(|g| *g != GuideKind::OpenSource); if on { s.guide_kinds.push(GuideKind::OpenSource); } })),
-        flag("Open guides for every playlist", "Off: only the one in use", s.open_guides_all, |s, v| s.open_guides_all = v),
-        button("Empty the guide…", "", "", |a| a.confirm("Empty the guide?", "It is read again at the next update.", "Empty it", |a| a.alter(|e| status::clear_guide(&e.db)))),
-        header("Guides"),
-        button("Add a guide…", "An XMLTV address, for the playlist in use", "", |a| { let Some(p) = a.active.get() else { return a.say("Add a playlist first") }; a.prompt("Guide address", "http://…/guide.xml.gz", "", move |a, t| {
-            if !url::Url::parse(&t).is_ok_and(|u| matches!(u.scheme(), "http" | "https")) { return a.say("Enter the full address, starting with http:// or https://"); }
-            a.alter(move |e| e.providers.add_epg_source(p, &t, None).map(|_| ()));
-            a.say("Added. Update the guide to read it");
-        }); }),
-    ];
-    for (of, g) in &k.sources {
-        let (id, name, minutes) = (g.id, guide_name(g), g.offset_minutes);
-        let note = format!("{of}. {}", g.last_status.clone().unwrap_or("Not read yet".into()));
-        l.push(button(name.clone(), note, if minutes == 0 { String::new() } else { status::format_offset(minutes) }, move |a| {
-            let steps: Vec<i64> = status::offset_steps().collect();
-            let at = steps.iter().position(|m| *m == minutes).unwrap_or(steps.len() / 2);
-            a.ask(&name, vec![
-                choice("Times", "Moves every programme of this guide", steps.iter().map(|m| status::format_offset(*m)).collect(), at, move |a, i| { let m = steps[i]; a.close_dialogs(); a.alter(move |e| e.db.tx(|c| c.execute("UPDATE epg_source SET offsetMinutes = ? WHERE id = ?", (m, id)).map(|_| ()))); }),
-                button("Remove", "", "", move |a| { a.close_dialogs(); a.alter(move |e| e.providers.remove_epg_source(id)); }), button("Close", "", "", |a| a.close_dialog()),
-            ]);
-        }));
-    }
-    l
+fn source(s: &Settings, g: &EpgSourceRow) -> Row {
+    let (id, name, minutes, open, off) = (g.id, guide_name(g), g.offset_minutes, g.origin == ORIGIN_EPGSHARE, s.guides_off.contains(&g.url));
+    let (url, own) = (g.url.clone(), g.name.clone().unwrap_or_default());
+    let mut value = if off { "Off".into() } else if minutes == 0 { String::new() } else { status::format_offset(minutes) };
+    value.push_str(if value.is_empty() { "›" } else { "  ›" });
+    button(name.clone(), format!("{}{}", if open { "Open-source. " } else { "" }, g.last_status.clone().unwrap_or("Not updated yet".into())), value, move |a| {
+        let steps: Vec<i64> = status::offset_steps().collect();
+        let at = steps.iter().position(|m| *m == minutes).unwrap_or(steps.len() / 2);
+        let mut l = vec![choice("Time Offset", "Moves every programme of this guide", steps.iter().map(|m| status::format_offset(*m)).collect(), at, move |a, i| { let m = steps[i]; a.close_dialogs(); a.alter(move |e| e.db.tx(|c| c.execute("UPDATE epg_source SET offsetMinutes = ? WHERE id = ?", (m, id)).map(|_| ()))); })];
+        if open { let url = url.clone(); l.push(switch(format!("Use {name}"), "Off keeps it in the list but never downloads or uses it", !off, move |a, on| { a.close_dialogs(); let url = url.clone(); a.change(|s| { s.guides_off.retain(|u| *u != url); if !on { s.guides_off.push(url); } }); guides_again(a, false); })); }
+        else {
+            let own = own.clone();
+            l.push(button("Rename", "Leave empty for the address", "", move |a| { a.close_dialogs(); a.prompt("Rename", "Name", &own, move |a, t| a.alter(move |e| e.db.tx(|c| c.execute("UPDATE epg_source SET name = ? WHERE id = ?", (Some(t).filter(|t| !t.is_empty()), id)).map(|_| ())))); }));
+            l.push(button("Remove Source", "Its guide goes too", "", move |a| { a.close_dialogs(); a.alter(move |e| e.providers.remove_epg_source(id)); }));
+        }
+        l.push(button("Close", "", "", |a| a.close_dialog()));
+        a.ask(&name, l);
+    })
 }
 /// Never its address: that can hold the login.
 fn guide_name(g: &EpgSourceRow) -> String { g.name.clone().or_else(|| url::Url::parse(&g.url).ok().and_then(|u| u.host_str().map(Into::into))).unwrap_or("Guide".into()) }
 
-fn logo_row(s: &Settings) -> Row {
-    use LogoKind::*;
-    let orders: Vec<(Vec<LogoKind>, &str)> = vec![(vec![Playlist, OpenSource], "Playlist's, then open logos"), (vec![OpenSource, Playlist], "Open logos, then playlist's"), (vec![Playlist], "Playlist's only"), (vec![OpenSource, Pack, Epg, Playlist], "Open logos, pack, guide, playlist's"), (vec![Pack, Playlist, OpenSource], "Pack, playlist's, open logos")];
-    let at = orders.iter().position(|o| o.0 == s.logo_order).unwrap_or(0);
-    choice("Channel logos", "Open logos come from the tv-logo project", orders.iter().map(|o| o.1.to_string()).collect(), at, move |a, i| { let o = orders[i].0.clone(); a.change(|s| s.logo_order = o); a.job(|e| { let s = e.settings(); let r = e.providers.active(); if let Ok(Some(p)) = r && s.logo_order.contains(&OpenSource) { let _ = e.logos.refresh(&e.db, p, s.logo_countries.as_deref()); } }, |a, _| a.data_changed()); })
+/// A language, or `none`.
+fn language(title: &str, note: &str, none: String, now: &Option<String>, f: fn(&mut Settings, Option<String>)) -> Row {
+    let at = now.as_ref().and_then(|n| LANGUAGES.iter().position(|l| l.0 == n)).map_or(0, |i| i + 1);
+    choice(title, note, std::iter::once(none).chain(LANGUAGES.iter().map(|l| l.2.to_string())).collect(), at, move |a, i| { let v = i.checked_sub(1).map(|i| LANGUAGES[i].0.to_string()); a.change(|s| f(s, v)); })
 }
-fn playback(a: &Rc<App>, s: &Settings) -> Vec<Row> {
-    let language = |none: String, now: &Option<String>, f: fn(&mut Settings, Option<String>), title: &str| {
-        let at = now.as_ref().and_then(|n| LANGUAGES.iter().position(|l| l.0 == n)).map_or(0, |i| i + 1);
-        choice(title, "", std::iter::once(none).chain(LANGUAGES.iter().map(|l| l.2.to_string())).collect(), at, move |a, i| { let v = i.checked_sub(1).map(|i| LANGUAGES[i].0.to_string()); a.change(|s| f(s, v)); })
-    };
-    let seconds = |l: &[i64], none: &str| l.iter().map(|&n| (n, if n == 0 { none.into() } else { format!("{n} seconds") })).collect::<Vec<_>>();
+fn playback(_: &Rc<App>, s: &Settings) -> Vec<Row> {
+    let seconds = |l: &[i64]| l.iter().map(|&n| (n, if n == 0 { "Default".into() } else { format!("{n} s") })).collect::<Vec<_>>();
     vec![
-        pick("Picture shape", "", &[(VideoAspect::Auto, "As sent"), (VideoAspect::Wide, "16:9"), (VideoAspect::Standard, "4:3"), (VideoAspect::Fill, "Fill the screen")], s.video_aspect, |s, v| s.video_aspect = v),
-        numbers("Buffer", "More helps an unsteady connection, but channels change more slowly", seconds(&[0, 2, 5, 10, 20, 30], "By itself"), s.buffer_seconds, |s, v| s.buffer_seconds = v),
-        numbers("Sound delay", "If lips and voices don't match", (-20..=20).map(|n| (n * 50, format!("{} ms", n * 50))).collect(), s.audio_delay_ms, |s, v| s.audio_delay_ms = v),
-        numbers("Controls go away after", "", seconds(&[3, 5, 8, 10, 15], ""), s.info_bar_sec, |s, v| s.info_bar_sec = v),
-        numbers("Back button skips", "", seconds(&[0, 5, 10, 15, 30, 60], "10 seconds (as usual)"), s.skip_back_s, |s, v| s.skip_back_s = v),
-        numbers("Forward button skips", "", seconds(&[0, 10, 15, 30, 60, 120], "30 seconds (as usual)"), s.skip_forward_s, |s, v| s.skip_forward_s = v),
-        header("Subtitles and sound"),
-        flag("Subtitles on live TV", "", s.live_subtitles_on, |s, v| s.live_subtitles_on = v),
-        flag("Subtitles on films and series", "", s.subtitles_on, |s, v| s.subtitles_on = v),
-        language(format!("This computer's ({})", a.e.language), &s.subtitle_language, |s, v| s.subtitle_language = v, "Subtitle language"),
-        flag("Dark box behind subtitles", "", s.subtitle_background, |s, v| s.subtitle_background = v),
-        language("The film's own".into(), &s.vod_audio_language, |s, v| s.vod_audio_language = v, "Film and series sound"),
+        header("Picture"),
+        pick("Picture Shape", "Also in the player, under Sound and subtitles", &[(VideoAspect::Auto, "Auto"), (VideoAspect::Wide, "16:9"), (VideoAspect::Standard, "4:3"), (VideoAspect::Fill, "Fill")], s.video_aspect, |s, v| s.video_aspect = v),
+        header("Sound"),
+        numbers("Audio Sync", "Moves the sound earlier (−) or later (+) to match the picture", (-20..=20).map(|n| (n * 50, if n > 0 { format!("+{} ms", n * 50) } else { format!("{} ms", n * 50) })).collect(), s.audio_delay_ms, |s, v| s.audio_delay_ms = v),
+        language("Movies & Series Audio Language", "Plays this language when the film or episode has it", "The File’s Own".into(), &s.vod_audio_language, |s, v| s.vod_audio_language = v),
+        header("Playback"),
+        numbers("Buffer Before Playing", "How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.", seconds(&[0, 5, 10, 15, 30]), s.buffer_seconds, |s, v| s.buffer_seconds = v),
+        numbers("Skip Forward", "How far Right jumps in movies, series and catch-up. Default: 15 s.", seconds(&[0, 10, 15, 30, 60]), s.skip_forward_s, |s, v| s.skip_forward_s = v),
+        numbers("Skip Back", "How far Left jumps back in movies, series and catch-up. Default: 5 s.", seconds(&[0, 5, 10, 15, 30]), s.skip_back_s, |s, v| s.skip_back_s = v),
+        on(s, "Left and Right Skip", "In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.", "arrowsSkip"),
+        sub("Subtitles", "Movies & series and live TV", ""),
     ]
+}
+fn subtitles(a: &Rc<App>, s: &Settings) -> Vec<Row> {
+    let mut l = vec![flag("Movies & Series", "Subtitles for movies and series that have them", s.subtitles_on, |s, v| s.subtitles_on = v)];
+    if s.subtitles_on || s.live_subtitles_on { l.push(language("Subtitle Language", "Subtitles show only when there are some in this language", format!("This Computer's ({})", a.e.language), &s.subtitle_language, |s, v| s.subtitle_language = v)); }
+    l.extend([
+        flag("Live TV", "Show live channels' subtitles (in the subtitle language) when the stream has them", s.live_subtitles_on, |s, v| s.live_subtitles_on = v),
+        flag("Subtitle Background", "The dark box behind subtitles. Off shows white text with a black outline", s.subtitle_background, |s, v| s.subtitle_background = v),
+        later("Online Subtitles", "Movies and series also look for subtitles on OpenSubtitles or SubDL with your own API key", ""),
+    ]);
+    l
 }
 fn parental(s: &Settings) -> Vec<Row> {
     let set = |title: &'static str, hint: &'static str, word: bool| move |a: &Rc<App>| a.prompt_secret(title, hint, move |a, t| {
@@ -418,32 +894,35 @@ fn parental(s: &Settings) -> Vec<Row> {
         if !ok { return a.say(if word { "Use at least 4 letters" } else { "Use 4 to 8 digits" }); }
         match pin_hash(&t) { Err(e) => a.say(e.to_string()), Ok(h) => { a.change(|s| if word { s.parental_word = Some(h) } else { s.parental_pin = Some(h); s.parental_on = true }); a.say(if word { "Backup word set" } else { "PIN set" }); } }
     });
-    if s.parental_pin.is_none() { return vec![info("A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it."), button("Set a PIN…", "4 to 8 digits", "", set("Choose a PIN", "4 to 8 digits", false))]; }
+    if s.parental_pin.is_none() { return vec![info("A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it."), { let f = set("Choose a PIN", "4 to 8 digits", false); switch("Parental Controls", "Ask for a PIN before rated content or a locked category plays", false, move |a, _| f(a)) }]; }
     // Everything here asks for the PIN: whoever can change it could switch it off.
     let guarded = |r: Row| r.guarded();
     vec![
-        flag("Parental controls", "", s.parental_on, |s, v| s.parental_on = v),
-        button("Change the PIN…", "", "", set("Choose a PIN", "4 to 8 digits", false)), button("Backup word…", "Opens it if the PIN is forgotten", if s.parental_word.is_some() { "Set" } else { "Not set" }, set("Choose a backup word", "At least 4 letters", true)),
-        pick("Lock programmes rated", "By the guide's age ratings", &[(AgeLimit::Pg, "PG and up"), (AgeLimit::A12, "12 and up"), (AgeLimit::A15, "15 and up"), (AgeLimit::A18, "18 and up")], s.age_limit, |s, v| s.age_limit = v),
-        flag("Lock programmes with no rating", "", s.lock_unrated, |s, v| s.lock_unrated = v),
-        pick("Ask for the PIN", "", &[(UnlockFor::App, "Once, until the app closes"), (UnlockFor::Programme, "For each programme"), (UnlockFor::EveryTime, "Every time")], s.unlock_for, |s, v| s.unlock_for = v),
-        flag("Ask before opening settings", "", s.lock_settings, |s, v| s.lock_settings = v),
+        flag("Parental Controls", "Ask for a PIN before rated content or a locked category plays", s.parental_on, |s, v| s.parental_on = v),
+        header("What's Locked"),
+        pick("Lock Content Rated", "This rating and above needs the PIN", &[(AgeLimit::Pg, "PG and Up"), (AgeLimit::A12, "12A and up"), (AgeLimit::A15, "15 and up"), (AgeLimit::A18, "18 only")], s.age_limit, |s, v| s.age_limit = v),
+        pick("Ask for the PIN", "How long an unlock lasts", &[(UnlockFor::App, "Until the App Closes"), (UnlockFor::EveryTime, "Every Time"), (UnlockFor::Programme, "Per Programme")], s.unlock_for, |s, v| s.unlock_for = v),
+        flag("Lock Content with No Rating", "Programmes the guide gives no age rating need the PIN too.", s.lock_unrated, |s, v| s.lock_unrated = v),
+        flag("Lock Settings", "Opening Settings needs the PIN, so nobody else can change them.", s.lock_settings, |s, v| s.lock_settings = v),
+        header("PIN"),
+        button("Change PIN", "", "", set("Choose a PIN", "4 to 8 digits", false)), button("Backup Word", "Unlocks if you forget the PIN", if s.parental_word.is_some() { "Set" } else { "Not Set" }, set("Choose a Backup Word", "At least 4 letters", true)),
     ].into_iter().map(guarded).chain([info("Lock a category or a channel from its menu: right-click it.")]).collect()
 }
 
 fn boxes(s: &Settings, k: &Known) -> Vec<Row> {
-    let mut l = vec![header("Backup"), button("Restore a backup…", "One saved by IMD TV on a TV box", "", |a| pick_file(a, "Backup", &["json", "backup", "txt"], restore_file))];
-    l.push(header("TV box"));
+    let mut l = vec![header("Backup & Restore"), button("Restore", "A backup saved by IMD TV on a TV box", "›", |a| pick_file(a, "Backup", &["json", "backup", "txt"], restore_file))];
+    l.push(later("Google Drive", "Backups and sync through your own Google Drive", ""));
+    l.push(header("Sync"));
     match &k.follows {
         Some(f) => {
             let when = f.last_synced.map_or("Nothing copied yet".into(), |t| format!("Last copied {} {}", day(t).to_lowercase(), crate::ui::clock(t, s)));
             l.push(info(format!("This app follows {}. {when}.", f.name)));
-            l.push(button("Copy now", "", "", |a| copy(a, true)));
-            l.push(button("Stop following…", "", "", |a| a.confirm("Stop following?", "What was copied stays, and playlists can be changed here again.", "Stop following", |a| a.alter(|e| client::forget(&e.db)))));
+            l.push(button("Sync Now", "Copy the box's playlists and settings now", "", |a| copy(a, true)));
+            l.push(button("Forget Master", "Stop following this box", "", |a| a.confirm("Stop following?", "What was copied stays, and playlists can be changed here again.", "Stop following", |a| a.alter(|e| client::forget(&e.db)))));
         }
         None => {
-            l.push(info("Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings, Sync, and let another device follow it."));
-            l.push(button("Find TV boxes…", "", "", find_boxes));
+            l.push(info("Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master."));
+            l.push(button("Choose a Box", "Looks for masters on this network", "", find_boxes));
         }
     }
     l
@@ -541,6 +1020,16 @@ fn copy(a: &Rc<App>, stay: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn an_order_changes_as_in_1_5() {
+        let to = |l: &[i32], at, v| with_priority(l, at, v);
+        assert_eq!((to(&[1, 2, 3], 0, Some(3)), to(&[1, 2], 1, Some(3)), to(&[1], 1, Some(2)), to(&[1, 2, 3], 1, None)), (vec![3, 2, 1], vec![1, 3], vec![1, 2], vec![1]));
+    }
+    #[test] fn arrows_do_what_1_5_s_do() {
+        let with = |k: &str, zap: bool| { let mut s = Settings::default(); s.set("dpadKeys", k); s.set("zapLeftRight", zap); ["UP", "DOWN", "LEFT", "RIGHT"].map(|k| arrow(&s, k)) };
+        assert_eq!(with("", false), ["CHANNEL_PREV", "CHANNEL_NEXT", "WATCHED_FORWARD", "WATCHED_BACK"]);
+        assert_eq!(with("", true), ["WATCHED_FORWARD", "WATCHED_BACK", "CHANNEL_PREV", "CHANNEL_NEXT"]);
+        assert_eq!(with("LEFT=GUIDE,UP=DEFAULT,DOWN=NEW,RIGHT=CHANNEL", false), ["CHANNEL_PREV", "CHANNEL_NEXT", "GUIDE", "CHANNEL_NEXT"]);
+    }
     #[test] fn a_guide_is_never_called_by_its_address() {
         let g = EpgSourceRow { url: "http://h.example/xmltv.php?username=me&password=secret".into(), ..Default::default() };
         assert_eq!(guide_name(&g), "h.example");

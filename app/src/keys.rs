@@ -3,9 +3,25 @@ use crate::{Page, RowKind, Zone, ui::{App, Form}};
 use slint::platform::Key;
 use std::rc::Rc;
 
+/// Ctrl+1 to Ctrl+6, whatever order the bar has.
 const TABS: [Page; 6] = [Page::Live, Page::Movies, Page::Series, Page::Sports, Page::Search, Page::Settings];
-/// The tab `by` on from `at`; SportsHub may be off the bar.
-fn tab(at: i32, by: i32, sports: bool) -> i32 { let to = (at + by).clamp(0, TABS.len() as i32 - 1); if !sports && TABS[to as usize] == Page::Sports { to + by } else { to } }
+fn tabs(a: &App) -> Vec<Page> { crate::look::tabs(&a.settings()).into_iter().map(|t| t.1).collect() }
+/// The highlight on another tab; it opens after a rest, if that is set.
+fn tab(a: &Rc<App>, by: i32) {
+    thread_local! { static REST: slint::Timer = slint::Timer::default(); }
+    let (w, l) = (a.win(), tabs(a));
+    let to = (w.get_tab() + by).clamp(0, l.len() as i32 - 1);
+    w.set_tab(to);
+    if !a.settings().on("topMenuOpenOnHighlight") || matches!(l[to as usize], Page::Search | Page::Settings) { return REST.with(|t| t.stop()); }
+    let page = l[to as usize];
+    REST.with(|t| t.start(slint::TimerMode::SingleShot, std::time::Duration::from_millis(500), move || if let Some(a) = crate::ui::app() {
+        let w = a.win();
+        if w.get_zone() != Zone::Top || w.get_tab() != to || w.get_page() == page || w.get_dialog() || w.get_menu() { return; }
+        a.go(page);
+        w.set_tab(to);
+        w.set_zone(Zone::Top);
+    }));
+}
 
 /// Keys that move a list.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -40,6 +56,7 @@ pub fn form(f: &Form, at: i32, g: Go, act: impl Fn(i32, i32), focus: impl Fn(i32
 pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
     let w = a.win();
     let Some(g) = go_of(text, shift) else { return false };
+    a.touched.set(std::time::Instant::now());
     if w.get_menu() {
         match g {
             Go::Back | Go::Left => a.close_menu(),
@@ -58,7 +75,7 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
     if ctrl && c == 'q' { let _ = slint::quit_event_loop(); return true; }
     if ctrl && c == 'f' || is(Key::F3) { a.go(Page::Search); return true; }
     if ctrl && c == ',' { a.go(Page::Settings); return true; }
-    if ctrl && let Some(i) = c.to_digit(10).filter(|i| (1..=6).contains(i)) { let p = TABS[i as usize - 1]; if p != Page::Sports || w.get_sports_tab() { a.go(p); } return true; }
+    if ctrl && let Some(i) = c.to_digit(10).filter(|i| (1..=6).contains(i)) { let p = TABS[i as usize - 1]; if tabs(a).contains(&p) { a.go(p); } return true; }
     if ctrl { return false; }
     if a.play.anything() {
         match c { 'm' => { a.play.mute(a); return true; } '+' | '=' => { a.play.louder(a, 5); return true; } '-' => { a.play.louder(a, -5); return true; } _ => {} }
@@ -73,9 +90,9 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
     match w.get_zone() {
         Zone::Top => {
             match g {
-                Go::Left => w.set_tab(tab(w.get_tab(), -1, w.get_sports_tab())),
-                Go::Right => w.set_tab(tab(w.get_tab(), 1, w.get_sports_tab())),
-                Go::Enter | Go::Other(' ') => a.go(TABS[w.get_tab() as usize]),
+                Go::Left => tab(a, -1),
+                Go::Right => tab(a, 1),
+                Go::Enter | Go::Other(' ') => if let Some(p) = tabs(a).get(w.get_tab() as usize) { a.go(*p) },
                 Go::Down | Go::Back => w.set_zone(Zone::Main),
                 _ => return false,
             }
@@ -89,13 +106,19 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
 fn full(a: &Rc<App>, g: Go, c: char) -> bool {
     let live = a.play.is_live();
     match g {
-        Go::Up | Go::PageUp if live => a.play.zap(a, -1),
-        Go::Down | Go::PageDown if live => a.play.zap(a, 1),
+        Go::PageUp if live => a.play.zap(a, -1),
+        Go::PageDown if live => a.play.zap(a, 1),
+        Go::Up if live => arrow(a, "UP"),
+        Go::Down if live => arrow(a, "DOWN"),
+        Go::Left if live => arrow(a, "LEFT"),
+        Go::Right if live => arrow(a, "RIGHT"),
+        Go::Left | Go::Right if !a.play.controls() && !a.settings().on("arrowsSkip") => a.play.wake(a),
         Go::Up => a.play.louder(a, 5),
         Go::Down => a.play.louder(a, -5),
         Go::Left => a.play.skip(a, -1),
         Go::Right => a.play.skip(a, 1),
         Go::Enter => if a.play.controls() && !live { a.play.pause(a) } else { a.play.wake(a) },
+        Go::Back if live && a.settings().on("backLastChannel") && a.play.flip(a) => {}
         Go::Back => if a.play.controls() && live { a.play.hide_controls(a); a.play.full(a, false) } else { a.play.full(a, false) },
         Go::Menu => a.play.menu(a, (60.0, 90.0)),
         Go::Other(' ') => a.play.pause(a),
@@ -105,8 +128,20 @@ fn full(a: &Rc<App>, g: Go, c: char) -> bool {
     true
 }
 
+/// An arrow over full-screen live TV.
+fn arrow(a: &Rc<App>, key: &str) {
+    let w = a.win();
+    let over = |z| { if w.get_page() == Page::Live { w.set_guide_over(true); w.set_zone(z); if z == Zone::Rail { w.invoke_show_rail(w.get_rail_current()); } } };
+    match crate::settings::arrow(&a.settings(), key) {
+        "CHANNEL_PREV" => a.play.zap(a, -1), "CHANNEL_NEXT" => a.play.zap(a, 1),
+        "WATCHED_BACK" => if !a.play.watched(a, -1) { a.play.wake(a) }, "WATCHED_FORWARD" => if !a.play.watched(a, 1) { a.play.wake(a) },
+        "GUIDE" | "CHANNEL_LIST" => over(Zone::Main), "CATEGORIES" => over(Zone::Rail), "INFO" => a.play.wake(a), "SETTINGS" => a.go(Page::Settings), "MULTI_WATCH" => a.say("Multi-Watch isn't in the desktop app yet"),
+        _ => {}
+    }
+}
+
 /// Up from the first row.
-pub fn to_top(a: &Rc<App>) { let w = a.win(); w.set_tab(TABS.iter().position(|p| *p == w.get_page()).unwrap_or(0) as i32); w.set_zone(Zone::Top); }
+pub fn to_top(a: &Rc<App>) { let w = a.win(); w.set_tab(tabs(a).iter().position(|p| *p == w.get_page()).unwrap_or(0) as i32); w.set_zone(Zone::Top); }
 
 fn rail(a: &Rc<App>, g: Go) -> bool {
     let w = a.win();
@@ -114,7 +149,7 @@ fn rail(a: &Rc<App>, g: Go) -> bool {
         let at = w.get_section();
         if g == Go::Up && at == 0 { to_top(a); return true; }
         if let Some(i) = moved(g, at, crate::settings::SECTIONS.len() as i32, 5) { a.pages.pick(a, i); w.invoke_show_section(i); return true; }
-        return match g { Go::Right | Go::Enter => { w.set_zone(Zone::Main); w.set_settings_current(a.pages.form.first()); true } Go::Back => { a.go(Page::Live); true } _ => false };
+        return match g { Go::Right | Go::Enter => { w.set_zone(Zone::Main); if a.pages.form.kind(w.get_settings_current()).is_none() { w.set_settings_current(a.pages.form.first()); } true } Go::Back => { a.go(Page::Live); true } _ => false };
     }
     let (at, rows) = (w.get_rail_current(), w.get_rail_rows());
     use slint::Model;
@@ -124,7 +159,7 @@ fn rail(a: &Rc<App>, g: Go) -> bool {
     if let Some(mut i) = moved(g, at, len, 10) {
         let by = if i < at { -1 } else { 1 };
         while heading(i) && (0..len).contains(&(i + by)) { i += by; }
-        if !heading(i) { w.set_rail_current(i); w.invoke_show_rail(i); }
+        if !heading(i) { w.set_rail_current(i); w.invoke_show_rail(i); if w.get_page() == Page::Live && a.settings().on("railOpenOnFocus") { a.live.open(a, i); } }
         return true;
     }
     let live = w.get_page() == Page::Live;
@@ -142,6 +177,8 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
     match w.get_page() {
         Page::Live => {
             let at = w.get_guide_current();
+            let last = a.live.channels.borrow().len() as i32 - 1;
+            if last > 0 && a.settings().on("wrapChannelList") && (g == Go::Up && at == 0 || g == Go::Down && at == last) { a.live.select(a, if at == 0 { last } else { 0 }); return true; }
             if g == Go::Up && at == 0 { to_top(a); return true; }
             if let Some(i) = moved(g, at, a.live.channels.borrow().len() as i32, w.invoke_guide_page()) { a.live.select(a, i); return true; }
             match g {
@@ -149,7 +186,10 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
                 Go::Right => { a.live.step(a, 1); }
                 Go::Enter | Go::Other(' ') => a.live.enter(a, at, a.live.focus()),
                 Go::Menu => a.live.channel_menu(a, at, a.live.focus(), (w.get_preview_x() + 40.0, w.get_preview_y() + w.get_preview_h())),
-                Go::Back => if a.live.focus().is_some() { a.live.set_focus(a, None) } else { w.set_zone(Zone::Rail) },
+                Go::Back => {
+                    let (s, on) = (a.settings(), a.play.is_live());
+                    if a.live.focus().is_some() { a.live.set_focus(a, None) } else if on && s.on("backToFullScreen") { a.play.enlarge(a) } else if on && s.on("backToCategories") { w.set_zone(Zone::Rail); w.invoke_show_rail(w.get_rail_current()) } else { to_top(a) }
+                }
                 _ if c == '/' => a.go(Page::Search),
                 _ => return false,
             }
@@ -165,7 +205,9 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
         }
         Page::Settings => {
             let at = w.get_settings_current();
-            if g == Go::Back || g == Go::Left && !matches!(a.pages.form.kind(at), Some(RowKind::Choice | RowKind::Switch)) { w.set_zone(Zone::Rail); return true; }
+            if g == Go::Back || g == Go::Left { if !a.pages.back(a) { w.set_zone(Zone::Rail); } return true; }
+            // As in 1.5: only Enter changes something.
+            if g == Go::Right { return true; }
             let went = form(&a.pages.form, at, g, |i, by| a.pages.form.act(a, i, by), |i, _| { w.set_settings_current(i); w.invoke_show_setting(i); });
             if !went && g == Go::Up { to_top(a); }
             true
@@ -197,9 +239,6 @@ mod tests {
 
     #[test] fn lists_stop_at_their_ends() {
         assert_eq!((moved(Go::Up, 0, 5, 3), moved(Go::PageDown, 3, 5, 3), moved(Go::End, 0, 5, 3), moved(Go::Down, 0, 0, 3), moved(Go::Enter, 1, 5, 3)), (Some(0), Some(4), Some(4), Some(0), None));
-    }
-    #[test] fn the_tabs_skip_sportshub_when_it_is_off() {
-        assert_eq!((tab(2, 1, true), tab(2, 1, false), tab(4, -1, false), tab(5, 1, true), tab(0, -1, false)), (3, 4, 2, 5, 0));
     }
     #[test] fn a_form_is_used_without_a_mouse() {
         let f = Form::default();

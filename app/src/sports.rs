@@ -185,7 +185,6 @@ impl Sports {
     /// The settings, the playlist or its guide changed.
     pub fn reload(&self, a: &Rc<App>) {
         let (w, s) = (a.win(), a.settings());
-        w.set_sports_tab(s.sports_tab);
         self.tv.borrow_mut().clear();
         self.remind_due.set(0);
         if w.get_page() != Page::Sports { return; }

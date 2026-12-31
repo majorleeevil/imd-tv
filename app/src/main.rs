@@ -5,6 +5,7 @@ mod guide;
 mod images;
 mod keys;
 mod live;
+mod look;
 mod page;
 mod play;
 mod script;
@@ -55,7 +56,7 @@ impl log::Log for Log {
 }
 
 fn connect(w: &MainWindow) {
-    macro_rules! on { ($set:ident, |$a:ident $(, $x:ident)*| $do:expr) => { w.$set(move |$($x),*| { if let Some($a) = app() { let $a = &$a; $do; } }) }; }
+    macro_rules! on { ($set:ident, |$a:ident $(, $x:ident)*| $do:expr) => { w.$set(move |$($x),*| { if let Some($a) = app() { let $a = &$a; $a.touched.set(std::time::Instant::now()); $do; } }) }; }
     w.on_key(|t, ctrl, shift| app().is_some_and(|a| keys::key(&a, &t, ctrl, shift)));
     on!(on_go, |a, p| a.go(p));
     on!(on_rail_chosen, |a, i| { if a.win().get_page() == Page::Live { a.live.open(a, i) } else { a.vod.pick(a, i) } a.win().set_zone(Zone::Main); });
@@ -65,7 +66,7 @@ fn connect(w: &MainWindow) {
     on!(on_guide_open, |a, i, t| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.enter(a, i, Some(t as i64)) });
     on!(on_guide_menu, |a, i, t, x, y| a.live.channel_menu(a, i, (t >= 0).then_some(t as i64), (x, y)));
     on!(on_guide_time, |a, by| a.live.slide(a, by as i64));
-    on!(on_preview_clicked, |a| a.play.full(a, true));
+    on!(on_preview_clicked, |a| a.play.enlarge(a));
     on!(on_poster_open, |a, r, c| a.vod.enter(a, r, c));
     on!(on_poster_menu, |a, r, c, x, y| a.vod.poster_menu(a, r, c, (x, y)));
     on!(on_poster_pointed, |a, r, c| a.vod.pointed(a, r, c));
@@ -104,7 +105,7 @@ fn connect(w: &MainWindow) {
     on!(on_result_chosen, |a, i, by| a.search.form.act(a, i, by));
     on!(on_section_chosen, |a, i| { a.win().set_zone(Zone::Main); a.pages.pick(a, i) });
     on!(on_setting_chosen, |a, i, by| { a.win().set_zone(Zone::Main); a.pages.form.act(a, i, by) });
-    on!(on_setting_edited, |a, i, t| a.pages.form.edit(a, i, &t));
+    on!(on_section_back, |a| { a.pages.back(a); });
     on!(on_dialog_chosen, |a, i, by| a.dialog_act(i, by));
     on!(on_dialog_edited, |a, i, t| a.dialog_edit(i, &t));
     on!(on_dialog_accepted, |a| a.dialog_enter());
@@ -115,7 +116,7 @@ fn connect(w: &MainWindow) {
         if w.get_dialog() { if by == 0 { a.cancel_dialog() } else { a.dialog_move(by) } }
         else if w.get_page() == Page::Search {
             w.invoke_take_keys();
-            if by > 0 { w.set_results_current(a.search.form.first()); w.invoke_show_result(0); } else if by == 0 { a.go(Page::Live) } else { w.set_tab(4); w.set_zone(Zone::Top) }
+            if by > 0 { w.set_results_current(a.search.form.first()); w.invoke_show_result(0); } else if by == 0 { a.go(Page::Live) } else { keys::to_top(a) }
         }
     });
     on!(on_menu_chosen, |a, i| a.menu_act(i));
@@ -137,9 +138,9 @@ fn connect(w: &MainWindow) {
 
 fn page(w: &MainWindow) {
     let s = w.window().size().to_logical(w.window().scale_factor());
-    w.set_page_picture(slint::Image::from_rgba8_premultiplied(page::pixels((s.width, s.height), w.get_hole().then(|| {
+    w.set_page_picture(slint::Image::from_rgba8_premultiplied(page::pixels((s.width, s.height), app().map_or_else(|| look::page(&Default::default()), |a| look::page(&a.settings())), w.get_hole().then(|| {
         let at = (w.get_preview_x(), w.get_preview_y(), w.get_preview_w(), w.get_preview_h());
-        if w.get_page() == Page::Sports { page::Hole::boxed(at, !w.get_sports_pane().framed) } else { page::Hole::corner(at.0, at.2, at.3) }
+        if w.get_page() == Page::Sports { page::Hole::boxed(at, !w.get_sports_pane().framed) } else if w.get_preview_fade() { page::Hole::corner(at.0, at.2, at.3) } else { page::Hole::framed(at) }
     }))));
 }
 
@@ -188,7 +189,7 @@ fn run() -> Result<ExitCode, String> {
     a.minute();
     a.data_changed();
     let first = a.active.get().is_none();
-    if first { a.pages.pick(&a, 0); a.go(Page::Settings); settings::form(&a, None); }
+    if first { a.go(Page::Settings); a.pages.show(&a, "Playlists & Servers/Playlists"); settings::form(&a, None); }
     if e.damaged { settings::damaged(&a); }
     if !first && a.settings().last_channel_on_start {
         a.job(|e| { let id = e.number("channel", 0.0) as i64; imd_core::lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), &[id], &e.settings()) }, |a, r| if let Some(c) = r.ok().and_then(|l| l.into_iter().next()) && !a.play.anything() { a.play.live(a, c, false) });
@@ -198,7 +199,7 @@ fn run() -> Result<ExitCode, String> {
     let (tick, minute, due) = (Timer::default(), Timer::default(), Timer::default());
     tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a) });
     let mut last = 0;
-    minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } if let Some(a) = app() { a.sports.tick(&a); } });
+    minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } if let Some(a) = app() { a.sports.tick(&a); a.measure(); } });
     due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false) });
     drop(a);
     let failed = Rc::new(std::cell::Cell::new(false));

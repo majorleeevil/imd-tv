@@ -1,47 +1,60 @@
 import { Theme } from "theme.slint";
 import { Words } from "widgets.slint";
 
+export enum Page { live, movies, series, sports, search, settings }
+export struct TabLook { page: Page, name: string, icon: bool, named: bool }
+
 // 1.5's top bar for the glass themes (GlassTopBar.kt): the logo, the tabs in a glass pill in the middle, the clock.
 export component TopBar inherits Rectangle {
     in property <length> u;
-    in property <int> current; // the page open
+    in property <[TabLook]> tabs;
+    in property <Page> page; // the one open
     in property <int> tab; // the one the arrow keys are on
     in property <bool> active; // the arrow keys are up here
-    in property <bool> sports; // SportsHub is among them
     in property <bool> short; // pictures only
+    in property <bool> strong; // darker behind
+    in property <bool> hides; // until it is used
     in property <string> clock;
     in property <string> note;
-    callback chosen(int);
+    in property <color> dot; // before the note: its playlist's colour
+    callback chosen(Page);
     height: 92 * u;
-    background: @linear-gradient(180deg, #00000059 0%, #00000035 50%, #00000000 100%);
-    Image { x: 36 * u; y: 26 * u; height: 26 * u; width: self.height * 910.74 / 248.58; source: @image-url("logo.svg"); accessible-role: image; accessible-label: "IMD TV"; }
+    property <bool> used: !hides || active || over.has-hover || over.pressed;
+    property <float> seen: used ? 1 : 0;
+    animate seen { duration: 200ms; }
+    // Under everything: the mouse coming near brings the bar back.
+    over := TouchArea { height: 60 * u; enabled: hides; }
     Rectangle {
-        x: (parent.width - self.width) / 2; y: 22 * u; width: tabs.preferred-width; height: 34 * u; border-radius: 17 * u; background: #FFFFFF1A;
-        tabs := HorizontalLayout {
-            padding: 5 * u; spacing: 4 * u;
-            for t[i] in [
-                { icon: @image-url("icons/live.svg"), name: "Live", bare: false },
-                { icon: @image-url("icons/movies.svg"), name: "Movies", bare: false },
-                { icon: @image-url("icons/series.svg"), name: "Series", bare: false },
-                { icon: @image-url("icons/sports.svg"), name: "SportsHub", bare: false },
-                { icon: @image-url("icons/search.svg"), name: "Search", bare: true },
-                { icon: @image-url("icons/settings.svg"), name: "Settings", bare: true },
-            ]: Rectangle {
-                visible: i != 3 || sports;
-                property <bool> lit: active && tab == i;
-                property <bool> bare: t.bare || short;
-                property <color> ink: lit ? black : current == i || touch.has-hover ? white : Theme.muted;
-                width: !self.visible ? 0px : bare ? 32 * u : 46 * u + name.preferred-width;
-                border-radius: 12 * u;
-                background: lit ? white : current == i ? #FFFFFF1F : touch.has-hover ? #FFFFFF12 : transparent;
-                accessible-role: AccessibleRole.tab; accessible-label: t.name; accessible-item-selected: current == i;
-                accessible-action-default => { root.chosen(i); }
-                Image { x: bare ? 9 * u : 13 * u; width: 14 * u; height: 14 * u; source: t.icon; colorize: ink; }
-                name := Words { u: root.u; visible: !bare; x: 33 * u; width: self.preferred-width; height: 100%; text: t.name; size: 12; font-weight: 500; color: ink; overflow: clip; }
-                touch := TouchArea { mouse-cursor: pointer; clicked => { root.chosen(i); } }
+        opacity: seen;
+        background: strong ? @linear-gradient(180deg, #00000099 0%, #0000005C 50%, #00000000 100%) : @linear-gradient(180deg, #00000059 0%, #00000035 50%, #00000000 100%);
+        Image { x: 36 * u; y: 26 * u; height: 26 * u; width: self.height * 910.74 / 248.58; source: @image-url("logo.svg"); accessible-role: image; accessible-label: "IMD TV"; }
+        Rectangle {
+            x: (parent.width - self.width) / 2; y: 22 * u; width: row.preferred-width; height: 34 * u; border-radius: 17 * u; background: #FFFFFF1A;
+            row := HorizontalLayout {
+                padding: 5 * u; spacing: 4 * u;
+                for t[i] in tabs: Rectangle {
+                    property <bool> lit: active && tab == i;
+                    property <bool> icon: t.icon || short;
+                    property <bool> named: t.named && !short;
+                    property <bool> open: root.page == t.page;
+                    property <color> ink: lit ? Theme.on-mark : open || touch.has-hover ? Theme.text : Theme.muted;
+                    width: !named ? 32 * u : (icon ? 46 * u : 26 * u) + min(name.preferred-width, 160 * u);
+                    border-radius: 12 * u;
+                    background: lit ? Theme.mark : open ? #FFFFFF1F : touch.has-hover ? #FFFFFF12 : transparent;
+                    accessible-role: AccessibleRole.tab; accessible-label: t.name; accessible-item-selected: open;
+                    accessible-action-default => { root.chosen(t.page); }
+                    if icon: Image {
+                        x: named ? 13 * u : 9 * u; width: 14 * u; height: 14 * u; colorize: ink;
+                        source: t.page == Page.live ? @image-url("icons/live.svg") : t.page == Page.movies ? @image-url("icons/movies.svg") : t.page == Page.series ? @image-url("icons/series.svg")
+                            : t.page == Page.sports ? @image-url("icons/sports.svg") : t.page == Page.search ? @image-url("icons/search.svg") : @image-url("icons/settings.svg");
+                    }
+                    name := Words { u: root.u; visible: named; x: icon ? 33 * u : 13 * u; width: min(self.preferred-width, 160 * u); height: 100%; text: t.name; size: 12; font-weight: 500; color: ink; }
+                    touch := TouchArea { mouse-cursor: pointer; clicked => { root.chosen(t.page); } }
+                }
             }
         }
+        Words { u: root.u; x: parent.width - self.width - 25 * u; y: 30 * u; width: self.preferred-width; height: 18 * u; text: clock; size: 12; font-weight: 500; }
+        said := Words { u: root.u; x: parent.width - self.width - 25 * u; y: 46 * u; width: min(self.preferred-width, 220 * u); height: 14 * u; text: note; size: 10; color: Theme.muted; horizontal-alignment: right; }
+        if note != "" && dot.alpha > 0: Rectangle { x: parent.width - min(said.preferred-width, 220 * u) - 36 * u; y: 50 * u; width: 6 * u; height: 6 * u; border-radius: 3 * u; background: dot; }
     }
-    Words { u: root.u; x: parent.width - self.width - 25 * u; y: 30 * u; width: self.preferred-width; height: 18 * u; text: clock; size: 12; font-weight: 500; }
-    Words { u: root.u; x: parent.width - self.width - 25 * u; y: 46 * u; width: min(self.preferred-width, 220 * u); height: 14 * u; text: note; size: 10; color: Theme.muted; horizontal-alignment: right; }
 }

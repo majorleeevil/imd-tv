@@ -1,16 +1,30 @@
-// Celestial Glass, from 1.5's Themes.kt.
+// Celestial Glass, from 1.5's Themes.kt; Appearance changes these (look.rs).
 export global Theme {
-    out property <color> deep: #0A1753;
-    out property <color> light: #3459CA;
-    out property <color> panel: #071040F0;
-    out property <color> cell: #3F63CF8C;
-    out property <color> cell-dim: #365ABD59;
-    out property <color> focus: #EEF3FF;
-    out property <color> on-focus: #0A1753;
-    out property <color> accent: #E5A00D;
-    out property <color> text: white;
-    out property <color> muted: #FFFFFF9E;
-    out property <color> card: #16245E;
-    out property <color> film: #091440; // the page behind films and series
-    out property <color> menu: #101A3A;
+    in-out property <color> deep: #0A1753;
+    in-out property <color> light: #3459CA;
+    in-out property <color> panel: #071040F0;
+    in-out property <color> cell: #3F63CF8C;
+    in-out property <color> cell-dim: #365ABD59;
+    in-out property <color> focus: #EEF3FF;
+    in-out property <color> on-focus: #0A1753;
+    in-out property <color> mark: white; // what the keys are on, over pictures and in the top bar
+    in-out property <color> on-mark: black;
+    in-out property <color> accent: #E5A00D;
+    in-out property <color> text: white;
+    in-out property <color> muted: #FFFFFF9E;
+    in-out property <color> card: #16245E;
+    in-out property <color> film: #091440; // the page behind films and series
+    in-out property <color> menu: #101A3A;
+    // How big titles, the guide's text, its channel names' room and the header's logo are, 1 = as usual.
+    in-out property <float> title-k: 1;
+    in-out property <float> film-k: 1;
+    in-out property <float> guide-k: 1;
+    in-out property <float> name-k: 1;
+    in-out property <float> logo-k: 1;
+    in-out property <bool> logo-even;
+    in-out property <bool> logo-left;
+    in-out property <float> row: 40; // from one channel to the next
+    in-out property <bool> wrapped; // names and titles on two lines
+    in-out property <bool> mark-playing;
+    in-out property <bool> live-tag: true;
 }

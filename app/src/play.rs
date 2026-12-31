@@ -35,6 +35,10 @@ pub struct Play {
     asked: Cell<u64>,
     /// The live channel asked for last, also when it was refused: up and down count from it, past a locked one.
     aimed: Cell<Option<i64>>,
+    /// The channels watched, oldest first, and which of them this is.
+    trail: RefCell<(Vec<ChannelItem>, usize)>,
+    /// The one watched before this.
+    before: RefCell<Option<ChannelItem>>,
     /// The controls go away then.
     shown: Cell<Option<Instant>>,
     digits: RefCell<(String, Option<Instant>)>,
@@ -81,7 +85,8 @@ impl Play {
     pub fn aimed(&self) -> Option<i64> { self.aimed.get().or_else(|| self.channel()) }
     pub fn anything(&self) -> bool { self.now.borrow().is_some() }
     pub fn is_live(&self) -> bool { self.channel().is_some() }
-    pub fn stream_text(&self, _: &Rc<App>) -> String {
+    pub fn stream_text(&self, a: &Rc<App>) -> String {
+        if !a.settings().on("playerTags") { return String::new(); }
         let s = self.status.borrow();
         if s.height == 0 { return String::new(); }
         let sound = s.audio.iter().find(|t| t.on).and_then(|t| t.codec.clone()).unwrap_or_default().to_uppercase();
@@ -115,8 +120,29 @@ impl Play {
 
     /// Plays `c`; the one already playing goes full screen instead.
     pub fn live(&self, a: &Rc<App>, c: ChannelItem, full: bool) {
-        if self.channel() == Some(c.id) && self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) { return self.full(a, true); }
+        if self.channel() == Some(c.id) && self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) { return self.enlarge(a); }
         self.unlocked(a, c, full, false);
+    }
+    /// The channel in the corner goes full screen, or its programme starts again there.
+    pub fn enlarge(&self, a: &Rc<App>) { if !a.win().get_full() && let Some(c) = self.live_item() && self.asked_start(a, c) { return; } self.full(a, true); }
+    /// "Ask to Watch from the Start": true when the question was put.
+    fn asked_start(&self, a: &Rc<App>, c: ChannelItem) -> bool {
+        let s = a.settings();
+        let on = self.now.borrow().as_ref().and_then(|n| n.on.clone()).filter(|p| p.id != 0 && now_ms() - p.start > 60_000);
+        let Some(p) = on.filter(|_| s.on("askFromStart") && s.catch_up_on && c.archive_days.is_some()) else { return false };
+        a.ask(&p.title.clone(), vec![
+            button("Watch Live", "", "", |a| { a.close_dialog(); a.play.full(a, true); }),
+            button("Watch from the Start", format!("Started at {}", clock(p.start, &s)), "", move |a| { a.close_dialog(); a.play.catch_up(a, c.clone(), p.clone(), 0); }),
+        ]);
+        true
+    }
+    /// The channel watched before this one; false when there was none.
+    pub fn flip(&self, a: &Rc<App>) -> bool { let Some(c) = self.before.borrow().clone() else { return false }; self.unlocked(a, c, false, false); true }
+    /// Back (-1) or forward (1) through the channels watched; false at the end.
+    pub fn watched(&self, a: &Rc<App>, by: i32) -> bool {
+        let c = { let mut t = self.trail.borrow_mut(); let Some(i) = t.1.checked_add_signed(by as isize).filter(|&i| i < t.0.len()) else { return false }; t.1 = i; t.0[i].clone() };
+        self.unlocked(a, c, false, false);
+        true
     }
     /// In a corner of another page. Nothing is asked: a locked channel isn't played there.
     pub fn preview(&self, a: &Rc<App>, c: ChannelItem) {
@@ -153,9 +179,12 @@ impl Play {
         let id = c.id;
         // Another page's preview leaves the guide where it is.
         if full || a.win().get_page() == crate::Page::Live { a.live.find(a, &c); }
-        let asked = self.set(a, What::Live(c));
+        if let Some(b) = self.live_item().filter(|b| b.id != c.id) { *self.before.borrow_mut() = Some(b); }
+        // Stepped through, it is where it was; another one follows on from here.
+        { let mut t = self.trail.borrow_mut(); let at = t.1; if t.0.get(at).is_none_or(|x| x.id != c.id) { t.0.truncate(at + 1); t.0.push(c.clone()); if t.0.len() > 50 { t.0.remove(0); } t.1 = t.0.len() - 1; } }
+        let asked = self.set(a, What::Live(c.clone()));
         if let Some(n) = self.now.borrow_mut().as_mut() { n.on = on; }
-        if full { self.full(a, true); } else if a.win().get_full() { self.wake(a); }
+        if full && !a.win().get_full() && self.asked_start(a, c) {} else if full { self.full(a, true); } else if a.win().get_full() { self.wake(a); }
         self.fetch(a, id, asked);
     }
     fn fetch(&self, a: &Rc<App>, id: i64, asked: u64) {
@@ -353,7 +382,10 @@ impl Play {
             if x.again.is_some_and(|t| t < now) { x.again = None; again = Some(c.id); }
             if x.measured && !x.counted && x.since.elapsed() > COUNTS { x.counted = true; count = Some((c.provider_id, c.id)); }
         } else if x.saved.elapsed() > Duration::from_secs(30) { x.saved = now; save = true; }
+        let shows = matches!(x.what, What::Live(_)) && x.measured && x.trouble.is_empty();
         drop(n);
+        let (w, wait) = (a.win(), a.settings().num("guideTimeoutSec"));
+        if shows && wait > 0 && a.touched.get().elapsed().as_secs() as i64 >= wait && w.get_page() == crate::Page::Live && !w.get_full() && !w.get_dialog() && !w.get_menu() { self.full(a, true); }
         if let Some(id) = again { self.fetch(a, id, self.asked.get()); }
         if let Some((p, id)) = count { a.job(move |e| lists::watched(&e.db, p, id), |_, r| if let Err(e) = r { log::warn!("not counted as watched: {e}") }); }
         if save { self.keep_place(a, false); }
@@ -382,6 +414,8 @@ impl Play {
         let n = self.now.borrow();
         let Some(n) = n.as_ref() else { return w.set_now(Playing::default()) };
         let (s, st, now) = (a.settings(), self.status.borrow(), now_ms());
+        let clocks = match s.word("playerClockMode") { "ALL" => true, "LIVE" => matches!(n.what, What::Live(_)), _ => false };
+        w.set_player_clock(if clocks { clock(now, &s) } else { String::new() }.into());
         let mut p = Playing {
             paused: st.paused, muted: self.muted.get(), volume: self.volume.get() as f32 / 100.0, stream: self.stream_text(a).into(),
             opening: n.trouble.is_empty() && (n.play == 0 || matches!(st.state, State::Opening | State::Buffering) || st.play != n.play), ..Default::default()
@@ -391,9 +425,11 @@ impl Play {
             What::Live(c) => {
                 p.live = true;
                 p.title = match c.number.filter(|_| s.show_channel_numbers) { Some(x) => format!("{x}  {}", c.name), None => c.name.clone() }.into();
+                if s.on("playlistInPlayer") { let (name, dot) = a.playlist(c.provider_id); p.playlist = name.into(); p.dot = dot; }
                 p.logo = a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (112, 68)).unwrap_or_default();
                 if let Some(o) = &n.on {
                     p.line = o.title.as_str().into();
+                    if s.on("playerDescription") { p.about = o.desc.clone().unwrap_or_default().into(); }
                     (p.at, p.length) = (clock(o.start, &s).into(), clock(o.stop, &s).into());
                     p.done = (now - o.start) as f32 / (o.stop - o.start).max(1) as f32;
                     if let Some(x) = a.live.programme(c.id, o.stop) { p.next = format!("Next: {}, {}", clock(x.start, &s), x.title).into(); }
@@ -415,7 +451,7 @@ impl Play {
         if self.status.borrow().length <= 0.0 { return; }
         let s = a.settings();
         let step = |v: i64, or: i64| if v > 0 { v } else { or } as f64;
-        a.player.seek_by(if by < 0 { -step(s.skip_back_s, 10) } else { step(s.skip_forward_s, 30) });
+        a.player.seek_by(if by < 0 { -step(s.skip_back_s, 5) } else { step(s.skip_forward_s, 15) });
         self.wake(a);
     }
     pub fn set_volume(&self, a: &Rc<App>, v: i64) {

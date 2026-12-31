@@ -11,6 +11,16 @@ export component Words inherits Label {
     letter-spacing: 0.5 * u;
 }
 
+// A channel's logo. "Even": never over half its space's area, so a square one looks no bigger than a wide one.
+export component Logo inherits Rectangle {
+    in property <image> source;
+    property <float> w: max(1, source.width);
+    property <float> h: max(1, source.height);
+    property <float> fit: min(root.width / 1px / w, root.height / 1px / h);
+    property <float> k: Theme.logo-even ? min(fit, sqrt(min(root.width / 1px, root.height / 1px * 3) * (root.height / 1px) / 2 / (w * h))) : fit;
+    if source.width > 0: Image { width: w * k * 1px; height: h * k * 1px; x: Theme.logo-left ? 0px : (parent.width - self.width) / 2; source: root.source; image-fit: fill; }
+}
+
 export component Button inherits Rectangle {
     in property <string> text;
     in property <bool> current;
@@ -76,7 +86,7 @@ export component Field inherits Rectangle {
 
 // What a settings page, a playlist's form or a question is made of.
 export enum RowKind { info, header, button, switch, choice, field }
-export struct FormRow { kind: RowKind, id: int, title: string, note: string, value: string, on: bool, secret: bool }
+export struct FormRow { kind: RowKind, id: int, title: string, note: string, value: string, on: bool, secret: bool, off: bool }
 
 export component Form inherits Rectangle {
     in property <[FormRow]> rows;

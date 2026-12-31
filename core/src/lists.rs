@@ -250,10 +250,8 @@ fn category_items(c: &Connection, provider: i64, kind: Kind, strip: &str) -> rus
     Ok(cats.into_iter().filter_map(|(id, name, custom, locked)| Some(RailItem { selection: Selection::Category(id), title: category_name(&name, custom.as_deref(), &strip), count: *n.get(&Some(id))?, locked })).collect())
 }
 
-/// Switches 1.5 has that this app keeps among the settings it passes on.
-fn flag(s: &Settings, name: &str) -> bool { s.other.get(name).and_then(|v| v.as_bool()).unwrap_or(false) }
 /// The automatic guide's country ("" = all); None = switched off.
-fn auto_guide(s: &Settings) -> Option<&str> { flag(s, "autoGuide").then(|| s.other.get("autoGuideCountry").and_then(|v| v.as_str()).unwrap_or("")) }
+fn auto_guide(s: &Settings) -> Option<&str> { s.on("autoGuide").then(|| s.word("autoGuideCountry")) }
 
 fn auto_guide_of(db: &Db, active: i64, s: &Settings, tv_country: Option<&str>) -> Result<Vec<(Genre, Vec<i64>)>> {
     let rows = db.read(|c| all(c, "SELECT ch.id, coalesce(ch.customName, ch.name), c.name, c.country, (SELECT e.genre FROM epg_link l JOIN epg_channel e \
@@ -282,9 +280,9 @@ pub fn rail(db: &Db, active: i64, kind: Kind, s: &Settings, tv_country: Option<&
         let at = |p: GroupPlacement| groups.iter().filter(move |g| g.placement == p).map(|g| item(Selection::Group(g.id), &g.name, *n.get(&g.id).unwrap_or(&0)));
         let mut l: Vec<RailItem> = at(GroupPlacement::Top).collect();
         l.push(item(Selection::Favourites, "★ Favourites", count(Selection::Favourites)?));
-        if s.show_recent { l.push(item(Selection::Recent, "Recently watched", count(Selection::Recent)?)); }
-        if s.catch_up_on && s.show_catch_up_category { l.push(item(Selection::CatchUp, "Catch-up", count(Selection::CatchUp)?)); }
-        if s.all_channels { l.push(item(Selection::All, "All channels", cats.iter().map(|i| i.count).sum::<i64>().min(ALL_LIMIT))); }
+        if s.show_recent { l.push(item(Selection::Recent, "Recently Watched", count(Selection::Recent)?)); }
+        if s.catch_up_on && s.show_catch_up_category { l.push(item(Selection::CatchUp, "Catch-Up", count(Selection::CatchUp)?)); }
+        if s.all_channels { l.push(item(Selection::All, "All Channels", cats.iter().map(|i| i.count).sum::<i64>().min(ALL_LIMIT))); }
         l.extend(at(GroupPlacement::Normal));
         l.extend(cats);
         l.extend(at(GroupPlacement::Bottom));
@@ -294,7 +292,7 @@ pub fn rail(db: &Db, active: i64, kind: Kind, s: &Settings, tv_country: Option<&
     if s.categories_az { categories_az(&mut items); }
     let genres: Vec<RailItem> = if auto_guide(s).is_some() {
         auto_guide_of(db, active, s, tv_country)?.into_iter().map(|(g, ids)| item(Selection::Genre(g), &genre_title(g), ids.len() as i64)).collect()
-    } else if flag(s, "genreGroups") {
+    } else if s.on("genreGroups") {
         let cats: Vec<(i64, &str, i64)> = items.iter().filter_map(|i| match i.selection { Selection::Category(id) => Some((id, i.title.as_str(), i.count)), _ => None }).collect();
         category_genres(&cats).into_iter().map(|(g, _, count)| item(Selection::Genre(g), &genre_title(g), count)).collect()
     } else { vec![] };
@@ -424,15 +422,15 @@ fn vod_rail(db: &Db, active: i64, kind: Kind, s: &Settings) -> Result<Vec<RailIt
     let cont = continue_watching(db, active, kind, s)?.len() as i64;
     let favs = favourite_titles(db, active, kind, s)?.len() as i64;
     let mut l = vec![];
-    if cont > 0 { l.push(item(Selection::Continue, "Continue watching", cont)); }
-    if s.vod_recently_added && !shown.is_empty() { l.push(item(Selection::RecentlyAdded, "Recently added", shown.iter().map(|i| i.count).sum::<i64>().min(RECENT_TITLES as i64))); }
+    if cont > 0 { l.push(item(Selection::Continue, "Continue Watching", cont)); }
+    if s.vod_recently_added && !shown.is_empty() { l.push(item(Selection::RecentlyAdded, "Recently Added", shown.iter().map(|i| i.count).sum::<i64>().min(RECENT_TITLES as i64))); }
     if s.vod_unwatched_favs {
         let n = unwatched_favourites(db, active, kind, s)?.len() as i64;
-        if n > 0 { l.push(item(Selection::UnwatchedFavourites, "Unwatched favourites", n)); }
+        if n > 0 { l.push(item(Selection::UnwatchedFavourites, "Unwatched Favourites", n)); }
     }
     l.extend(shown);
     // Favourites tops the list, unless Continue watching is to come first.
-    if favs > 0 { l.insert((s.continue_first && cont > 0) as usize, item(Selection::Favourites, "Favourites", favs)); }
+    if favs > 0 { l.insert((s.continue_first && cont > 0) as usize, item(Selection::Favourites, "★ Favourites", favs)); }
     Ok(l)
 }
 

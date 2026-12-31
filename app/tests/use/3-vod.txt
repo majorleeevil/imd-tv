@@ -13,7 +13,7 @@ key Enter
 expect full=true
 expect opening=false
 expect seek=true
-key Right Right
+key Right Right Right Right
 wait 1500
 shot film.png
 key c
@@ -46,7 +46,7 @@ key Esc
 expect zone=Main
 refuse details=
 # Begun, so it carries on in a row of its own at the top
-expect rows=4 row=[Continue watching]
+expect rows=4 row=[Continue Watching]
 expect title=[Film 3
 key Menu
 expect Remove from Continue Watching
@@ -93,7 +93,7 @@ key Enter
 expect now=[Series 2: Night Shift / S1 E1
 expect opening=false
 expect seek=true
-key Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right
+key Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right
 expect S1 E2
 expect opening=false
 say
@@ -124,5 +124,5 @@ expect menu=[Series
 key Down Enter
 expect row=[
 key Home
-expect row=[Favourites]
+expect row=[★ Favourites]
 quit

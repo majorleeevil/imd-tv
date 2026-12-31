@@ -32,12 +32,12 @@ component Head inherits Rectangle {
     in property <length> about-h: 54 * u;
     changed title => { more.content-y = 0; }
     height: more.y + more.height;
-    Words { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40; font-weight: 800; letter-spacing: 0; }
+    Words { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40 * Theme.film-k; font-weight: 800; letter-spacing: 0; }
     HorizontalLayout {
         x: 0; y: 53 * u; width: 100%; height: 16 * u; spacing: 8 * u; alignment: start;
         for f in facts: Rectangle {
             width: word.preferred-width + (f.boxed ? 8 * u : 0px); border-radius: 3 * u; border-width: f.boxed ? 1 * u : 0px; border-color: #FFFFFFB3;
-            word := Words { u: root.u; x: f.boxed ? 4 * u : 0px; width: self.preferred-width; height: 100%; text: f.text; size: f.boxed ? 10 : 12; font-weight: f.boxed ? 600 : 400; color: f.gold ? Theme.accent : f.boxed ? white : #DDDDDD; overflow: clip; }
+            word := Words { u: root.u; x: f.boxed ? 4 * u : 0px; width: self.preferred-width; height: 100%; text: f.text; size: f.boxed ? 10 : 12; font-weight: f.boxed ? 600 : 400; color: f.gold ? Theme.accent : f.boxed ? Theme.text : #DDDDDD; overflow: clip; }
         }
     }
     more := Flickable {
@@ -64,11 +64,11 @@ export component PosterCard inherits Rectangle {
     frame := Rectangle {
         property <float> grown: here ? 1.06 : 1;
         width: parent.width * grown; height: parent.height * grown; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
-        border-radius: 8 * u; border-width: here || more ? 2 * u : 0px; border-color: here ? white : #FFFFFF4D;
+        border-radius: 8 * u; border-width: here || more ? 2 * u : 0px; border-color: here ? Theme.mark : #FFFFFF4D;
         Rectangle {
             x: 3 * u * frame.grown; y: self.x; width: parent.width - 2 * self.x; height: parent.height - 2 * self.y; border-radius: 6 * u; clip: true;
             background: !more ? Theme.card : here ? #FFFFFF29 : #FFFFFF0F;
-            if !more && !p.has-picture: Text { x: 6 * u; y: parent.height - self.height - 6 * u; width: parent.width - 12 * u; height: min(self.preferred-height, 42 * u); text: p.title; color: white; font-size: 11 * u; font-weight: 700; wrap: word-wrap; overflow: elide; }
+            if !more && !p.has-picture: Text { x: 6 * u; y: parent.height - self.height - 6 * u; width: parent.width - 12 * u; height: min(self.preferred-height, 42 * u); text: p.title; color: Theme.text; font-size: 11 * u; font-weight: 700; wrap: word-wrap; overflow: elide; }
             if !more && p.has-picture: Image { width: 100%; height: 100%; source: p.picture; image-fit: cover; }
             if !more && p.label != "": Rectangle { y: parent.height - self.height; height: 18 * u; background: #000000CC; Words { u: root.u; x: 6 * u; y: 2 * u; width: parent.width - 8 * u; height: 11 * u; text: p.label; size: 9; font-weight: 600; } }
             if !more && p.done >= 0: Rectangle { y: parent.height - self.height; height: 3 * u; background: #FFFFFF66; Rectangle { x: 0; width: parent.width * min(1, p.done); background: Theme.accent; } }
@@ -96,14 +96,14 @@ component SearchLine inherits Rectangle {
     callback edited(string);
     callback leave(int); // -1 up, 1 down, 0 Esc
     height: 25 * u; border-radius: 12.5 * u; background: input.has-focus || touch.has-hover ? #FFFFFF38 : #FFFFFF26;
-    border-width: input.has-focus ? 2 * u : 0px; border-color: white;
+    border-width: input.has-focus ? 2 * u : 0px; border-color: Theme.mark;
     public function take() { input.focus(); input.select-all(); }
     touch := TouchArea { mouse-cursor: MouseCursor.text; clicked => { input.focus(); } }
-    Image { x: 13 * u; y: (parent.height - self.height) / 2; width: 13 * u; height: 13 * u; source: @image-url("icons/search.svg"); colorize: white; }
+    Image { x: 13 * u; y: (parent.height - self.height) / 2; width: 13 * u; height: 13 * u; source: @image-url("icons/search.svg"); colorize: Theme.text; }
     if input.text == "": Words { u: root.u; x: 34 * u; width: parent.width - 44 * u; height: 100%; text: hint; size: 13; color: #FFFFFFB3; }
     input := TextInput {
-        x: 34 * u; width: parent.width - 60 * u; height: 100%; vertical-alignment: center; text <=> root.text; font-size: 13 * u; letter-spacing: 0.5 * u; color: white; single-line: true;
-        selection-background-color: Theme.light; selection-foreground-color: white;
+        x: 34 * u; width: parent.width - 60 * u; height: 100%; vertical-alignment: center; text <=> root.text; font-size: 13 * u; letter-spacing: 0.5 * u; color: Theme.text; single-line: true;
+        selection-background-color: Theme.light; selection-foreground-color: Theme.text;
         accessible-role: text-input; accessible-label: hint;
         edited => { root.edited(self.text); }
         accepted => { root.leave(1); }
@@ -116,7 +116,7 @@ component SearchLine inherits Rectangle {
     }
     if input.text != "": Rectangle {
         x: parent.width - 26 * u; width: 22 * u; accessible-role: button; accessible-label: "Clear"; accessible-action-default => { root.text = ""; root.edited(""); }
-        Words { u: root.u; width: 100%; height: 100%; text: "✕"; size: 11; horizontal-alignment: center; color: clear.has-hover ? white : Theme.muted; overflow: clip; }
+        Words { u: root.u; width: 100%; height: 100%; text: "✕"; size: 11; horizontal-alignment: center; color: clear.has-hover ? Theme.text : Theme.muted; overflow: clip; }
         clear := TouchArea { mouse-cursor: pointer; clicked => { root.text = ""; root.edited(""); } }
     }
 }
@@ -198,8 +198,8 @@ component Btn inherits Rectangle {
     property <float> grown: here ? 1.05 : 1;
     width: word.preferred-width + 32 * u; height: 31 * u;
     accessible-role: button; accessible-label: text; accessible-action-default => { root.clicked(); }
-    Rectangle { width: parent.width * grown; height: parent.height * grown; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; border-radius: 6 * u; background: here ? white : touch.has-hover ? #FFFFFF45 : #FFFFFF1F; }
-    word := Words { u: root.u; x: 16 * u; width: self.preferred-width; height: 100%; text: root.text; size: 12; font-weight: 600; color: here ? black : white; overflow: clip; }
+    Rectangle { width: parent.width * grown; height: parent.height * grown; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; border-radius: 6 * u; background: here ? Theme.mark : touch.has-hover ? #FFFFFF45 : #FFFFFF1F; }
+    word := Words { u: root.u; x: 16 * u; width: self.preferred-width; height: 100%; text: root.text; size: 12; font-weight: 600; color: here ? Theme.on-mark : Theme.text; overflow: clip; }
     touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 
@@ -221,7 +221,7 @@ component EpisodeTile inherits Rectangle {
     frame := Rectangle {
         property <float> grown: here ? 1.06 : 1;
         width: 216 * u * grown; height: 124 * u * grown; x: (parent.width - self.width) / 2; y: (124 * u - self.height) / 2;
-        border-radius: 8 * u; border-width: here ? 2 * u : 0px; border-color: white;
+        border-radius: 8 * u; border-width: here ? 2 * u : 0px; border-color: Theme.mark;
         Rectangle {
             x: 3 * u * frame.grown; y: self.x; width: parent.width - 2 * self.x; height: parent.height - 2 * self.y; border-radius: 6 * u; clip: true; background: Theme.card;
             if e.has-picture: Image { width: 100%; height: 100%; source: e.picture; image-fit: cover; }
@@ -301,10 +301,10 @@ export component Details inherits Rectangle {
         line := HorizontalLayout {
             alignment: start; spacing: 6 * u;
             for s[i] in seasons: Rectangle {
-                width: word.preferred-width + 30 * u; border-radius: 15 * u; border-width: active && at-row == 1 && at-col == i ? 1.5 * u : 0px; border-color: white;
+                width: word.preferred-width + 30 * u; border-radius: 15 * u; border-width: active && at-row == 1 && at-col == i ? 1.5 * u : 0px; border-color: Theme.mark;
                 accessible-role: AccessibleRole.tab; accessible-label: s; accessible-item-selected: i == season; accessible-action-default => { root.season-chosen(i); }
-                Rectangle { x: 2 * u; y: 2 * u; width: parent.width - 4 * u; height: parent.height - 4 * u; border-radius: 13 * u; background: i == season ? white : chip-touch.has-hover ? #FFFFFF38 : #FFFFFF14; }
-                word := Words { u: root.u; x: 15 * u; width: self.preferred-width; height: 100%; text: s; size: 11.5; font-weight: 500; color: i == season ? black : Theme.muted; overflow: clip; }
+                Rectangle { x: 2 * u; y: 2 * u; width: parent.width - 4 * u; height: parent.height - 4 * u; border-radius: 13 * u; background: i == season ? Theme.mark : chip-touch.has-hover ? #FFFFFF38 : #FFFFFF14; }
+                word := Words { u: root.u; x: 15 * u; width: self.preferred-width; height: 100%; text: s; size: 11.5; font-weight: 500; color: i == season ? Theme.on-mark : Theme.muted; overflow: clip; }
                 chip-touch := TouchArea { mouse-cursor: pointer; clicked => { root.season-chosen(i); } }
             }
         }

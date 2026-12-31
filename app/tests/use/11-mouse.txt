@@ -13,7 +13,7 @@ click 915 52
 expect page=Settings
 section Live TV
 expect settings=[Live TV
-expect Keep the category list open
+expect Autoplay While Scrolling
 key Ctrl+1
 click 150 466
 expect playing=0

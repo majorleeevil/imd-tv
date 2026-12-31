@@ -2,12 +2,17 @@ expect guide=0/13
 # Merging: 49 is channel 7 again
 key Ctrl+,
 wait 300
-section Live TV
-expect settings=[Live TV
-key Right Enter
-expect Merge duplicate channels[on]
-key Down Down Down Down Down Down Enter
-expect All channels[on]
+section Channels & Categories/Channels
+expect Manage Channels=›
+key Right Down Enter
+expect Merge Channels[on]
+expect Merge Options=›
+key Left
+expect settings=[Channels & Categories: Channels=›
+section Channels & Categories/Categories
+expect Recently Watched[on]
+key Down Down Down Down Down Enter
+expect All Channels[on]
 key Ctrl+1
 expect guide=0/12
 expect rail=2/9
@@ -52,31 +57,33 @@ say
 # Hide a category and bring it back
 key Ctrl+,
 wait 300
-section Categories
-expect settings=[Categories
-key Right Down Down Down Down Down
+section Channels & Categories/Categories/Manage Provider Categories/Live
+expect Hide All
+key Down Down Down
 key Enter
 expect UK: News|UK: Sport[on]
 key Enter
 expect UK: News[on]
-key Home
-key Right
-expect Categories of=Films
+# Back out, a page at a time
+key Left
+expect settings=[Channels & Categories › Categories  ›  Manage Provider Categories: Live=›
+key Down Enter
 expect Drama[on]
 # The clock, and the guide's times with it
-key Left Left
-key Ctrl+1
-key Ctrl+,
-wait 300
-section Live TV
-key Right End Up Up
-say
+key Left Left Left Left
+expect zone=Rail
+section Appearance/App/Date and Time
+expect 24-Hour Clock[on]
+key Down Down Enter
+expect Colon in Times
+key Enter
+expect 24-Hour Clock[on]
 # A second playlist, from the same server
 key Ctrl+,
 wait 300
-key Home
-expect settings=[Playlists
-key Right Enter
+section Playlists & Servers/Playlists
+expect settings=[Playlists & Servers › Playlists
+key Enter
 expect dialog=[Add a playlist
 key Down
 type http://127.0.0.1:8099/
@@ -94,11 +101,9 @@ say
 shot second.png
 key Ctrl+,
 wait 300
-key Home
-expect settings=[Playlists
-key Right
+section Playlists & Servers/Playlists
 expect Second=In use
-key Down Down
+key End
 key Enter
 expect dialog=[Second
 say
@@ -109,18 +114,18 @@ key Esc
 # Remove both
 key Ctrl+,
 wait 300
-key Home
-expect settings=[Playlists
-key Right Down Enter
-expect Remove…
+section Playlists & Servers/Playlists
+expect Your Playlists
+key End Enter
+expect Delete Playlist
 key End Up Enter
-expect dialog=[Remove 
+expect dialog=[Delete 
 key Down Enter
 wait 800
-key Home Down Enter
-expect Remove…
+key End Enter
+expect Delete Playlist
 key End Up Enter
-expect dialog=[Remove 
+expect dialog=[Delete 
 key Down Enter
 wait 800
 say

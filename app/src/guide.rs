@@ -55,13 +55,14 @@ fn row(live: &Live, a: &ui::App, c: &ChannelItem) -> GuideRow {
     let g = live.guide.borrow();
     let programmes = g.held.get(&c.id);
     if programmes.is_none() { live.want(c.id); }
-    let logo = a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (160, 100)).unwrap_or_default();
+    let display = s.word("guideDisplay");
+    let logo = if display == "NAME" { Default::default() } else { a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (160, 100)).unwrap_or_default() };
     let days = c.archive_days.filter(|_| s.catch_up_on);
     let mut marks = String::new();
     if live.favourites.borrow().contains(&c.id) { marks.push('★'); }
     if c.locked && s.parental_on { marks.push_str("🔒"); }
     GuideRow {
-        number: c.number.filter(|_| s.show_channel_numbers).map(|n| n.to_string()).unwrap_or_default().into(), name: c.name.as_str().into(), logo, marks: marks.into(), aired: days.is_some(), wait: programmes.is_none(),
+        number: c.number.filter(|_| s.show_channel_numbers).map(|n| n.to_string()).unwrap_or_default().into(), name: c.name.as_str().into(), named: display != "LOGO", dot: a.playlist(c.provider_id).1, logo, marks: marks.into(), aired: days.is_some(), wait: programmes.is_none(),
         cells: ModelRc::from(Rc::new(VecModel::from(programmes.map_or(vec![], |p| cells(p, live.from.get(), live.span.get(), imd_core::now_ms(), days))))),
     }
 }

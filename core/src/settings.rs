@@ -2,7 +2,7 @@
 use crate::model::{SortBy, named};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
-use std::path::Path;
+use std::{path::Path, sync::LazyLock};
 
 named!(LogoKind { Playlist = "PLAYLIST", OpenSource = "OPEN_SOURCE", Pack = "PACK", Epg = "EPG" });
 named!(GuideKind { Playlist = "PLAYLIST", User = "USER", OpenSource = "OPEN_SOURCE" });
@@ -12,6 +12,19 @@ named!(VodSort { Playlist = "PLAYLIST", Az = "AZ", Added = "ADDED" });
 named!(AgeLimit { A12 = "A12", Pg = "PG", A15 = "A15", A18 = "A18" });
 named!(UnlockFor { App = "APP", EveryTime = "EVERY_TIME", Programme = "PROGRAMME" });
 impl AgeLimit { pub fn age(self) -> i64 { match self { Self::Pg => 8, Self::A12 => 12, Self::A15 => 15, Self::A18 => 18 } } }
+
+/// Settings this app uses but keeps in [`Settings::other`], under 1.5's names, with what they are until someone picks.
+/// All are 1.5's defaults but `guideDisplay`: logos show in the guide.
+static EXTRA: LazyLock<Map<String, Value>> = LazyLock::new(|| serde_json::from_str(r#"{
+        "autoplayOnScroll": false, "okFullScreen": false, "askFromStart": false, "showLiveBadge": true, "wrapChannelList": false, "guideTimeoutSec": 0,
+        "nameGuideAuto": false, "autoGuide": false, "autoGuideCountry": "", "genreGroups": false, "guideDisplay": "BOTH", "arrowsSkip": true, "showPing": false,
+        "guideRows": 5, "headerSize": "LARGE", "previewFade": true, "multiLineGuide": false, "channelWidth": "MEDIUM", "markPlaying": false,
+        "playlistColours": false, "playlistInGuide": false, "playlistInPlayer": false, "playerTags": true, "playerDescription": false, "playerClockMode": "OFF",
+        "titleSize": "LARGE", "epgTextSize": "MEDIUM", "logoSize": "MEDIUM", "logoEven": false, "logoLeft": false, "vodTitleSize": "LARGE", "dateFormat": "DM",
+        "topMenuOrder": [], "topMenuNames": {}, "topMenuHidden": [], "topMenuStyle": "ICON_NAME", "topMenuDim": "LIGHT", "topMenuOpenOnHighlight": false, "autoHideMenu": false,
+        "themeColour": "DEFAULT", "themeDark": false, "customColours": "", "dpadKeys": "", "zapLeftRight": false, "backLastChannel": false,
+        "backToFullScreen": false, "backToCategories": false, "railOpenOnFocus": false
+    }"#).expect("the usual settings"));
 
 pub const UPDATE_HOURS: [i64; 4] = [6, 12, 24, 48];
 
@@ -141,6 +154,20 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// What `key` of [`EXTRA`] is: a value of another kind than expected reads as the default.
+    fn extra(&self, key: &str) -> &Value {
+        let usual = EXTRA.get(key).unwrap_or_else(|| panic!("{key} is not in EXTRA"));
+        self.other.get(key).filter(|v| std::mem::discriminant(*v) == std::mem::discriminant(usual)).unwrap_or(usual)
+    }
+    pub fn on(&self, key: &str) -> bool { self.extra(key).as_bool().unwrap_or(false) }
+    pub fn num(&self, key: &str) -> i64 { self.extra(key).as_i64().unwrap_or(0) }
+    pub fn word(&self, key: &str) -> &str { self.extra(key).as_str().unwrap_or("") }
+    pub fn words(&self, key: &str) -> Vec<String> { self.extra(key).as_array().map_or(vec![], |l| l.iter().filter_map(|v| v.as_str().map(Into::into)).collect()) }
+    pub fn names(&self, key: &str) -> Map<String, Value> { self.extra(key).as_object().cloned().unwrap_or_default() }
+    pub fn set(&mut self, key: &str, v: impl Into<Value>) { assert!(EXTRA.contains_key(key), "{key} is not in EXTRA"); self.other.insert(key.into(), v.into()); }
+    /// As it was before anyone picked anything.
+    pub fn reset(&mut self, keys: &[&str]) { for k in keys { self.other.remove(*k); } }
+
     /// Settings from a backup or a TV box, with older names read as 1.5 reads them. `now`'s stay for any it doesn't name.
     pub fn from_json(given: &Map<String, Value>, now: &Settings) -> Settings {
         let Ok(Value::Object(mut all)) = serde_json::to_value(now) else { return now.clone() };
@@ -208,6 +235,15 @@ mod tests {
         assert_eq!(v["theme"], "TELETEXT");
         assert_eq!(v["sportsTeams"][0], "soccer:362:Aston Villa");
         assert_eq!(v["clock24h"], false);
+    }
+    #[test] fn a_box_s_choice_is_used_and_a_damaged_one_reads_as_the_default() {
+        let mut s = Settings::from_json(&json(r#"{"okFullScreen":true,"headerSize":"SMALL","guideRows":"many","topMenuOrder":["LIVE",3],"playerTags":false}"#), &Settings::default());
+        assert_eq!((s.on("okFullScreen"), s.word("headerSize"), s.num("guideRows"), s.words("topMenuOrder"), s.on("playerTags")), (true, "SMALL", 5, vec!["LIVE".to_string()], false));
+        assert!(s.on("previewFade") && !s.on("logoEven"));
+        s.set("guideRows", 7);
+        assert_eq!(serde_json::to_value(&s).unwrap()["guideRows"], 7);
+        s.reset(&["guideRows"]);
+        assert_eq!(s.num("guideRows"), 5);
     }
     #[test] fn what_it_does_not_name_stays() {
         let now = Settings { merge_channels: true, ..Default::default() };

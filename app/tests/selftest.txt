@@ -26,7 +26,7 @@ key Menu
 expect menu=[Test channel
 key Esc
 key Ctrl+2
-expect posters=40
+expect rows=1 row=[Films]
 key Enter
 expect details=[Test film
 key Enter
@@ -36,32 +36,44 @@ picture
 key Esc
 expect full=false
 key Ctrl+3
-expect posters=1
+expect rows=1 row=[Series]
 key Enter
-expect Season 1
+expect 1 Season
+expect episodes=8
+key Esc
 key Ctrl+f
 type channel 42
 expect results=[Channels
 key Ctrl+,
-expect settings=[Playlists
+expect settings=[Playlists & Servers: 
 key Down
-expect settings=[Categories
+expect settings=[Home: 
 key Down
-expect settings=[Languages
+expect settings=[Live TV: 
 key Down
-expect settings=[Guide
+expect settings=[TV Guide (EPG): 
 key Down
-expect settings=[Live TV
+expect settings=[Channels & Categories: 
 key Down
-expect settings=[Films and series
+expect settings=[Movies & Series: 
 key Down
-expect settings=[Playback
+expect settings=[Recording & Live Pause: 
 key Down
-expect settings=[Parental controls
+expect settings=[Picture & Sound: 
 key Down
-expect settings=[Backup and TV box
+expect settings=[Appearance: 
 key Down
-expect settings=[About
+expect settings=[Keyboard: 
+key Down
+expect settings=[Parental Controls: 
+key Down
+expect settings=[SportsHub: 
+key Down
+expect settings=[App: 
+key Down
+expect settings=[Backup & Sync: 
+key Down
+expect settings=[About: 
 size 640 420
 wait 400
 key Ctrl+1

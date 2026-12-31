@@ -3,7 +3,7 @@ use crate::{FormRow, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, 
 use imd_core::{merge::MergeOptions, settings::Settings};
 use imd_player::Player;
 use slint::{ComponentHandle, Model, ModelRc, Timer, VecModel};
-use std::{cell::{Cell, RefCell}, rc::Rc, sync::Arc, time::Duration};
+use std::{cell::{Cell, RefCell}, collections::HashMap, rc::Rc, sync::Arc, time::{Duration, Instant}};
 
 pub struct App {
     win: slint::Weak<MainWindow>,
@@ -18,6 +18,11 @@ pub struct App {
     pub pages: Pages,
     /// The playlist in use.
     pub active: Cell<Option<i64>>,
+    /// Every playlist's name, and its colour's place: in the order they were added.
+    pub playlists: RefCell<HashMap<i64, (String, usize)>>,
+    /// The last key or click.
+    pub touched: Cell<Instant>,
+    ping: RefCell<(Option<Instant>, String)>,
     settings: RefCell<Rc<Settings>>,
     dialogs: RefCell<Vec<Dialog>>, dialog_ids: Cell<u64>,
     menu: RefCell<Vec<Do>>,
@@ -56,6 +61,8 @@ pub fn switch(title: impl Into<String>, note: impl Into<String>, on: bool, f: im
     r.act = Some(Rc::new(move |a, by| if by == 0 || (by > 0) != on { f(a, !on) }));
     r
 }
+/// A setting 1.5 has for something this app can't do yet. `value`: how it is meanwhile, if that says anything.
+pub fn later(title: impl Into<String>, note: impl Into<String>, value: impl Into<String>) -> Row { let mut r = button(title, note, value, |a| a.say("Not in the desktop app yet")); r.row.off = true; r }
 /// Left and Right step through `names`; a click or Enter shows them all.
 pub fn choice(title: impl Into<String>, note: impl Into<String>, names: Vec<String>, at: usize, f: impl Fn(&Rc<App>, usize) + 'static) -> Row {
     let (title, f) = (title.into(), Rc::new(f));
@@ -105,7 +112,6 @@ impl Form {
     }
     fn rows_of(rows: &[Row]) -> Vec<FormRow> { rows.iter().enumerate().map(|(i, r)| FormRow { id: i as i32, ..r.row.clone() }).collect() }
     pub fn act(&self, a: &Rc<App>, i: i32, by: i32) { let f = self.rows.borrow().get(i as usize).and_then(|r| r.act.clone()); if let Some(f) = f { f(a, by); } }
-    pub fn edit(&self, a: &Rc<App>, i: i32, t: &str) { let f = self.rows.borrow().get(i as usize).and_then(|r| r.edit.clone()); if let Some(f) = f { f(a, t); } }
     pub fn kind(&self, i: i32) -> Option<RowKind> { usize::try_from(i).ok().and_then(|i| Some(self.rows.borrow().get(i)?.row.kind)) }
     /// The next row that can be chosen from `at`; none at the end.
     pub fn next(&self, at: i32, by: i32) -> Option<i32> {
@@ -121,7 +127,7 @@ struct Dialog { id: u64, title: String, form: Form, current: Cell<i32>, model: M
 
 pub fn clock(ms: i64, s: &Settings) -> String {
     use chrono::{Local, TimeZone};
-    let f = if s.clock_24h { "%H:%M" } else if s.clock_12_colon { "%-I:%M %p" } else { "%-I.%M %p" };
+    let f = if s.clock_24h { "%H:%M" } else if s.clock_12_colon { "%-I:%M%P" } else { "%-I.%M%P" };
     Local.timestamp_millis_opt(ms).single().map_or(String::new(), |t| t.format(f).to_string())
 }
 pub fn day(ms: i64) -> String {
@@ -134,7 +140,7 @@ impl App {
     pub fn new(win: &MainWindow, e: Arc<Engine>, player: Player, images: Images) -> Rc<App> {
         let settings = RefCell::new(Rc::new(e.settings()));
         let active = Cell::new(e.providers.active().ok().flatten());
-        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, live: Live::default(), vod: Vod::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
+        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), live: Live::default(), vod: Vod::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
     }
     /// Only called while the window is there: the app is taken away before it goes.
     pub fn win(&self) -> MainWindow { self.win.unwrap() }
@@ -163,15 +169,39 @@ impl App {
         *self.settings.borrow_mut() = Rc::new(self.e.settings());
         self.active.set(self.e.providers.active().ok().flatten());
         self.win().set_ready(self.active.get().is_some());
+        let mut l: Vec<(i64, String)> = self.e.providers.in_order().unwrap_or_default().into_iter().map(|p| (p.id, p.name)).collect();
+        l.sort();
+        *self.playlists.borrow_mut() = l.into_iter().enumerate().map(|(i, (id, name))| (id, (name, i))).collect();
+        crate::look::apply(self);
+        self.told();
         self.live.reload(self);
         self.vod.reload(self);
         self.sports.reload(self);
         self.pages.refresh(self);
     }
+    /// A playlist's name, and its colour if they are asked for.
+    pub fn playlist(&self, id: i64) -> (String, slint::Color) {
+        const COLOURS: [u32; 8] = [0x4FC3F7, 0xFFB300, 0x66BB6A, 0xF06292, 0xBA68C8, 0xFF7043, 0x26A69A, 0xD4E157];
+        match self.playlists.borrow().get(&id) { None => Default::default(), Some((n, i)) => (n.clone(), if self.settings().on("playlistColours") { slint::Color::from_argb_encoded(0xFF00_0000 | COLOURS[i % 8]) } else { Default::default() }) }
+    }
+    /// Under the clock: the guide's playlist and the ping.
+    pub fn told(&self) {
+        let s = self.settings();
+        let (name, dot) = if s.on("playlistInGuide") && self.win().get_page() == Page::Live { self.live.entry.borrow().as_ref().map(|e| e.provider).or(self.active.get()).map_or(Default::default(), |p| self.playlist(p)) } else { Default::default() };
+        let ping = if s.on("showPing") { self.ping.borrow().1.clone() } else { String::new() };
+        self.win().set_clock_note([name, ping].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ").into());
+        self.win().set_clock_dot(dot);
+    }
+    /// Every half minute, when it is shown: how long Cloudflare takes to answer.
+    pub fn measure(self: &Rc<Self>) {
+        if !self.settings().on("showPing") || self.ping.borrow().0.is_some_and(|t| t.elapsed() < Duration::from_secs(30)) { return; }
+        self.ping.borrow_mut().0 = Some(Instant::now());
+        self.job(|_| { let t = Instant::now(); std::net::TcpStream::connect_timeout(&([1, 1, 1, 1], 443).into(), Duration::from_secs(5)).ok().map(|_| t.elapsed().as_millis()) }, |a, ms| { a.ping.borrow_mut().1 = ms.map_or("No connection".into(), |n| format!("{n} ms")); a.told(); });
+    }
     /// Once a minute: the clock and what is on now.
     pub fn minute(self: &Rc<Self>) {
         let (s, now) = (self.settings(), imd_core::now_ms());
-        let c = if !s.show_date_time { String::new() } else if s.show_date { format!("{} {}", clock(now, &s), chrono::Local::now().format("%a %-d/%-m")) } else { clock(now, &s) };
+        let c = if !s.show_date_time { String::new() } else if s.show_date { format!("{} {}", clock(now, &s), crate::look::date(chrono::Local::now(), s.word("dateFormat"))) } else { clock(now, &s) };
         self.win().set_clock(c.into());
         self.live.minute(self);
         self.play.minute(self);
@@ -199,6 +229,7 @@ impl App {
         w.set_zone(Zone::Main);
         w.set_details(false);
         w.invoke_take_keys();
+        self.told();
         // Films and series play on their own screen; live carries on in the corner when the guide is back.
         if p != Page::Live { self.play.left(self); }
         match p {

@@ -24,7 +24,8 @@ expect full=false
 # An update that was left with Esc keeps to itself.
 key Home
 expect settings=[Playlists
-key Right Enter
+section Playlists & Servers/Playlists
+key Enter
 expect dialog=[Add a playlist
 key Down
 type http://127.0.0.1:8099/slow
@@ -37,20 +38,20 @@ type Second
 key Enter
 expect dialog=[Loading
 key Esc
-key Home Right Enter
+key Home Enter
 wait 9000
 expect dialog=[Add a playlist: Type=
 expect Username
 key Esc
 expect page=Settings
 # Home and End in a question
-key Home Down Down
+key End
 expect settings=[Playlists
 key Enter
-expect Remove…
+expect Delete Playlist
 key End Up
 key Enter
-expect dialog=[Remove 
+expect dialog=[Delete 
 key Esc
 # Episodes with the mouse
 key Ctrl+3

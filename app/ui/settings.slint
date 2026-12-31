@@ -1,0 +1,118 @@
+import { Theme } from "theme.slint";
+import { Words, FormRow, RowKind } from "widgets.slint";
+import { RailRow } from "live.slint";
+import { ListView } from "std-widgets.slint";
+
+// One setting, as 1.5's SettingRow draws it.
+component Card inherits Rectangle {
+    in property <length> u;
+    in property <FormRow> what;
+    in property <bool> here;
+    in property <bool> one-line; // in a long list every row is as high as the others
+    out property <length> wanted: what.kind == RowKind.header ? 40 * u : what.kind == RowKind.info ? about.preferred-height + 14 * u : max(52 * u, text.preferred-height + 24 * u);
+    callback chosen;
+    property <bool> press: what.kind != RowKind.header && what.kind != RowKind.info;
+    property <color> ink: here ? Theme.on-focus : Theme.text;
+    border-radius: 10 * u;
+    background: !press ? transparent : here ? Theme.focus : touch.has-hover ? #FFFFFF24 : #FFFFFF14;
+    accessible-role: list-item; accessible-label: what.title; accessible-description: what.note; accessible-value: what.value; accessible-enabled: !what.off;
+    accessible-checkable: what.kind == RowKind.switch; accessible-checked: what.on;
+    accessible-action-default => { if (press) { root.chosen(); } }
+    if what.kind == RowKind.header: Words { u: root.u; x: 0; y: 12 * u; width: 100%; height: 24 * u; text: what.title; size: 15; font-weight: 600; }
+    about := Text { visible: what.kind == RowKind.info; x: 2 * u; y: 7 * u; width: parent.width - 4 * u; text: self.visible ? what.title : ""; color: Theme.muted; font-size: 13 * u; letter-spacing: 0.4 * u; wrap: one-line ? no-wrap : word-wrap; overflow: elide; }
+    text := VerticalLayout {
+        visible: press; opacity: what.off ? 0.45 : 1;
+        x: 18 * u; width: parent.width - 36 * u - (what.kind == RowKind.switch && !what.off ? 60 * u : value.text == "" ? 0px : value.width + 16 * u); y: (parent.height - self.height) / 2; height: self.preferred-height;
+        spacing: 1 * u;
+        Text { text: press ? what.title : ""; color: ink; font-size: 16 * u; letter-spacing: 0.4 * u; overflow: elide; }
+        if press && what.note != "": Text { text: what.note; color: here ? ink.with-alpha(0.7) : Theme.muted; font-size: 12 * u; letter-spacing: 0.4 * u; wrap: one-line ? no-wrap : word-wrap; overflow: elide; }
+    }
+    value := Text {
+        visible: press; opacity: what.off ? 0.45 : 1;
+        x: parent.width - self.width - 18 * u; width: min(self.preferred-width, min(320 * u, parent.width * 0.45)); height: 100%; vertical-alignment: center; horizontal-alignment: right; overflow: elide;
+        text: what.off && what.value == "" ? "Not Here Yet" : what.value + (what.kind == RowKind.choice && !what.off ? "  ▾" : ""); color: ink; font-size: 15 * u; font-weight: 500; letter-spacing: 0.4 * u;
+    }
+    if what.kind == RowKind.switch && !what.off: Rectangle {
+        x: parent.width - 62 * u; width: 44 * u; height: 24 * u; border-radius: 12 * u;
+        background: what.on ? Theme.accent : here ? #00000055 : #FFFFFF40;
+        Rectangle { x: what.on ? 23 * u : 3 * u; width: 18 * u; height: 18 * u; border-radius: 9 * u; background: white; animate x { duration: 120ms; } }
+    }
+    touch := TouchArea { enabled: press; mouse-cursor: press ? pointer : default; clicked => { root.chosen(); } }
+}
+
+// 1.5's settings (SettingsScreen.kt): the pages at the left, the open one's rows beside them.
+export component SettingsView inherits Rectangle {
+    in property <length> u;
+    in property <[RailRow]> sections;
+    in-out property <int> section;
+    in property <bool> choosing; // the keys are in the left list
+    in property <string> title;
+    in property <string> sub; // the page within it, if one is open
+    in property <[FormRow]> rows;
+    in-out property <int> current;
+    in property <bool> active;
+    callback section-chosen(int);
+    callback chosen(int);
+    callback back;
+    property <bool> long: rows.length > 150;
+    property <length> pane-x: min(340 * u, root.width * 0.42);
+    property <length> long-h: 58 * u;
+    background: Theme.film;
+    public function top() { short-list.content-y = 0px; long-list.content-y = 0px; }
+    public function show(i: int) {
+        if (long) {
+            if (i * long-h + long-list.content-y < 0px) { long-list.content-y = -i * long-h; }
+            else if ((i + 1) * long-h + long-list.content-y > long-list.visible-height) { long-list.content-y = min(0px, long-list.visible-height - (i + 1) * long-h); }
+        }
+    }
+    public function show-section(i: int) {
+        if (i * 40 * u + left.content-y < 0px) { left.content-y = -i * 40 * u; }
+        else if ((i + 1) * 40 * u + left.content-y > left.height) { left.content-y = min(0px, left.height - (i + 1) * 40 * u); }
+    }
+    Words { u: root.u; x: 48 * u; y: 70 * u; width: pane-x - self.x; height: 34 * u; text: "Settings"; size: 26; font-weight: 600; }
+    Rectangle {
+        x: pane-x; y: 70 * u; width: min(name.preferred-width, parent.width - self.x - 24 * u); height: 34 * u;
+        accessible-role: button; accessible-label: sub == "" ? title : "Back to " + title;
+        accessible-action-default => { root.back(); }
+        name := Words { u: root.u; width: 100%; height: 100%; text: sub == "" ? title : "‹  " + title + "  ›  " + sub; size: 20; color: up.has-hover ? Theme.accent : Theme.text; }
+        up := TouchArea { enabled: sub != ""; mouse-cursor: pointer; clicked => { root.back(); } }
+    }
+    left := Flickable {
+        x: 48 * u; y: 112 * u; width: pane-x - 32 * u - self.x; height: max(0px, parent.height - self.y - 8 * u); content-height: sections.length * 40 * u; content-width: self.width; interactive: false;
+        for s[i] in sections: Rectangle {
+            property <bool> here: i == section;
+            y: i * 40 * u; width: 100%; height: 36 * u; border-radius: 8 * u;
+            background: here ? (choosing ? Theme.focus : #FFFFFF1F) : pick.has-hover ? #FFFFFF12 : transparent;
+            accessible-role: list-item; accessible-label: s.text; accessible-item-selected: here; accessible-item-index: i;
+            accessible-action-default => { root.section-chosen(i); }
+            Words { u: root.u; x: 14 * u; width: parent.width - 24 * u; height: 100%; text: s.text; size: 15; color: here ? (choosing ? Theme.on-focus : Theme.text) : Theme.muted; }
+            pick := TouchArea { mouse-cursor: pointer; clicked => { root.section-chosen(i); } }
+        }
+    }
+    property <length> pane-w: max(120 * u, min(760 * u, root.width - pane-x - 36 * u));
+    short-list := Flickable {
+        visible: !long;
+        x: pane-x; y: 112 * u; width: pane-w; height: max(0px, parent.height - self.y - 8 * u); content-width: self.width; content-height: max(self.height, column.preferred-height); interactive: false;
+        column := VerticalLayout {
+            width: 100%; alignment: start; spacing: 6 * u; padding-bottom: 16 * u;
+            for row[i] in long ? [] : rows: card := Card {
+                u: root.u; what: row; here: active && i == current && row.kind != RowKind.header && row.kind != RowKind.info;
+                height: self.wanted;
+                chosen => { root.current = i; root.chosen(row.id); }
+                function seen() {
+                    if (self.y - 46 * u + short-list.content-y < 0px) { short-list.content-y = min(0px, -(self.y - 46 * u)); }
+                    else if (self.y + self.height + 8 * u + short-list.content-y > short-list.height) { short-list.content-y = short-list.height - self.y - self.height - 8 * u; }
+                }
+                changed here => { if (self.here) { seen(); } }
+                init => { if (self.here) { seen(); } }
+            }
+        }
+    }
+    long-list := ListView {
+        visible: long; x: pane-x; y: 112 * u; width: pane-w + 12 * u; height: short-list.height;
+        for row[i] in long ? rows : []: Rectangle {
+            height: long-h;
+            Card { u: root.u; what: row; one-line: true; x: 0; y: 0; width: pane-w; height: long-h - 6 * u; here: active && i == current && row.kind != RowKind.header && row.kind != RowKind.info; chosen => { root.current = i; root.chosen(row.id); } }
+        }
+    }
+}

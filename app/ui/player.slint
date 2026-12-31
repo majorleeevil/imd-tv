@@ -3,7 +3,7 @@ import { Label, Button } from "widgets.slint";
 
 export struct Playing {
     title: string, line: string, next: string, logo: image, live: bool, paused: bool, opening: bool,
-    at: string, length: string, done: float, muted: bool, volume: float, stream: string, can-seek: bool,
+    at: string, length: string, done: float, muted: bool, volume: float, stream: string, can-seek: bool, about: string, playlist: string, dot: color,
 }
 
 component Round inherits Rectangle {
@@ -34,6 +34,7 @@ export component Controls inherits Rectangle {
     in property <Playing> now;
     in property <bool> shown;
     in property <string> number; // digits being typed
+    in property <string> clock; // always there, if asked for
     callback woke;
     callback clicked;
     callback back;
@@ -63,8 +64,15 @@ export component Controls inherits Rectangle {
     if shown: Rectangle {
         y: 0; height: 70px; background: @linear-gradient(180deg, #000000C0, #00000000);
         Button { x: 16px; y: 14px; width: 92px; text: "‹ Back"; clicked => { root.back(); } }
+        if now.playlist != "": Label { x: 134px; y: 3px; width: parent.width - 254px; height: 15px; text: now.playlist; color: Theme.muted; font-size: 11px; }
+        if now.dot.alpha > 0: Rectangle { x: 121px; y: 7px; width: 7px; height: 7px; border-radius: 3.5px; background: now.dot; }
         Label { x: 120px; y: 14px; width: parent.width - 240px; height: 34px; text: now.title; font-size: 18px; font-weight: 700; }
-        Label { x: parent.width - 330px; width: 310px; y: 14px; height: 34px; horizontal-alignment: right; text: now.stream; color: Theme.muted; font-size: 13px; }
+        Label { x: parent.width - 330px; width: 310px - (clock == "" ? 0px : 80px); y: 14px; height: 34px; horizontal-alignment: right; text: now.stream; color: Theme.muted; font-size: 13px; }
+    }
+    if clock != "": Label { x: parent.width - 140px; y: 14px; width: 120px; height: 34px; horizontal-alignment: right; text: clock; font-size: 18px; font-weight: 600; }
+    if shown && now.about != "": Rectangle {
+        y: parent.height - 132px - self.height; height: said.height + 14px; background: #00000099;
+        said := Text { x: 24px; y: 7px; width: min(parent.width - 48px, 900px); height: min(self.preferred-height, 76px); text: now.about; color: Theme.text; font-size: 14px; wrap: word-wrap; overflow: elide; }
     }
     if shown: Rectangle {
         y: parent.height - 132px; height: 132px; background: @linear-gradient(0deg, #000000D0, #00000000);

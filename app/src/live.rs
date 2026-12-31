@@ -76,7 +76,7 @@ impl Live {
         // Scrolled far down a long list: the rows left behind are let go.
         if g.held.len() > 600 { let near = rows[&ids[0]]; g.held.retain(|id, _| rows.get(id).is_some_and(|r| r.abs_diff(near) < 200)); }
         let (from, to, asked) = (g.from, g.to, self.asked.get());
-        let names: Vec<(i64, Option<String>)> = ids.iter().filter_map(|id| Some((*id, programmes::event_title(&channels.get(rows[id])?.raw_name)))).collect();
+        let names: Vec<(i64, Option<String>)> = ids.iter().filter(|_| a.settings().on("nameGuideAuto")).filter_map(|id| Some((*id, programmes::event_title(&channels.get(rows[id])?.raw_name)))).collect();
         drop((g, rows));
         a.job(move |e| { let mut m = programmes::window(&e.db, &ids, from, to)?; programmes::with_names(&mut m, &names, from, to); Ok::<_, imd_core::Error>((ids, m)) }, move |a, r| {
             let l = &a.live;
@@ -173,10 +173,11 @@ impl Live {
         self.forget_guide();
         self.model.notify.reset();
         w.set_category(self.entry.borrow().as_ref().map_or("", |e| &e.title).into());
+        a.told();
         if new { self.focus.set(None); }
         w.set_guide_current(at as i32);
         w.invoke_show_guide(at as i32);
-        w.set_guide_empty(if !empty { "" } else if a.active.get().is_none() { "Add a playlist to start: Settings, Playlists" } else { "No channels here" }.into());
+        w.set_guide_empty(if !empty { "" } else if a.active.get().is_none() { "Add a playlist to start: Settings › Playlists & Servers" } else { "No channels here" }.into());
         self.mark_playing(a);
         self.head(a);
         self.hero(a);
@@ -284,6 +285,15 @@ impl Live {
         w.set_guide_current(i);
         w.invoke_show_guide(i);
         self.hero(a);
+        if a.settings().on("autoplayOnScroll") && w.get_page() == crate::Page::Live && !w.get_full() {
+            // Once the highlight rests.
+            thread_local! { static REST: Timer = Timer::default(); }
+            REST.with(|t| t.start(slint::TimerMode::SingleShot, Duration::from_millis(600), || if let Some(a) = crate::ui::app() {
+                let w = a.win();
+                if w.get_page() != crate::Page::Live || w.get_full() || w.get_dialog() || w.get_menu() { return; }
+                if let Some(c) = a.live.at(w.get_guide_current()) && a.play.aimed() != Some(c.id) { a.play.preview(&a, c); }
+            }));
+        }
     }
     /// Enter, or a click, on row `i`: the channel, or the programme the highlight is on.
     pub fn enter(&self, a: &Rc<App>, i: i32, minute: Option<i64>) {
@@ -293,7 +303,7 @@ impl Live {
         match p {
             Some(p) if p.stop <= now && p.id != 0 && c.archive_days.is_some_and(|d| a.settings().catch_up_on && now - p.start < d * 86_400_000) => a.play.catch_up(a, c, p, 0),
             Some(p) if p.start > now || p.stop <= now => self.about(a, &p),
-            _ => a.play.live(a, c, false),
+            _ => { let s = a.settings(); a.play.live(a, c, s.on("okFullScreen") || s.on("autoplayOnScroll")) }
         }
     }
     fn about(&self, a: &Rc<App>, p: &ProgrammeRow) {
@@ -332,13 +342,13 @@ impl Live {
         if let Some(e) = entry.filter(|e| matches!(e.sel, Selection::Favourites | Selection::Group(_) | Selection::Category(_))) {
             for (t, by) in [("Move up", -1), ("Move down", 1)] { let e = e.clone(); l.push(item(t, false, move |a| { let e = e.clone(); a.alter(move |x| edit::move_in(&x.db, e.provider, e.sel, id, by, &x.settings())) })); }
         }
-        if self.entry.borrow().as_ref().is_some_and(|e| e.sel == Selection::Recent) { l.push(item("Remove from Recently watched", false, move |a| a.alter(move |e| lists::remove_recent(&e.db, id)))); }
+        if self.entry.borrow().as_ref().is_some_and(|e| e.sel == Selection::Recent) { l.push(item("Remove from Recently Watched", false, move |a| a.alter(move |e| lists::remove_recent(&e.db, id)))); }
         { let c = c.clone(); l.push(item("Rename…", false, move |a| { let id = c.id; a.prompt("Channel name", &c.raw_name, &c.name, move |a, t| a.alter(move |e| edit::rename_channel(&e.db, id, Some(&t)))) })); }
         if !s.number_per_category { let c = c.clone(); l.push(item("Change number…", false, move |a| a.prompt("Channel number", "Number", &c.number.map_or(String::new(), |n| n.to_string()), move |a, t| match t.parse::<i64>() {
             Ok(n) if (1..=99_999).contains(&n) => a.alter(move |e| edit::change_number(&e.db, id, n)), _ => a.say("Enter a number from 1 to 99999"), }))); }
         { let c = c.clone(); l.push(item("Guide…", false, move |a| a.live.guide_page(a, c.clone()))); }
         if c.merge_head { l.push(item("Show merged channels apart", false, move |a| a.alter(move |e| merge::unmerge(&e.db, id)))); }
-        l.push(item("Hide this channel", false, move |a| { a.alter(move |e| edit::hide_channels(&e.db, &[id], true)); a.say("Hidden. Settings, Categories brings it back"); }));
+        l.push(item("Hide this channel", false, move |a| { a.alter(move |e| edit::hide_channels(&e.db, &[id], true)); a.say("Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back"); }));
         if s.parental_on {
             let was = c.own_lock;
             l.push(item(if was { "Unlock channel" } else { "Lock channel" }, false, move |a| a.play.pin(a, "settings", i64::MAX, move |a| a.alter(move |e| edit::set_channel_lock(&e.db, id, !was)))));
@@ -461,7 +471,7 @@ impl Live {
 pub fn category_items(id: i64, title: &str, locked: bool, parental: bool) -> Vec<(String, bool, Do)> {
     let t = title.to_string();
     let mut l = vec![item("Rename…", false, move |a| a.prompt("Category name", "The playlist's name", &t, move |a, t| a.alter(move |x| edit::rename_category(&x.db, id, &t)))),
-        item("Hide this category", false, move |a| { a.alter(move |x| edit::hide_category(&x.db, id, true)); a.say("Hidden. Settings, Categories brings it back"); })];
+        item("Hide this category", false, move |a| { a.alter(move |x| edit::hide_category(&x.db, id, true)); a.say("Hidden. Settings › Channels & Categories › Categories brings it back"); })];
     if parental { l.push(item(if locked { "Unlock category" } else { "Lock category" }, false, move |a| a.play.pin(a, "settings", i64::MAX, move |a| a.alter(move |x| edit::lock_category(&x.db, id, !locked))))); }
     l
 }

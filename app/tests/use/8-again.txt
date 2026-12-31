@@ -13,6 +13,8 @@ expect opening=false
 # Closed while everything is being updated
 key Ctrl+,
 wait 300
-key Home Right Down Down Enter
+section Playlists & Servers/Playlists
+expect Your Playlists
+key Down Down Down Enter
 wait 60
 quit

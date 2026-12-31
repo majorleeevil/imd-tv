@@ -47,14 +47,14 @@ component Pill inherits Rectangle {
     in property <float> size: 12;
     in property <bool> dot;
     in property <brush> fill: chosen ? #FFFFFF33 : #FFFFFF14;
-    in property <color> ink: chosen || touch.has-hover ? white : Theme.muted;
+    in property <color> ink: chosen || touch.has-hover ? Theme.text : Theme.muted;
     callback clicked;
     out property <length> wanted: word.preferred-width + (dot ? 41 : 28) * u;
     width: wanted; height: (size * 1.25 + 12) * u; border-radius: 15 * u; horizontal-stretch: 0;
-    background: here ? white : fill;
+    background: here ? Theme.mark : fill;
     accessible-role: button; accessible-label: text; accessible-item-selected: chosen; accessible-action-default => { root.clicked(); }
     if dot: Rectangle { x: 14 * u; width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: #FF3B3B; }
-    word := Words { u: root.u; x: (dot ? 27 : 14) * u; width: min(self.preferred-width, parent.width - self.x - 14 * u); height: 100%; text: root.text; size: root.size; font-weight: 500; color: here ? black : ink; }
+    word := Words { u: root.u; x: (dot ? 27 : 14) * u; width: min(self.preferred-width, parent.width - self.x - 14 * u); height: 100%; text: root.text; size: root.size; font-weight: 500; color: here ? Theme.on-mark : ink; }
     touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 
@@ -80,8 +80,8 @@ component Card inherits Rectangle {
     in property <GameCard> g;
     in property <bool> here;
     callback clicked; callback pointed; callback menu(length, length);
-    property <color> ink: here ? Theme.on-focus : white;
-    border-radius: 10 * u; background: here ? white : Theme.cell;
+    property <color> ink: here ? Theme.on-focus : Theme.text;
+    border-radius: 10 * u; background: here ? Theme.mark : Theme.cell;
     accessible-role: list-item; accessible-label: g.home + (g.race ? ", " : " v ") + g.away; accessible-description: g.status; accessible-item-selected: here; accessible-action-default => { root.clicked(); }
     property <length> name-x: g.race ? 9 * u : 31 * u;
     property <length> beyond: 59 * u;
@@ -125,7 +125,7 @@ component Hero inherits Rectangle {
             Words { u: root.u; text: g.middle; size: 22; font-weight: g.started ? 700 : 400; overflow: clip; }
             Words { u: root.u; text: g.away; size: g.away-mine ? 22 : 18; font-weight: g.away-mine ? 700 : 400; }
         }
-        Words { u: root.u; text: g.line; size: 16; font-weight: 500; color: g.ink == 1 ? gold : g.ink == 2 ? Theme.muted : white; }
+        Words { u: root.u; text: g.line; size: 16; font-weight: 500; color: g.ink == 1 ? gold : g.ink == 2 ? Theme.muted : Theme.text; }
         if g.small != "": Words { u: root.u; text: g.small; size: 12; color: g.small-gold ? gold : Theme.muted; }
         HorizontalLayout {
             padding-top: 6 * u; spacing: 8 * u; alignment: start;
@@ -278,10 +278,10 @@ export component SportsHub inherits Rectangle {
         accessible-role: button; accessible-label: pane.label != "" ? pane.label : pane.home + " v " + pane.away; accessible-action-default => { root.open-pane(); }
         if !pane.video: ScoreCard { u: root.u; width: 100%; height: 100%; p: pane; }
         if pane.video && pane.framed: Rectangle { width: 100%; height: 100%; border-width: 1px; border-color: #FFFFFF59; }
-        if here && pane.label == "": Rectangle { width: 100%; height: 100%; border-radius: 16 * u; border-width: 2 * u; border-color: white; }
+        if here && pane.label == "": Rectangle { width: 100%; height: 100%; border-radius: 16 * u; border-width: 2 * u; border-color: Theme.mark; }
         if pane.label != "": Rectangle {
-            x: 8 * u; y: parent.height - self.height - 8 * u; width: min(parent.width - 16 * u, word.preferred-width + 20 * u); height: 24 * u; border-radius: 10 * u; background: here || pane-touch.has-hover ? white : #00000059;
-            word := Words { u: root.u; x: 10 * u; width: parent.width - 20 * u; height: 100%; text: pane.label; size: 11; color: here || pane-touch.has-hover ? black : white; }
+            x: 8 * u; y: parent.height - self.height - 8 * u; width: min(parent.width - 16 * u, word.preferred-width + 20 * u); height: 24 * u; border-radius: 10 * u; background: here || pane-touch.has-hover ? Theme.text : #00000059;
+            word := Words { u: root.u; x: 10 * u; width: parent.width - 20 * u; height: 100%; text: pane.label; size: 11; color: here || pane-touch.has-hover ? Theme.on-mark : Theme.text; }
         }
         pane-touch := TouchArea { mouse-cursor: pointer; clicked => { root.open-pane(); } changed has-hover => { if (self.has-hover) { root.pane-pointed(); } } }
     }
@@ -330,10 +330,10 @@ export component SportsHub inherits Rectangle {
                 for t[c] in row.items: Rectangle {
                     property <bool> here: active && at-row == r + 2 && at-col == c;
                     property <length> w: (grid.wide - (teams-across - 1) * 6 * u) / teams-across;
-                    x: c * (w + 6 * u); y: 0; width: w; height: 32 * u; border-radius: 10 * u; background: here ? white : pick.has-hover ? Theme.light : Theme.cell;
+                    x: c * (w + 6 * u); y: 0; width: w; height: 32 * u; border-radius: 10 * u; background: here ? Theme.mark : pick.has-hover ? Theme.light : Theme.cell;
                     accessible-role: checkbox; accessible-label: t.name; accessible-checkable: true; accessible-checked: t.on; accessible-action-default => { root.pick-team(r, c); }
                     Badge { u: root.u; x: 8 * u; size: 20; logo: t.logo; }
-                    Words { u: root.u; x: 34 * u; y: t.note != "" ? 2 * u : 0px; width: parent.width - 60 * u; height: t.note != "" ? 15 * u : parent.height; text: t.name; size: 12; color: here ? Theme.on-focus : white; }
+                    Words { u: root.u; x: 34 * u; y: t.note != "" ? 2 * u : 0px; width: parent.width - 60 * u; height: t.note != "" ? 15 * u : parent.height; text: t.name; size: 12; color: here ? Theme.on-focus : Theme.text; }
                     if t.note != "": Words { u: root.u; x: 34 * u; y: 17 * u; width: parent.width - 60 * u; height: 13 * u; text: t.note; size: 10; color: here ? #555555 : Theme.muted; }
                     Words { u: root.u; x: parent.width - 24 * u; width: 18 * u; height: 100%; text: t.on ? "★" : "☆"; size: 14; color: t.on ? Theme.accent : here ? Theme.on-focus : Theme.muted; overflow: clip; }
                     pick := TouchArea { mouse-cursor: pointer; clicked => { root.pick-team(r, c); } }
@@ -354,9 +354,9 @@ export component SportsHub inherits Rectangle {
                 for t[c] in row.items: Rectangle {
                     property <bool> here: active && at-row == r + 1 && at-col == c;
                     property <length> w: (parent.width - 8 * u) / 2;
-                    x: c * (w + 8 * u); y: parent.height - 40 * u; width: w; height: 40 * u; border-radius: 10 * u; background: here ? white : comp.has-hover ? Theme.light : Theme.cell;
+                    x: c * (w + 8 * u); y: parent.height - 40 * u; width: w; height: 40 * u; border-radius: 10 * u; background: here ? Theme.mark : comp.has-hover ? Theme.light : Theme.cell;
                     accessible-role: AccessibleRole.switch; accessible-label: t.name; accessible-checkable: true; accessible-checked: t.on; accessible-action-default => { root.pick-comp(r, c); }
-                    Words { u: root.u; x: 12 * u; width: parent.width - 80 * u; height: 100%; text: t.name; size: 13; color: here ? Theme.on-focus : white; }
+                    Words { u: root.u; x: 12 * u; width: parent.width - 80 * u; height: 100%; text: t.name; size: 13; color: here ? Theme.on-focus : Theme.text; }
                     Switch { u: root.u; x: parent.width - self.width - 12 * u; on: t.on; here: here; }
                     comp := TouchArea { mouse-cursor: pointer; clicked => { root.pick-comp(r, c); } }
                 }
@@ -374,10 +374,10 @@ export component SportsHub inherits Rectangle {
             for l[r] in table: Rectangle {
                 height: 30 * u;
                 property <bool> here: active && at-row == r + 2 && l.kind == TableKind.team;
-                property <color> ink: here ? Theme.on-focus : l.kind == TableKind.team ? (l.mine ? Theme.accent : white) : Theme.muted;
-                if l.kind == TableKind.note || l.kind == TableKind.title: Words { u: root.u; x: 0; width: parent.width; height: 100%; text: l.name; size: l.kind == TableKind.note ? 11 : 13; font-weight: l.kind == TableKind.note ? 400 : 500; color: l.kind == TableKind.note ? Theme.muted : white; }
+                property <color> ink: here ? Theme.on-focus : l.kind == TableKind.team ? (l.mine ? Theme.accent : Theme.text) : Theme.muted;
+                if l.kind == TableKind.note || l.kind == TableKind.title: Words { u: root.u; x: 0; width: parent.width; height: 100%; text: l.name; size: l.kind == TableKind.note ? 11 : 13; font-weight: l.kind == TableKind.note ? 400 : 500; color: l.kind == TableKind.note ? Theme.muted : Theme.text; }
                 if l.kind == TableKind.team || l.kind == TableKind.heads: Rectangle {
-                    x: 0; y: 0; width: lines.width - 4 * u; height: 28 * u; border-radius: 8 * u; background: here ? white : l.kind == TableKind.team ? #FFFFFF0D : transparent;
+                    x: 0; y: 0; width: lines.width - 4 * u; height: 28 * u; border-radius: 8 * u; background: here ? Theme.mark : l.kind == TableKind.team ? #FFFFFF0D : transparent;
                     accessible-role: list-item; accessible-label: l.rank + " " + l.name;
                     Rectangle { x: 0; width: 4 * u; height: 20 * u; background: l.zone; }
                     Words { u: root.u; x: 4 * u; width: 28 * u; height: 100%; text: l.rank; size: 12; color: ink; horizontal-alignment: right; overflow: clip; }
@@ -432,13 +432,13 @@ component Stats inherits Rectangle {
     in property <bool> home;
     for s[i] in stats: Rectangle {
         y: i * 23 * u; height: 20 * u;
-        Words { u: root.u; x: 0; width: 44 * u; height: 100%; text: s.home; size: 11; color: home ? white : Theme.muted; }
+        Words { u: root.u; x: 0; width: 44 * u; height: 100%; text: s.home; size: 11; color: home ? Theme.text : Theme.muted; }
         Words { u: root.u; x: 44 * u; y: 0; width: parent.width - 88 * u; height: 13 * u; text: s.label; size: 10; color: Theme.muted; horizontal-alignment: center; }
         Rectangle {
             x: 44 * u; y: 14 * u; width: parent.width - 88 * u; height: 4 * u; border-radius: 2 * u; clip: true; background: home ? #FFFFFF55 : Theme.accent;
             Rectangle { x: 0; width: parent.width * s.share; background: home ? Theme.accent : #A0A8C8; }
         }
-        Words { u: root.u; x: parent.width - self.width; width: 44 * u; height: 100%; text: s.away; size: 11; color: home ? Theme.muted : white; horizontal-alignment: right; }
+        Words { u: root.u; x: parent.width - self.width; width: 44 * u; height: 100%; text: s.away; size: 11; color: home ? Theme.muted : Theme.text; horizontal-alignment: right; }
     }
 }
 
@@ -476,7 +476,7 @@ export component MatchView inherits Rectangle {
             for row[r] in watch: HorizontalLayout {
                 height: 28 * u; spacing: 6 * u; alignment: start;
                 for c[i] in row.chips: Pill {
-                    u: root.u; text: c.text; dot: c.live; size: 13; fill: Theme.cell; ink: white; here: active && at-row == r && at-col == i; clicked => { root.open-chip(r, i); }
+                    u: root.u; text: c.text; dot: c.live; size: 13; fill: Theme.cell; ink: Theme.text; here: active && at-row == r && at-col == i; clicked => { root.open-chip(r, i); }
                     // The arrow keys bring it into view.
                     changed here => { if (self.here) { chips.content-x = min(0px, max(-self.x + 20 * u, chips.width - chips.content-width)); } }
                 }
@@ -494,7 +494,7 @@ export component MatchView inherits Rectangle {
         for t[i] in m.teams: Rectangle {
             x: 12 * u; y: 66 * u + i * (body-h - 78 * u) / 2; width: parent.width - 24 * u; height: (body-h - 78 * u) / 2; clip: true;
             Badge { u: root.u; x: 0; y: 2 * u; size: 32; logo: t.logo; }
-            Text { x: 40 * u; y: 0; width: parent.width - self.x - (t.below ? 0px : points.width + 6 * u); height: t.below ? 18 * u : 36 * u; text: t.name; font-size: 15 * u; font-weight: 700; color: white; wrap: word-wrap; overflow: elide; vertical-alignment: center; }
+            Text { x: 40 * u; y: 0; width: parent.width - self.x - (t.below ? 0px : points.width + 6 * u); height: t.below ? 18 * u : 36 * u; text: t.name; font-size: 15 * u; font-weight: 700; color: Theme.text; wrap: word-wrap; overflow: elide; vertical-alignment: center; }
             points := Words { u: root.u; x: t.below ? 40 * u : parent.width - self.width; y: t.below ? 18 * u : t.overs != "" ? 0px : 4 * u; width: self.preferred-width; height: t.below ? 20 * u : 27 * u; text: t.score; size: t.below ? 18 : 22; font-weight: 700; overflow: clip; letter-spacing: 0; }
             if t.overs != "": Words { u: root.u; x: 40 * u; y: (t.below ? 38 : 27) * u; width: parent.width - self.x; height: 13 * u; text: t.overs; size: 10; color: Theme.muted; horizontal-alignment: t.below ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
             if t.form.length > 0: Words { u: root.u; x: 0; y: (t.overs != "" ? 54 : 42) * u; height: 14 * u; text: "Recent Form"; size: 11; color: Theme.muted; }
@@ -514,13 +514,13 @@ export component MatchView inherits Rectangle {
             if t.players.length == 0 && m.stats.length > 0: Stats { u: root.u; x: 12 * u; y: 12 * u; width: parent.width - 24 * u - subs-w; height: parent.height - 24 * u; stats: m.stats; home: i == 0; }
             if t.note != "": Words { u: root.u; x: 12 * u; y: m.stats.length > 0 ? parent.height - 26 * u : 0px; width: parent.width - 24 * u; height: m.stats.length > 0 ? 14 * u : parent.height; text: t.note; size: m.stats.length > 0 ? 11 : 12; color: Theme.muted; horizontal-alignment: m.stats.length > 0 ? TextHorizontalAlignment.left : TextHorizontalAlignment.center; }
             if t.subs.length > 0: Words { u: root.u; x: parent.width - 130 * u; y: 12 * u; height: 14 * u; text: "Subs"; size: 11; font-weight: 700; color: Theme.muted; }
-            for s[n] in t.subs: Words { u: root.u; x: parent.width - 130 * u; y: (28 + n * 12) * u; width: 118 * u; height: 12 * u; text: s.text; size: 10; color: s.on ? Theme.accent : white; }
+            for s[n] in t.subs: Words { u: root.u; x: parent.width - 130 * u; y: (28 + n * 12) * u; width: 118 * u; height: 12 * u; text: s.text; size: 10; color: s.on ? Theme.accent : Theme.text; }
         }
     }
     Panel {
         visible: m.trouble == "" && !m.race && m.football;
         u: root.u; x: parent.width - 194 * u; y: top; width: 170 * u; height: body-h; clip: true;
-        border-width: on-list ? 2 * u : 1px; border-color: on-list ? white : #FFFFFF22;
+        border-width: on-list ? 2 * u : 1px; border-color: on-list ? Theme.mark : #FFFFFF22;
         Words { u: root.u; x: 10 * u; y: 10 * u; height: 15 * u; text: "Match Events"; size: 12; font-weight: 700; }
         if m.events.length == 0: Text { x: 10 * u; y: 31 * u; width: parent.width - 20 * u; text: "Goals, cards and subs appear here from kick-off"; font-size: 11 * u; letter-spacing: 0.5 * u; color: Theme.muted; wrap: word-wrap; }
         events := Flickable {
@@ -534,7 +534,7 @@ export component MatchView inherits Rectangle {
                     if e.mark == EventMark.goal: Image { x: 50 * u; width: 10 * u; height: 10 * u; source: @image-url("icons/sports.svg"); }
                     if e.mark == EventMark.yellow || e.mark == EventMark.red: Rectangle { x: 51 * u; width: 7 * u; height: 10 * u; border-radius: 1 * u; background: e.mark == EventMark.red ? #E53935 : #FDD835; }
                     if e.mark == EventMark.sub: Words { u: root.u; x: 49 * u; width: 14 * u; height: 100%; text: "⇄"; size: 10; color: Theme.accent; overflow: clip; }
-                    who := Text { x: (e.mark == EventMark.half ? 50 : 66) * u; y: e.off != "" ? 0px : (parent.height - self.height) / 2; width: parent.width - self.x; height: self.preferred-height; text: e.who; font-size: 10 * u; letter-spacing: 0.5 * u; color: e.mark == EventMark.half ? Theme.muted : white; wrap: word-wrap; }
+                    who := Text { x: (e.mark == EventMark.half ? 50 : 66) * u; y: e.off != "" ? 0px : (parent.height - self.height) / 2; width: parent.width - self.x; height: self.preferred-height; text: e.who; font-size: 10 * u; letter-spacing: 0.5 * u; color: e.mark == EventMark.half ? Theme.muted : Theme.text; wrap: word-wrap; }
                     if e.off != "": Words { u: root.u; x: 66 * u; y: parent.height - 11 * u; width: parent.width - self.x; height: 11 * u; text: "↓ " + e.off; size: 9; color: Theme.muted; }
                 }
             }
@@ -552,8 +552,8 @@ export component MatchView inherits Rectangle {
         VerticalLayout {
             x: 12 * u; y: 12 * u; width: parent.width - 24 * u; height: self.preferred-height; spacing: 4 * u; alignment: start;
             HorizontalLayout { alignment: start; Badge { u: root.u; size: 44; logo: m.league-logo; } }
-            Text { text: m.title; font-size: 17 * u; font-weight: 700; color: white; wrap: word-wrap; }
-            Text { text: m.session; font-size: 14 * u; color: white; wrap: word-wrap; }
+            Text { text: m.title; font-size: 17 * u; font-weight: 700; color: Theme.text; wrap: word-wrap; }
+            Text { text: m.session; font-size: 14 * u; color: Theme.text; wrap: word-wrap; }
             Words { u: root.u; text: m.when; size: 13; font-weight: 700; color: m.live ? Theme.accent : Theme.muted; }
             if m.stale != "": Words { u: root.u; text: m.stale; size: 10; color: Theme.muted; }
         }
@@ -561,18 +561,18 @@ export component MatchView inherits Rectangle {
     Panel {
         visible: m.trouble == "" && m.race;
         u: root.u; x: 272 * u; y: top; width: parent.width - self.x - 24 * u; height: body-h;
-        border-width: on-list ? 2 * u : 1px; border-color: on-list ? white : #FFFFFF22;
+        border-width: on-list ? 2 * u : 1px; border-color: on-list ? Theme.mark : #FFFFFF22;
         order := ListView {
             x: 12 * u; y: 12 * u; width: parent.width - 24 * u; height: max(0px, parent.height - 24 * u);
             for o in m.order: Rectangle {
-                property <color> ink: o.mine ? Theme.accent : white;
+                property <color> ink: o.mine ? Theme.accent : Theme.text;
                 height: 26 * u;
                 Rectangle {
                     x: 0; y: 0; width: order.width - 4 * u; height: 24 * u; border-radius: 8 * u; background: #FFFFFF0D;
                     if o.place != "": Words { u: root.u; x: 10 * u; width: 28 * u; height: 100%; text: o.place; size: 12; font-weight: 700; color: ink; }
                     if o.place != "": Badge { u: root.u; x: 38 * u; size: 16; logo: o.flag; }
                     Words { u: root.u; x: (o.place != "" ? 62 : 10) * u; width: parent.width - self.x - right.width - 20 * u; height: 100%; text: o.name; size: 12; font-weight: o.mine ? 700 : 400; color: ink; }
-                    right := Words { u: root.u; x: parent.width - self.width - 14 * u; width: self.preferred-width; height: 100%; text: o.right; size: 11; color: o.right-dim ? Theme.muted : white; overflow: clip; }
+                    right := Words { u: root.u; x: parent.width - self.width - 14 * u; width: self.preferred-width; height: 100%; text: o.right; size: 11; color: o.right-dim ? Theme.muted : Theme.text; overflow: clip; }
                 }
             }
         }

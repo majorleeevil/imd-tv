@@ -11,6 +11,8 @@ pub struct Hole { pub x: f32, pub y: f32, pub w: f32, pub h: f32, pub fade: [f32
 impl Hole {
     /// Live's, in the top right corner.
     pub fn corner(x: f32, w: f32, h: f32) -> Self { Self { x, y: 0.0, w, h, fade: [0.45, 0.0, 0.0, 0.4], tint: 0.0 } }
+    /// Live's as a framed box.
+    pub fn framed(at: (f32, f32, f32, f32)) -> Self { Self { tint: 0.0, ..Self::boxed(at, false) } }
     /// SportsHub's, in its box: faded, or as sharp as this small picture can be.
     pub fn boxed((x, y, w, h): (f32, f32, f32, f32), fade: bool) -> Self { Self { x, y, w, h, fade: if fade { [0.35, 0.1, 0.15, 0.3] } else { [LESS / w, LESS / w, LESS / h, LESS / h] }, tint: 18.0 / 255.0 } }
     fn seen(&self, x: f32, y: f32) -> f32 {
@@ -20,14 +22,14 @@ impl Hole {
     }
 }
 
-/// Colours are multiplied by how solid they are.
-pub fn pixels((w, h): (f32, f32), video: Option<Hole>) -> SharedPixelBuffer<Rgba8Pixel> {
+/// `colours`: the theme's three, from the top left corner to the bottom right. They are multiplied by how solid they are.
+pub fn pixels((w, h): (f32, f32), [deep, mid, light]: [[f32; 3]; 3], video: Option<Hole>) -> SharedPixelBuffer<Rgba8Pixel> {
     let n = |v: f32| (v / LESS).round().max(1.0) as u32;
     let mut out = SharedPixelBuffer::new(n(w), n(h));
     let (across, down) = (out.width() as f32, out.height() as f32);
     let mix = |a: [f32; 3], b: [f32; 3], t: f32| [0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * t);
-    // The theme's three colours, corner to corner, and a glow near the top right.
-    let (deep, mid, light, glow) = ([10.0, 23.0, 83.0], [26.0, 57.0, 166.0], [52.0, 89.0, 202.0], [120.0, 160.0, 255.0]);
+    // And a glow near the top right.
+    let glow = [120.0, 160.0, 255.0];
     let wide = out.width() as usize;
     for (i, p) in out.make_mut_slice().iter_mut().enumerate() {
         let (x, y) = ((i % wide) as f32 + 0.5, (i / wide) as f32 + 0.5);
@@ -47,10 +49,11 @@ pub fn pixels((w, h): (f32, f32), video: Option<Hole>) -> SharedPixelBuffer<Rgba
 #[cfg(test)]
 mod tests {
     use super::*;
+    const BLUE: [[f32; 3]; 3] = [[10.0, 23.0, 83.0], [26.0, 57.0, 166.0], [52.0, 89.0, 202.0]];
     fn at(p: &SharedPixelBuffer<Rgba8Pixel>, x: u32, y: u32) -> [u8; 4] { let p = p.as_slice()[(y * p.width() + x) as usize]; [p.r, p.g, p.b, p.a] }
 
     #[test] fn the_page_runs_from_dark_to_light() {
-        let p = pixels((1920.0, 1080.0), None);
+        let p = pixels((1920.0, 1080.0), BLUE, None);
         assert_eq!((p.width(), p.height()), (480, 270));
         assert!(p.as_slice().iter().all(|p| p.a == 255));
         let near = |a: [u8; 4], b: [u8; 3]| a.iter().zip(b).all(|(a, b)| a.abs_diff(b) < 4);
@@ -59,7 +62,7 @@ mod tests {
         assert!(near(at(&p, 479, 269), [0x37, 0x5D, 0xCD]), "{:?}", at(&p, 479, 269));
     }
     #[test] fn the_video_shows_and_fades() {
-        let p = pixels((1920.0, 1080.0), Some(Hole::corner(860.0, 1060.0, 600.0)));
+        let p = pixels((1920.0, 1080.0), BLUE, Some(Hole::corner(860.0, 1060.0, 600.0)));
         assert_eq!(at(&p, 470, 20)[3], 0, "the picture itself");
         assert_eq!((at(&p, 214, 20)[3], at(&p, 470, 150)[3]), (255, 255), "beside and under it");
         assert!(at(&p, 216, 20)[3] > 240 && at(&p, 470, 149)[3] > 240, "no hard edge");
@@ -67,12 +70,12 @@ mod tests {
         assert!((90..165).contains(&middle[3]) && middle[2] <= middle[3], "{middle:?}");
     }
     #[test] fn a_box_shows_the_video_inside_it_only() {
-        let at_hole = |fade| pixels((1920.0, 1080.0), Some(Hole::boxed((1000.0, 200.0, 640.0, 360.0), fade)));
+        let at_hole = |fade| pixels((1920.0, 1080.0), BLUE, Some(Hole::boxed((1000.0, 200.0, 640.0, 360.0), fade)));
         let (soft, hard) = (at_hole(true), at_hole(false));
         for p in [&soft, &hard] {
             assert_eq!((at(p, 340, 90)[3], at(p, 248, 90)[3], at(p, 412, 90)[3], at(p, 340, 48)[3], at(p, 340, 142)[3]), (0, 255, 255, 255, 255));
         }
         assert!(at(&soft, 270, 90)[3] > 100 && at(&hard, 270, 90)[3] == 0, "only one is faded");
     }
-    #[test] fn no_window_is_no_trouble() { assert_eq!(pixels((0.0, 0.0), Some(Hole::corner(0.0, 0.0, 0.0))).width(), 1); }
+    #[test] fn no_window_is_no_trouble() { assert_eq!(pixels((0.0, 0.0), BLUE, Some(Hole::corner(0.0, 0.0, 0.0))).width(), 1); }
 }

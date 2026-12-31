@@ -1,8 +1,8 @@
 expect guide=0/13
 key Ctrl+,
 wait 300
-section Parental controls
-expect settings=[Parental controls: A PIN keeps
+section Parental Controls
+expect settings=[Parental Controls: A PIN keeps
 key Right
 key Enter
 expect dialog=[Choose a PIN
@@ -14,9 +14,9 @@ type 1234
 key Enter
 expect toast=[PIN set
 shot parental.png
-expect Ask for the PIN=Once, until the app closes
-key Home Down Down Down Down Down
-key Right
+expect Ask for the PIN=Until the App Closes
+key Home Down Down
+key Enter
 expect dialog=[Enter the PIN
 key Right
 type 9999
@@ -24,12 +24,13 @@ key Enter
 expect isn't the PIN
 type 1234
 key Enter
-expect Ask for the PIN=For each programme
+expect dialog=[Ask for the PIN
+key Down Enter
+expect Ask for the PIN=Every Time
+# The arrows change nothing
 key Right
-expect dialog=[Enter the PIN
-type 1234
-key Enter
-expect Ask for the PIN=Every time
+refuse dialog=
+expect Ask for the PIN=Every Time
 key Ctrl+1
 wait 300
 click 100 395

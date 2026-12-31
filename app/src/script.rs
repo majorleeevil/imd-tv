@@ -21,7 +21,7 @@ fn send(w: &MainWindow, name: &str) {
 }
 /// Everything a step can look for, on one line.
 fn state(w: &MainWindow) -> String {
-    let rows = |m: slint::ModelRc<crate::FormRow>| m.iter().map(|r| format!("{}{}{}", r.title, if r.value.is_empty() { String::new() } else { format!("={}", r.value) }, if r.on { "[on]" } else { "" })).collect::<Vec<_>>().join("|");
+    let rows = |m: slint::ModelRc<crate::FormRow>| m.iter().map(|r| format!("{}{}{}", r.title, if r.value.is_empty() { String::new() } else { format!("={}", r.value) }, if r.off { "[off]" } else if r.on { "[on]" } else { "" })).collect::<Vec<_>>().join("|");
     let g = w.get_guide_rows();
     let row = g.row_data(w.get_guide_current() as usize);
     let n = w.get_now();
@@ -33,7 +33,7 @@ fn state(w: &MainWindow) -> String {
     if w.get_page() == crate::Page::Sports && let Some(a) = crate::ui::app() { s += &a.sports.state(&a); }
     if w.get_menu() { s += &format!(" menu=[{}: {}]", w.get_menu_title(), w.get_menu_items().iter().map(|i| i.text.to_string()).collect::<Vec<_>>().join("|")); }
     if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={}", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current()); }
-    if w.get_page() == crate::Page::Settings { s += &format!(" settings=[{}: {}] at={}", w.get_section_title(), rows(w.get_settings()), w.get_settings_current()); }
+    if w.get_page() == crate::Page::Settings { s += &format!(" tabs=[{}]", w.get_tabs().iter().map(|t| t.name.to_string()).collect::<Vec<_>>().join("|")); s += &format!(" settings=[{}{}: {}] at={}", w.get_section_title(), if w.get_section_sub().is_empty() { String::new() } else { format!(" › {}", w.get_section_sub()) }, rows(w.get_settings()), w.get_settings_current()); }
     if w.get_page() == crate::Page::Search { s += &format!(" query={} results=[{}] at={}", w.get_query(), rows(w.get_results()), w.get_results_current()); }
     s
 }
@@ -79,8 +79,8 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
             "size" => w.window().set_size(LogicalSize::new(at().x, at().y)),
             "wait" => until = Instant::now() + Duration::from_millis(rest.parse().unwrap_or(0)),
             "shot" => shot(&w, rest),
-            // A settings page by its name, once settings are open.
-            "section" => { if let (Some(a), Some(i)) = (crate::ui::app(), crate::settings::SECTIONS.iter().position(|s| *s == rest)) { a.pages.pick(&a, i as i32); } else { tell(format!("FAIL no such page: {rest}")); failed.set(true); } }
+            // A settings page by its path ("Appearance/App"), once settings are open.
+            "section" => { w.set_zone(crate::Zone::Main); if !crate::ui::app().is_some_and(|a| a.pages.show(&a, rest)) { tell(format!("FAIL no such page: {rest}")); failed.set(true); } }
             "say" => tell(state(&w)),
             // The video's own pixels, twice: not all one colour, and not the same.
             "picture" => {

@@ -2,10 +2,10 @@
 expect guide=0/13
 key Ctrl+,
 wait 300
-section Live TV
-expect settings=[Live TV
-click 1048 613
-expect Keep the category list open[on]
+section Appearance/Live TV
+expect Channels in Guide=5
+key Down Down Down Enter
+expect Keep Categories on the Left[on]
 key Ctrl+1
 wait 500
 shot docked.png

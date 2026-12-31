@@ -1,11 +1,12 @@
 import { Theme } from "theme.slint";
-import { Label, Words } from "widgets.slint";
+import { Label, Words, Logo } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
 export struct RailRow { text: string, count: string, header: bool, locked: bool }
 // `when`: 0 still to come, 1 on now, 2 over, 3 over and can be watched. `start` and `end` are minutes from the guide's first day.
 export struct Cell { title: string, x: float, w: float, start: int, end: int, when: int }
-export struct GuideRow { number: string, name: string, logo: image, marks: string, aired: bool, cells: [Cell], wait: bool }
+// `named`: its name shows, not only its logo. `dot`: its playlist's colour.
+export struct GuideRow { number: string, name: string, named: bool, dot: color, logo: image, marks: string, aired: bool, cells: [Cell], wait: bool }
 
 export component Rail inherits Rectangle {
     in property <length> u: 1px;
@@ -66,9 +67,13 @@ export component Guide inherits Rectangle {
     callback open(int, int); // row, the programme's start
     callback menu(int, int, length, length);
     callback move-time(int);
-    property <length> row-h: 40 * u;
-    property <length> cell-h: 36 * u;
-    property <length> name-w: clamp(root.width * 0.2, 195 * u, 290 * u); // 1.5's, wider where there is room
+    property <length> row-h: Theme.row * u;
+    property <length> cell-h: (Theme.row - 4) * u;
+    property <length> name-w: min(root.width * 0.55, clamp(root.width * 0.2, 195 * u, 290 * u) * Theme.name-k); // 1.5's, wider where there is room
+    // Rows too low for the picked size get smaller text; two lines need high ones.
+    property <float> k: min(Theme.guide-k, max(0.65, (Theme.row - 4) / 17.5));
+    property <TextWrap> lines: Theme.wrapped && (Theme.row - 6) / 33.6 >= 0.7 ? TextWrap.word-wrap : TextWrap.no-wrap;
+    property <float> k2: lines == TextWrap.word-wrap ? min(k, (Theme.row - 6) / 33.6) : k;
     property <length> grid-w: times.length * 30 * 5.9 * u; // the last half hour runs off the right edge
     clip: true;
     public function show(i: int) {
@@ -97,13 +102,16 @@ export component Guide inherits Rectangle {
                 accessible-role: list-item; accessible-label: row.number + " " + row.name; accessible-item-selected: here; accessible-item-index: i;
                 accessible-action-default => { root.play(i, false); }
                 if (name-touch.has-hover || i == playing) && !here: Rectangle { border-radius: 5 * u; background: #FFFFFF1A; }
-                if pictured: Image { x: 11 * u; y: 3 * u; width: 48 * u; height: parent.height - 6 * u; source: row.logo; image-fit: contain; }
-                Words { u: root.u; x: pictured ? 65 * u : 11 * u; width: ends.x - self.x - 4 * u; height: 100%; text: row.name; color: ink; font-weight: 500; }
+                property <bool> named: row.named || !pictured;
+                property <string> mark: i == playing && Theme.mark-playing ? "▶ " : "";
+                if pictured: Logo { x: 11 * u; y: 3 * u; width: (named ? 48 * u : 110 * u) * min(1, Theme.logo-k); height: parent.height - 6 * u; source: row.logo; }
+                if row.dot.alpha > 0: Rectangle { x: 3 * u; y: 3 * u; width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: row.dot; }
+                Words { u: root.u; x: pictured ? (named ? 65 * u : 128 * u) : 11 * u; width: ends.x - self.x - 4 * u; height: 100%; text: named ? mark + row.name : mark; color: ink; size: 14 * k2; font-weight: 500; wrap: lines; }
                 ends := HorizontalLayout {
                     x: parent.width - self.preferred-width - 10 * u; width: self.preferred-width; height: 100%; spacing: 5 * u;
                     if row.marks != "": Words { u: root.u; text: row.marks; size: 11; color: ink; overflow: clip; }
                     if row.aired: VerticalLayout { alignment: center; Image { width: 11 * u; height: 11 * u; source: @image-url("icons/clock.svg"); colorize: ink; } }
-                    if row.number != "": Words { u: root.u; text: row.number; size: 12; color: ink.with-alpha(0.85); overflow: clip; }
+                    if row.number != "": Words { u: root.u; text: row.number; size: 12 * min(1, k); color: ink.with-alpha(0.85); overflow: clip; }
                 }
                 name-touch := TouchArea {
                     mouse-cursor: pointer;
@@ -129,7 +137,7 @@ export component Guide inherits Rectangle {
                 border-width: 1 * u; border-color: lit ? #FFFFFFCC : over ? #FFFFFF14 : #FFFFFF29;
                 accessible-role: button; accessible-label: cell.title; accessible-item-selected: lit;
                 accessible-action-default => { root.open(i, cell.start); }
-                Words { u: root.u; x: 10 * u; width: max(0px, min(parent.width - 14 * u, root.width - parent.x - 14 * u)); height: 100%; text: cell.title; size: 12.5; font-weight: lit ? 600 : 400; color: over && !lit ? #FFFFFF8C : white; }
+                Words { u: root.u; x: 10 * u; width: max(0px, min(parent.width - 14 * u, root.width - parent.x - 14 * u)); height: 100%; text: cell.title; size: 12.5 * k2; wrap: lines; font-weight: lit ? 600 : 400; color: over && !lit ? #FFFFFF8C : Theme.text; }
                 cell-touch := TouchArea {
                     mouse-cursor: pointer;
                     clicked => { root.open(i, cell.start); }
@@ -154,12 +162,16 @@ export component Hero inherits Rectangle {
     in property <string> about;
     in property <float> done; // how far the programme is, 0 to 1; below 0 = not on now
     in property <image> logo;
+    in property <int> size; // the header: 0 large, 1 medium, 2 small, the logo beside the title in the last two
     clip: true;
-    if logo.width > 0: Image { x: 0; y: 0; width: 60 * u; height: 43 * u; source: logo; image-fit: contain; }
-    if logo.width == 0: Words { u: root.u; x: 0; y: 0; width: 100%; height: 43 * u; text: channel; size: 16; font-weight: 600; }
-    Words { u: root.u; x: 0; y: 50 * u; width: 100%; height: 40 * u; text: title; size: 31; }
+    property <float> logo-k: min(Theme.logo-k, size == 0 ? 1.8 : size == 1 ? 1.35 : 1);
+    property <length> logo-w: logo.width > 0 ? 60 * u * logo-k : 0px;
+    property <length> below: size == 0 ? max(0px, 43 * u * (logo-k - 1)) + 95 * u : size == 1 ? max(43 * u * logo-k, 36 * u) + 6 * u : 44 * u; // the line under the title
+    if logo.width > 0: Logo { x: 0; y: 0; width: logo-w; height: 43 * u * logo-k; source: logo; }
+    if size == 0 && (logo.width == 0 || Theme.name-k > 1.2): Words { u: root.u; x: logo-w == 0px ? 0px : logo-w + 12 * u; y: 0; width: parent.width - self.x; height: 43 * u * logo-k; text: channel; size: 16 * Theme.title-k; font-weight: 600; }
+    Words { u: root.u; x: size == 0 || logo-w == 0px ? 0px : logo-w + 14 * u; y: size == 0 ? below - 45 * u : 0px; width: parent.width - self.x; height: size == 0 ? 40 * u : 43 * u; text: title; size: 31 * Theme.title-k * (size == 0 ? 1 : size == 1 ? 0.85 : 0.72); }
     HorizontalLayout {
-        x: 0; y: 95 * u; width: 100%; height: 17 * u; spacing: 7 * u; alignment: start;
+        x: 0; y: below; width: 100%; height: 17 * u; spacing: 7 * u; alignment: start;
         if line != "": Words { u: root.u; text: line + (badges.length > 0 ? " ·" : ""); size: 13; font-weight: 600; }
         if note != "": Words { u: root.u; text: note; size: 13; color: Theme.muted; }
         for b in badges: Rectangle {
@@ -167,8 +179,8 @@ export component Hero inherits Rectangle {
             word := Words { u: root.u; x: 4 * u; width: self.preferred-width; height: 100%; text: b; size: 10; font-weight: 600; overflow: clip; }
         }
     }
-    more := Text { x: 0; y: 119 * u; width: 100%; height: about == "" ? 0px : min(self.preferred-height, root.height - 131 * u); text: about; color: #EAF0FF; font-size: 14 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
-    if done >= 0: Rectangle {
+    more := Text { x: 0; y: below + 24 * u; width: 100%; height: about == "" ? 0px : max(0px, min(self.preferred-height, root.height - below - 36 * u)); text: about; color: #EAF0FF; font-size: 14 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
+    if done >= 0 && size < 2: Rectangle {
         x: 0; y: more.y + more.height + 9 * u; width: 210 * u; height: 2.5 * u; border-radius: 1.25 * u; background: #FFFFFF24;
         Rectangle { x: 0; width: parent.width * min(1, done); height: 100%; border-radius: 1.25 * u; background: white; }
     }
