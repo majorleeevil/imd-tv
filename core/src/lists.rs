@@ -28,6 +28,9 @@ pub enum Selection {
     Continue,
     RecentlyAdded,
     UnwatchedFavourites,
+    /// From TMDB: this week's, and the automatic library's genres by its numbers.
+    Trending,
+    TitleGenre(i64),
 }
 
 impl Selection {
@@ -36,7 +39,7 @@ impl Selection {
         match *self {
             Self::Favourites => "fav".into(), Self::Recent => "recent".into(), Self::CatchUp => "catchup".into(), Self::All => "all".into(),
             Self::Group(id) => format!("g{id}"), Self::Category(id) => format!("c{id}"), Self::Genre(g) => format!("genre:{}", g.name()),
-            Self::Continue => "continue".into(), Self::RecentlyAdded => "added".into(), Self::UnwatchedFavourites => "unwatched".into(),
+            Self::Continue => "continue".into(), Self::RecentlyAdded => "added".into(), Self::UnwatchedFavourites => "unwatched".into(), Self::Trending => "trending".into(), Self::TitleGenre(g) => format!("tmdb{g}"),
         }
     }
 }
@@ -362,6 +365,8 @@ pub(crate) fn titles_by_id(c: &Connection, kind: Kind, ids: &[i64], s: &Settings
     }
     Ok(ids.iter().filter_map(|id| found.remove(id)).collect())
 }
+
+pub fn titles_of(db: &Db, kind: Kind, ids: &[i64], s: &Settings) -> Result<Vec<VodItem>> { db.read(|c| titles_by_id(c, kind, ids, s)) }
 
 /// The first of each title: the same film from two playlists or categories shows once. Two years known and different = two films.
 fn once_per_title(items: Vec<VodItem>) -> Vec<VodItem> {

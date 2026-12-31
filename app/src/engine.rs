@@ -1,6 +1,6 @@
 //! What the screens ask for, without any screen: everything here may be slow and runs on worker threads.
-use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}};
-use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, RwLock}};
+use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}, tmdb::{self, Auto, Tmdb}, lists::{self, RailItem, Selection, VodItem}};
+use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, RwLock, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
 
 pub struct Engine {
     /// The database couldn't be read at the start, so this is a new one.
@@ -10,6 +10,7 @@ pub struct Engine {
     pub sports: Espn,
     pub providers: Providers,
     pub picker: Picker,
+    pub tmdb: Tmdb,
     pub logos: LogoRepo,
     pub packs: LogoPacks,
     pub catch_up: Mutex<CatchUpHistory>,
@@ -17,6 +18,8 @@ pub struct Engine {
     pub country: Option<String>,
     /// In English, as the categories' countries name it.
     pub language: String,
+    /// "en".
+    pub language_code: String,
     /// Saved logins can be read again after a restart.
     pub keeps_logins: bool,
     settings: RwLock<Settings>,
@@ -25,7 +28,13 @@ pub struct Engine {
     sources: Mutex<Option<(i64, Arc<dyn PlaylistSource>)>>,
     /// One update of playlists or guides at a time.
     updating: Mutex<()>,
+    /// Trending and the automatic library as last worked out, for each playlist.
+    auto: Mutex<HashMap<(Kind, i64), Held>>,
+    filling: AtomicBool,
 }
+
+/// `of`: what it was worked out from; `known`: how many titles TMDB had been asked for.
+struct Held { of: Vec<i64>, known: i64, at: Instant, auto: Arc<Auto> }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> { m.lock().unwrap_or_else(|e| e.into_inner()) }
 
@@ -94,7 +103,8 @@ impl Engine {
         std::fs::create_dir_all(cache)?;
         let locale = sys_locale::get_locale().unwrap_or("en-GB".into());
         let mut parts = locale.split(['-', '_', '.']);
-        let language = language_name(parts.next().unwrap_or("en")).to_string();
+        let language_code = parts.next().unwrap_or("en").to_lowercase();
+        let language = language_name(&language_code).to_string();
         let country = parts.find(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_uppercase())).map(String::from);
         let keeps_logins = secrets.persistent;
         let (file, secrets) = (dir.join("imdtv.db"), Arc::new(secrets));
@@ -109,7 +119,8 @@ impl Engine {
             r => (r?, false),
         };
         let db = Arc::new(db);
-        let http = Arc::new(Http::new());
+        // Tests have everything from the pretend provider.
+        let http = Arc::new(crate::arg("--web").map_or_else(Http::new, |base| Http::pretending(&base)));
         let settings_file = dir.join("settings.json");
         let sports = cache.join("espn");
         // Tests have the scores from the pretend provider.
@@ -122,7 +133,7 @@ impl Engine {
         };
         Ok(Engine {
             sports,
-            providers: Providers::new(db.clone(), http.clone()), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
+            providers: Providers::new(db.clone(), http.clone()), tmdb: Tmdb::new(http.clone(), db.clone()), language_code, auto: Default::default(), filling: Default::default(), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
             catch_up: Mutex::new(CatchUpHistory::open(dir.join("catchup.json"))), settings: RwLock::new(Settings::load(&settings_file)),
             damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), updating: Default::default(),
         })
@@ -238,6 +249,75 @@ impl Engine {
             Ok(())
         })?;
         Ok(d)
+    }
+
+    // --- TMDB ---
+
+    fn vod_in_use(&self, k: Kind) -> Result<Vec<i64>> { self.providers.active()?.map_or(Ok(vec![]), |a| self.providers.in_use(a, k)) }
+    /// The playlists' own titles of those TMDB names.
+    pub fn titles_named(&self, keys: &[String]) -> Vec<(VodItem, Kind)> {
+        self.tmdb.find(keys, &|k| self.vod_in_use(k), &self.language, &self.settings()).unwrap_or_else(|e| { log::warn!("titles not found: {e}"); vec![] })
+    }
+    /// Films or series: the categories, Trending and the genres before the playlist's own. True when those two are to be worked out again.
+    pub fn vod_rail(&self, active: i64, k: Kind, s: &Settings) -> Result<(Vec<RailItem>, bool)> {
+        let mut l = lists::rail(&self.db, active, k, s, self.country.as_deref())?;
+        let (auto, old) = self.auto(k, active, s)?;
+        let item = |selection, title: &str, n: usize| RailItem { selection, title: title.into(), count: n as i64, locked: false };
+        let extra = (!auto.trending.is_empty()).then(|| item(Selection::Trending, "Trending", auto.trending.len())).into_iter().chain(auto.genres.iter().map(|(g, n, ids)| item(Selection::TitleGenre(*g), n, ids.len()))).collect::<Vec<_>>();
+        let at = l.iter().position(|i| matches!(i.selection, Selection::Category(_))).unwrap_or(l.len());
+        l.splice(at..at, extra);
+        Ok((l, old))
+    }
+    /// An entry's titles, `most` of them.
+    pub fn vod_titles(&self, provider: i64, k: Kind, sel: Selection, most: Option<usize>, s: &Settings) -> Result<Vec<VodItem>> {
+        let held = || lock(&self.auto).get(&(k, provider)).map(|h| h.auto.clone()).unwrap_or_default();
+        let ids = match sel {
+            Selection::Trending => held().trending.clone(),
+            Selection::TitleGenre(g) => held().genres.iter().find(|x| x.0 == g).map(|x| x.2.clone()).unwrap_or_default(),
+            _ => return match most { Some(n) => lists::first_titles(&self.db, provider, k, sel, n, s), None if k == Kind::Movie => lists::movies(&self.db, provider, sel, s), None => lists::series(&self.db, provider, sel, s) },
+        };
+        lists::titles_of(&self.db, k, &ids[..most.unwrap_or(ids.len()).min(ids.len())], s)
+    }
+    /// What is held, and whether it is old. While TMDB is still being asked about a library, every two minutes will do.
+    fn auto(&self, k: Kind, active: i64, s: &Settings) -> Result<(Arc<Auto>, bool)> {
+        let (library, trending) = (s.on("vodAutoLibrary"), s.on("vodTrending"));
+        if !self.tmdb.has_key() || !(library || trending) { lock(&self.auto).clear(); return Ok(Default::default()); }
+        let (of, known) = self.auto_of(k, active, s)?;
+        Ok(match lock(&self.auto).get(&(k, active)) {
+            None => (Default::default(), true),
+            Some(h) => (h.auto.clone(), h.of != of || h.known != known && (!self.filling.load(Ordering::Relaxed) || h.at.elapsed() > Duration::from_secs(120))),
+        })
+    }
+    fn auto_of(&self, k: Kind, active: i64, s: &Settings) -> Result<(Vec<i64>, i64)> {
+        let mut of = vec![active, s.on("vodAutoLibrary") as i64, s.on("vodAutoLibraryAll") as i64, s.on("vodTrending") as i64, self.number(&format!("trending_at_{}", k.name()), 0.0) as i64];
+        of.extend(self.providers.in_use(active, k)?);
+        of.extend(tmdb::library_stamp(&self.db, k)?);
+        Ok((of, self.db.read(|c| c.query_row("SELECT count(*) FROM tmdb_title", [], |r| r.get(0)))?))
+    }
+    pub fn auto_again(&self, k: Kind, active: i64) -> Result<()> {
+        let s = self.settings();
+        let (of, known) = self.auto_of(k, active, &s)?;
+        let every = self.providers.in_use(active, k)?;
+        let own = if s.on("vodAutoLibraryAll") { every.clone() } else { vec![active] };
+        let a = tmdb::auto(&self.db, k, s.on("vodAutoLibrary").then_some(&own), s.on("vodTrending").then_some(&every), &self.language)?;
+        lock(&self.auto).insert((k, active), Held { of, known, at: Instant::now(), auto: Arc::new(a) });
+        Ok(())
+    }
+    /// Asks TMDB about the library, unless that is already going on; ends when both are switched off.
+    pub fn fill_library(&self) {
+        let on = || { let s = self.settings(); (s.on("vodAutoLibrary"), s.on("vodTrending")) };
+        if !self.tmdb.has_key() || on() == (false, false) || self.filling.swap(true, Ordering::AcqRel) { return; }
+        let pause = |mut t: Duration| { while !t.is_zero() { let n = t.min(Duration::from_secs(1)); std::thread::sleep(n); t -= n; if !on().0 { return false; } } true };
+        let r = self.tmdb.fill(on().0, on().1, &self.language_code, &|k| tmdb::library(&self.db, k, &self.vod_in_use(k)?), &|| crate::ui::post(|a| a.vod.reload(a)), &pause);
+        self.filling.store(false, Ordering::Release);
+        if let Err(e) = r { log::info!("the automatic library stopped: {e}"); }
+    }
+    /// An episode's intro and recap, from IntroDB's list.
+    pub fn intro(&self, x: &VodItem, season: i64, number: i64) -> Vec<tmdb::SkipPart> {
+        let s = self.settings();
+        if !s.on("introDb") || !s.on("tmdbOn") { return vec![]; }
+        let Some(id) = self.tmdb.imdb_id(&x.name, x.year) else { return vec![] };
+        tmdb::intro_parts(&self.http, &id, season, number).unwrap_or_else(|e| { log::info!("no intro: {e}"); vec![] })
     }
 
     // --- Keeping up to date ---
@@ -417,6 +497,8 @@ pub mod tests {
         assert!(!e.damaged);
         drop(e);
         std::fs::write(d.join("imdtv.db"), vec![b'x'; 9000]).unwrap();
+        // With its journal there SQLite mends the file.
+        let _ = std::fs::remove_file(d.join("imdtv.db-wal"));
         let e = Engine::open(&d, &d.join("cache"), Secrets::session()).unwrap();
         assert!(e.damaged && e.db.providers().unwrap().is_empty());
         assert!(std::fs::read_dir(&d).unwrap().flatten().any(|f| f.file_name().to_string_lossy().starts_with("damaged-") && std::fs::read(f.path()).unwrap().starts_with(b"xxx")));

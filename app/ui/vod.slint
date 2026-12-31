@@ -1,9 +1,11 @@
 import { Theme } from "theme.slint";
 import { Words, BackButton, ScrollingText } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
+import { PersonCard, Person } from "person.slint";
 
 // `done`: how far it was watched, 0 to 1; below 0 = no bar. `label`: the episode that is next.
-export struct Poster { title: string, picture: image, has-picture: bool, done: float, label: string }
+// `score`: TMDB's, in the corner.
+export struct Poster { title: string, picture: image, has-picture: bool, done: float, label: string, score: string }
 // `more`: See More comes after the posters.
 export struct PosterRow { title: string, items: [Poster], more: bool, wide: bool }
 export struct Fact { text: string, gold: bool, boxed: bool }
@@ -26,21 +28,24 @@ export component Backdrop inherits Rectangle {
 component Head inherits Rectangle {
     in property <length> u;
     in property <string> title;
+    in property <image> logo; // instead of the title
     in property <[Fact]> facts;
     in property <string> about;
     in property <length> about-w: 410 * u;
     in property <length> about-h: 54 * u;
     in property <bool> on;
+    property <length> down: logo.width > 0 ? 22 * u : 0px;
     height: more.y + more.height;
-    Words { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40 * Theme.film-k; font-weight: 800; letter-spacing: 0; }
+    if logo.width > 0: Image { x: 0; y: 0; width: min(400 * u, parent.width); height: 64 * u; source: logo; image-fit: contain; horizontal-alignment: left; accessible-role: AccessibleRole.image; accessible-label: title; }
+    if logo.width <= 0: Words { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40 * Theme.film-k; font-weight: 800; letter-spacing: 0; }
     HorizontalLayout {
-        x: 0; y: 53 * u; width: 100%; height: 16 * u; spacing: 8 * u; alignment: start;
+        x: 0; y: down + 53 * u; width: 100%; height: 16 * u; spacing: 8 * u; alignment: start;
         for f in facts: Rectangle {
             width: word.preferred-width + (f.boxed ? 8 * u : 0px); border-radius: 3 * u; border-width: f.boxed ? 1 * u : 0px; border-color: #FFFFFFB3;
             word := Words { u: root.u; x: f.boxed ? 4 * u : 0px; width: self.preferred-width; height: 100%; text: f.text; size: f.boxed ? 10 : 12; font-weight: f.boxed ? 600 : 400; color: f.gold ? Theme.accent : f.boxed ? Theme.text : #DDDDDD; overflow: clip; }
         }
     }
-    more := ScrollingText { u: root.u; x: 0; y: facts.length > 0 ? 79 * u : 52 * u; width: about-w; room: about-h; text: about; size: 12.5; ink: #D6D6D6; on: root.on; }
+    more := ScrollingText { u: root.u; x: 0; y: down + (facts.length > 0 ? 79 * u : 52 * u); width: about-w; room: about-h; text: about; size: 12.5; ink: #D6D6D6; on: root.on; }
 }
 
 export component PosterCard inherits Rectangle {
@@ -68,6 +73,11 @@ export component PosterCard inherits Rectangle {
             if !more && !p.has-picture: Text { x: 6 * u; y: parent.height - self.height - 6 * u; width: parent.width - 12 * u; height: min(self.preferred-height, 42 * u); text: p.title; color: Theme.text; font-size: 11 * u; font-weight: 700; wrap: word-wrap; overflow: elide; }
             if !more && p.has-picture: Image { width: 100%; height: 100%; source: p.picture; image-fit: cover; }
             if !more && p.label != "": Rectangle { y: parent.height - self.height; height: 18 * u; background: #000000CC; Words { u: root.u; x: 6 * u; y: 2 * u; width: parent.width - 8 * u; height: 11 * u; text: p.label; size: 9; font-weight: 600; } }
+            if !more && p.score != "": Rectangle {
+                x: parent.width - self.width; y: 0; width: star.width + points.width + 12 * u; height: 14 * u; border-bottom-left-radius: 6 * u; background: #000000CC;
+                star := Words { u: root.u; x: 5 * u; width: self.preferred-width; height: 100%; text: "★"; size: 9; font-weight: 600; color: #FFC107; overflow: clip; }
+                points := Words { u: root.u; x: star.x + star.width + 2 * u; width: self.preferred-width; height: 100%; text: "TMDB " + p.score; size: 9; font-weight: 600; overflow: clip; }
+            }
             if !more && p.done >= 0: Rectangle { y: parent.height - self.height; height: 3 * u; background: #FFFFFF66; Rectangle { x: 0; width: parent.width * min(1, p.done); background: Theme.accent; } }
             if more: VerticalLayout {
                 alignment: center;
@@ -258,6 +268,8 @@ export component Details inherits Rectangle {
     in property <int> season;
     in property <[EpisodeRow]> episodes;
     in property <bool> series;
+    in property <image> logo;
+    in property <[Person]> cast; // beside the title: row -1
     in-out property <int> at-row;
     in-out property <int> at-col;
     in property <bool> active;
@@ -267,6 +279,7 @@ export component Details inherits Rectangle {
     callback season-chosen(int);
     callback episode-open(int, int);
     callback episode-menu(int, int, length, length);
+    callback person-open(int);
     callback back;
     public function show(r: int) { list.content-y = min(0px, max(-(r - 2) * 190 * u, list.visible-height - episodes.length * 190 * u)); }
     public function show-season(i: int) {
@@ -279,7 +292,11 @@ export component Details inherits Rectangle {
     TouchArea { scroll-event(e) => { return accept; } }
     Backdrop { u: root.u; picture: root.picture; }
     BackButton { u: root.u; x: 50 * u; y: 18 * u; clicked => { root.back(); } }
-    head := Head { u: root.u; x: 50 * u; y: 55 * u; width: min(560 * u, parent.width - 100 * u); about-w: min(430 * u, self.width); on: root.visible; about-h: 54 * u + (series ? 0px : max(0px, parent.height - 540 * u)); title: root.title; facts: root.facts; about: root.about; }
+    head := Head { u: root.u; x: 50 * u; y: 55 * u; width: cast.length > 1 ? min(430 * u, max(200 * u, stars.x - self.x - 16 * u)) : min(560 * u, parent.width - 100 * u); logo: root.logo; about-w: min(430 * u, self.width); on: root.visible; about-h: 54 * u + (series ? 0px : max(0px, parent.height - 540 * u)); title: root.title; facts: root.facts; about: root.about; }
+    stars := HorizontalLayout {
+        visible: cast.length > 0; x: parent.width - self.width - 50 * u; y: 44 * u; width: self.preferred-width; height: 90 * u; spacing: 6 * u;
+        for p[i] in cast: PersonCard { u: root.u; p: p; here: active && at-row == -1 && at-col == i; open => { root.person-open(i); } }
+    }
     if credits != "": Words { u: root.u; x: 50 * u; y: head.y + head.height + 9 * u; width: min(430 * u, parent.width - 100 * u); height: 13 * u; text: credits; size: 10.5; color: Theme.muted; }
     HorizontalLayout {
         x: 50 * u; y: head.y + head.height + (credits != "" ? 38 * u : 16 * u); spacing: 8 * u; width: self.preferred-width; height: 31 * u;

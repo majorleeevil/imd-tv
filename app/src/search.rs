@@ -19,6 +19,8 @@ pub struct Search {
     full: Cell<u64>,
     query: RefCell<String>,
     lines: RefCell<Vec<Line>>,
+    /// Someone of that name and their titles in the playlists, for the search of that number.
+    person: RefCell<Option<(u64, String, Vec<(VodItem, Kind)>)>>,
     /// More than one playlist is searched, so each result names its own.
     many: Cell<bool>,
     /// Where the keys were in each row.
@@ -68,6 +70,15 @@ impl Search {
         // The names come at once; the guide takes longer.
         find(false);
         find(true);
+        if a.more.on(a) {
+            a.job(move |e| { let (id, name) = e.tmdb.person(&q)?; Some((name, e.titles_named(&e.tmdb.titles_with(id, false)))) }, move |a, r| {
+                let s = &a.search;
+                if s.asked.get() != asked { return; }
+                *s.person.borrow_mut() = r.filter(|r| !r.1.is_empty()).map(|(name, l)| (asked, name, l));
+                s.with_person();
+                s.draw(a, false);
+            });
+        }
     }
     fn found(&self, a: &Rc<App>, r: Results, all: bool) {
         // Finished out of turn: the fuller answer is already shown.
@@ -76,7 +87,16 @@ impl Search {
         let again = all;
         if all { self.full.set(self.asked.get()); }
         *self.lines.borrow_mut() = lines(r, all, now_ms());
+        self.with_person();
         self.draw(a, !again);
+    }
+    /// Their row after the series; the highlight stays on what it was on.
+    fn with_person(&self) {
+        let (p, mut l) = (self.person.borrow(), self.lines.borrow_mut());
+        let Some((_, name, titles)) = p.as_ref().filter(|p| p.0 == self.asked.get()) else { return };
+        if l.is_empty() || l.iter().any(|x| x.title.starts_with("With ")) { return; }
+        l.insert(3, Line { kind: HitKind::Title, group: "", title: heading(&format!("With {name}"), titles.len(), titles.len()), none: "", items: titles.iter().map(|(x, k)| Found::Title(x.clone(), *k)).collect() });
+        if let Some(a) = crate::ui::app() && a.win().get_hit_row() >= 3 { let r = a.win().get_hit_row(); a.win().set_hit_row(r + 1); self.cols.borrow_mut().insert(3, 0); }
     }
     pub fn first(&self) -> Option<usize> { self.lines.borrow().iter().position(|l| !l.items.is_empty()) }
 
@@ -92,7 +112,7 @@ impl Search {
                     let sub = [c.number.filter(|_| s.show_channel_numbers).map(|n| n.to_string()).unwrap_or_default(), from(c.provider_id)].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join("  ·  ");
                     Hit { title: c.name.as_str().into(), sub: sub.into(), has_picture: p.is_some(), picture: p.unwrap_or_default(), ..Default::default() }
                 }
-                Found::Title(x, _) => { let p = a.vod.picture(a, x); Hit { title: x.name.as_str().into(), sub: from(x.provider_id).into(), has_picture: p.is_some(), picture: p.unwrap_or_default(), ..Default::default() } }
+                Found::Title(x, k) => { let p = a.vod.picture(a, x); Hit { score: a.more.score(a, x, *k).into(), title: x.name.as_str().into(), sub: from(x.provider_id).into(), has_picture: p.is_some(), picture: p.unwrap_or_default(), ..Default::default() } }
                 Found::Programme(h) => {
                     let list = from(h.channel.provider_id);
                     let line = h.episode_num.clone().unwrap_or_else(|| h.desc.as_deref().unwrap_or("").lines().next().unwrap_or("").into());

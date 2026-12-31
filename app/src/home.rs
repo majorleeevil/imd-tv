@@ -83,7 +83,7 @@ impl Home {
                     channel(c, p, match p { Some(p) if later => format!("{} · {}", clock(p.start, &s), c.name), _ => c.name.clone() }, p.filter(|p| p.start <= now).map_or(-1.0, |p| part(p.start, p.stop, now)))
                 }
                 Card::CatchUp(c, e) => channel(c, Some(&programme(e)), format!("{} {} · {}", day(e.start), clock(e.start, &s), c.name), part(0, e.stop - e.start, e.position_ms)),
-                Card::Title(x, k) => { let p = a.vod.poster(a, x, *k, true, wide); Hit { title: p.title, line: p.label, picture: p.picture, has_picture: p.has_picture, done: p.done, ..Default::default() } }
+                Card::Title(x, k) => { let p = a.vod.poster(a, x, *k, true, wide); Hit { title: p.title, line: p.label, picture: p.picture, has_picture: p.has_picture, done: p.done, score: p.score, ..Default::default() } }
             }).collect();
             let titles = matches!(r.cards.first(), Some(Card::Title(..)));
             HitRow { kind: if titles { HitKind::Title } else { HitKind::Now }, title: r.title.into(), tiles: model(tiles), at: at - h, h, size: if !titles { 0.0 } else if wide { 110.0 } else { 150.0 }, wide, ..Default::default() }

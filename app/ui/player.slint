@@ -7,7 +7,7 @@ import { ListView } from "std-widgets.slint";
 export struct Playing {
     title: string, line: string, next: string, logo: image, live: bool, paused: bool, opening: bool,
     at: string, length: string, done: float, muted: bool, volume: float, stream: string, can-seek: bool, about: string, playlist: string, dot: color,
-    left: string, info: string, ends: string, trouble: string, next-shade: float, counts: bool, skipped: string, skip-back: bool, catch-up: bool, stats: string,
+    left: string, info: string, ends: string, trouble: string, next-shade: float, counts: bool, skipped: string, skip-back: bool, catch-up: bool, stats: string, skip-part: string,
 }
 // `text`: drawn instead of the picture, or in it (the seconds a skip has).
 export struct OsdButton { id: int, name: string, icon: image, text: string, size: int, off: bool, red: bool }
@@ -174,7 +174,14 @@ export component Controls inherits Rectangle {
             for b[i] in tools: Round { u: root.u; b: b; here: spot == Osd.tools && at == i; clicked(x, y) => { root.pressed(b.id, x, y); } pointed(on) => { label = on ? b.name : ""; } }
         }
     }
-    if now.next-shade >= 0: Rectangle {
+    // An intro or recap to jump over comes before the next episode.
+    if now.skip-part != "": Rectangle {
+        x: parent.width - self.width - side; y: parent.height - self.height - (shown ? 156 : 110) * u; width: part.preferred-width + 36 * u; height: 36 * u; border-radius: 8 * u; background: white;
+        accessible-role: button; accessible-label: now.skip-part; accessible-action-default => { root.play-next(); }
+        part := Words { u: root.u; x: 18 * u; width: self.preferred-width; height: 100%; text: now.skip-part; size: 15; color: black; overflow: clip; }
+        TouchArea { mouse-cursor: pointer; clicked => { root.play-next(); } }
+    }
+    if now.skip-part == "" && now.next-shade >= 0: Rectangle {
         x: parent.width - self.width - side; y: parent.height - self.height - (shown ? 156 : 110) * u; width: offer.preferred-width + 36 * u; height: 36 * u; border-radius: 8 * u; clip: true; background: now.counts ? #A6ACB8 : white;
         accessible-role: button; accessible-label: "Next Episode"; accessible-action-default => { root.play-next(); }
         if now.counts: Rectangle { x: 0; width: parent.width * now.next-shade; background: white; }

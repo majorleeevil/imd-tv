@@ -130,7 +130,8 @@ impl Pages {
             ("Live TV", _) => live(&s),
             ("TV Guide (EPG)", "") => guide(&s, &k),
             ("TV Guide (EPG)", _) => sources(&s, &k),
-            ("Movies & Series", _) => films(&s),
+            ("Movies & Series", "") => films(a, &s),
+            ("Movies & Series", _) => tmdb(a, &s),
             ("Recording & Live Pause", _) => vec![
                 info("Recording and live pause aren't in the desktop app yet."),
                 header("Recording"), later("Recording", "Record live channels from the guide", ""), later("Save Recordings To", "Where new recordings go", ""), later("Record Buttons in the Player", "Record and Stop Recording in the live player", ""),
@@ -257,8 +258,10 @@ fn live(s: &Settings) -> Vec<Row> {
     ]);
     l
 }
-fn films(s: &Settings) -> Vec<Row> {
-    vec![
+fn films(a: &Rc<App>, s: &Settings) -> Vec<Row> {
+    let note = |t: &'static str| if a.e.tmdb.has_key() { t } else { "Needs a TMDB key: Settings › Movies & Series › TMDB Ratings" };
+    let auto = |title, t, key: &'static str, on| switch(title, note(t), on, move |a, v| { a.change(|s| s.set(key, v)); a.fill_library(true); });
+    let mut l = vec![
         header("Tabs & Layout"),
         flag("Show Movies & Series Tabs", "Off hides both tabs, for live TV only. Playlists keep their movies and series", s.vod_tabs, |s, v| s.vod_tabs = v),
         pick("Sort By", "Order of movies and series in every category", &[(VodSort::Playlist, "Playlist"), (VodSort::Az, "Alphabetical"), (VodSort::Added, "Recently Added")], s.vod_sort, |s, v| s.vod_sort = v),
@@ -270,15 +273,39 @@ fn films(s: &Settings) -> Vec<Row> {
         header("Categories"),
         flag("Recently Added Category", "A category of the newest movies and series (by the date the playlist gives) after Continue Watching", s.vod_recently_added, |s, v| s.vod_recently_added = v),
         flag("Unwatched Favourites", "Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.", s.vod_unwatched_favs, |s, v| s.vod_unwatched_favs = v),
-        later("Trending", "This week's most popular films and series on TMDB that your playlists have", ""),
-        later("Automatic Library", "Sorts movies and series into Horror, Action, Comedy and more, using TMDB", ""),
+        auto("Trending", "This week's most popular films and series on TMDB that your playlists have", "vodTrending", s.on("vodTrending")),
+        auto("Automatic Library", "Sorts movies and series into Horror, Action, Comedy and more, using TMDB", "vodAutoLibrary", s.on("vodAutoLibrary")),
+    ];
+    if s.on("vodAutoLibrary") { l.push(on(s, "All Playlists", "The genres gather titles from every playlist in use", "vodAutoLibraryAll")); }
+    l.extend([
         header("Playing"),
         flag("Auto-Play Next Episode", "When an episode ends, the next one starts", s.autoplay_next, |s, v| s.autoplay_next = v),
         later("External Player", "Opens films, episodes and live channels in another video app", ""),
         header("TMDB & Trakt"),
-        later("TMDB Ratings", "Shows each movie's and series' TMDB score on its poster and page", ""),
+        sub("TMDB Ratings", "Shows each movie's and series' TMDB score on its poster and page", if s.on("tmdbOn") { "On" } else { "Off" }),
         later("Trakt", "Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist", ""),
-    ]
+    ]);
+    l
+}
+fn tmdb(a: &Rc<App>, s: &Settings) -> Vec<Row> {
+    let mut l = vec![on(s, "TMDB Ratings", "Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.", "tmdbOn")];
+    if !s.on("tmdbOn") { return l; }
+    a.more.check(a, false);
+    const KEY: &str = "The API key or the API read access token from themoviedb.org › Settings › API (free account).";
+    l.extend([
+        on(s, "Cast & Title Logos", "Shows the main actors and the title's own logo on film and series pages.", "tmdbDetails"),
+        on(s, "Score on Posters", "The TMDB score in the corner of each poster", "tmdbTag"),
+        on(s, "Skip Intros and Recaps", "In playlists' series, from IntroDB's free community list. IntroDB is told which episode you play.", "introDb"),
+        button("TMDB API Key", KEY, if a.e.tmdb.has_key() { "••••••" } else { "Not set" }, |a| a.prompt_secret("TMDB API Key", KEY, |a, k| {
+            if let Err(e) = a.e.tmdb.set_key(&k) { return a.say(e.to_string()); }
+            a.more.check(a, true);
+            a.fill_library(true);
+            a.vod.reload(a);
+            a.pages.refresh(a);
+        })),
+        button("Key Status", "Enter checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.", a.more.status(a), |a| { a.more.check(a, true); a.pages.refresh(a); }),
+    ]);
+    l
 }
 
 // --- Appearance ---

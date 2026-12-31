@@ -2,6 +2,8 @@ import { Theme } from "theme.slint";
 import { Label, Words, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuItem } from "widgets.slint";
 import { Rail, RailRow, Guide, GuideRow, Cell, Hero } from "live.slint";
 import { VodHome, PosterRow, Poster, Fact, EpisodeCard, EpisodeRow, Details } from "vod.slint";
+import { Over, OverRow } from "over.slint";
+import { Person } from "person.slint";
 import { SportsHub, MatchView, SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine } from "sports.slint";
 import { TopBar, Brand, Page, TabLook } from "top.slint";
 import { SettingsView } from "settings.slint";
@@ -73,7 +75,9 @@ export component MainWindow inherits Window {
     in property <bool> details-series;
     in property <string> details-title; in property <[Fact]> details-facts; in property <string> details-about; in property <string> details-credits; in property <string> details-note; in property <image> details-picture;
     in property <[string]> details-buttons; in property <PosterRow> details-more; in property <[string]> details-seasons; in property <int> details-season; in property <[EpisodeRow]> details-episodes;
-    in-out property <int> details-row; in-out property <int> details-col;
+    in-out property <int> details-row; in-out property <int> details-col; in property <image> details-logo; in property <[Person]> details-cast;
+    // Over a title's page: the people in it, or titles.
+    in property <bool> over; in property <string> over-title; in property <string> over-note; in property <[OverRow]> over-rows; in property <int> over-at; in property <float> person-pitch: 100;
 
     // SportsHub
     in property <SportsPart> sports-part; in property <string> sports-sport; in property <int> spot-row; in property <int> spot-col;
@@ -150,7 +154,7 @@ export component MainWindow inherits Window {
     callback guide-play(int, bool); callback guide-open(int, int); callback guide-menu(int, int, length, length); callback guide-time(int);
     callback preview-clicked;
     callback poster-open(int, int); callback poster-menu(int, int, length, length); callback poster-pointed(int, int); callback posters-sized; callback vod-searched; callback vod-leave(int);
-    callback details-pressed(int); callback more-open(int); callback more-menu(int, length, length); callback season-chosen(int); callback episode-open(int, int); callback episode-menu(int, int, length, length); callback categories; callback details-back;
+    callback details-pressed(int); callback more-open(int); callback more-menu(int, length, length); callback season-chosen(int); callback episode-open(int, int); callback episode-menu(int, int, length, length); callback categories; callback details-back; callback person-open(int); callback over-open(int); callback over-menu(int, length, length);
     callback sports-open-part(int); callback sports-open-day(int); callback sports-open-hero; callback sports-hero-step(int); callback sports-hero-pointed; callback sports-hero-menu(length, length); callback sports-open-pane; callback sports-pane-pointed;
     callback sports-open-game(int, int); callback sports-game-pointed(int, int); callback sports-game-menu(int, int, length, length); callback sports-slide(int, int);
     callback sports-pick-league(int); callback sports-drop-team(int); callback sports-pick-team(int, int); callback sports-pick-comp(int, int); callback sports-pick-table; callback sports-setting(int, int); callback sports-sized;
@@ -174,6 +178,8 @@ export component MainWindow inherits Window {
     public function show-guide(i: int) { guide.show(i); }
     public function show-posters(r: int) { vod.show(r); }
     public function type-vod() { vod.type-search(); }
+    public function show-over(from: float, to: float) { over-page.show(from, to); }
+    public function top-over() { over-page.top(); }
     public function show-episodes(r: int) { detail-page.show(r + 2); }
     public function show-season(i: int) { detail-page.show-season(i); }
     public function show-game(r: int) { hub.show-game(r); }
@@ -240,9 +246,13 @@ export component MainWindow inherits Window {
         detail-page := Details {
             visible: chrome && details && films; u: root.u;
             picture: details-picture; title: details-title; facts: details-facts; about: details-about; credits: details-credits; note: details-note; buttons: details-buttons; more: details-more;
-            seasons: details-seasons; season: details-season; episodes: details-episodes; series: details-series; at-row <=> details-row; at-col <=> details-col; active: zone == Zone.main && !dialog && !menu;
+            seasons: details-seasons; season: details-season; episodes: details-episodes; series: details-series; logo: details-logo; cast: details-cast; person-open(i) => { root.person-open(i); } at-row <=> details-row; at-col <=> details-col; active: zone == Zone.main && !dialog && !menu;
             pressed(i) => { root.details-pressed(i); } more-open(c) => { root.more-open(c); } more-menu(c, x, y) => { root.more-menu(c, x, y); } season-chosen(i) => { root.season-chosen(i); }
             episode-open(r, c) => { root.episode-open(r, c); } episode-menu(r, c, x, y) => { root.episode-menu(r, c, x, y); } back => { root.details-back(); }
+        }
+        over-page := Over {
+            visible: chrome && details && over && films; u: root.u; title: over-title; note: over-note; rows: over-rows; at: over-at; pitch: poster-pitch; person: person-pitch; active: zone == Zone.main && !dialog && !menu;
+            open(i) => { root.over-open(i); } menu(i, x, y) => { root.over-menu(i, x, y); } back => { root.details-back(); }
         }
 
         hub := SportsHub {

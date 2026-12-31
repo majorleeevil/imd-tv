@@ -7,6 +7,7 @@ mod images;
 mod keys;
 mod live;
 mod look;
+mod more;
 mod page;
 mod play;
 mod script;
@@ -80,6 +81,9 @@ fn connect(w: &MainWindow) {
     on!(on_season_chosen, |a, i| a.vod.pick_season(a, i));
     on!(on_episode_open, |a, r, c| a.vod.episode(a, r, c));
     on!(on_episode_menu, |a, r, c, x, y| a.vod.episode_menu(a, r, c, (x, y)));
+    on!(on_person_open, |a, i| a.vod.person_open(a, i));
+    on!(on_over_open, |a, i| a.vod.over_open(a, i));
+    on!(on_over_menu, |a, i, x, y| a.vod.over_menu(a, i, (x, y)));
     on!(on_details_back, |a| a.vod.close(a));
     on!(on_sports_open_part, |a, i| a.sports.open_part(a, i));
     on!(on_sports_open_day, |a, i| a.sports.open_day(a, i));

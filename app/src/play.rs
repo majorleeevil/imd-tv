@@ -1,6 +1,6 @@
 //! What plays: live, catch-up, films and episodes; the controls over it, where it was left, and the PIN in front of it.
 use crate::{Osd, OsdButton, OsdCard, Playing, guide::UpModel, keys::Go, live::put, ui::{App, button, clock, field, info, item, text}};
-use imd_core::{db::rows::{ChannelRow, ProgrammeRow}, epg::guide::{CatchUpLeft, window}, lists::{self, ChannelItem, VodItem}, merge, model::*, now_ms, parental::pin_matches, settings::{Settings, VideoAspect}, source::stream_headers::StreamRequest};
+use imd_core::{db::rows::{ChannelRow, ProgrammeRow}, epg::guide::{CatchUpLeft, window}, lists::{self, ChannelItem, VodItem}, merge, model::*, now_ms, parental::pin_matches, settings::{Settings, VideoAspect}, source::stream_headers::StreamRequest, tmdb::SkipPart};
 use imd_player::{Aspect, Media, Options, State, Status, Track, Why};
 use slint::{Image, ModelRc, SharedString, VecModel};
 use std::{cell::{Cell, RefCell}, collections::HashMap, rc::Rc, sync::Arc, time::{Duration, Instant}};
@@ -31,6 +31,8 @@ struct Now {
     delay: Option<i64>,
     /// The next episode was refused.
     stayed: bool,
+    /// The episode's intro and recap.
+    skips: Vec<SkipPart>,
 }
 
 #[derive(Default)]
@@ -137,7 +139,7 @@ impl Play {
         self.asked.set(self.asked.get() + 1); self.aimed.set(None);
         let now = Instant::now();
         *self.status.borrow_mut() = Status::default();
-        *self.now.borrow_mut() = Some(Now { what, play: 0, source: None, on: None, since: now, measured: false, counted: false, saved: now, again: None, trouble: String::new(), delay: None, stayed: false });
+        *self.now.borrow_mut() = Some(Now { what, play: 0, source: None, on: None, since: now, measured: false, counted: false, saved: now, again: None, trouble: String::new(), delay: None, stayed: false, skips: vec![] });
         a.win().set_video(true);
         self.options(a);
         a.live.mark_playing(a);
@@ -279,7 +281,10 @@ impl Play {
                 Err(e) => a.say(e.to_string()),
                 Ok(None) => me.pin(a, &format!("v{}{id}", kind.name()), i64::MAX, move |a| a.play.title_unlocked(a, item.clone(), kind, episode.clone(), episodes.clone(), start_ms, true)),
                 Ok(Some(r)) => {
-                    me.set(a, What::Title { item, kind, episode, episodes });
+                    let ep = episode.as_ref().map(|e| (e.season, e.number));
+                    let x = item.clone();
+                    let asked = me.set(a, What::Title { item, kind, episode, episodes });
+                    if let Some((s, n)) = ep { a.job(move |e| e.intro(&x, s, n), move |a, l| if a.play.asked.get() == asked && let Some(n) = a.play.now.borrow_mut().as_mut() { n.skips = l; }); }
                     let play = a.player.play(Media { url: r.url, headers: r.headers, live: false, start: start_ms as f64 / 1000.0 });
                     if let Some(n) = me.now.borrow_mut().as_mut() { n.play = play; }
                     me.full(a, true);
@@ -472,7 +477,7 @@ impl Play {
         let skipped = self.skipped.get().0;
         let mut p = Playing {
             stats: st.stats.join("\n").into(), skipped: if skipped == 0 { String::new() } else if skipped < 0 { format!("« {} s", -skipped) } else { format!("{skipped} s »") }.into(), skip_back: skipped < 0,
-            next_shade: self.offered().unwrap_or(-1.0), counts: s.autoplay_next, trouble: n.trouble.as_str().into(),
+            skip_part: skip_at(&n.skips, st.at).map_or("", |p| if p.recap { "Skip Recap" } else { "Skip Intro" }).into(), next_shade: self.offered().unwrap_or(-1.0), counts: s.autoplay_next, trouble: n.trouble.as_str().into(),
             paused: st.paused, muted: self.muted.get(), volume: self.volume.get() as f32 / 100.0, stream: self.stream_text(a).into(),
             opening: n.trouble.is_empty() && (n.play == 0 || matches!(st.state, State::Opening | State::Buffering) || st.play != n.play), ..Default::default()
         };
@@ -750,8 +755,11 @@ impl Play {
         let shade = { let s = self.status.borrow(); next_shade(s.at, s.length)? };
         self.next_episode().map(|_| shade)
     }
-    /// The button near the end; false when it isn't there.
-    pub fn play_next(&self, a: &Rc<App>) -> bool { self.offered().is_some() && self.next_one(a) }
+    /// The button near the end, or over an intro; false when it isn't there.
+    pub fn play_next(&self, a: &Rc<App>) -> bool {
+        let part = self.now.borrow().as_ref().and_then(|n| skip_at(&n.skips, self.status.borrow().at));
+        if let Some(p) = part { a.player.seek_to(p.to as f64 / 1000.0); self.status.borrow_mut().at = p.to as f64 / 1000.0; self.draw(a); return true; }
+        self.offered().is_some() && self.next_one(a) }
     /// Not the next one, then: false when it wasn't offered.
     pub fn stay(&self, a: &Rc<App>) -> bool { if self.offered().is_none() { return false; } if let Some(n) = self.now.borrow_mut().as_mut() { n.stayed = true; } self.draw(a); true }
 }
@@ -771,6 +779,7 @@ const ASPECTS: [(VideoAspect, &str); 4] = [(VideoAspect::Auto, "Auto"), (VideoAs
 fn delay_text(ms: i64) -> String { if ms > 0 { format!("+{ms} ms") } else { format!("{ms} ms") } }
 /// How far the Next Episode button's shade is: it comes 25 seconds before the end, not in anything under two minutes.
 fn next_shade(at: f64, length: f64) -> Option<f32> { (length >= 120.0 && at >= length - 25.0).then(|| (((at - length + 25.0) / 25.0) as f32).clamp(0.0, 1.0)) }
+fn skip_at(l: &[SkipPart], at: f64) -> Option<SkipPart> { let ms = (at * 1000.0) as i64; l.iter().find(|p| ms >= p.from && ms < p.to - 1000).copied() }
 fn picture(name: &str) -> Image {
     thread_local! { static HELD: RefCell<HashMap<String, Image>> = Default::default(); }
     HELD.with_borrow_mut(|h| h.entry(name.into()).or_insert_with(|| {
@@ -825,6 +834,10 @@ mod tests {
         assert_eq!(track_name(&t(Some("eng"), None), 0), "English");
         assert_eq!(track_name(&t(Some("de"), Some("Forced")), 0), "German (Forced)");
         assert_eq!(track_name(&t(Some("und"), None), 1), "Track 2");
+    }
+    #[test] fn an_intro_is_offered_while_it_runs() {
+        let l = [SkipPart { from: 0, to: 45_000, recap: true }, SkipPart { from: 60_000, to: 90_000, recap: false }];
+        assert_eq!([0.0, 44.5, 60.0, 95.0].map(|t| skip_at(&l, t).map(|p| p.recap)), [Some(true), None, Some(false), None]);
     }
     #[test] fn the_next_episode_is_offered_near_the_end() {
         assert_eq!((next_shade(100.0, 110.0), next_shade(174.0, 200.0), next_shade(175.0, 200.0), next_shade(187.5, 200.0), next_shade(0.0, 0.0)), (None, None, Some(0.0), Some(0.5), None));

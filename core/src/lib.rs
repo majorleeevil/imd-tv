@@ -21,6 +21,7 @@ pub mod settings;
 pub mod source;
 pub mod sports;
 pub mod sync;
+pub mod tmdb;
 
 pub use error::{Error, Result};
 

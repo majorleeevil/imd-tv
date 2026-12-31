@@ -6,7 +6,7 @@ import { ListView } from "std-widgets.slint";
 export enum HitKind { channel, title, programme, now }
 // `now`, on Home: a channel and what is on, `picture` the programme's with the channel's logo in `small`; `done`: how far, below 0 for none.
 // A channel: `sub` its number and playlist. A programme: `time`, `sub` its channel, `line` the episode or how it is described.
-export struct Hit { title: string, sub: string, line: string, time: string, picture: image, has-picture: bool, small: image, has-small: bool, done: float }
+export struct Hit { title: string, sub: string, line: string, time: string, picture: image, has-picture: bool, small: image, has-small: bool, done: float, score: string }
 // `size`, `wide`: Home's posters, without names under them.
 // `group`: a heading over several rows. `none`: said in place of tiles. `at`, `h`: where the row is and how high, in units.
 export struct HitRow { kind: HitKind, group: string, title: string, none: string, tiles: [Hit], at: float, h: float, size: float, wide: bool }
@@ -104,7 +104,7 @@ export component HitLine inherits Rectangle {
             if r.kind == HitKind.now: NowCard { u: root.u; x: 0; y: 0; width: 196 * u; height: 154 * u; t: t; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
             if r.kind == HitKind.channel || r.kind == HitKind.programme: Tile { u: root.u; x: 0; y: 0; width: 100%; height: (r.kind == HitKind.channel ? 125 : 108) * u; kind: r.kind; t: t; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
             if r.kind == HitKind.title: Rectangle {
-                PosterCard { u: root.u; x: 0; y: 0; size: r.size == 0 ? 165 : r.size; wide: r.wide; p: { title: t.title, picture: t.picture, has-picture: t.has-picture, done: r.size == 0 ? -1 : t.done, label: t.line }; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
+                PosterCard { u: root.u; x: 0; y: 0; size: r.size == 0 ? 165 : r.size; wide: r.wide; p: { title: t.title, picture: t.picture, has-picture: t.has-picture, done: r.size == 0 ? -1 : t.done, label: t.line, score: t.score }; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
                 if r.size == 0: Text { x: 3 * u; y: 177 * u; width: 110 * u; height: min(self.preferred-height, 30 * u); text: t.title; color: Theme.text; font-size: 12 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
                 if r.size == 0: Words { u: root.u; x: 3 * u; y: 209 * u; width: 110 * u; height: 14 * u; text: t.sub; size: 11; color: Theme.muted; }
             }

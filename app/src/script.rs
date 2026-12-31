@@ -31,8 +31,8 @@ fn state(w: &MainWindow) -> String {
         n.title, n.line, n.stream, n.at, n.length, n.can_seek, n.paused, n.opening, w.get_toast(), w.get_busy(), w.get_number());
     if w.get_full() {
         let names = |m: slint::ModelRc<crate::OsdButton>| m.iter().map(|b| b.name.to_string()).collect::<Vec<_>>().join("|");
-        s += &format!(" osd={:?}/{} controls={} banner={} buttons=[{}] tools=[{}] cards=[{}] up={} skipped=[{}] trouble=[{}] stats=[{}] offer={} info=[{}] badges=[{}]", w.get_osd(), w.get_osd_at(), w.get_controls(), w.get_banner(), names(w.get_osd_buttons()), names(w.get_osd_tools()),
-            w.get_osd_cards().iter().map(|c| format!("{}: {}", c.title, c.line)).collect::<Vec<_>>().join("|"), w.get_osd_up().row_count(), n.skipped, n.trouble, n.stats.replace('\n', " / "), n.next_shade >= 0.0, n.info, w.get_osd_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "));
+        s += &format!(" osd={:?}/{} controls={} banner={} buttons=[{}] tools=[{}] cards=[{}] up={} skipped=[{}] trouble=[{}] stats=[{}] offer={} part=[{}] info=[{}] badges=[{}]", w.get_osd(), w.get_osd_at(), w.get_controls(), w.get_banner(), names(w.get_osd_buttons()), names(w.get_osd_tools()),
+            w.get_osd_cards().iter().map(|c| format!("{}: {}", c.title, c.line)).collect::<Vec<_>>().join("|"), w.get_osd_up().row_count(), n.skipped, n.trouble, n.stats.replace('\n', " / "), n.next_shade >= 0.0, n.skip_part, n.info, w.get_osd_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "));
     }
     if matches!(w.get_page(), crate::Page::Movies | crate::Page::Series) && let Some(a) = crate::ui::app() { s += &a.vod.state(&a); }
     if w.get_page() == crate::Page::Sports && let Some(a) = crate::ui::app() { s += &a.sports.state(&a); }

@@ -24,6 +24,7 @@ static EXTRA: LazyLock<Map<String, Value>> = LazyLock::new(|| serde_json::from_s
         "topMenuOrder": [], "topMenuNames": {}, "topMenuHidden": [], "topMenuStyle": "ICON_NAME", "topMenuDim": "LIGHT", "topMenuOpenOnHighlight": false, "autoHideMenu": false,
         "themeColour": "DEFAULT", "themeDark": false, "customColours": "", "dpadKeys": "", "zapLeftRight": false, "backLastChannel": false,
         "homeOn": true, "homeHidden": [], "homeOrder": [], "homeChannels": "", "homeSportCats": [],
+        "tmdbOn": false, "tmdbTag": true, "tmdbDetails": false, "introDb": false, "vodTrending": false, "vodAutoLibrary": false, "vodAutoLibraryAll": true,
         "showOverlayRecents": true, "channelAudioDelays": "", "backToFullScreen": false, "backToCategories": false, "railOpenOnFocus": false
     }"#).expect("the usual settings"));
 

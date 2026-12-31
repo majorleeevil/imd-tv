@@ -13,6 +13,8 @@ pub struct App {
     pub home: crate::home::Home,
     pub live: Live,
     pub vod: Vod,
+    pub more: crate::more::More,
+    filled: Cell<Option<Instant>>,
     pub sports: Sports,
     pub play: Play,
     pub search: Search,
@@ -141,7 +143,7 @@ impl App {
     pub fn new(win: &MainWindow, e: Arc<Engine>, player: Player, images: Images) -> Rc<App> {
         let settings = RefCell::new(Rc::new(e.settings()));
         let active = Cell::new(e.providers.active().ok().flatten());
-        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), live: Live::default(), vod: Vod::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
+        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), live: Live::default(), vod: Vod::default(), more: Default::default(), filled: Default::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
     }
     /// Only called while the window is there: the app is taken away before it goes.
     pub fn win(&self) -> MainWindow { self.win.unwrap() }
@@ -209,6 +211,13 @@ impl App {
         self.home.reload(self);
         self.live.minute(self);
         self.play.minute(self);
+    }
+
+    /// Trending and the automatic library, once an hour or when something about them was changed.
+    pub fn fill_library(self: &Rc<Self>, now: bool) {
+        if !now && self.filled.get().is_some_and(|t| t.elapsed() < Duration::from_secs(3600)) { return; }
+        self.filled.set(Some(Instant::now()));
+        self.job(|e| e.fill_library(), |a, _| a.vod.reload(a));
     }
 
     pub fn say(&self, t: impl Into<String>) {

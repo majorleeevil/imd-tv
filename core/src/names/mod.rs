@@ -5,3 +5,4 @@ pub mod logo_key;
 pub mod merge_key;
 pub mod normaliser;
 pub mod search_match;
+pub mod title;

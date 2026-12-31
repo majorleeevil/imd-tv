@@ -43,6 +43,10 @@ key Enter
 expect details=[Film 6
 key Down End
 key Esc
+# Back to the film it was opened from
+expect details=[Film 3
+expect at=1,0
+key Esc
 expect zone=Main
 refuse details=
 # Begun, so it carries on in a row of its own at the top

@@ -3,7 +3,7 @@ use crate::{Error, Result};
 use std::{collections::HashSet, io::Read, net::{IpAddr, ToSocketAddrs}, sync::Mutex, time::Duration};
 use ureq::{Agent, Body, tls::TlsConfig};
 
-pub struct Http { strict: Agent, lenient: Agent, untrusted: Mutex<HashSet<String>> }
+pub struct Http { strict: Agent, lenient: Agent, untrusted: Mutex<HashSet<String>>, pretend: Option<String> }
 
 /// How to ask. The default is a plain GET to a playlist server.
 #[derive(Clone, Default)]
@@ -49,12 +49,15 @@ fn agent(strict: bool) -> Agent {
 
 impl Default for Http { fn default() -> Self { Self::new() } }
 impl Http {
-    pub fn new() -> Self { Self { strict: agent(true), lenient: agent(false), untrusted: Default::default() } }
+    pub fn new() -> Self { Self { strict: agent(true), lenient: agent(false), untrusted: Default::default(), pretend: None } }
+    /// For tests: every address outside this computer is asked of the server at `base` instead, as /web/its host/its path.
+    pub fn pretending(base: &str) -> Self { Self { pretend: Some(base.into()), ..Self::new() } }
 
     /// The answer, whatever its status.
     pub fn send(&self, url: &str, r: &Req) -> Result<Response> {
         // Spaces and accents in an address are common in playlists.
-        let u = url::Url::parse(url.trim()).map_err(|_| Error::data("That isn't a web address"))?;
+        let mut u = url::Url::parse(url.trim()).map_err(|_| Error::data("That isn't a web address"))?;
+        if let Some(to) = &self.pretend && u.host_str() != Some("127.0.0.1") { u = url::Url::parse(&format!("{to}/web/{}{}", u.host_str().unwrap_or(""), &u[url::Position::BeforePath..])).map_err(|_| Error::data("That isn't a web address"))?; }
         if !matches!(u.scheme(), "http" | "https") { return Err(Error::data("That isn't a web address")); }
         let host = u.host_str().unwrap_or_default().to_string();
         let known = self.untrusted.lock().unwrap().contains(&host);

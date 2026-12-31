@@ -5,7 +5,7 @@ use rusqlite::{Connection, OpenFlags, TransactionBehavior};
 use rows::{EpgSourceRow, ProviderRow};
 use std::{path::Path, sync::{Arc, Mutex, MutexGuard}, time::Duration};
 
-const VERSION: i64 = 1;
+const VERSION: i64 = 2;
 /// Id lists are cut to this size in queries.
 pub const CHUNK: usize = 900;
 
@@ -28,9 +28,10 @@ impl Db {
         write.pragma_update(None, "journal_mode", "WAL")?;
         write.pragma_update(None, "synchronous", "NORMAL")?;
         let version: i64 = write.pragma_query_value(None, "user_version", |r| r.get(0))?;
-        if version == 0 {
+        if version < VERSION {
             let t = write.transaction()?;
-            t.execute_batch(include_str!("schema.sql"))?;
+            if version == 0 { t.execute_batch(include_str!("schema.sql"))?; }
+            t.execute_batch(include_str!("added.sql"))?;
             t.pragma_update(None, "user_version", VERSION)?;
             t.commit()?;
         } else if version > VERSION {
@@ -99,6 +100,10 @@ impl Db {
     pub fn set_state(&self, key: &str, value: Option<&str>) -> Result<()> {
         self.tx(|c| match value { Some(v) => c.execute("INSERT INTO state VALUES(?, ?) ON CONFLICT DO UPDATE SET value = excluded.value", [key, v]), None => c.execute("DELETE FROM state WHERE key = ?", [key]) }).map(|_| ())
     }
+    /// A key or sign-in for something outside the playlists, stored encrypted; none when it can't be read any more.
+    pub fn secret(&self, key: &str) -> Option<String> { self.secrets.decrypt(&self.state(&format!("secret_{key}")).ok()??).filter(|v| !v.is_empty()) }
+    /// Blank = forgotten.
+    pub fn set_secret(&self, key: &str, value: &str) -> Result<()> { let v = self.secrets.encrypt(value)?; self.set_state(&format!("secret_{key}"), Some(v.as_str()).filter(|v| !v.is_empty())) }
 }
 
 impl ProviderRow {
@@ -174,6 +179,17 @@ mod tests {
             let bytes = std::fs::read(f.unwrap().path()).unwrap();
             for s in ["host.example", "someuser", "S3cretPw", "Gu1dePw", "M0rePw"] { assert!(!bytes.windows(s.len()).any(|w| w == s.as_bytes()), "{s} is in the file"); }
         }
+    }
+    #[test] fn a_database_of_the_first_version_gains_the_later_tables() {
+        let d = tempfile_dir::Dir::new();
+        let path = d.0.join("test.db");
+        let c = connect(&path, OpenFlags::default()).unwrap();
+        c.execute_batch(include_str!("schema.sql")).unwrap();
+        c.pragma_update(None, "user_version", 1).unwrap();
+        c.execute("INSERT INTO state VALUES('k', 'kept')", []).unwrap();
+        drop(c);
+        let db = Db::open(&path, Arc::new(Secrets::session())).unwrap();
+        assert_eq!((db.state("k").unwrap().as_deref(), db.read(|c| c.query_row("SELECT count(*) FROM tmdb_title", [], |r| r.get::<_, i64>(0))).unwrap()), (Some("kept"), 0));
     }
     #[test] fn reading_works_while_a_write_is_open() {
         let (_d, db) = test_db();

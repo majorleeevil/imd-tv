@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 import scores
 import streams
+import tmdb
 
 USER, PASS = "user", "pass w0rd"
 FAULTS = {901: "missing", 902: "silent", 903: "cut", 904: "frozen", 905: "refused"}
@@ -112,6 +113,10 @@ class Handler(streams.Handler):
         if p[0] == "scores":  # the app's --scores: ?u= is what it would have asked
             body = scores.answer(q["u"][0], base())
             return self.send(body) if body else self.send(b"", code=404)
+        if p[0] == "web":  # the app's --web: every other address
+            code, body = tmdb.answer(unquote(u.path.removeprefix("/web/")), q)
+            if isinstance(body, int): return self.send(png(body, 400, 120) if "logo" in u.path else png(body, 200, 200), "image/png")
+            return self.send(json.dumps(body).encode(), code=code)
         if p[0] == "img":
             n = int(p[2].split(".")[0])
             return self.send(png(n, 96, 64) if p[1] == "logo" else png(n, 200, 300), "image/png")
