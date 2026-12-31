@@ -536,6 +536,10 @@ impl Vod {
             l.push((format!("▶  {} S{} · E{}", if *on { "Resume" } else { "Play" }, e.season, e.number), play(Some(e.clone()), *at)));
             if *on { l.push(("↺  From Start".into(), play(Some(e.clone()), 0))); }
         }
+        if a.settings().on("externalPlayer") && !l.is_empty() {
+            let (x, ep, at) = (x.clone(), next.as_ref().filter(|_| k == Kind::Series).map(|n| n.0.clone()), if k == Kind::Series { next.as_ref().map_or(0, |n| n.1) } else { progress.get("").filter(|p| !p.completed).map_or(0, |p| p.position_ms) });
+            l.insert(1, ("↗  External Player".into(), Rc::new(move |a| crate::outside::title(a, x.clone(), k, ep.clone(), at))));
+        }
         let fav = self.favourites.borrow().contains(&(k, x.id));
         let (p, id) = (x.provider_id, x.id);
         l.push((if fav { "★  Favourited" } else { "☆  Favourite" }.into(), Rc::new(move |a| {
@@ -794,6 +798,7 @@ impl Vod {
         let (k, p, id, fav, y) = (k, x.provider_id, x.id, self.favourites.borrow().contains(&(k, x.id)), x.clone());
         let mut l = vec![item("Open", false, move |a| a.vod.show(a, y.clone(), k)), item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, p, k, id, !fav)))];
         if self.progress.borrow().iter().any(|r| r.kind == k && r.item_id == id) { l.push(item("Remove from Continue Watching", false, move |a| a.alter(move |e| e.forget_place(p, k, id)))); }
+        if k == Kind::Movie && a.settings().on("externalPlayer") { let x = x.clone(); l.push(item("External Player", false, move |a| crate::outside::title(a, x.clone(), k, None, 0))); }
         a.open_menu(&x.name, at, l);
     }
     pub fn episode_menu(&self, a: &Rc<App>, r: i32, c: i32, at: (f32, f32)) {
@@ -813,6 +818,7 @@ impl Vod {
         l.push(item(if done { "Mark Unwatched" } else { "Mark Watched" }, false, move |a| a.vod.mark(a, vec![id.clone()], !done)));
         l.push(item("Watched up to Here", false, move |a| a.vod.mark(a, up_to.clone(), true)));
         l.push(item("Mark Season Watched", false, move |a| a.vod.mark(a, season.clone(), true)));
+        if a.settings().on("externalPlayer") { let (y, ep) = (y.clone(), ep.clone()); l.push(item("External Player", false, move |a| crate::outside::title(a, y.clone(), k, Some(ep.clone()), 0))); }
         if a.rec.on(a) { l.push(item("Download", false, move |a| a.rec.download(a, y.clone(), k, Some(ep.clone())))); }
         a.open_menu(&title, at, l);
     }

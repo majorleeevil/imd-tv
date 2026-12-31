@@ -322,7 +322,10 @@ fn films(a: &Rc<App>, s: &Settings) -> Vec<Row> {
     l.extend([
         header("Playing"),
         flag("Auto-Play Next Episode", "When an episode ends, the next one starts", s.autoplay_next, |s, v| s.autoplay_next = v),
-        later("External Player", "Opens films, episodes and live channels in another video app", ""),
+        on(s, "External Player", "Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved", "externalPlayer"),
+    ]);
+    if s.on("externalPlayer") { l.push(crate::outside::row(a)); }
+    l.extend([
         header("TMDB & Trakt"),
         sub("TMDB Ratings", "Shows each movie's and series' TMDB score on its poster and page", if s.on("tmdbOn") { "On" } else { "Off" }),
         sub("Trakt", crate::servers::TRAKT, &a.e.trakt.account().unwrap_or_default()),
@@ -980,8 +983,12 @@ fn subtitles(a: &Rc<App>, s: &Settings) -> Vec<Row> {
     l.extend([
         flag("Live TV", "Show live channels' subtitles (in the subtitle language) when the stream has them", s.live_subtitles_on, |s, v| s.live_subtitles_on = v),
         flag("Subtitle Background", "The dark box behind subtitles. Off shows white text with a black outline", s.subtitle_background, |s, v| s.subtitle_background = v),
-        later("Online Subtitles", "Movies and series also look for subtitles on OpenSubtitles or SubDL with your own API key", ""),
+        one(s, "Online Subtitles", "Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices", "onlineSubs", &imd_core::online_subs::SITES),
     ]);
+    if s.word("onlineSubs") != "OFF" {
+        const KEY: &str = "From your account on the subtitle site. Kept on this computer only, not in backups";
+        l.push(button("API Key", KEY, if a.e.db.secret("onlineSubs").is_some() { "••••••" } else { "Not set" }, |a| a.prompt_secret("API Key", KEY, |a, k| { if let Err(e) = a.e.db.set_secret("onlineSubs", k.trim()) { a.say(e.to_string()); } a.pages.refresh(a); })));
+    }
     l
 }
 fn parental(s: &Settings) -> Vec<Row> {

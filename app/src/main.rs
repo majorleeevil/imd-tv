@@ -9,6 +9,7 @@ mod keys;
 mod live;
 mod look;
 mod more;
+mod outside;
 mod page;
 mod play;
 mod record;

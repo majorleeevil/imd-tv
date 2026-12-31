@@ -408,14 +408,16 @@ impl Play {
         self.asked.set(self.asked.get() + 1);
         let asked = self.asked.get();
         let (id, provider, category, link) = (item.id, item.provider_id, item.category_id, from.clone().or_else(|| episode.as_ref().map(|e| e.stream_url.clone())));
-        let ep_id = episode.as_ref().map(|e| e.remote_id.clone());
+        let (ep_id, name, year, part) = (episode.as_ref().map(|e| e.remote_id.clone()), item.name.clone(), item.year, episode.as_ref().map(|e| (e.season, e.number)));
         let key = format!("v{}{id}", kind.name());
         a.job(move |e| {
             if !allowed && e.title_needs_pin(category, &key)? { return Ok(None); }
             let film = if ep_id.is_none() { e.film(id)? } else { None };
             let remote = ep_id.or_else(|| Some(film.as_ref()?.remote_id.clone())).unwrap_or_default();
             let link = link.or_else(|| film?.stream_url).ok_or_else(|| imd_core::Error::data("That film is no longer in the playlist"))?;
-            e.title(provider, &link, &remote).map(Some)
+            let mut x = e.title(provider, &link, &remote)?;
+            x.subtitles.extend(e.online_subtitles(&name, year, part));
+            Ok::<_, imd_core::Error>(Some(x))
         }, move |a, r| {
             let me = &a.play;
             if me.asked.get() != asked { return; }

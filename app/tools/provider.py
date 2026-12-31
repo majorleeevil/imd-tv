@@ -124,6 +124,7 @@ class Handler(streams.Handler):
             if code == "text": return self.send(body.encode(), "text/plain")
             if code == "picture": return self.send(png(body, 200, 300), "image/png")
             return self.send(json.dumps(body).encode(), code=code)
+        if p[0] == "online.srt": return self.send(servers.SRT.replace("Beside the film", "From the site").encode(), "text/plain")
         if p[0] == "web":  # the app's --web: every other address
             code, body = tmdb.answer(unquote(u.path.removeprefix("/web/")), q)
             if isinstance(body, int): return self.send(png(body, 400, 120) if "logo" in u.path else png(body, 200, 200), "image/png")

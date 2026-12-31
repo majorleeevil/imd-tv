@@ -373,6 +373,7 @@ impl Live {
         }
         if a.rec.on(a) { let c = c.clone(); l.push(item("Recording…", false, move |a| a.rec.channel_menu(a, c.clone(), at))); }
         if c.archive_days.is_some() && s.catch_up_on { let c = c.clone(); l.push(item("Catch-up", false, move |a| a.live.aired(a, c.clone()))); }
+        if s.on("externalPlayer") { let c = c.clone(); l.push(item("External Player", false, move |a| crate::outside::channel(a, c.clone()))); }
         { let p = c.provider_id; l.push(item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, p, Kind::Live, id, !fav)))); }
         l.push(item("Your categories…", false, move |a| a.live.groups(a, id)));
         if let Some(e) = entry.clone().filter(|e| matches!(e.sel, Selection::Favourites | Selection::Group(_) | Selection::Category(_))) {

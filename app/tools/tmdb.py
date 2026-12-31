@@ -18,6 +18,7 @@ def answer(path, q):
     host, _, path = path.partition("/")
     if host == "image.tmdb.org": return 200, sum(map(ord, path))
     if host == "api.introdb.app": return 200, {"recap": {"start_ms": 0, "end_ms": 20_000}, "intro": {"start_ms": 25_000, "end_ms": 60_000}}
+    if host == "api.opensubtitles.com": return 200, {"link": "http://127.0.0.1:8099/online.srt"} if path.endswith("download") else {"data": [{"attributes": {"files": [{"file_id": 1}]}}]}
     if host != "api.themoviedb.org": return 404, {}
     if q.get("api_key") != ["good"]: return 401, {"success": False}
     path = path.removeprefix("3/")

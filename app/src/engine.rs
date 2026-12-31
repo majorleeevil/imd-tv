@@ -1,5 +1,5 @@
 //! What the screens ask for, without any screen: everything here may be slow and runs on worker threads.
-use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, record::Recordings, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}, tmdb::{self, Auto, Tmdb}, trakt::Trakt, lists::{self, RailItem, Selection, VodItem}};
+use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, online_subs, record::Recordings, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}, tmdb::{self, Auto, Tmdb}, trakt::Trakt, lists::{self, RailItem, Selection, VodItem}};
 use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock, atomic::{AtomicBool, AtomicI64, Ordering}}, time::{Duration, Instant}};
 
 pub struct Engine {
@@ -12,6 +12,7 @@ pub struct Engine {
     pub picker: Picker,
     pub tmdb: Tmdb,
     pub trakt: Trakt,
+    cache: PathBuf,
     pub logos: LogoRepo,
     pub packs: LogoPacks,
     pub catch_up: Mutex<CatchUpHistory>,
@@ -141,7 +142,7 @@ impl Engine {
         };
         Ok(Engine {
             sports,
-            providers: Providers::new(db.clone(), http.clone()), tmdb: Tmdb::new(http.clone(), db.clone()), trakt: Trakt::new(http.clone(), db.clone()), language_code, auto: Default::default(), filling: Default::default(), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
+            providers: Providers::new(db.clone(), http.clone()), tmdb: Tmdb::new(http.clone(), db.clone()), trakt: Trakt::new(http.clone(), db.clone()), cache: std::path::absolute(cache)?, language_code, auto: Default::default(), filling: Default::default(), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
             catch_up: Mutex::new(CatchUpHistory::open(dir.join("catchup.json"))), settings: RwLock::new(Settings::load(&settings_file)),
             damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), watching: Default::default(), recordings: Default::default(), updating: Default::default(),
         })
@@ -252,6 +253,14 @@ impl Engine {
         // Not having them is no reason not to play.
         let subtitles = self.providers.side_subtitles(provider, remote_id).unwrap_or_else(|e| { log::info!("no subtitles beside it: {e}"); vec![] });
         Ok(Opened { url: request.url, headers: request.headers, file: None, subtitles: subtitles.into_iter().map(|s| imd_player::SideFile { url: s.url, title: s.label, language: s.language }).collect() })
+    }
+    /// From the site picked in Settings, for a film or an episode (season, number).
+    pub fn online_subtitles(&self, name: &str, year: Option<i64>, part: Option<(i64, i64)>) -> Option<imd_player::SideFile> {
+        let s = self.settings();
+        let site = online_subs::SITES.iter().find(|x| x.0 == s.word("onlineSubs") && x.0 != "OFF")?;
+        let language = s.subtitle_language.clone().unwrap_or(self.language_code.clone());
+        let f = online_subs::find(&self.http, site.0, &self.db.secret("onlineSubs")?, &online_subs::Wanted { name, year, part, language: &language }, &self.cache.join("online-subs"))?;
+        Some(imd_player::SideFile { url: f.to_string_lossy().into(), title: Some(site.1.into()), language: Some(language) })
     }
     /// Every direct link a title's Stremio add-ons give, as (what they call it, address).
     pub fn sources(&self, provider: i64, link: &str) -> Result<Vec<(String, String)>> { self.source(provider)?.links(link, false) }

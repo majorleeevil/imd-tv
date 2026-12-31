@@ -49,6 +49,9 @@ picture
 expect seek=true
 wait 1500
 shot beside.png
+key c
+expect English (SRT External)
+key Esc
 say
 key Esc
 wait 500

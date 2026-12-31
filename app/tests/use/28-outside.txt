@@ -1,0 +1,82 @@
+# Subtitles from a site, with the user's own key
+key Ctrl+,
+wait 300
+section Picture & Sound/Subtitles
+expect Online Subtitles=Off
+key Enter
+expect Subtitle Language
+key End Enter
+expect dialog=[Online Subtitles: Off=✓|OpenSubtitles|SubDL
+key Down Enter
+expect Online Subtitles=OpenSubtitles|API Key=Not set
+key Down Enter
+type abc123
+key Enter
+expect API Key=••••••
+# A film shows them
+key Ctrl+2
+wait 500
+key Enter
+expect details=[Film 3
+key Enter
+expect full=true
+expect seek=true
+wait 1500
+shot online.png
+key c
+expect OpenSubtitles
+say
+key Esc
+key Esc
+wait 300
+key Esc
+# Another video app: from the film's page, a menu, an episode and a channel
+key Ctrl+,
+wait 300
+section Movies & Series
+key Down Down Down Down Down Down Down Down Down Down Down Down Enter
+expect External Player[on]|Player App=
+key Down Enter
+expect dialog=[Player App: 
+expect Another App…
+shot apps.png
+key Esc
+key Ctrl+2
+wait 500
+key Enter
+expect details=[Film 3
+expect ↗  External Player
+shot button.png
+key Right Enter
+expect toast=[Would open
+expect /movie/
+expect Film 3: The Harbour
+key Esc
+key Menu
+expect External Player
+key Esc
+# An episode
+key Ctrl+3
+wait 500
+key Enter
+expect season=0
+key Right Enter
+expect Would open
+expect Series 2: Night Shift: 
+expect Part 1
+expect /series/
+key Down Down Menu
+expect External Player
+key Esc
+# A channel that is playing lets go of its stream first
+key Ctrl+1
+wait 300
+key Enter
+expect playing=
+key Menu
+expect Catch-up|External Player
+key Down Down Enter
+expect --meta-title=UK: Channel 7 FHD
+expect /live/
+expect playing=-1
+quit

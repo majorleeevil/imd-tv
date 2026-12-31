@@ -424,6 +424,11 @@ mod tests {
                     let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{list}", if path == "/radio.pls" { "audio/x-scpls" } else { "audio/x-mpegurl" }, list.len()).as_bytes());
                     return;
                 }
+                if path == "/beside.srt" {
+                    let t = "1\n00:00:00,000 --> 00:01:00,000\nBeside it\n";
+                    let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{t}", t.len()).as_bytes());
+                    return;
+                }
                 if path == "/half" { // the start of a film of a minute
                     let _ = c.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: video/x-matroska\r\nContent-Length: 60000\r\nConnection: close\r\n\r\n");
                     let _ = c.write_all(include_bytes!("../tests/broken-off.mkv"));
@@ -454,6 +459,14 @@ mod tests {
         loop { let s = p.status(); if f(&s) { return s; } assert!(t.elapsed() < Duration::from_secs(20), "waited for {what}: {s:?}"); std::thread::sleep(Duration::from_millis(20)); }
     }
 
+    #[test] fn subtitles_kept_beside_it_are_shown_in_the_language_wanted() {
+        let (s, p) = (server(), player());
+        p.options(Options { subtitles: true, subtitle_language: Some("en".into()), ..Default::default() });
+        let side = |l: &str| SideFile { url: format!("{}/beside.srt", s.base), title: Some(l.into()), language: Some(l.into()) };
+        p.play(Media { url: format!("{}/short", s.base), subtitles: vec![side("ger"), side("eng")], ..Default::default() });
+        let st = until(&p, "the subtitles", |s| s.subtitles.len() == 2);
+        assert_eq!(st.subtitles.iter().map(|t| t.on).collect::<Vec<_>>(), [false, true]);
+    }
     #[test] fn plays_pauses_changes_and_stops_with_one_connection() {
         let (s, p) = (server(), player());
         let live = |headers| Media { url: format!("{}/live", s.base), headers, live: true, ..Default::default() };

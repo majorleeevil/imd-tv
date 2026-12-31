@@ -15,6 +15,7 @@ pub mod logos;
 pub mod merge;
 pub mod model;
 pub mod names;
+pub mod online_subs;
 pub mod parental;
 pub mod providers;
 pub mod record;
