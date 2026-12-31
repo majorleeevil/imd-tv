@@ -1,0 +1,237 @@
+# Recording from the guide with a login that allows one stream, the Recordings page, rules, reminders and downloads.
+expect guide=0/13
+key Ctrl+,
+wait 300
+refuse Recordings|
+section Recording & Live Pause
+expect settings=[Recording & Live Pause: Recording|Recording|Live Pause
+key Enter
+expect dialog=[Before You Record
+shot before.png
+key Down Enter
+expect Recording[on]
+expect Save Recordings To
+expect Start Early=2 min
+expect Keep the Computer Awake While Recording[on]
+expect Recordings|SportsHub
+shot settings.png
+# Record Now, nothing playing
+key Ctrl+1
+expect guide=0/13
+key Menu
+expect full screen|Recording…|Catch-up
+key Down Enter
+expect menu=[Recording · UK: Channel 7 FHD: Record Now|Record a Later Programme…|Record at a Set Time…|Record Series
+shot menu.png
+key Enter
+expect toast=[Recording 
+expect recording=true
+wait 1500
+shot dot.png
+# Another channel needs the only connection
+key Down
+key Enter
+expect dialog=[Stop recording?: Watching needs your only connection
+shot stop.png
+key Enter
+refuse dialog=
+expect playing=-1
+expect recording=true
+# Said no: only told from now on
+key Enter
+expect toast=[Recording 
+refuse dialog=
+# The page shows it running, and stops it
+key Ctrl+7
+expect page=Recordings
+expect on UK: Channel 7 FHD: Recording · ends 
+expect at=1
+wait 300
+shot page.png
+key Enter
+expect menu=[
+expect : Stop Recording]
+key Enter
+expect UK: Channel 7 FHD: Stopped]
+expect recording=false
+key Enter
+expect full=true
+expect seek=true
+expect opening=false
+wait 1200
+say
+key Esc
+expect page=Recordings
+expect video=false
+# Watching first: Record Now asks before it takes the connection
+key Ctrl+1
+key Enter
+expect opening=false
+expect video=true
+key Enter
+expect full=true
+key Enter
+expect buttons=[Record Now|Stop Recording|Settings
+shot osd.png
+key Left Left Enter
+expect dialog=[Record Channel 14?: Recording needs your only connection
+key Enter
+expect recording=true
+expect full=false
+expect video=false
+# Stop Recording in its question: the channel plays
+key Down Enter
+expect dialog=[Stop recording?
+key Down Enter
+expect recording=false
+expect playing=2
+expect opening=false
+key s
+expect video=false
+# Later: from the guide's programme menu, cancelled again; a reminder
+key Home
+key Right Right
+key Menu
+expect Record|Record Series…|Remind Me|About this programme
+shot later.png
+key Down Enter
+expect toast=[Scheduled 
+expect marks=1
+wait 300
+shot marks.png
+key Menu
+expect Cancel Recording|
+key Down Down Down Enter
+expect toast=[Reminder set: 
+expect reminders=1
+key Menu
+expect Cancel Reminder
+key Down Enter
+expect marks=0
+key Menu Down Down Down Enter
+expect reminders=0
+key Esc
+# At a set time; its times are changed on the page
+key Menu Down Enter
+expect menu=[Recording · 
+key Down Down Enter
+expect menu=[Start Recording At
+key Down Down Enter
+expect Record For: 30m|1h 0m|1h 30m
+key Down Enter
+expect toast=[Scheduled UK: Channel 7 FHD
+expect marks=1
+key Ctrl+7
+expect UK: Channel 7 FHD on UK: Channel 7 FHD: Scheduled
+key Home Down
+key Menu
+expect Cancel Recording|Change Times…
+key Down Enter
+expect Start 5 min Earlier|Start 5 min Later|End 5 min Earlier|End 5 min Later
+key Down Enter
+expect Start 5 min Earlier|Start 5 min Later
+shot times.png
+key Esc
+say
+shot rows.png
+key Enter
+key Enter
+expect marks=0
+# A keyword: every programme with it, on every channel
+key Home Enter
+expect dialog=[Series and Keywords
+key Enter
+expect dialog=[Add a Keyword
+type Garden
+key Enter
+expect new episodes will be recorded
+say
+wait 500
+shot rules.png
+key Home Enter
+expect “Garden”
+key Down Enter
+expect dialog=[Garden: Look in These Categories=All Categories|Stop Recording This|Close
+key Enter
+expect dialog=[Look in These Categories: Done|All Categories=✓|
+key Down Down Enter
+expect UK: Entertainment=✓
+key Esc
+expect Look in These Categories=Categories Chosen: 1
+key Down Enter
+expect marks=0
+# A programme that has been on, from its catch-up list
+key Ctrl+1
+expect page=Live
+key Home Menu Down Down Enter
+expect dialog=[Catch-up: UK: Channel 7 FHD
+key Down Enter
+expect menu=[Garden Rescue: Play|Record]
+key Down Enter
+expect toast=[Recording Garden Rescue
+expect recording=false
+key Ctrl+7
+expect Garden Rescue on UK: Channel 7 FHD: done
+wait 300
+shot done.png
+key Menu
+expect Play|Delete…
+key Down Enter
+expect dialog=[Delete Garden Rescue?
+key Down Enter
+refuse Garden Rescue on
+# A film to the folder
+key Ctrl+2
+expect page=Movies
+wait 500
+key Enter
+expect Download
+shot film.png
+key Right Right Right Enter
+expect toast=[Downloading 
+expect recording=true
+key Ctrl+7
+expect Film 3: The Harbour on 127.0.0.1: done
+# An episode, from its menu
+key Ctrl+3
+expect page=Series
+wait 500
+key Enter
+wait 500
+key Down Down Menu
+expect Download
+say
+key End Enter
+expect toast=[Downloading 
+# Closing asks while something is saved
+key Ctrl+1
+expect guide=0/13
+key Menu
+expect Recording…
+key Down Enter
+expect Record Now
+key Enter
+expect recording=true
+key Ctrl+q
+expect dialog=[Stop recording and close?
+key Enter
+refuse dialog=
+key Ctrl+7
+expect Recording · ends
+key Home Down Enter Enter
+expect recording=false
+# A reminder comes, and its channel plays; the next one switches by itself
+key Ctrl+1
+due 60
+expect dialog=[Reminder: Soon starts at 
+expect Watch|Dismiss
+shot reminder.png
+key Enter
+refuse dialog=
+expect full=true
+expect reminders=0
+key s
+section Recording & Live Pause
+key Down
+say
+quit

@@ -9,6 +9,7 @@ import { TopBar, SideMenu, Brand, Page, TabLook } from "top.slint";
 import { VideoFrame, ProgrammePicture, Tabs, PlusHero, PageLine, TextHero, Fastext, Column, RetroMenu, RetroBands, Blades, Cross, ChannelFolder, TitleFolder } from "themes.slint";
 import { SettingsView } from "settings.slint";
 import { HomeView } from "home.slint";
+import { RecordingsView, RecLine } from "recordings.slint";
 import { SearchView, HitRow, HitKind, Hit } from "search.slint";
 import "inter.ttf";
 import "roboto.ttf";
@@ -18,7 +19,7 @@ import { Controls, Playing, OsdButton, OsdCard, UpRow, Osd } from "player.slint"
 
 export { Theme, Look, Grid, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing, OsdButton, OsdCard, UpRow, Osd }
 export { SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine }
-export { HitRow, HitKind, Hit }
+export { HitRow, HitKind, Hit, RecLine }
 
 export enum Zone { top, rail, main }
 // Where something is.
@@ -233,6 +234,7 @@ export component MainWindow inherits Window {
     callback sports-pick-league(int); callback sports-drop-team(int); callback sports-pick-team(int, int); callback sports-pick-comp(int, int); callback sports-pick-table; callback sports-setting(int, int); callback sports-sized;
     callback game-chip(int, int); callback game-back;
     callback home-open(int, int); callback home-menu(int, int, length, length);
+    in property <[RecLine]> recordings; in property <int> recordings-at; in property <string> recordings-empty; callback recording-press(int, length, length); callback recording-menu(int, length, length);
     callback searched(string); callback search-leave(int); callback hit-open(int, int); callback hit-menu(int, int, length, length);
     in property <bool> vod-back-on; callback vod-back;
     callback section-chosen(int); callback setting-chosen(int, int); callback section-back; callback section-up-to(int);
@@ -423,6 +425,12 @@ export component MainWindow inherits Window {
             searched(t) => { root.searched(t); } leave(by) => { root.search-leave(by); } open(r, c) => { root.hit-open(r, c); } menu(r, c, x, y) => { root.hit-menu(r, c, x, y); }
         }
 
+        RecordingsView {
+            visible: chrome && page == Page.recordings && !cross; u: root.u; x: page-x; width: page-w; y: 0; height: parent.height - (xcube ? 44 * u : 0px);
+            rows: root.recordings; at: recordings-at; empty: recordings-empty; active: self.visible && zone == Zone.main && !dialog && !menu;
+            press(i, x, y) => { root.recording-press(i, x, y); } menu(i, x, y) => { root.recording-menu(i, x, y); }
+        }
+
         settings-view := SettingsView {
             visible: chrome && page == Page.settings && !cross; u: root.u; x: page-x; width: page-w; y: 0; height: parent.height - (xcube ? 44 * u : 0px);
             sections: root.sections; section <=> root.section; choosing: zone == Zone.rail && !dialog && !menu; path: section-path;
@@ -437,8 +445,8 @@ export component MainWindow inherits Window {
         if chrome && bladed: Blades { u: root.u; width: 100%; height: 100%; tabs: root.tabs; left: blades-left; right: blades-right; active: zone == Zone.top && !dialog && !menu; clock: (busy != "" ? busy + "   " : clock-note != "" ? clock-note + "   " : "") + root.clock; chosen(p) => { root.go(p); } }
         if chrome && game && cross: Cross {
             u: root.u; width: 100%; height: 100%; tabs: root.tabs; page: cross-page; column: root.tab; clock: root.clock + (clock-note != "" ? "   " + clock-note : ""); empty: "Every category is hidden. Settings brings them back.";
-            rows: cross-page == Page.settings ? sections : cross-page == Page.sports ? [{ text: "Open SportsHub" }] : cross-page == Page.search ? [{ text: "Search everything" }] : rail-rows;
-            current: cross-page == Page.settings || cross-page == Page.sports || cross-page == Page.search ? cross-item : rail-current;
+            rows: cross-page == Page.settings ? sections : cross-page == Page.sports ? [{ text: "Open SportsHub" }] : cross-page == Page.search ? [{ text: "Search everything" }] : cross-page == Page.recordings ? [{ text: "Open Recordings" }] : rail-rows;
+            current: cross-page == Page.settings || cross-page == Page.sports || cross-page == Page.search || cross-page == Page.recordings ? cross-item : rail-current;
             to(p) => { root.cross-to(p); } open(i) => { root.cross-open(i); } step(by) => { root.cross-step(by); } menu(i, x, y) => { root.rail-menu(i, x, y); }
         }
         if chrome && game && !cross && on-live: ChannelFolder {
@@ -531,7 +539,7 @@ export component MainWindow inherits Window {
         }
 
         if toast != "": Rectangle {
-            x: (parent.width - self.width) / 2; y: parent.height - 90px; width: min(parent.width - 40px, note.preferred-width + 40px); height: max(44px, note.preferred-height + 20px);
+            x: (parent.width - self.width) / 2; y: full ? 40px : parent.height - 90px; /* clear of the player's buttons */ width: min(parent.width - 40px, note.preferred-width + 40px); height: max(44px, note.preferred-height + 20px);
             border-radius: 10px; background: Theme.menu; border-width: 1px; border-color: Theme.cell;
             accessible-role: text; accessible-label: toast;
             note := Text { x: 20px; width: parent.width - 40px; height: 100%; vertical-alignment: center; horizontal-alignment: center; text: toast; color: Theme.text; wrap: word-wrap; font-size: 15px; }

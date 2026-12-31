@@ -3,8 +3,8 @@ use crate::{Look, Page, RowKind, Zone, ui::{App, Form}};
 use slint::platform::Key;
 use std::rc::Rc;
 
-/// Ctrl+0 to Ctrl+6, whatever order the bar has.
-const TABS: [Page; 7] = [Page::Home, Page::Live, Page::Movies, Page::Series, Page::Sports, Page::Search, Page::Settings];
+/// Ctrl+0 to Ctrl+7, whatever order the bar has.
+const TABS: [Page; 8] = [Page::Home, Page::Live, Page::Movies, Page::Series, Page::Sports, Page::Search, Page::Settings, Page::Recordings];
 fn tabs(a: &App) -> Vec<Page> { crate::look::tabs(&a.settings()).into_iter().map(|t| t.1).collect() }
 /// The highlight on another tab; it opens after a rest, if that is set.
 fn tab(a: &Rc<App>, by: i32) {
@@ -72,10 +72,10 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
     }
     let c = if let Go::Other(c) = g { c.to_ascii_lowercase() } else { '\0' };
     let is = |k: Key| text.starts_with(char::from(k));
-    if ctrl && c == 'q' { let _ = slint::quit_event_loop(); return true; }
+    if ctrl && c == 'q' { if a.rec.may_close(a) { let _ = slint::quit_event_loop(); } return true; }
     if ctrl && c == 'f' || is(Key::F3) { a.go(Page::Search); return true; }
     if ctrl && c == ',' { a.go(Page::Settings); return true; }
-    if ctrl && let Some(i) = c.to_digit(10).filter(|i| *i <= 6) { let p = TABS[i as usize]; if tabs(a).contains(&p) { a.go(p); } return true; }
+    if ctrl && let Some(i) = c.to_digit(10).filter(|i| *i <= 7) { let p = TABS[i as usize]; if tabs(a).contains(&p) { a.go(p); } return true; }
     if ctrl { return false; }
     if a.play.anything() {
         match c { 'm' => { a.play.mute(a); return true; } '+' | '=' => { a.play.louder(a, 5); return true; } '-' => { a.play.louder(a, -5); return true; } _ => {} }
@@ -159,7 +159,7 @@ fn arrow(a: &Rc<App>, key: &str) {
     match crate::settings::arrow(&a.settings(), key) {
         "CHANNEL_PREV" => a.play.zap(a, -1), "CHANNEL_NEXT" => a.play.zap(a, 1),
         "WATCHED_BACK" => { a.play.watched(a, -1); } "WATCHED_FORWARD" => { a.play.watched(a, 1); }
-        "GUIDE" => over(Zone::Main), "CHANNEL_LIST" => a.play.osd_open(a, crate::Osd::Guide), "CATEGORIES" => over(Zone::Rail), "INFO" => a.play.open_osd(a), "SETTINGS" => a.go(Page::Settings), "MULTI_WATCH" => a.say("Multi-Watch isn't in the desktop app yet"),
+        "GUIDE" => over(Zone::Main), "CHANNEL_LIST" => a.play.osd_open(a, crate::Osd::Guide), "CATEGORIES" => over(Zone::Rail), "INFO" => a.play.open_osd(a), "SETTINGS" => a.go(Page::Settings), "RECORDINGS" => a.go(Page::Recordings), "MULTI_WATCH" => a.say("Multi-Watch isn't in the desktop app yet"),
         _ => {}
     }
 }
@@ -306,6 +306,7 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
         Page::Movies | Page::Series => if w.get_details() { a.vod.page_key(a, g) } else { a.vod.key(a, g, c) },
         Page::Sports => a.sports.key(a, g, c),
         Page::Search => a.search.key(a, g, c),
+        Page::Recordings => a.rec.key(a, g),
         Page::Settings => {
             let at = w.get_settings_current();
             if g == Go::Back || g == Go::Left { if !a.pages.back(a) { w.set_zone(Zone::Rail); } return true; }

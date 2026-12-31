@@ -132,13 +132,7 @@ impl Pages {
             ("TV Guide (EPG)", _) => sources(&s, &k),
             ("Movies & Series", "") => films(a, &s),
             ("Movies & Series", _) => tmdb(a, &s),
-            ("Recording & Live Pause", _) => vec![
-                info("Recording and live pause aren't in the desktop app yet."),
-                header("Recording"), later("Recording", "Record live channels from the guide", ""), later("Save Recordings To", "Where new recordings go", ""), later("Record Buttons in the Player", "Record and Stop Recording in the live player", ""),
-                later("Series and Keywords", "Records every new episode of a series, or every programme with your words in its title", ""),
-                header("Live Pause"), later("Live Pause and Rewind", "Keeps the channel you are watching on this computer, so you can pause and go back", ""), later("Save Live Pause To", "Where live pause keeps the channel", ""),
-                header("Timing"), later("Start Early", "Guide times drift: scheduled recordings start this much earlier", ""), later("End Late", "…and end this much later", ""), later("Download One at a Time", "Films and episodes you save wait for each other instead of all downloading at once", ""),
-            ],
+            ("Recording & Live Pause", _) => recording(&s, &k),
             ("Picture & Sound", "") => playback(a, &s),
             ("Picture & Sound", _) => subtitles(a, &s),
             ("Appearance", "") => vec![sub("App", "Theme, colours, date and time", ""), sub("Live TV", "Guide rows, header and titles", ""), sub("Movies & Series", "Rows and titles", "")],
@@ -253,10 +247,49 @@ fn live(s: &Settings) -> Vec<Row> {
         flag("Start on First Favourite", "The app starts in Favourites instead of the last category", s.start_on_favourite, |s, v| s.start_on_favourite = v),
         header("TV Guide"),
         on(s, "Wrap Around the Channel List", "Up on the first channel goes to the last, and Down on the last goes to the first", "wrapChannelList"),
-        later("Switch Channel on Reminders", "When a programme you set a reminder for starts and you haven't answered, its channel opens by itself", ""),
+        on(s, "Switch Channel on Reminders", "When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open", "reminderSwitch"),
         numbers("Full Screen After", "Go full screen after this long without a key or a click in the TV guide", [0, 30, 60, 120, 300, 600, 1800].map(|n| (n, match n { 0 => "Off".into(), ..60 => format!("{n} s"), _ => format!("{} min", n / 60) })).to_vec(), s.num("guideTimeoutSec"), |s, v| s.set("guideTimeoutSec", v)),
     ]);
     l
+}
+fn recording(s: &Settings, k: &Known) -> Vec<Row> {
+    use imd_core::{model::ProviderType, record::{EARLY, LATE, free_bytes, free_text}};
+    let on_now = s.on("recordingOn");
+    let minutes = |title, note, all: &[i64], key: &'static str| {
+        let l = all.to_vec();
+        choice(title, note, all.iter().map(|m| if *m == 0 { "On time".into() } else { format!("{m} min") }).collect(), all.iter().position(|m| *m == s.num(key)).unwrap_or(0), move |a, i| { let v = l[i]; a.change(|s| s.set(key, v)) })
+    };
+    let mut l = vec![header("Recording"), switch("Recording", "Record live channels from the guide (right-click a channel)", on_now, |a, on| {
+        if !on { return a.confirm("Turn recording off?", "Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.", "Turn Off", |a| { a.change(|s| s.set("recordingOn", false)); a.rec.act(a, |e| e.rec().turn_off()); }); }
+        a.confirm("Before You Record", "Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.", "OK", |a| a.change(|s| s.set("recordingOn", true)));
+    })];
+    let to = crate::record::folder(s);
+    if on_now {
+        l.push(button("Save Recordings To", format!("{}. Recordings another IMD TV saves there are listed too", to.display()), "", pick_folder));
+        l.push(button("Free Space", "Where recordings are saved", free_text(free_bytes(&to)), |a| a.pages.refresh(a)));
+        l.push(on(s, "Record Buttons in the Player", "Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.", "recordButtons"));
+        l.push(button("Series and Keywords", "Records every new episode of a series, or every programme with your words in its title", "", |a| a.rec.rules(a)));
+        for p in k.playlists.iter().filter(|p| p.r#type == ProviderType::Dispatcharr) {
+            l.push(info(format!("{}: {}", p.name, if p.password.as_deref().is_some_and(|x| !x.trim().is_empty()) { "Ready: this server records this playlist's channels. Other playlists' channels record on this computer." } else { "Recordings of this playlist are made on this computer. Add an API key to record on the server" })));
+        }
+    }
+    l.extend([header("Live Pause"), later("Live Pause and Rewind", "Keeps the channel you are watching on this computer, so you can pause and go back", ""), later("Save Live Pause To", "Where live pause keeps the channel", "")]);
+    if on_now {
+        l.extend([
+            header("Timing"),
+            minutes("Start Early", "Guide times drift: scheduled recordings start this much earlier", &EARLY, "startEarlyMin"), minutes("End Late", "…and end this much later", &LATE, "endLateMin"),
+            on(s, "Keep the Computer Awake While Recording", "Stops the computer sleeping mid-recording; the screen may go dark", "keepAwake"),
+            on(s, "Download One at a Time", "Films and episodes you save wait for each other instead of all downloading at once", "oneDownload"),
+        ]);
+    }
+    l
+}
+/// Where recordings go from now on; those made stay where they are.
+fn pick_folder(a: &Rc<App>) {
+    let d = rfd::FileDialog::new().set_directory(crate::record::folder(&a.settings()).ancestors().find(|p| p.exists()).unwrap_or(std::path::Path::new("/")));
+    let f = |a: &Rc<App>, p: std::path::PathBuf| a.change(|s| s.set("recordDir", p.to_string_lossy()));
+    #[cfg(target_os = "macos")] if let Some(p) = d.pick_folder() { f(a, p); }
+    #[cfg(not(target_os = "macos"))] a.job(move |_| d.pick_folder(), move |a, p| if let Some(p) = p { f(a, p) });
 }
 fn films(a: &Rc<App>, s: &Settings) -> Vec<Row> {
     let note = |t: &'static str| if a.e.tmdb.has_key() { t } else { "Needs a TMDB key: Settings › Movies & Series › TMDB Ratings" };
@@ -409,10 +442,9 @@ fn top_menu(s: &Settings) -> Vec<Row> {
     let names: Vec<String> = order.iter().enumerate().map(|(i, &t)| format!("{}  {}", i + 1, look::tab_name(s, t))).collect();
     let hidden = s.words("topMenuHidden");
     for (at, &t) in order.iter().enumerate() {
-        let (key, usual, page) = look::TABS[t];
+        let (key, usual, _) = look::TABS[t];
         let (shown, o) = (look::tab_name(s, t), order.clone());
         l.push(header(shown.clone()));
-        if page.is_none() { l.push(info("Not in the desktop app yet; its place is kept.")); }
         let was = if shown == usual { String::new() } else { shown.clone() };
         l.push(button("Rename", "Leave empty for the usual name", shown, move |a| a.prompt("Rename", usual, &was, move |a, v| a.change(|s| {
             let mut n = s.names("topMenuNames");

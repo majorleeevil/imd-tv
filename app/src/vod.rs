@@ -549,6 +549,7 @@ impl Vod {
             let similar: Vec<_> = s.similar.iter().map(|x| (x.clone(), k)).collect();
             l.push(("More Like This".into(), Rc::new(move |a| a.vod.open_over(a, Over::Titles { name: "More Like This".into(), items: Some(similar.clone()), at: 0 }))));
         }
+        if k == Kind::Movie && a.rec.on(a) { let x = x.clone(); l.push(("Download".into(), Rc::new(move |a| a.rec.download(a, x.clone(), k, None)))); }
         w.set_details_buttons(model(l.iter().map(|b| b.0.as_str().into()).collect()));
         if w.get_details_row() == 0 { w.set_details_col(w.get_details_col().min(l.len() as i32 - 1)); }
         *self.buttons.borrow_mut() = l.into_iter().map(|b| b.1).collect();
@@ -802,12 +803,13 @@ impl Vod {
         let ids = |f: &dyn Fn(&Episode) -> bool| -> Vec<String> { all.iter().filter(|x| f(x)).map(|x| x.remote_id.clone()).collect() };
         let up_to = ids(&|x| (x.season > 0 || e.season == 0) && (x.season, x.number) <= (e.season, e.number));
         let season = ids(&|x| x.season == e.season);
-        let (id, title, k) = (e.remote_id.clone(), episode_name(&e), self.page_kind());
+        let (id, title, k, y, ep) = (e.remote_id.clone(), episode_name(&e), self.page_kind(), x.clone(), e.clone());
         let mut l = vec![];
         if p.is_some_and(|p| !p.completed && p.position_ms > 0) { let all = all.clone(); l.push(item("Play from Start", false, move |a| a.play.title(a, x.clone(), k, Some(e.clone()), all.clone(), 0))); }
         l.push(item(if done { "Mark Unwatched" } else { "Mark Watched" }, false, move |a| a.vod.mark(a, vec![id.clone()], !done)));
         l.push(item("Watched up to Here", false, move |a| a.vod.mark(a, up_to.clone(), true)));
         l.push(item("Mark Season Watched", false, move |a| a.vod.mark(a, season.clone(), true)));
+        if a.rec.on(a) { l.push(item("Download", false, move |a| a.rec.download(a, y.clone(), k, Some(ep.clone())))); }
         a.open_menu(&title, at, l);
     }
     pub fn rail_menu(&self, a: &Rc<App>, i: i32, at: (f32, f32)) {

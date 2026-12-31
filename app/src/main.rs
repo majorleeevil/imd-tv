@@ -10,6 +10,7 @@ mod look;
 mod more;
 mod page;
 mod play;
+mod record;
 mod script;
 mod search;
 mod selftest;
@@ -112,6 +113,8 @@ fn connect(w: &MainWindow) {
     on!(on_hit_menu, |a, r, c, x, y| a.search.menu(a, r, c, (x, y)));
     on!(on_home_open, |a, r, c| a.home.enter(a, r, c));
     on!(on_home_menu, |a, r, c, x, y| a.home.menu(a, r, c, (x, y)));
+    on!(on_recording_press, |a, i, x, y| a.rec.press(a, i, (x, y)));
+    on!(on_recording_menu, |a, i, x, y| a.rec.menu(a, i, (x, y)));
     on!(on_section_chosen, |a, i| { a.win().set_zone(Zone::Main); a.pages.pick(a, i) });
     on!(on_setting_chosen, |a, i, by| { a.win().set_zone(Zone::Main); a.pages.form.act(a, i, by) });
     on!(on_section_up_to, |a, i| { a.win().set_zone(Zone::Main); a.pages.up_to(a, i) });
@@ -187,6 +190,7 @@ fn run() -> Result<ExitCode, String> {
         // Tests that close the app and open it again, without touching the person's key store.
         else if arg("--script").is_some() && std::env::args().any(|a| a == "--test-secrets") { Secrets::with_key(&[7; 32]) } else { Secrets::system() };
     let e = Arc::new(Engine::open(&dir, &cache_dir(), secrets).map_err(|e| e.to_string())?);
+    e.has_recordings(imd_core::record::Recordings::new(e.db.clone(), e.http.clone(), record::Host { e: Arc::downgrade(&e) }));
     if selftest::on() { selftest::prepare(&e, &dir).map_err(|e| e.to_string())?; }
     // The player tells of every step; the screen hears once for a burst.
     static TOLD: AtomicBool = AtomicBool::new(false);
@@ -214,6 +218,8 @@ fn run() -> Result<ExitCode, String> {
     a.pages.begin(&a);
     a.play.begin(&a);
     a.home.begin(&a);
+    a.rec.begin(&a);
+    w.window().on_close_requested(|| if app().is_none_or(|a| a.rec.may_close(&a)) { slint::CloseRequestResponse::HideWindow } else { slint::CloseRequestResponse::KeepWindowShown });
     a.minute();
     a.data_changed();
     let first = a.active.get().is_none();
@@ -225,9 +231,9 @@ fn run() -> Result<ExitCode, String> {
     if !selftest::on() && !std::env::args().any(|a| a == "--no-updates") { a.update(false, true); }
 
     let (tick, minute, due) = (Timer::default(), Timer::default(), Timer::default());
-    tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a) });
+    tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a); a.rec.tick(&a); });
     let mut last = 0;
-    minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } if let Some(a) = app() { a.sports.tick(&a); a.measure(); } });
+    minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } if let Some(a) = app() { a.sports.tick(&a); a.rec.remind(&a); a.measure(); } });
     due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false) });
     drop(a);
     let failed = Rc::new(std::cell::Cell::new(false));
@@ -239,6 +245,7 @@ fn run() -> Result<ExitCode, String> {
         let s = w.window().size().to_logical(w.window().scale_factor());
         if !w.get_full() && !w.window().is_maximized() { e.keep("window-w", s.width); e.keep("window-h", s.height); }
         a.play.quit(&a);
+        e.rec().quit();
     }
     set_app(None);
     // The box has what was watched here when someone carries on there; it isn't waited for long.
@@ -258,7 +265,7 @@ impl App {
         thread_local! { static SOON: Timer = Timer::default(); }
         // Many come at once while scrolling.
         SOON.with(|t| if !t.running() { t.start(TimerMode::SingleShot, Duration::from_millis(60), || if let Some(a) = app() {
-            if a.win().get_page() == Page::Live && !a.win().get_cross() { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Home { a.home.draw(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else if a.win().get_page() == Page::Search { a.search.arrived(&a); } else { a.vod.arrived(&a); }
+            if a.win().get_page() == Page::Live && !a.win().get_cross() { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Home { a.home.draw(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else if a.win().get_page() == Page::Recordings { a.rec.draw(&a); } else if a.win().get_page() == Page::Search { a.search.arrived(&a); } else { a.vod.arrived(&a); }
         }) });
     }
 }

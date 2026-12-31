@@ -1,5 +1,5 @@
 //! What every screen uses: the app itself, work in the background, forms, questions, menus and messages.
-use crate::{FormRow, Look, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, images::Images, live::Live, play::Play, search::Search, settings::Pages, sports::Sports, vod::Vod};
+use crate::{FormRow, Look, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, images::Images, live::Live, play::Play, record::Rec, search::Search, settings::Pages, sports::Sports, vod::Vod};
 use imd_core::{merge::MergeOptions, settings::Settings};
 use imd_player::Player;
 use slint::{ComponentHandle, Model, ModelRc, Timer, VecModel};
@@ -18,6 +18,7 @@ pub struct App {
     pub sports: Sports,
     pub play: Play,
     pub search: Search,
+    pub rec: Rec,
     pub pages: Pages,
     /// The playlist in use.
     pub active: Cell<Option<i64>>,
@@ -143,7 +144,7 @@ impl App {
     pub fn new(win: &MainWindow, e: Arc<Engine>, player: Player, images: Images) -> Rc<App> {
         let settings = RefCell::new(Rc::new(e.settings()));
         let active = Cell::new(e.providers.active().ok().flatten());
-        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), live: Live::default(), vod: Vod::default(), more: Default::default(), filled: Default::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
+        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), rec: Default::default(), live: Live::default(), vod: Vod::default(), more: Default::default(), filled: Default::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
     }
     /// Only called while the window is there: the app is taken away before it goes.
     pub fn win(&self) -> MainWindow { self.win.unwrap() }
@@ -265,6 +266,7 @@ impl App {
             Page::Movies => self.vod.open(self, imd_core::model::Kind::Movie),
             Page::Series => self.vod.open(self, imd_core::model::Kind::Series),
             Page::Sports => self.sports.open(self),
+            Page::Recordings => self.rec.open(self),
             Page::Search => { w.set_hit_row(-1); w.invoke_type_search(); }
             Page::Settings => { w.set_zone(Zone::Rail); self.pages.open(self); }
         }

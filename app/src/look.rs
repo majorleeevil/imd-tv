@@ -185,9 +185,9 @@ pub fn set_header(s: &mut Settings, to: &str) {
     s.set("headerSize", to);
 }
 
-/// 1.5's names for the tabs, what they say, and the page here; Recordings is kept in its place.
-pub const TABS: [(&str, &str, Option<Page>); 8] = [("HOME", "Home", Some(Page::Home)), ("LIVE", "Live", Some(Page::Live)), ("MOVIES", "Movies", Some(Page::Movies)), ("SERIES", "Series", Some(Page::Series)),
-    ("RECORDINGS", "Recordings", None), ("SPORTS", "SportsHub", Some(Page::Sports)), ("SEARCH", "Search", Some(Page::Search)), ("SETTINGS", "Settings", Some(Page::Settings))];
+/// 1.5's names for the tabs, what they say, and the page here.
+pub const TABS: [(&str, &str, Page); 8] = [("HOME", "Home", Page::Home), ("LIVE", "Live", Page::Live), ("MOVIES", "Movies", Page::Movies), ("SERIES", "Series", Page::Series),
+    ("RECORDINGS", "Recordings", Page::Recordings), ("SPORTS", "SportsHub", Page::Sports), ("SEARCH", "Search", Page::Search), ("SETTINGS", "Settings", Page::Settings)];
 /// Every tab's place in [`TABS`], in the order picked; one the order doesn't name goes right after the one before it.
 pub fn order(s: &Settings) -> Vec<usize> {
     let mut out: Vec<usize> = vec![];
@@ -203,7 +203,7 @@ pub fn tab_name(s: &Settings, i: usize) -> String {
 /// The pages the bar shows, in order.
 pub fn tabs(s: &Settings) -> Vec<(usize, Page)> {
     let hidden = s.words("topMenuHidden");
-    order(s).into_iter().filter_map(|i| Some((i, TABS[i].2?))).filter(|(i, p)| match p { Page::Settings => true, Page::Home => s.on("homeOn") && has_home(look(s)), Page::Movies | Page::Series if !s.vod_tabs => false, Page::Sports if !s.sports_tab => false, _ => !hidden.iter().any(|h| h == TABS[*i].0) }).collect()
+    order(s).into_iter().map(|i| (i, TABS[i].2)).filter(|(i, p)| match p { Page::Settings => true, Page::Home => s.on("homeOn") && has_home(look(s)), Page::Movies | Page::Series if !s.vod_tabs => false, Page::Sports if !s.sports_tab => false, Page::Recordings if !s.on("recordingOn") => false, _ => !hidden.iter().any(|h| h == TABS[*i].0) }).collect()
 }
 
 pub fn apply(a: &Rc<App>) {

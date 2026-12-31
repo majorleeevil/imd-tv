@@ -95,13 +95,13 @@ fn find(c: &Connection, provider: i64, kind: Kind, strip: &[String], words: &[St
 
 /// A visible channel with a guide: what a programme row needs to be put on it.
 #[derive(Clone, Copy)]
-struct Linked { channel: i64, offset: Option<i64>, days: Option<i64> }
+struct Linked { channel: i64, category: Option<i64>, offset: Option<i64>, days: Option<i64> }
 
 /// A playlist's visible channels with a guide, by guide key, in channel order.
 fn linked(c: &Connection, provider: i64) -> rusqlite::Result<HashMap<String, Vec<Linked>>> {
-    let rows = all(c, "SELECT l.sourceId, l.xmltvId, ch.id, ch.name, ch.epgOffsetMinutes, ch.archiveDays FROM epg_link l JOIN channel ch ON ch.id = l.channelId LEFT JOIN category c ON c.id = ch.categoryId \
+    let rows = all(c, "SELECT l.sourceId, l.xmltvId, ch.id, ch.name, ch.epgOffsetMinutes, ch.archiveDays, ch.categoryId FROM epg_link l JOIN channel ch ON ch.id = l.channelId LEFT JOIN category c ON c.id = ch.categoryId \
         WHERE ch.providerId = ? AND ch.hidden = 0 AND ch.mergedInto IS NULL AND coalesce(c.hidden, 0) = 0 AND l.xmltvId != '' ORDER BY ch.id", [provider],
-        |r| Ok((format!("{}|{}", r.get::<_, i64>(0)?, r.get::<_, String>(1)?), r.get::<_, String>(3)?, Linked { channel: r.get(2)?, offset: r.get(4)?, days: r.get(5)? })))?;
+        |r| Ok((format!("{}|{}", r.get::<_, i64>(0)?, r.get::<_, String>(1)?), r.get::<_, String>(3)?, Linked { channel: r.get(2)?, category: r.get(6)?, offset: r.get(4)?, days: r.get(5)? })))?;
     let mut out: HashMap<String, Vec<Linked>> = HashMap::new();
     for (key, name, l) in rows { if !is_header_channel(&name) { out.entry(key).or_default().push(l); } }
     Ok(out)
@@ -118,7 +118,7 @@ fn offsets(c: &Connection, provider: i64) -> rusqlite::Result<(HashMap<i64, i64>
 struct Programme { source: i64, key: String, start: i64, stop: i64, title: String, desc: Option<String>, episode_num: Option<String>, icon: Option<String>, age_rating: Option<i64> }
 
 /// Programmes of `keys` whose title has every word, within `when` (on `from` and `to`).
-fn matching(c: &Connection, keys: Vec<&String>, when: &str, from: i64, to: Option<i64>, order: &str, words: &[String]) -> rusqlite::Result<Vec<Programme>> {
+fn matching(c: &Connection, keys: Vec<&String>, when: &str, from: i64, to: Option<i64>, order: &str, cap: usize, words: &[String]) -> rusqlite::Result<Vec<Programme>> {
     // SQLite's LIKE folds ASCII case only, so the longest word narrows in SQL and the rest are checked here.
     let longest = words.iter().max_by_key(|w| w.chars().count()).map_or("", String::as_str);
     let pattern = format!("%{}%", longest.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_"));
@@ -129,7 +129,7 @@ fn matching(c: &Connection, keys: Vec<&String>, when: &str, from: i64, to: Optio
         p.extend(to.map(Value::from));
         p.push(pattern.clone().into());
         let sql = format!("SELECT sourceId, epgChannelKey, start, stop, title, desc, episodeNum, icon, ageRating FROM programme WHERE epgChannelKey IN ({}) AND {when} AND title LIKE ? ESCAPE '\\' \
-            AND gen = (SELECT gen FROM epg_source WHERE id = programme.sourceId) ORDER BY start {order} LIMIT {GUIDE_CAP}", marks(part.len()));
+            AND gen = (SELECT gen FROM epg_source WHERE id = programme.sourceId) ORDER BY start {order} LIMIT {cap}", marks(part.len()));
         out.extend(all(c, &sql, params_from_iter(p), |r| Ok(Programme { source: r.get(0)?, key: r.get(1)?, start: r.get(2)?, stop: r.get(3)?, title: r.get(4)?, desc: r.get(5)?, episode_num: r.get(6)?, icon: r.get(7)?, age_rating: r.get(8)? }))?);
     }
     out.retain(|p| matches_all(&fold_for_search(&p.title), words));
@@ -147,19 +147,24 @@ fn hits(c: &Connection, found: Vec<(Programme, Linked)>, sources: &HashMap<i64, 
 }
 
 /// Programmes not yet ended on `playlist`'s channels, soonest first. A guide channel shown by several channels (HD and SD) lists once.
-pub fn programmes(db: &Db, active: i64, playlist: i64, query: &str, s: &Settings, now: i64) -> Result<Vec<GuideHit>> {
+pub fn programmes(db: &Db, active: i64, playlist: i64, query: &str, s: &Settings, now: i64) -> Result<Vec<GuideHit>> { coming(db, active, playlist, query, s, now, GUIDE_CAP, |_, _| true) }
+/// The same on the channels (id, category) that `keep` takes, `cap` of them.
+#[allow(clippy::too_many_arguments)]
+pub fn coming(db: &Db, active: i64, playlist: i64, query: &str, s: &Settings, now: i64, cap: usize, keep: impl Fn(i64, Option<i64>) -> bool) -> Result<Vec<GuideHit>> {
     let words = query_words(query);
     if words.is_empty() { return Ok(vec![]); }
     db.read(|c| {
-        let links = linked(c, playlist)?;
+        let mut links = linked(c, playlist)?;
+        for l in links.values_mut() { l.retain(|l| keep(l.channel, l.category)); }
+        links.retain(|_, l| !l.is_empty());
         let (sources, slack) = offsets(c, playlist)?;
         // Rows are on the guide's clock until shifted: widened by the largest offset, so none ending "now" is missed.
-        let found = matching(c, links.keys().collect(), "stop > ?", now - slack, None, "", &words)?;
+        let found = matching(c, links.keys().collect(), "stop > ?", now - slack, None, "", cap, &words)?;
         let found = found.into_iter().filter_map(|p| { let l = *links.get(&p.key)?.first()?; Some((p, l)) }).collect();
         let mut out = hits(c, found, &sources, &lists::name_strip(c, active, s)?)?;
         out.retain(|h| h.stop > now);
         out.sort_by_key(|h| h.start);
-        out.truncate(GUIDE_CAP);
+        out.truncate(cap);
         Ok(out)
     })
 }
@@ -201,7 +206,7 @@ pub fn past(db: &Db, playlist: i64, query: &str, s: &Settings, now: i64) -> Resu
         links.retain(|_, l| !l.is_empty());
         let Some(days) = links.values().filter_map(|l| l[0].days).max() else { return Ok(vec![]) };
         let (sources, slack) = offsets(c, playlist)?;
-        let found = matching(c, links.keys().collect(), "stop > ? AND stop <= ?", now - days * DAY - slack, Some(now + slack), "DESC", &words)?;
+        let found = matching(c, links.keys().collect(), "stop > ? AND stop <= ?", now - days * DAY - slack, Some(now + slack), "DESC", GUIDE_CAP, &words)?;
         let found: Vec<(Programme, Linked)> = found.into_iter().filter_map(|p| { let l = links.get(&p.key)?[0]; Some((p, l)) }).collect();
         let mut out = hits(c, found, &sources, &lists::name_strip(c, playlist, s)?)?;
         out.retain(|h| h.stop <= now && h.start >= now - h.channel.archive_days.unwrap_or(0) * DAY);

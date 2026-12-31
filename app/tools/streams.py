@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 lock = threading.Lock()
 clients = set()
-seen = {"max_open": 0, "total": 0}
+seen = {"max_open": 0, "total": 0, "together": []}
 
 
 def alive(s):
@@ -22,6 +22,17 @@ def alive(s):
 
 def open_now():
     return sum(alive(s) for s in clients)
+
+
+def opened(connection, path):
+    """Counts a stream, and keeps the address of one opened while another was open."""
+    with lock:
+        clients.add(connection)
+        seen["total"] += 1
+        n = open_now()
+        seen["max_open"] = max(seen["max_open"], n)
+        if n > 1:
+            seen["together"].append(time.strftime("%H:%M:%S ") + path)
 
 
 def make_clips(folder):
@@ -51,7 +62,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(json.dumps(body).encode())
         if self.path == "/reset":
             with lock:
-                seen.update(max_open=open_now(), total=0)
+                seen.update(max_open=open_now(), total=0, together=[])
             return self.reply(b"ok")
         if self.path == "/dead":
             while alive(self.connection):
@@ -59,10 +70,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if not self.path.startswith("/ch/") or not self.path[4:].isdigit():
             return self.send_error(404)
-        with lock:
-            clients.add(self.connection)
-            seen["total"] += 1
-            seen["max_open"] = max(seen["max_open"], open_now())
+        opened(self.connection, self.path)
         clip = os.path.join(self.server.folder, f"{int(self.path[4:]) % 4}.ts")
         source = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "quiet", "-re", "-stream_loop", "-1", "-i", clip,
                                    "-c", "copy", "-f", "mpegts", "-"], stdout=subprocess.PIPE)

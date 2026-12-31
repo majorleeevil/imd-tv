@@ -41,6 +41,7 @@ fn state(w: &MainWindow) -> String {
     if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={}", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current()); }
     if w.get_page() == crate::Page::Settings { s += &format!(" tabs=[{}]", w.get_tabs().iter().map(|t| t.name.to_string()).collect::<Vec<_>>().join("|")); s += &format!(" settings=[{}{}: {}] at={}", w.get_section_path().iter().map(|p| p.to_string()).collect::<Vec<_>>().join(" › "), "", rows(w.get_settings()), w.get_settings_current()); }
     if w.get_page() == crate::Page::Home && let Some(a) = crate::ui::app() { s += &a.home.state(&a); }
+    if let Some(a) = crate::ui::app() { if a.settings().on("recordingOn") || w.get_page() == crate::Page::Live { s += &crate::record::told(&a); } if w.get_page() == crate::Page::Recordings { s += &a.rec.state(&a); } }
     if w.get_page() == crate::Page::Search { if let Some(a) = crate::ui::app() { s += &a.search.state(&a); } }
     s
 }
@@ -93,6 +94,8 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
             "section" => { w.set_zone(crate::Zone::Main); if !crate::ui::app().is_some_and(|a| a.pages.show(&a, rest)) { tell(format!("FAIL no such page: {rest}")); failed.set(true); } }
             // As picked in Settings: "TELETEXT".
             "theme" => if let Some(a) = crate::ui::app() { a.change(|s| crate::look::set_theme(s, rest)); },
+            // A reminder for the guide's channel, SECONDS from now.
+            "due" => if let Some(a) = crate::ui::app() && let Some(c) = a.live.at(a.win().get_guide_current()) { crate::record::due(&a, c.id, rest.parse().unwrap_or(0)); },
             "say" => tell(state(&w)),
             // The video's own pixels, twice: not all one colour, and not the same.
             "picture" => {

@@ -339,7 +339,12 @@ impl Live {
             let s = a.settings();
             let rows: Vec<Row> = l.into_iter().rev().filter(|p| p.start <= now_ms()).map(|p| {
                 let (c, note) = (c.clone(), format!("{}, {}", day(p.start), times(&p, &s)));
-                button(p.title.clone(), note, "", move |a| { a.close_dialogs(); a.play.catch_up(a, c.clone(), p.clone(), 0); })
+                button(p.title.clone(), note, "", move |a| {
+                    a.close_dialogs();
+                    if !a.rec.on(a) || p.stop > now_ms() { return a.play.catch_up(a, c.clone(), p.clone(), 0); }
+                    let (play, keep) = ((c.clone(), p.clone()), (c.clone(), p.clone()));
+                    a.open_menu(&p.title, (300.0, 200.0), vec![item("Play", false, move |a| a.play.catch_up(a, play.0.clone(), play.1.clone(), 0)), item("Record", false, move |a| a.rec.past(a, &keep.0, &keep.1))]);
+                })
             }).collect();
             if rows.is_empty() { a.say("The guide has no past programmes for this channel") } else { a.ask(&format!("Catch-up: {}", c.name), rows); }
         });
@@ -361,7 +366,12 @@ impl Live {
         let fav = self.favourites.borrow().contains(&id);
         let entry = self.entry.borrow().clone().filter(|_| a.win().get_page() == crate::Page::Live);
         { let c = c.clone(); l.push(item("Watch full screen", false, move |a| a.play.live(a, c.clone(), true))); }
-        if let Some(p) = p { let c = c.clone(); l.push(item("About this programme", false, move |a| a.live.about(a, &c, &p))); }
+        if let Some(p) = p {
+            l.extend(a.rec.programme_items(a, &c, &p, at));
+            if p.stop <= now_ms() && c.archive_days.is_some() && s.catch_up_on && a.rec.on(a) { let (c, p) = (c.clone(), p.clone()); l.push(item(&format!("Record {}", p.title.clone()), false, move |a| a.rec.past(a, &c, &p))); }
+            let c = c.clone(); l.push(item("About this programme", false, move |a| a.live.about(a, &c, &p)));
+        }
+        if a.rec.on(a) { let c = c.clone(); l.push(item("Recording…", false, move |a| a.rec.channel_menu(a, c.clone(), at))); }
         if c.archive_days.is_some() && s.catch_up_on { let c = c.clone(); l.push(item("Catch-up", false, move |a| a.live.aired(a, c.clone()))); }
         { let p = c.provider_id; l.push(item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, p, Kind::Live, id, !fav)))); }
         l.push(item("Your categories…", false, move |a| a.live.groups(a, id)));

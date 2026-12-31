@@ -309,17 +309,19 @@ impl<H: Host> Recordings<H> {
         let w = (self.host.watching() == Some(r.provider_id)) as i64;
         (others + w, w)
     }
+    /// The recording that holds the connection a stream of `provider` needs, and all that must stop to free it.
+    pub fn holder(&self, provider: i64) -> Option<(String, Vec<i64>)> {
+        let running = lock(&self.running);
+        if running.is_empty() { self.declined.store(false, Relaxed); return None; }
+        let l: Vec<_> = running.values().map(|l| &l.row).filter(|r| r.provider_id == provider).collect();
+        let open = l.iter().map(|r| self.connection(r)).collect::<HashSet<_>>().len() as i64;
+        let Some(newest) = l.iter().max_by_key(|r| (r.actual_start.unwrap_or(r.scheduled_start), r.id)) else { return None };
+        if gate(self.stored_limit(provider), open, open) == Gate::Go { return None; }
+        Some((newest.title.clone(), l.iter().filter(|r| self.connection(r) == self.connection(newest)).map(|r| r.id).collect()))
+    }
     /// Asked before a stream of `provider` is played: true = not now, and the user has been told or asked.
     pub fn blocks(&self, provider: i64) -> bool {
-        let (newest, ids) = {
-            let running = lock(&self.running);
-            if running.is_empty() { self.declined.store(false, Relaxed); return false; }
-            let l: Vec<_> = running.values().map(|l| &l.row).filter(|r| r.provider_id == provider).collect();
-            let open = l.iter().map(|r| self.connection(r)).collect::<HashSet<_>>().len() as i64;
-            let Some(newest) = l.iter().max_by_key(|r| (r.actual_start.unwrap_or(r.scheduled_start), r.id)) else { return false };
-            if gate(self.stored_limit(provider), open, open) == Gate::Go { return false; }
-            (newest.title.clone(), l.iter().filter(|r| self.connection(r) == self.connection(newest)).map(|r| r.id).collect())
-        };
+        let Some((newest, ids)) = self.holder(provider) else { return false };
         self.host.prompt(if self.declined.load(Relaxed) { notice(format!("Recording {newest} is using your only connection")) } else { Prompt::StopToWatch { title: newest, ids } });
         true
     }

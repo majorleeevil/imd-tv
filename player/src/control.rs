@@ -61,7 +61,7 @@ pub struct Options {
     pub subtitle_background: bool,
 }
 
-enum Order { Play(u64, Media), Stop, Pause(bool), To(f64), By(f64), Volume(i64), Mute(bool), Audio(i64), Subtitle(Option<i64>), Options(Options), Speed(f64), Stats(bool), Begun(i64), Shown, /** `true`: without an error. */ Over(bool), Tracks, Said(Why), Surface(bool), Quit(Sender<()>) }
+enum Order { Play(u64, Media), Stop, Pause(bool), To(f64), By(f64), Volume(i64), Mute(bool), Audio(i64), Subtitle(Option<i64>), Options(Options), Speed(f64), Stats(bool), Begun(i64), Shown, /** `true`: without an error. */ Over(bool), Tracks, Said(Why), Surface(bool), /** Says when nothing is open. */ Closed(Sender<()>), Quit(Sender<()>) }
 
 /// Addresses mpv may open: it has others of its own that read files or start programs.
 pub fn allowed(url: &str) -> bool {
@@ -88,7 +88,7 @@ impl Player {
             for (k, v) in [("config", "no"), ("load-scripts", "no"), ("ytdl", "no"), ("hwdec", "auto-safe"), ("idle", "yes"),
                 // Otherwise drawing waits for each picture's moment, and the window with it.
                 ("video-timing-offset", "0"),
-                ("network-timeout", "20"), ("demuxer-max-bytes", "32MiB"), ("demuxer-max-back-bytes", "0"), ("cache-pause-wait", "2"),
+                ("network-timeout", "20"), /* The last connection is closed before the next opens: many logins allow one. */ ("demuxer-termination-timeout", "2"), ("demuxer-max-bytes", "32MiB"), ("demuxer-max-back-bytes", "0"), ("cache-pause-wait", "2"),
                 ("sub-auto", "no"), ("audio-file-auto", "no"), ("input-default-bindings", "no"), ("audio-client-name", "IMD TV"), ("title", "IMD TV")].iter().chain(more) { o.set_option(k, *v)?; }
             Ok(())
         }).map_err(|e| format!("mpv didn't start: {e}"))?;
@@ -127,6 +127,8 @@ impl Player {
     pub fn options(&self, o: Options) { self.order(Order::Options(o)) }
     pub fn status(&self) -> Status { self.status.lock().unwrap().clone() }
     /// Closes the stream, waiting a moment for it, so the provider sees it go before the app does.
+    /// Asked after `stop`: `done` is told once the connection is closed.
+    pub fn closed(&self, done: Sender<()>) { self.order(Order::Closed(done)) }
     pub fn quit(&self) { let (done, wait) = mpsc::channel(); self.order(Order::Quit(done)); let _ = wait.recv_timeout(Duration::from_secs(1)); }
 }
 
@@ -170,14 +172,15 @@ impl Control {
                 Err(RecvTimeoutError::Disconnected) => return,
             }
             if let Some(done) = quit {
-                // "stop" only asks; the connection is closed once mpv is idle.
-                for _ in 0..45 { if self.flag("idle-active") { break; } std::thread::sleep(Duration::from_millis(20)); }
+                self.closed();
                 let _ = done.send(());
                 return;
             }
             self.look();
         }
     }
+    /// "stop" only asks (and `idle-active` is true from then on); mpv forgets the address after closing it.
+    fn closed(&self) { for _ in 0..100 { if self.text("path").is_none() { break; } std::thread::sleep(Duration::from_millis(20)); } }
     fn flag(&self, name: &str) -> bool { self.mpv.get_property::<bool>(name).unwrap_or(false) }
     fn number(&self, name: &str) -> i64 { self.mpv.get_property::<i64>(name).unwrap_or(0) }
     fn float(&self, name: &str) -> f64 { self.mpv.get_property::<f64>(name).unwrap_or(0.0) }
@@ -225,6 +228,7 @@ impl Control {
                 self.act(next);
             }
             Order::Surface(there) => { self.ready = there; if there && let Some(n) = &self.now && !n.stuck { self.open(); } }
+            Order::Closed(done) => { self.closed(); let _ = done.send(()); }
             Order::Quit(_) => unreachable!("handled by run"),
         }
     }

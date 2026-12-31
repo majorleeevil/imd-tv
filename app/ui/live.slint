@@ -4,8 +4,9 @@ import { ListView } from "std-widgets.slint";
 
 export struct RailRow { text: string, count: string, header: bool, locked: bool }
 // `when`: 0 still to come, 1 on now, 2 over, 3 over and can be watched. `start` and `end` are minutes from the guide's first day.
+// `rec`: a recording of it waits or runs.
 // `before`, `after`: it runs on past the shown time.
-export struct Cell { title: string, x: float, w: float, start: int, end: int, when: int, before: bool, after: bool }
+export struct Cell { rec: bool, title: string, x: float, w: float, start: int, end: int, when: int, before: bool, after: bool }
 // `named`: its name shows, not only its logo. `dot`: its playlist's colour.
 export struct GuideRow { number: string, name: string, named: bool, dot: color, logo: image, marks: string, aired: bool, cells: [Cell], wait: bool }
 
@@ -151,6 +152,7 @@ export component Guide inherits Rectangle {
                 if !g.round && !g.boxed: Rectangle { x: g.sky ? 0px : parent.width - 1px; width: 1px; background: #FFFFFF40; }
                 if g.arrows && cell.before: Arrow { left: true; x: 1px; y: (parent.height - self.height) / 2; width: 4 * u; height: 8 * u; fill: lit ? g.lit-ink : white; }
                 if g.arrows && cell.after: Arrow { x: parent.width - self.width - 1px; y: (parent.height - self.height) / 2; width: 4 * u; height: 8 * u; fill: lit ? g.lit-ink : white; }
+                if cell.rec: Rectangle { x: parent.width - 10 * u; y: 4 * u; width: 6 * u; height: 6 * u; border-radius: 3 * u; background: #E53935; }
                 accessible-role: button; accessible-label: cell.title; accessible-item-selected: lit;
                 accessible-action-default => { root.open(i, cell.start); }
                 Words { u: root.u; x: 10 * u; width: max(0px, min(parent.width - 14 * u, root.width - parent.x - 14 * u)); height: 100%; text: cell.title; size: 12.5 * k2; wrap: lines; font-weight: lit ? 600 : 400; color: lit ? g.lit-ink : over ? Theme.text.with-alpha(0.55) : Theme.text; }

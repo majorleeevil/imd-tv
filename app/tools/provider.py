@@ -93,8 +93,7 @@ class Handler(streams.Handler):
         self.send_response(206 if r else 200); self.send_header("Content-Type", kind); self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(b - a + 1))
         if r: self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
         self.end_headers()
-        with streams.lock:
-            streams.clients.add(self.connection); streams.seen["total"] += 1; streams.seen["max_open"] = max(streams.seen["max_open"], streams.open_now())
+        streams.opened(self.connection, self.path)
         try:
             with open(path, "rb") as f:
                 f.seek(a); left = b - a + 1

@@ -1,6 +1,6 @@
 //! What plays: live, catch-up, films and episodes; the controls over it, where it was left, and the PIN in front of it.
 use crate::{Osd, OsdButton, OsdCard, Playing, guide::UpModel, keys::Go, live::put, ui::{App, button, clock, field, info, item, text}};
-use imd_core::{db::rows::{ChannelRow, ProgrammeRow}, epg::guide::{CatchUpLeft, window}, lists::{self, ChannelItem, VodItem}, merge, model::*, now_ms, parental::pin_matches, settings::{Settings, VideoAspect}, source::stream_headers::StreamRequest, tmdb::SkipPart};
+use imd_core::{db::rows::{ChannelRow, ProgrammeRow, RecordingRow}, epg::guide::{CatchUpLeft, window}, lists::{self, ChannelItem, VodItem}, merge, model::*, now_ms, parental::pin_matches, settings::{Settings, VideoAspect}, source::stream_headers::StreamRequest, tmdb::SkipPart};
 use imd_player::{Aspect, Media, Options, State, Status, Track, Why};
 use slint::{Image, ModelRc, SharedString, VecModel};
 use std::{cell::{Cell, RefCell}, collections::HashMap, rc::Rc, sync::Arc, time::{Duration, Instant}};
@@ -10,6 +10,8 @@ pub enum What {
     Live(ChannelItem),
     /// `links` left to try, the one playing first.
     CatchUp { channel: ChannelItem, programme: ProgrammeRow, links: Rc<Vec<StreamRequest>>, at: usize },
+    /// A file on this computer, or on the server that made it.
+    Recording(Box<RecordingRow>),
     /// `episodes`: the whole series, for the next one.
     Title { item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>> },
 }
@@ -134,6 +136,19 @@ impl Play {
 
     // --- Starting ---
 
+    /// A recording plays: it takes none of a provider's connections.
+    pub fn recorded(&self) -> bool { matches!(self.now.borrow().as_ref().map(|n| &n.what), Some(What::Recording(_))) }
+    /// Whose stream is open now, for recordings: many logins allow one.
+    fn holds(&self, a: &App, provider: i64) { a.e.watching.store(provider, std::sync::atomic::Ordering::Relaxed); }
+    pub fn recording(&self, a: &Rc<App>, r: RecordingRow) {
+        let Some(url) = r.location.clone() else { return };
+        self.set(a, What::Recording(Box::new(r.clone())));
+        self.holds(a, 0);
+        let play = a.player.play(Media { url, headers: a.e.rec().server_headers(&r), live: false, start: r.position_ms as f64 / 1000.0 });
+        if let Some(n) = self.now.borrow_mut().as_mut() { n.play = play; }
+        self.full(a, true);
+    }
+
     fn set(&self, a: &Rc<App>, what: What) -> u64 {
         self.keep_place(a, false);
         self.asked.set(self.asked.get() + 1); self.aimed.set(None);
@@ -151,6 +166,7 @@ impl Play {
     fn fail(&self, a: &Rc<App>, t: String) {
         self.keep_place(a, false);
         a.player.stop();
+        self.holds(a, 0);
         if let Some(n) = self.now.borrow_mut().as_mut() { n.again = matches!(n.what, What::Live(_)).then(|| Instant::now() + AGAIN); n.trouble = t.clone(); n.play = 0; }
         if self.is_live() { self.draw(a); if !a.win().get_full() { a.say(t); } } else { self.stop(a); a.say(t); }
     }
@@ -188,7 +204,9 @@ impl Play {
         a.job(move |e| { let on = e.on_now(id, now_ms())?; let pin = e.channel_needs_pin(id, on.as_ref().and_then(|p| p.age_rating), &format!("c{id}"))?; Ok::<_, imd_core::Error>((on, pin)) }, move |a, r| {
             let p = &a.play;
             if p.asked.get() != asked { return; }
-            match r { Ok((on, false)) => p.open(a, c, on, false), _ => if p.anything() { p.stop(a) } }
+            // Nothing is asked here either.
+            let taken = a.e.rec().holder(c.provider_id).is_some();
+            match r { Ok((on, false)) if !taken => p.open(a, c, on, false), _ => if p.anything() { p.stop(a) } }
         });
     }
     /// `allowed`: the PIN was just given ("Every time" would ask for ever).
@@ -213,7 +231,8 @@ impl Play {
         });
     }
     fn open(&self, a: &Rc<App>, c: ChannelItem, on: Option<ProgrammeRow>, full: bool) {
-        let id = c.id;
+        let (id, d) = (c.id, c.clone());
+        if a.rec.blocks(a, c.provider_id, move |a| a.play.unlocked(a, d.clone(), full, true)) { return; }
         // Another page's preview leaves the guide where it is.
         if full || a.win().get_page() == crate::Page::Live { a.live.find(a, &c); }
         if let Some(b) = self.live_item().filter(|b| b.id != c.id) { *self.before.borrow_mut() = Some(b); }
@@ -236,6 +255,7 @@ impl Play {
         });
     }
     fn start(&self, a: &Rc<App>, row: ChannelRow, r: StreamRequest) {
+        self.holds(a, row.provider_id);
         let play = a.player.play(Media { url: r.url, headers: r.headers, live: true, start: 0.0 });
         if let Some(n) = self.now.borrow_mut().as_mut() { n.play = play; n.source = Some(row); n.again = None; }
     }
@@ -252,7 +272,12 @@ impl Play {
                 Err(e) => a.say(e.to_string()),
                 Ok(None) => me.pin(a, &key, to, move |a| a.play.catch_up_unlocked(a, c.clone(), p.clone(), start_ms, true)),
                 Ok(Some(l)) if l.is_empty() => a.say("This playlist gives no link for past programmes"),
-                Ok(Some(l)) => { me.set(a, What::CatchUp { channel: c, programme: p, links: Rc::new(l), at: 0 }); me.play_link(a, start_ms as f64 / 1000.0); me.full(a, true); }
+                Ok(Some(l)) => {
+                    let (d, q) = (c.clone(), p.clone());
+                    if a.rec.blocks(a, c.provider_id, move |a| a.play.catch_up_unlocked(a, d.clone(), q.clone(), start_ms, true)) { return; }
+                    me.holds(a, c.provider_id);
+                    me.set(a, What::CatchUp { channel: c, programme: p, links: Rc::new(l), at: 0 }); me.play_link(a, start_ms as f64 / 1000.0); me.full(a, true);
+                }
             }
         });
     }
@@ -281,6 +306,9 @@ impl Play {
                 Err(e) => a.say(e.to_string()),
                 Ok(None) => me.pin(a, &format!("v{}{id}", kind.name()), i64::MAX, move |a| a.play.title_unlocked(a, item.clone(), kind, episode.clone(), episodes.clone(), start_ms, true)),
                 Ok(Some(r)) => {
+                    let again = (item.clone(), episode.clone(), episodes.clone());
+                    if a.rec.blocks(a, provider, move |a| a.play.title_unlocked(a, again.0.clone(), kind, again.1.clone(), again.2.clone(), start_ms, true)) { if !me.anything() { me.stop(a); } return; }
+                    me.holds(a, provider);
                     let ep = episode.as_ref().map(|e| (e.season, e.number));
                     let x = item.clone();
                     let asked = me.set(a, What::Title { item, kind, episode, episodes });
@@ -353,7 +381,7 @@ impl Play {
     fn keep_place(&self, a: &Rc<App>, ended: bool) {
         if let Some(f) = self.place(ended) { a.job(move |e| f(e), |a, _| a.vod.progressed(a)); }
     }
-    fn place(&self, ended: bool) -> Option<impl FnOnce(&crate::engine::Engine) + Send + 'static> {
+    fn place(&self, ended: bool) -> Option<Box<dyn FnOnce(&crate::engine::Engine) + Send>> {
         let n = self.now.borrow();
         let n = n.as_ref().filter(|n| n.play != 0)?;
         let s = self.status.borrow();
@@ -361,14 +389,16 @@ impl Play {
         let (at, length) = ((s.at * 1000.0) as i64, (s.length * 1000.0) as i64);
         let what = match &n.what {
             What::Live(_) => return None,
+            What::Recording(r) if r.id > 0 => { let (id, at) = (r.id, if ended { 0 } else { at }); return Some(Box::new(move |e: &crate::engine::Engine| if let Err(x) = e.rec().set_position(id, at) { log::warn!("place not kept: {x}"); })); }
+            What::Recording(_) => return None,
             What::Title { item, kind, episode, .. } => (Some((item.provider_id, *kind, item.id, episode.as_ref().map(|e| e.remote_id.clone()).unwrap_or_default())), None),
             What::CatchUp { channel, programme: p, .. } => (None, Some(CatchUpLeft { channel_id: channel.id, title: p.title.clone(), desc: p.desc.clone(), start: p.start, stop: p.stop, icon: p.icon.clone(), position_ms: at, at: now_ms() })),
         };
-        Some(move |e: &crate::engine::Engine| match what {
+        Some(Box::new(move |e: &crate::engine::Engine| match what {
             (Some((p, k, id, ep)), _) => { if let Err(x) = lists::save_progress(&e.db, p, k, id, &ep, at, length, ended) { log::warn!("place not kept: {x}"); } }
             (_, Some(c)) => { let done = ended || lists::is_watched(at, c.stop - c.start); if done || at >= lists::MIN_PROGRESS_MS { e.catch_up.lock().unwrap_or_else(|e| e.into_inner()).save(c, done); } }
             _ => {}
-        })
+        }))
     }
     /// The window is closing: written before it goes.
     pub fn quit(&self, a: &Rc<App>) {
@@ -383,6 +413,7 @@ impl Play {
         self.asked.set(self.asked.get() + 1); self.aimed.set(None);
         *self.now.borrow_mut() = None;
         a.player.stop();
+        self.holds(a, 0);
         self.full(a, false);
         a.win().set_video(false);
         a.live.mark_playing(a);
@@ -417,7 +448,8 @@ impl Play {
     /// Twice a second.
     pub fn tick(&self, a: &Rc<App>) {
         let now = Instant::now();
-        self.awake.set(self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) && !self.status.borrow().paused);
+        let plays = self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) && !self.status.borrow().paused;
+        self.awake.set(if plays { Some(true) } else { (a.rec.any() && a.settings().on("keepAwake")).then_some(false) });
         if a.win().get_menu() || self.spot.get() == Osd::Guide { if self.controls() { self.shown.set(Some(self.while_shown(a))); } }
         else if self.shown.get().is_some_and(|t| t < now) && !self.status.borrow().paused { self.hide_controls(a); }
         if self.banner.get().is_some_and(|t| t < now) { self.banner.set(None); }
@@ -500,6 +532,7 @@ impl Play {
                     if let Some(x) = a.live.programme(c.id, o.stop) { p.next = format!("Next: {}  {}", clock(x.start, &s), x.title).into(); }
                 }
             }
+            What::Recording(r) => { place(st.length); p.title = r.title.as_str().into(); p.line = r.channel_name.as_str().into(); p.info = r.description.clone().unwrap_or_default().into(); }
             What::CatchUp { channel, programme, .. } => { place(if st.length > 0.0 { st.length } else { (programme.stop - programme.start) as f64 / 1000.0 }); p.title = programme.title.as_str().into(); p.line = channel.name.as_str().into(); p.info = format!("{}  ·  {}", channel.name, crate::live::times(programme, &s)).into(); }
             What::Title { item, episode, kind, .. } => {
                 place(st.length);
@@ -586,6 +619,7 @@ impl Play {
             let mut l = vec![];
             let stats = p.stats.get();
             l.push(item(if stats { "Stats for Geeks: On" } else { "Stats for Geeks: Off" }, false, move |a| { a.play.stats.set(!stats); a.player.stats(!stats); a.play.draw(a); }));
+            if a.rec.on(a) { l.push(a.rec.record_item(&c)); }
             let subs = s.live_subtitles_on;
             l.push(item(if subs { "Subtitles: On" } else { "Subtitles: Off" }, false, move |a| a.change(|s| s.live_subtitles_on = !subs)));
             // Only when there is a choice.
@@ -667,7 +701,16 @@ impl Play {
     fn button(&self, id: i32, name: &str, icon: &str) -> OsdButton { OsdButton { id, name: name.into(), icon: picture(icon), size: 46, ..Default::default() } }
     fn sound(&self) -> OsdButton { let m = self.muted.get(); self.button(SOUND, if m { "Sound On" } else { "Sound Off" }, if m { "muted" } else { "sound" }) }
     fn buttons(&self, a: &Rc<App>) -> Vec<OsdButton> {
-        if self.is_live() { return vec![self.button(MENU, "Settings", "settings"), self.sound(), self.button(LEAVE, "Leave Full Screen", "leave")]; }
+        if self.is_live() {
+            let mut l = vec![];
+            if a.rec.on(a) && a.settings().on("recordButtons") {
+                let on = self.channel().and_then(|c| a.rec.of(c)).is_some();
+                l.push(OsdButton { red: true, ..self.button(RECORD, "Record Now", "record") });
+                l.push(OsdButton { off: !on, ..self.button(END, "Stop Recording", "stop") });
+            }
+            l.extend([self.button(MENU, "Settings", "settings"), self.sound(), self.button(LEAVE, "Leave Full Screen", "leave")]);
+            return l;
+        }
         let s = a.settings();
         let paused = self.status.borrow().paused;
         let step = |v: i64, or: i64| if v > 0 { v } else { or }.to_string();
@@ -687,6 +730,8 @@ impl Play {
         match id {
             PAUSE => self.pause(a), BACK => self.skip(a, -1), FORWARD => self.skip(a, 1), SOUND => self.mute(a), LEAVE => self.full(a, false),
             MENU => self.menu(a, at), TRACKS => self.tracks(a, at),
+            RECORD => if let Some(c) = self.live_item() && a.rec.of(c.id).is_none() { a.rec.now(a, &c); },
+            END => if let Some(r) = self.channel().and_then(|c| a.rec.of(c)) { a.rec.stop(a, r); },
             NEXT => { self.next_one(a); }
             SHAPE => { let i = ASPECTS.iter().position(|x| x.0 == a.settings().video_aspect).unwrap_or(0); let (v, t) = ASPECTS[(i + 1) % 4]; a.change(|s| s.video_aspect = v); a.say(format!("Aspect Ratio: {t}")); }
             _ => {}
@@ -777,6 +822,8 @@ const TRACKS: i32 = 5;
 const SHAPE: i32 = 6;
 const SOUND: i32 = 7;
 const LEAVE: i32 = 8;
+const RECORD: i32 = 9;
+const END: i32 = 10;
 const ASPECTS: [(VideoAspect, &str); 4] = [(VideoAspect::Auto, "Auto"), (VideoAspect::Wide, "16:9"), (VideoAspect::Standard, "4:3"), (VideoAspect::Fill, "Fill")];
 fn delay_text(ms: i64) -> String { if ms > 0 { format!("+{ms} ms") } else { format!("{ms} ms") } }
 /// How far the Next Episode button's shade is: it comes 25 seconds before the end, not in anything under two minutes.
@@ -789,7 +836,8 @@ fn picture(name: &str) -> Image {
             "play" => include_bytes!("../ui/icons/player/play.svg"), "pause" => include_bytes!("../ui/icons/player/pause.svg"), "next" => include_bytes!("../ui/icons/player/next.svg"),
             "ring-back" => include_bytes!("../ui/icons/player/ring-back.svg"), "ring-forward" => include_bytes!("../ui/icons/player/ring-forward.svg"),
             "subtitles" => include_bytes!("../ui/icons/player/subtitles.svg"), "shape" => include_bytes!("../ui/icons/player/shape.svg"), "leave" => include_bytes!("../ui/icons/player/leave.svg"),
-            "sound" => include_bytes!("../ui/icons/player/sound.svg"), "muted" => include_bytes!("../ui/icons/player/muted.svg"), _ => include_bytes!("../ui/icons/settings.svg"),
+            "sound" => include_bytes!("../ui/icons/player/sound.svg"), "muted" => include_bytes!("../ui/icons/player/muted.svg"),
+            "record" => include_bytes!("../ui/icons/player/record.svg"), "stop" => include_bytes!("../ui/icons/player/stop.svg"), _ => include_bytes!("../ui/icons/settings.svg"),
         };
         Image::load_from_svg_data(svg).unwrap_or_default()
     }).clone())

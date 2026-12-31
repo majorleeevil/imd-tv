@@ -1,6 +1,6 @@
 //! What the screens ask for, without any screen: everything here may be slow and runs on worker threads.
-use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}, tmdb::{self, Auto, Tmdb}, lists::{self, RailItem, Selection, VodItem}};
-use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, RwLock, atomic::{AtomicBool, Ordering}}, time::{Duration, Instant}};
+use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, record::Recordings, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}, tmdb::{self, Auto, Tmdb}, lists::{self, RailItem, Selection, VodItem}};
+use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock, atomic::{AtomicBool, AtomicI64, Ordering}}, time::{Duration, Instant}};
 
 pub struct Engine {
     /// The database couldn't be read at the start, so this is a new one.
@@ -31,6 +31,9 @@ pub struct Engine {
     /// Trending and the automatic library as last worked out, for each playlist.
     auto: Mutex<HashMap<(Kind, i64), Held>>,
     filling: AtomicBool,
+    /// Whose stream the player holds, 0 for none: many logins allow one.
+    pub watching: AtomicI64,
+    recordings: OnceLock<Arc<Recordings<crate::record::Host>>>,
 }
 
 /// `of`: what it was worked out from; `known`: how many titles TMDB had been asked for.
@@ -135,9 +138,12 @@ impl Engine {
             sports,
             providers: Providers::new(db.clone(), http.clone()), tmdb: Tmdb::new(http.clone(), db.clone()), language_code, auto: Default::default(), filling: Default::default(), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
             catch_up: Mutex::new(CatchUpHistory::open(dir.join("catchup.json"))), settings: RwLock::new(Settings::load(&settings_file)),
-            damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), updating: Default::default(),
+            damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), watching: Default::default(), recordings: Default::default(), updating: Default::default(),
         })
     }
+
+    pub fn has_recordings(&self, r: Arc<Recordings<crate::record::Host>>) { let _ = self.recordings.set(r); }
+    pub fn rec(&self) -> &Arc<Recordings<crate::record::Host>> { self.recordings.get().expect("set right after the engine") }
 
     pub fn settings(&self) -> Settings { self.settings.read().unwrap_or_else(|e| e.into_inner()).clone() }
     pub fn change(&self, f: impl FnOnce(&mut Settings)) -> Result<()> {
@@ -343,6 +349,8 @@ impl Engine {
     pub fn update_guides(&self, say: &dyn Fn(String)) -> Result<()> { let _one = lock(&self.updating); self.guides(None, true, say).map(|_| ()) }
     fn after_sync(&self, provider: i64) {
         self.forget_source();
+        // The server's own channels may have changed with it.
+        if let Some(r) = self.recordings.get() { r.forget_server(provider); }
         let s = self.settings();
         if let Err(e) = self.packs.rematch(&self.db, provider) { log::warn!("logo pack: {e}"); }
         if s.logo_order.contains(&imd_core::settings::LogoKind::OpenSource) && let Err(e) = self.logos.refresh(&self.db, provider, s.logo_countries.as_deref()) { log::warn!("logos: {e}"); }
@@ -376,6 +384,8 @@ impl Engine {
             let r = if all { importer::import(&self.db, &self.http, p.id, &s, &mut on)? } else { importer::import_overdue(&self.db, &self.http, p.id, &s, &mut on)? };
             if all || r.imported > 0 { say("Matching the guide".into()); matcher::rematch(&self.db, p.id, &s)?; changed = true; }
         }
+        // The programmes the rules look for may be in it, or have moved.
+        if changed && let Some(r) = self.recordings.get() && let Err(e) = r.apply_rules() { log::warn!("recording rules: {e}"); }
         Ok(changed)
     }
     /// After a restore or a copy from the TV box: its settings, and guides for what came with it.

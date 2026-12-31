@@ -15,7 +15,7 @@ expect opening=false
 wait 12000
 say
 key 6 2
-wait 1000
+expect now=[62
 expect opening=true
 key 7
 expect now=[7 

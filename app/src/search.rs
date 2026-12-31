@@ -195,7 +195,7 @@ impl Search {
             Found::Channel(c) => a.play.live(a, c, true),
             Found::Title(x, k) => { a.go(if k == Kind::Movie { Page::Movies } else { Page::Series }); a.vod.show_from(a, x, k, Page::Search); }
             Found::Programme(h) => {
-                let p = ProgrammeRow { start: h.start, stop: h.stop, title: h.title, desc: h.desc, icon: h.icon, age_rating: h.age_rating, ..Default::default() };
+                let p = programme(&h);
                 let now = now_ms();
                 if p.stop <= now { a.play.catch_up(a, h.channel, p, 0) } else if p.start <= now { a.play.live(a, h.channel, true) } else { a.live.about(a, &h.channel, &p) }
             }
@@ -205,7 +205,7 @@ impl Search {
         let Some(f) = self.at(r, c) else { return };
         a.win().invoke_take_keys();
         self.go_to(a, r as usize, c);
-        match f { Found::Channel(c) => a.live.menu_of(a, c, None, at), Found::Programme(h) => a.live.menu_of(a, h.channel, None, at), Found::Title(..) => {} }
+        match f { Found::Channel(c) => a.live.menu_of(a, c, None, at), Found::Programme(h) => { let p = programme(&h); a.live.menu_of(a, h.channel, Some(p), at) }, Found::Title(..) => {} }
     }
 
     /// For tests.
@@ -217,6 +217,9 @@ impl Search {
             w.get_hit_row(), w.get_hit_col(), self.at(w.get_hit_row(), w.get_hit_col()).as_ref().map(name).unwrap_or_default())
     }
 }
+
+/// Its id says only that the guide has it.
+fn programme(h: &GuideHit) -> ProgrammeRow { ProgrammeRow { id: 1, start: h.start, stop: h.stop, title: h.title.clone(), desc: h.desc.clone(), episode_num: h.episode_num.clone(), icon: h.icon.clone(), age_rating: h.age_rating, ..Default::default() } }
 
 /// `all`: the guide has been searched too.
 fn lines(r: Results, all: bool, now: i64) -> Vec<Line> {

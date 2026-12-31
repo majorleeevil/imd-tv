@@ -1,0 +1,61 @@
+import { Theme } from "theme.slint";
+import { Words, Logo } from "widgets.slint";
+import { ScrollView } from "std-widgets.slint";
+
+// `heading`: over it, the first of its kind. `plain`: only a title ("Series and Keywords"). `short`: in place of a logo.
+export struct RecLine { heading: string, title: string, line: string, about: string, over: bool, status: string, red: bool, logo: image, short: string, plain: bool }
+
+// 1.5's Recordings tab (RecordingsScreen.kt).
+// shortcut: every row is made, not only those in view; a ListView when someone keeps hundreds.
+export component RecordingsView inherits Rectangle {
+    in property <length> u;
+    in property <[RecLine]> rows;
+    in property <int> at;
+    in property <bool> active;
+    in property <string> empty;
+    callback press(int, length, length);
+    callback menu(int, length, length);
+    background: Theme.ground;
+    clip: true;
+    function reveal(from: length, to: length) { if (from + list.content-y < 0px) { list.content-y = -from; } else if (to + list.content-y > list.visible-height) { list.content-y = max(-from, list.visible-height - to); } }
+    list := ScrollView {
+        x: 24 * u; y: 80 * u; width: parent.width - 48 * u; height: max(0px, parent.height - self.y);
+        content-width: self.visible-width; content-height: all.preferred-height;
+        all := VerticalLayout {
+            width: list.visible-width; padding-bottom: 20 * u; alignment: start;
+            for r[i] in rows: Rectangle {
+                property <bool> here: active && i == at;
+                property <color> ink: here ? Theme.on-focus : Theme.text;
+                property <length> head-h: r.heading == "" ? 0px : 31 * u;
+                height: head-h + card.height + 6 * u;
+                changed here => { if (here) { root.reveal(i == 0 ? 0px : self.y, self.y + self.height); } }
+                if r.heading != "": Words { u: root.u; x: 16 * u; y: 9 * u; width: parent.width - 32 * u; height: 18 * u; text: r.heading; color: Theme.text.with-alpha(0.75); size: 14; }
+                card := Rectangle {
+                    y: head-h; height: (r.plain ? 40 * u : max(60 * u, 20 * u + words.preferred-height)); border-radius: 10 * u;
+                    background: here ? Theme.focus : touch.has-hover ? Theme.cell.brighter(0.15) : Theme.cell;
+                    accessible-role: list-item; accessible-label: r.title; accessible-description: r.line + " " + r.status; accessible-item-selected: here; accessible-item-index: i; accessible-action-default => { root.press(i, 300 * u, 200 * u); }
+                    touch := TouchArea {
+                        mouse-cursor: pointer; clicked => { root.press(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); }
+                        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+                    }
+                    if r.plain: Words { u: root.u; x: 16 * u; width: parent.width - 32 * u; height: 100%; text: r.title; size: 16; color: ink; }
+                    if !r.plain && r.logo.width > 0: Logo { x: 16 * u; y: (parent.height - self.height) / 2; width: 64 * u; height: 40 * u; source: r.logo; }
+                    if !r.plain && r.logo.width == 0: Words { u: root.u; x: 16 * u; width: 64 * u; height: 100%; text: r.short; size: 13; color: ink; horizontal-alignment: center; }
+                    words := VerticalLayout {
+                        visible: !r.plain; x: 96 * u; y: (parent.height - self.preferred-height) / 2; width: parent.width - 124 * u - said.width; height: self.preferred-height; spacing: 1 * u;
+                        Words { u: root.u; text: r.title; size: 16; font-weight: 500; color: ink; }
+                        Words { u: root.u; text: r.line; size: 12; color: ink.with-alpha(0.75); }
+                        // The highlighted one shows up to four lines of it.
+                        if r.about != "": Rectangle {
+                            height: here ? min(66 * u, more.preferred-height) : 16 * u; clip: true;
+                            more := Text { x: 0; y: 0; width: 100%; height: 100%; text: r.about; font-size: 12 * u; letter-spacing: 0.5 * u; color: ink.with-alpha(0.75); wrap: here ? word-wrap : no-wrap; overflow: elide; }
+                        }
+                        if r.over: Words { u: root.u; text: "Overlaps more recordings than your playlist allows at once"; size: 12; color: here ? ink : #E5A00D; }
+                    }
+                    said := Words { u: root.u; x: parent.width - self.width - 16 * u; width: min(self.preferred-width, parent.width * 0.4); height: 100%; text: r.status; size: 13; color: r.red ? #E53935 : ink.with-alpha(0.85); }
+                }
+            }
+            if empty != "": Words { u: root.u; height: 48 * u; text: "   " + empty; size: 16; }
+        }
+    }
+}

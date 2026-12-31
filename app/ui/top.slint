@@ -1,7 +1,7 @@
 import { Theme, Look } from "theme.slint";
 import { Words, GlassPanel } from "widgets.slint";
 
-export enum Page { home, live, movies, series, sports, search, settings }
+export enum Page { home, live, movies, series, recordings, sports, search, settings }
 export struct TabLook { page: Page, name: string, icon: bool, named: bool }
 
 // Whole pixels: in between, its edges smear.
@@ -16,7 +16,7 @@ export component Brand inherits Image {
 export component TabIcon inherits Image {
     in property <Page> page;
     source: page == Page.home ? @image-url("icons/home.svg") : page == Page.live ? @image-url("icons/live.svg") : page == Page.movies ? @image-url("icons/movies.svg") : page == Page.series ? @image-url("icons/series.svg")
-        : page == Page.sports ? @image-url("icons/sports.svg") : page == Page.search ? @image-url("icons/search.svg") : @image-url("icons/settings.svg");
+        : page == Page.recordings ? @image-url("icons/recordings.svg") : page == Page.sports ? @image-url("icons/sports.svg") : page == Page.search ? @image-url("icons/search.svg") : @image-url("icons/settings.svg");
 }
 
 // 1.5's top bar for the glass themes (GlassTopBar.kt): the logo, the tabs in a glass pill in the middle, the clock.

@@ -25,7 +25,8 @@ static EXTRA: LazyLock<Map<String, Value>> = LazyLock::new(|| serde_json::from_s
         "theme": "CELESTIAL_GLASS", "themeLooks": {}, "appFont": "", "themeColour": "DEFAULT", "themeDark": false, "customColours": "", "dpadKeys": "", "zapLeftRight": false, "backLastChannel": false,
         "homeOn": true, "homeHidden": [], "homeOrder": [], "homeChannels": "", "homeSportCats": [],
         "tmdbOn": false, "tmdbTag": true, "tmdbDetails": false, "introDb": false, "vodTrending": false, "vodAutoLibrary": false, "vodAutoLibraryAll": true,
-        "showOverlayRecents": true, "channelAudioDelays": "", "backToFullScreen": false, "backToCategories": false, "railOpenOnFocus": false
+        "showOverlayRecents": true, "channelAudioDelays": "", "backToFullScreen": false, "backToCategories": false, "railOpenOnFocus": false,
+        "recordingOn": false, "recordButtons": true, "startEarlyMin": 2, "endLateMin": 5, "keepAwake": true, "oneDownload": false, "timeshiftMinutes": 0, "reminderSwitch": false, "recordDir": ""
     }"#).expect("the usual settings"));
 
 pub const UPDATE_HOURS: [i64; 4] = [6, 12, 24, 48];

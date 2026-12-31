@@ -12,12 +12,12 @@ pub const STEP: i64 = 30;
 pub fn first(now_ms: i64) -> i64 { now_ms.div_euclid(MINUTE).div_euclid(STEP) * STEP }
 
 /// The programmes that fall in the `span` minutes from `from` (since 1970).
-pub fn cells(programmes: &[ProgrammeRow], from: i64, span: i64, now_ms: i64, archive_days: Option<i64>) -> Vec<Cell> {
+pub fn cells(programmes: &[ProgrammeRow], from: i64, span: i64, now_ms: i64, archive_days: Option<i64>, rec: impl Fn(&ProgrammeRow) -> bool) -> Vec<Cell> {
     let to = from + span;
     programmes.iter().filter_map(|p| {
         let (a, b) = (p.start.div_euclid(MINUTE), (p.stop + MINUTE - 1).div_euclid(MINUTE));
         let (x, y) = (a.max(from), b.min(to));
-        (x < y).then(|| Cell {
+        (x < y).then(|| Cell { rec: rec(p),
             title: p.title.as_str().into(), x: (x - from) as f32 / span as f32, w: (y - x) as f32 / span as f32, start: a as i32, end: b as i32,
             before: a < from, after: b > to,
             when: if p.start > now_ms { 0 } else if p.stop > now_ms { 1 } else if archive_days.is_some_and(|d| now_ms - p.start < d * 86_400_000) { 3 } else { 2 },
@@ -83,7 +83,7 @@ pub fn now_next(l: &[ProgrammeRow], now: i64) -> (Option<&ProgrammeRow>, Option<
 }
 
 fn row(live: &Live, a: &ui::App, c: &ChannelItem) -> GuideRow {
-    let s = a.settings();
+    let (s, now) = (a.settings(), imd_core::now_ms());
     let g = live.guide.borrow();
     let programmes = g.held.get(&c.id);
     if programmes.is_none() { live.want(c.id); }
@@ -95,7 +95,7 @@ fn row(live: &Live, a: &ui::App, c: &ChannelItem) -> GuideRow {
     if c.locked && s.parental_on { marks.push_str("🔒"); }
     GuideRow {
         number: c.number.filter(|_| s.show_channel_numbers).map(|n| n.to_string()).unwrap_or_default().into(), name: c.name.as_str().into(), named: display != "LOGO", dot: a.playlist(c.provider_id).1, logo, marks: marks.into(), aired: days.is_some(), wait: programmes.is_none(),
-        cells: ModelRc::from(Rc::new(VecModel::from(programmes.map_or(vec![], |p| cells(p, live.from.get(), live.span.get(), imd_core::now_ms(), days))))),
+        cells: ModelRc::from(Rc::new(VecModel::from(programmes.map_or(vec![], |p| cells(p, live.from.get(), live.span.get(), now, days, |p| a.rec.marked(c.id, p, now)))))),
     }
 }
 
@@ -111,10 +111,10 @@ mod tests {
 
     #[test] fn cells_are_cut_to_the_shown_time() {
         let l = [p(0, 30), p(30, 90), p(90, 400), p(400, 500)];
-        let c = cells(&l, 60, 120, 95 * MINUTE, None);
+        let c = cells(&l, 60, 120, 95 * MINUTE, None, |p| p.start == 0);
         assert_eq!(c.iter().map(|c| (c.start, c.when, c.x, c.w)).collect::<Vec<_>>(), [(30, 2, 0.0, 0.25), (90, 1, 0.25, 0.75)]);
-        assert_eq!(cells(&l, 0, 60, 95 * MINUTE, Some(1))[0].when, 3);
-        assert!(cells(&[p(5, 5)], 0, 60, 0, None).is_empty());
+        assert_eq!(cells(&l, 0, 60, 95 * MINUTE, Some(1), |_| false)[0].when, 3);
+        assert!(cells(&[p(5, 5)], 0, 60, 0, None, |_| false).is_empty());
     }
     #[test] fn the_highlight_moves_by_programme() {
         let l = [p(0, 60), p(60, 120), p(120, 180), p(180, 200)];
