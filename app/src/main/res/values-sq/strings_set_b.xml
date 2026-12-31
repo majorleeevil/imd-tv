@@ -233,6 +233,7 @@
     <string name="set_b_login_failed">Hyrja dështoi: %1$s</string>
     <string name="set_b_portal_login_failed">Hyrja në portal dështoi: %1$s</string>
     <string name="set_b_load_failed">Lista nuk u ngarkua: %1$s</string>
+    <string name="set_b_empty_answer">Ofruesi dërgoi një playlist bosh, prandaj nuk u ndryshua asgjë</string>
     <string name="set_b_add_playlist">Shto listë</string>
     <string name="set_b_edit_playlist">Ndrysho %1$s</string>
     <string name="set_b_server_url">URL e serverit</string>

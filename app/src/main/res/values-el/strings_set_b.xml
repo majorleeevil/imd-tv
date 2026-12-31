@@ -233,6 +233,7 @@
     <string name="set_b_login_failed">Η σύνδεση απέτυχε: %1$s</string>
     <string name="set_b_portal_login_failed">Η σύνδεση στην πύλη απέτυχε: %1$s</string>
     <string name="set_b_load_failed">Αδυναμία φόρτωσης της λίστας: %1$s</string>
+    <string name="set_b_empty_answer">Ο πάροχος έστειλε κενή λίστα, οπότε δεν άλλαξε τίποτα</string>
     <string name="set_b_add_playlist">Προσθήκη λίστας</string>
     <string name="set_b_edit_playlist">Επεξεργασία του %1$s</string>
     <string name="set_b_server_url">URL διακομιστή</string>

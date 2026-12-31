@@ -215,6 +215,7 @@ class BackupRepository(
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 failed += "${pl.name} (${message(e)})"
+                existing(pl, login?.first)?.let { ids[i] = it.id }
             }
         }
         putCrossMerges(b, ids)
@@ -256,7 +257,8 @@ class BackupRepository(
             try { s.logins.getOrNull(i).let { i to put(b, it?.username, it?.password, mirror = true, onStage, onProgress).first } }
             catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                failed += "${b.name} (${e.message ?: e::class.simpleName})"; null
+                failed += "${b.name} (${e.message ?: e::class.simpleName})"
+                existing(b, s.logins.getOrNull(i)?.username)?.let { i to it.id } // only its download failed: what is here stays
             }
         }.toMap()
         val keep = ids.values
@@ -273,12 +275,18 @@ class BackupRepository(
     private suspend fun guideInputs(): List<Any> = settings.settings.first().let { listOf(it.guideOrder, it.borrowSiblingGuide, it.guidesOff) } +
         db.providerDao().ids().map { id -> id to db.epgDao().sources(id).map { it.url to it.priority }.sortedBy { it.first } }
 
+    /** The playlist here that [b] is. */
+    private suspend fun existing(b: BPlaylist, username: String?): ProviderEntity? {
+        val same = db.providerDao().all().filter { it.type.name == b.type && (it.url == b.url || m3uBackupUrl(it.url) == b.url) }
+        // #159: one server can hold several logins. Given one, only that login's playlist is the same; else the same name, else the first.
+        return if (username != null) same.find { loginOf(it) == username } else same.find { it.name == b.name } ?: same.firstOrNull()
+    }
+
+    /** Throws what the download throws, after locking and hiding what is here; a new playlist nothing came of is removed again. */
     private suspend fun put(b: BPlaylist, username: String?, password: String?, mirror: Boolean, onStage: (SyncStage) -> Unit, onProgress: (String) -> Unit): Pair<Long, RestoreResult> {
         val type = ProviderType.entries.find { it.name == b.type } ?: throw BackupException("Unknown playlist type ${b.type}")
         val format = StreamFormat.entries.find { it.name == b.streamFormat } ?: StreamFormat.TS
-        val same = db.providerDao().all().filter { it.type == type && (it.url == b.url || m3uBackupUrl(it.url) == b.url) }
-        // #159: one server can hold several logins. Given one, only that login's playlist is the same; else the same name, else the first.
-        val existing = if (username != null) same.find { loginOf(it) == username } else same.find { it.name == b.name } ?: same.firstOrNull()
+        val existing = existing(b, username)
         // M3U: the login goes back into the address (it never had separate fields); Xtream keeps it in its fields.
         val m3uLogin = if (type == ProviderType.M3U && username != null && password != null) Login(username, password) else null
         val url = m3uLogin?.let { withLogin(b.url, it) } ?: existing?.url ?: b.url
@@ -297,8 +305,14 @@ class BackupRepository(
         db.providerDao().setContentOff(id, b.contentOff) // before the sync below, which follows it
         db.providerDao().setEnabled(id, b.enabled)
         restoreEpgSources(id, b.epgSources)
-        if (!mirror || existing?.lastSync == null || existing.contentOff != b.contentOff) providers.syncNow(id, onStage, onProgress = onProgress)
-        return id to db.withTransaction {
+        var failure: Exception? = null
+        if (!mirror || existing?.lastSync == null || existing.contentOff != b.contentOff) try { providers.syncNow(id, onStage, onProgress = onProgress) } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            // Kept, a later update would bring its locked categories in open.
+            if (existing == null && db.categoryDao().allKinds(id).isEmpty()) { providers.remove(id); throw e }
+            failure = e
+        }
+        val result = db.withTransaction {
             if (mirror) {
                 db.favouriteDao().deleteForProvider(id)
                 db.customGroupDao().deleteForProvider(id)
@@ -310,6 +324,8 @@ class BackupRepository(
             }
             applyUserData(id, b, mirror)
         }
+        failure?.let { throw it }
+        return id to result
     }
 
     /** Sources kept by URL keep their id (and imported guide); the rest are added or removed. epgshare01 ones are untouched. */

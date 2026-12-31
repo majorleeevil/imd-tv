@@ -233,6 +233,7 @@
     <string name="set_b_login_failed">Inloggen mislukt: %1$s</string>
     <string name="set_b_portal_login_failed">Inloggen op de portal mislukt: %1$s</string>
     <string name="set_b_load_failed">Kon de playlist niet laden: %1$s</string>
+    <string name="set_b_empty_answer">De aanbieder stuurde een lege playlist, dus er is niets gewijzigd</string>
     <string name="set_b_add_playlist">Playlist toevoegen</string>
     <string name="set_b_edit_playlist">%1$s bewerken</string>
     <string name="set_b_server_url">Server-URL</string>

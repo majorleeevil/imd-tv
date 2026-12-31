@@ -233,6 +233,7 @@
     <string name="set_b_login_failed">Autentificare eșuată: %1$s</string>
     <string name="set_b_portal_login_failed">Autentificare la portal eșuată: %1$s</string>
     <string name="set_b_load_failed">Playlistul nu a putut fi încărcat: %1$s</string>
+    <string name="set_b_empty_answer">Furnizorul a trimis un playlist gol, așa că nu s-a schimbat nimic</string>
     <string name="set_b_add_playlist">Adaugă playlist</string>
     <string name="set_b_edit_playlist">Editează %1$s</string>
     <string name="set_b_server_url">URL server</string>

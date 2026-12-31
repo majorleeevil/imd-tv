@@ -135,6 +135,8 @@ class EpgImporter(
                     }
                 },
             )
+            // Also a web page saying "try later", which reads as a guide with nothing in it. What was read counts: a guide may rightly have nothing to store.
+            if (channels.isEmpty() && latest == 0L) throw IOException("The guide is empty")
             if (batch.isNotEmpty()) { sink(ArrayList(batch)); stored += batch.size }
             db.runInTransaction {
                 db.epgDao().deleteChannelsBlocking(source.id)

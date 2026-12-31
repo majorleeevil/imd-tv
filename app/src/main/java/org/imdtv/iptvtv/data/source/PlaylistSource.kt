@@ -20,6 +20,8 @@ interface PlaylistSource {
     fun epgUrls(): List<String>
     /** Malformed entries dropped while reading the source (call after the lists). */
     suspend fun skipped(): Int = 0
+    /** Stored [category] of [kind] couldn't be asked for just now, so what is missing from it isn't gone (ask after the lists). */
+    fun unread(kind: org.imdtv.iptvtv.data.model.Kind, category: String): Boolean = false
 
     /** The same lists from a portal that gives them out a page at a time (Stalker: many minutes): [arrived] gets the titles as they come. */
     suspend fun movies(arrived: suspend (List<Movie>) -> Unit): List<Movie> = movies()

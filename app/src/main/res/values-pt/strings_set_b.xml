@@ -233,6 +233,7 @@
     <string name="set_b_login_failed">Falha no início de sessão: %1$s</string>
     <string name="set_b_portal_login_failed">Falha no início de sessão no portal: %1$s</string>
     <string name="set_b_load_failed">Não foi possível carregar a lista de reprodução: %1$s</string>
+    <string name="set_b_empty_answer">O fornecedor enviou uma playlist vazia, por isso nada foi alterado</string>
     <string name="set_b_add_playlist">Adicionar lista de reprodução</string>
     <string name="set_b_edit_playlist">Editar %1$s</string>
     <string name="set_b_server_url">URL do servidor</string>

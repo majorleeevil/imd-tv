@@ -14,6 +14,7 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.imdtv.iptvtv.data.model.Channel
+import org.imdtv.iptvtv.data.model.Kind
 import org.imdtv.iptvtv.data.model.StreamFormat
 
 @org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class) // android.util.Log
@@ -21,6 +22,7 @@ class XtreamSourceTest {
     private val server = MockWebServer()
     private var authFixture = "auth_ok.json"
     private var authCode = 200
+    private var categoryCode = 200
 
     private fun fixture(name: String) = javaClass.getResource("/xtream/$name")!!.readText()
 
@@ -35,7 +37,7 @@ class XtreamSourceTest {
                     "get_live_categories" -> MockResponse().setBody(fixture("live_categories.json"))
                     "get_live_streams" -> MockResponse().setBody(when (url.queryParameter("category_id")) {
                         null -> fixture("live_streams.json")
-                        "6" -> """[{"name":"Only per category","stream_id":601},{"name":"BBC One HD","stream_id":101,"category_id":"6"}]"""
+                        "6" -> if (categoryCode != 200) return MockResponse().setResponseCode(categoryCode) else """[{"name":"Only per category","stream_id":601},{"name":"BBC One HD","stream_id":101,"category_id":"6"}]"""
                         else -> "[]"
                     })
                     "get_vod_streams" -> MockResponse().setBody(fixture("vod_streams.json"))
@@ -64,6 +66,16 @@ class XtreamSourceTest {
         assertEquals("6", all.single { it.remoteId == "601" }.categoryRemoteId)
         assertEquals("5", all.single { it.remoteId == "101" }.categoryRemoteId) // already listed: not duplicated or moved
         assertEquals(5, all.size)
+    }
+
+    @Test
+    fun aCategoryThatCouldNotBeAskedForIsTold() = runTest {
+        categoryCode = 502
+        val s = source(); s.liveCategories()
+        assertEquals(4, s.liveChannels().size)
+        assertTrue(s.unread(Kind.LIVE, "6")); assertTrue(!s.unread(Kind.LIVE, "5")); assertTrue(!s.unread(Kind.MOVIE, "6"))
+        categoryCode = 404 // the panel says no: it isn't there
+        assertTrue(!source().apply { liveChannels() }.unread(Kind.LIVE, "6"))
     }
 
     /** #75: an archive with no length is still catch-up. */

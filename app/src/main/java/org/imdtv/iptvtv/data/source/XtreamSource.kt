@@ -194,7 +194,8 @@ class XtreamSource(
             c.categoryId?.let { Category(it, c.categoryName ?: it, kind) }
         }
 
-    override suspend fun liveCategories() = categories("get_live_categories", Kind.LIVE)
+    private var liveCats: List<Category>? = null
+    override suspend fun liveCategories() = categories("get_live_categories", Kind.LIVE).also { liveCats = it }
     override suspend fun vodCategories() = categories("get_vod_categories", Kind.MOVIE)
     override suspend fun seriesCategories() = categories("get_series_categories", Kind.SERIES)
 
@@ -224,6 +225,9 @@ class XtreamSource(
             )
         }
 
+    private val unread = HashSet<String>()
+    override fun unread(kind: Kind, category: String) = kind == Kind.LIVE && category in unread
+
     /**
      * Some panels leave a category's channels (often adult ones) out of the full list and only give them when asked for
      * that category (email 11 Dec: "For Adults", 0 channels here, full in other players). Each empty category is asked once.
@@ -232,10 +236,10 @@ class XtreamSource(
         val have = all.mapNotNullTo(HashSet()) { it.categoryId }
         val seen = all.mapNotNullTo(HashSet()) { it.streamId }
         // shortcut: at most 40 empty categories asked, so a panel full of empty ones isn't hit hundreds of times; raise if one needs more.
-        val empty = runCatching { liveCategories() }.getOrDefault(emptyList()).map { it.remoteId }.filter { it !in have }.take(40)
+        val empty = (liveCats ?: liveCategories()).map { it.remoteId }.filter { it !in have }.take(40)
         return empty.flatMap { id ->
             try { live("category_id" to id).map { if (it.categoryId == null) it.copy(categoryId = id) else it } }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (e.mayPass()) unread += id; emptyList() }
         }.filter { it.streamId != null && seen.add(it.streamId) }
             .also { if (it.isNotEmpty()) android.util.Log.i("Xtream", "${it.size} live channels only given per category (${empty.size} asked)") }
     }

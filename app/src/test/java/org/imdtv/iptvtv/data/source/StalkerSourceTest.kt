@@ -6,6 +6,7 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import org.imdtv.iptvtv.data.model.Kind
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,6 +22,7 @@ class StalkerSourceTest {
     private var tokens = 0
     private var expireOnce = false
     private var dropOnce = false // cut one page off half way
+    private var broken: Pair<String, Int>? = null // this type/action answers with this HTTP code
     private var busy = 0 // answer this many requests after the login with 429 first (#161)
     private var profile = """{"js":{"id":"77","name":"box","status":0}}"""
     private var allChannels = """{"js":{"data":[
@@ -51,6 +53,7 @@ class StalkerSourceTest {
                 if (dropOnce && action == "get_ordered_list") { dropOnce = false; return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY).setBody("x".repeat(100)) }
                 if (expireOnce && action != "get_profile") { expireOnce = false; return js("Authorization failed.") }
                 val type = u.queryParameter("type")
+                broken?.let { (what, code) -> if (what == "$type/$action") return MockResponse().setResponseCode(code) }
                 return js(when ("$type/$action") {
                     "stb/get_profile" -> profile
                     "itv/get_genres" -> genres
@@ -281,5 +284,25 @@ class StalkerSourceTest {
         assertEquals("SN\n\nD2\nMAG322", l.packed()); assertEquals(l, StalkerLogin.from("M", l.packed()))
         assertEquals("SN\nDEV", StalkerLogin("M", "SN", "DEV", " ", "").packed())
         assertEquals("SN", StalkerLogin("M", "SN", null, null, null).packed())
+    }
+
+    @Test fun aGenreThatCouldNotBeAskedForIsTold() = runTest {
+        genres = """{"js":[{"id":"10","title":"UK News"},{"id":"66","title":"For Adults"}]}"""
+        broken = "itv/get_ordered_list" to 502
+        val s = source()
+        assertEquals(listOf("BBC One"), s.liveChannels().map { it.name })
+        assertTrue(s.unread(Kind.LIVE, "66")); assertTrue(!s.unread(Kind.LIVE, "10"))
+    }
+
+    @Test fun aPassingErrorIsNotAPortalWithoutSeries() = runTest {
+        for (what in listOf("series/get_categories", "series/get_ordered_list")) {
+            broken = what to 502
+            val s = source()
+            s.seriesCategories(); assertEquals(listOf("Old Show"), s.series().map { it.name }) // those among the films still come
+            assertTrue(what, s.unread(Kind.SERIES, "20")); assertTrue(!s.unread(Kind.SERIES, "vod:5")); assertTrue(!s.unread(Kind.LIVE, "10"))
+        }
+        broken = "series/get_categories" to 404
+        val s = source(); s.seriesCategories(); s.series()
+        assertTrue("an older portal", !s.unread(Kind.SERIES, "20"))
     }
 }

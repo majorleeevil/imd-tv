@@ -832,4 +832,92 @@ class BackupTest {
         val back = decodeBackup(encodeBackup(Backup(playlists = emptyList(), settings = BSettings.of(s)))).settings.toAppSettings(null)
         assertEquals(Triple(false, true, false), Triple(back.vodTrending, back.vodAutoLibrary, back.vodAutoLibraryAll))
     }
+
+    /** A box whose provider fails on [down]: null = it works, LIVE = nothing comes, MOVIE = only the channels do. */
+    private inner class Shaky(scope: TestScope) {
+        var down: Kind? = null
+        val db = inMemoryDb().also { dbs += it }
+        private val prefs = PreferenceDataStoreFactory.create(scope = scope.backgroundScope) { java.io.File(tmp.newFolder(), "s.preferences_pb") }
+        val providers = ProviderRepository(db, CatalogueSync(db), { object : org.imdtv.iptvtv.data.source.PlaylistSource by catalogue {
+            override suspend fun liveCategories() = if (down == Kind.LIVE) throw java.io.IOException("refused") else catalogue.liveCategories()
+            override suspend fun vodCategories() = if (down == Kind.MOVIE) throw java.io.IOException("refused") else catalogue.vodCategories()
+        } }, prefs)
+        val backup = BackupRepository(db, SettingsRepository(prefs), providers)
+        suspend fun restore(b: Backup) = backup.restore(b, mapOf(0 to ("alice-user" to "s3cret-pw")), { false }, { it.message.orEmpty() })
+        suspend fun sport() = db.categoryDao().all(db.providerDao().all().single().id, Kind.LIVE).single { it.remoteId == "6" }
+    }
+
+    private suspend fun lockedBackup(a: Env): Backup {
+        val p = a.customise()
+        a.db.categoryDao().update(a.db.categoryDao().all(p, Kind.LIVE).single { it.remoteId == "6" }.copy(parentalLock = true))
+        return a.backup.create()
+    }
+
+    @Test fun aRestoreWhoseDownloadFailsStillLocksWhatIsThere() = runTest {
+        val b = lockedBackup(env())
+        val here = Shaky(this) // on the box already
+        here.providers.syncNow(here.providers.add(xtream()))
+        here.down = Kind.LIVE
+        assertEquals(listOf("Main (refused)"), here.restore(b).failed)
+        assertTrue(here.sport().parentalLock)
+        val new = Shaky(this) // new, and only its channels came
+        new.down = Kind.MOVIE
+        assertEquals(listOf("Main (refused)"), new.restore(b).failed)
+        assertTrue(new.sport().parentalLock)
+    }
+
+    @Test fun aNewPlaylistNothingCameOfIsNotLeftBehindOpen() = runTest {
+        val b = Shaky(this)
+        b.down = Kind.LIVE
+        assertEquals(1, b.restore(lockedBackup(env())).failed.size)
+        assertTrue(b.db.providerDao().all().isEmpty())
+    }
+
+    @Test fun mirrorKeepsAPlaylistWhoseDownloadFails() = runTest {
+        val a = env(); a.customise()
+        val b = Shaky(this)
+        val p = b.providers.add(xtream()).also { b.providers.syncNow(it) }
+        val gone = b.providers.add(xtream().copy(name = "Gone", url = "http://g")).also { b.providers.syncNow(it) }
+        b.down = Kind.LIVE
+        val snap = a.backup.syncSnapshot()
+        val r = b.backup.mirror(snap.copy(backup = snap.backup.copy(playlists = snap.backup.playlists.map { it.copy(contentOff = "SERIES") }))) {}
+        assertTrue(r.failed.single(), r.failed.single().startsWith("Main"))
+        assertEquals("the one the master lacks still goes", listOf(p), b.db.providerDao().ids())
+        assertTrue(gone != p); assertEquals(3, b.db.channelDao().count(p))
+    }
+
+    /** Neither way of syncing calls a copy done while a playlist is missing: the next pull tries again though the master didn't change. */
+    @Test fun aPlaylistThatFailedIsTriedAtTheNextSync() = kotlinx.coroutines.runBlocking {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        suspend fun until(what: String, ok: suspend () -> Boolean) = try { kotlinx.coroutines.withTimeout(15_000) { while (!ok()) kotlinx.coroutines.delay(20) } }
+            catch (e: kotlinx.coroutines.TimeoutCancellationException) { throw AssertionError("never: $what") }
+        val drive = PretendDrive()
+        val down = java.util.concurrent.atomic.AtomicBoolean()
+        fun box(shaky: Boolean): Pair<Env, org.imdtv.iptvtv.data.sync.SyncManager> {
+            val db = inMemoryDb().also { dbs += it }
+            val prefs = PreferenceDataStoreFactory.create(scope = scope) { java.io.File(tmp.newFolder(), "s.preferences_pb") }
+            val providers = ProviderRepository(db, CatalogueSync(db), { if (shaky && down.get()) throw java.io.IOException("refused") else catalogue }, prefs)
+            val settings = SettingsRepository(prefs)
+            val env = Env(db, providers, settings, BackupRepository(db, settings, providers))
+            return env to org.imdtv.iptvtv.data.sync.SyncManager(context, prefs, env.backup, {}, scope, lan = { java.net.InetAddress.getLoopbackAddress() }, drive = { drive })
+        }
+        try {
+            val (master, m) = box(false); master.customise()
+            m.setRole(org.imdtv.iptvtv.data.sync.SyncRole.MASTER); m.setVia(org.imdtv.iptvtv.data.sync.SyncVia.BOTH); m.start()
+            until("serving") { m.served != null }
+            val (far, f) = box(true); f.setRole(org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER); f.setVia(org.imdtv.iptvtv.data.sync.SyncVia.DRIVE)
+            val code = m.addByCode(); until("the master's file") { drive.texts.size == 1 }; m.syncNow()
+            assertEquals(m.boxName, f.pairByCode(code, pullNow = false))
+            val (near, n) = box(true); n.setRole(org.imdtv.iptvtv.data.sync.SyncRole.FOLLOWER); n.setVia(org.imdtv.iptvtv.data.sync.SyncVia.LOCAL)
+            assertTrue(n.hello(m.served!!)); until("code") { m.pairing.value != null }
+            assertTrue(n.pair(m.served!!, m.pairing.value!!.code, pullNow = false))
+            for ((what, env, box) in listOf(Triple("Drive", far, f), Triple("home network", near, n))) {
+                down.set(true); box.pull()
+                assertTrue(what, box.problem.value != null && env.db.providerDao().all().isEmpty())
+                down.set(false); box.pull()
+                assertEquals(what, null, box.problem.value); assertEquals(what, 1, env.db.providerDao().all().size)
+            }
+        } finally { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancel() }
+    }
 }

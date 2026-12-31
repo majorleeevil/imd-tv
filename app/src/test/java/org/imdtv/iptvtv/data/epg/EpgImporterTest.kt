@@ -222,4 +222,22 @@ class EpgImporterTest {
         val s = source("/g.xml"); importer().import(s, 2, 0)
         assertEquals(listOf("SPORTS"), db.epgDao().channels(s.id).map { it.genre })
     }
+
+    @Test
+    fun anEmptyGuideOrAWebPageKeepsTheOldOne() = runTest {
+        for (bad in listOf("<tv></tv>", "<html><body><h1>Try later</h1></body></html>")) {
+            server.enqueue(MockResponse().setBody(Buffer().write(fixture()))); server.enqueue(MockResponse().setBody(bad))
+            val src = source("/guide.xml")
+            importer().import(src, daysToKeep = 7, pastDays = 1)
+            val before = db.programmeDao().count()
+            org.junit.Assert.assertTrue(bad, runCatching { importer().import(src, daysToKeep = 7, pastDays = 1) }.isFailure)
+            assertEquals(before, db.programmeDao().count())
+            assertEquals(3, db.epgDao().channels(src.id).size)
+        }
+    }
+
+    @Test
+    fun aGuideWithNothingForTheChannelsShownIsNoError() = runTest {
+        assertEquals(emptySet<String>(), importWanted("<tv><channel id=\"a\"><display-name>a</display-name></channel>" + prog("a", 0) + "</tv>", setOf("z")))
+    }
 }

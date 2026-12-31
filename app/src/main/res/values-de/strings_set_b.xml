@@ -233,6 +233,7 @@
     <string name="set_b_login_failed">Login fehlgeschlagen: %1$s</string>
     <string name="set_b_portal_login_failed">Portal-Login fehlgeschlagen: %1$s</string>
     <string name="set_b_load_failed">Playlist konnte nicht geladen werden: %1$s</string>
+    <string name="set_b_empty_answer">Der Anbieter hat eine leere Playlist gesendet, daher wurde nichts geändert</string>
     <string name="set_b_add_playlist">Playlist hinzufügen</string>
     <string name="set_b_edit_playlist">%1$s bearbeiten</string>
     <string name="set_b_server_url">Server-URL</string>

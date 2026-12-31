@@ -464,4 +464,73 @@ class CatalogueSyncTest {
         assertTrue((2..5000).all { before.getValue("$it").id == after.getValue("$it").id })
         assertEquals(100, db.movieDao().byProvider(other).size)
     }
+
+    // --- A provider in trouble ---
+
+    /** Two channels, a film and a show, each a favourite, the film half watched; every category locked. */
+    private suspend fun stocked(p: Long): FakeSource {
+        fun cat(id: String, kind: Kind) = org.imdtv.iptvtv.data.model.Category(id, id, kind)
+        val src = FakeSource(liveCats = listOf(live("5", "UK"), live("6", "Adults")), channels = listOf(channel("a", "A"), channel("b", "B", cat = "6")),
+            vodCats = listOf(cat("f", Kind.MOVIE)), movieList = listOf(Movie("m", "f", "Film", null, null, null, "http://h/m")),
+            seriesCats = listOf(cat("s", Kind.SERIES)), seriesList = listOf(org.imdtv.iptvtv.data.model.Series("s1", "s", "Show", null, null, null)))
+        sync.sync(p, src)
+        db.channelDao().byProvider(p).forEach { db.favouriteDao().add(FavouriteEntity(p, Kind.LIVE, it.id, 1)) }
+        val film = db.movieDao().byProvider(p).single().id
+        db.favouriteDao().add(FavouriteEntity(p, Kind.MOVIE, film, 1))
+        db.progressDao().upsert(org.imdtv.iptvtv.data.db.ProgressEntity(p, Kind.MOVIE, film, 90_000, 7_200_000, 10, false))
+        db.favouriteDao().add(FavouriteEntity(p, Kind.SERIES, db.seriesDao().byProvider(p).single().id, 1))
+        db.categoryDao().update(db.categoryDao().allKinds(p).map { it.copy(parentalLock = true) })
+        return src
+    }
+
+    private suspend fun stored(p: Long) = listOf(db.channelDao().byProvider(p).size, db.movieDao().byProvider(p).size, db.seriesDao().byProvider(p).size,
+        Kind.entries.sumOf { db.favouriteDao().list(p, it).size }, db.progressDao().all(p).size, db.categoryDao().allKinds(p).count { it.parentalLock })
+
+    @Test fun anEmptyAnswerLeavesEverythingAndIsAnError() = runTest {
+        val p = db.insertTestProvider()
+        stocked(p)
+        val before = stored(p)
+        assertTrue(runCatching { sync.sync(p, FakeSource()) }.exceptionOrNull() is java.io.IOException)
+        assertEquals(before, stored(p))
+    }
+
+    @Test fun oneEmptyKindIsKeptWhileTheOthersUpdate() = runTest {
+        val p = db.insertTestProvider()
+        val src = stocked(p)
+        src.movieList = emptyList(); src.vodCats = emptyList(); src.channels = listOf(channel("a", "A2"))
+        sync.sync(p, src)
+        assertEquals(listOf("A2"), db.channelDao().byProvider(p).map { it.name })
+        assertEquals(1, db.movieDao().byProvider(p).size)
+        assertEquals(1, db.progressDao().all(p).size)
+        assertTrue(db.categoryDao().byRemoteIds(p, Kind.MOVIE).single().parentalLock)
+    }
+
+    @Test fun itemsWithoutTheirCategoryListStayInThemAndLocked() = runTest {
+        val p = db.insertTestProvider()
+        val src = stocked(p)
+        src.liveCats = emptyList()
+        sync.sync(p, src)
+        assertTrue(liveCat(p, "5").parentalLock)
+        assertEquals(liveCat(p, "5").id, chan(p, "a")!!.categoryId)
+    }
+
+    @Test fun whatIsInACategoryThatCouldNotBeReadStays() = runTest {
+        val p = db.insertTestProvider()
+        val src = stocked(p)
+        src.channels = listOf(channel("c", "C")); src.unreadCats = setOf("6")
+        sync.sync(p, src)
+        assertEquals("a is gone, b couldn't be asked for", listOf("b", "c"), db.channelDao().byProvider(p).map { it.remoteId }.sorted())
+        src.seriesCats = emptyList(); src.seriesList = listOf(org.imdtv.iptvtv.data.model.Series("s2", "vod:1", "Old Show", null, null, null)); src.unreadCats = setOf("s")
+        src.seriesCats = listOf(org.imdtv.iptvtv.data.model.Category("vod:1", "Films", Kind.SERIES))
+        sync.sync(p, src)
+        assertEquals(listOf("s1", "s2"), db.seriesDao().byProvider(p).map { it.remoteId }.sorted())
+        assertTrue(db.categoryDao().byRemoteIds(p, Kind.SERIES).single { it.remoteId == "s" }.parentalLock)
+    }
+
+    @Test fun clearStillEmptiesAKind() = runTest {
+        val p = db.insertTestProvider()
+        stocked(p)
+        Kind.entries.forEach { sync.clear(p, it) }
+        assertEquals(listOf(0, 0, 0, 0, 0, 0), stored(p))
+    }
 }

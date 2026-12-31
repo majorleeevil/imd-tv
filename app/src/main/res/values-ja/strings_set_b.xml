@@ -233,6 +233,7 @@
     <string name="set_b_login_failed">ログインに失敗しました: %1$s</string>
     <string name="set_b_portal_login_failed">ポータルへのログインに失敗しました: %1$s</string>
     <string name="set_b_load_failed">プレイリストを読み込めませんでした: %1$s</string>
+    <string name="set_b_empty_answer">プロバイダーから空のプレイリストが届いたため、何も変更していません</string>
     <string name="set_b_add_playlist">プレイリストを追加</string>
     <string name="set_b_edit_playlist">%1$sを編集</string>
     <string name="set_b_server_url">サーバーURL</string>

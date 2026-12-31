@@ -57,4 +57,12 @@ class MediaServerSyncTest {
         assertEquals(4, r.movies) // kept titles count as saved
         assertTrue(steps.toString(), steps.any { it.startsWith("Downloading movies… ") } && steps.any { it.startsWith("Saving movies… ") })
     }
+
+    @Test fun nothingChangedIsNotAnEmptyAnswer() = runTest {
+        val p = db.insertTestProvider()
+        val s = Server()
+        s.libs["A"] = mutableMapOf("a1" to ("A1" to 0L))
+        CatalogueSync(db).sync(p, s)
+        assertEquals(1, CatalogueSync(db).sync(p, s, since = 50L).movies)
+    }
 }

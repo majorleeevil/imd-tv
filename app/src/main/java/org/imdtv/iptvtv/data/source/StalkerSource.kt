@@ -338,6 +338,15 @@ class StalkerSource(
         StalkerChannelRow(r.str("id"), r.str("name"), r.str("cmd"), r.str("tv_genre_id") ?: id, r.str("logo"), r.str("number"), r.str("xmltv_id"))
     }
 
+    private val unread = HashSet<String>()
+    /** The series module failed: its own categories aren't known then. */
+    private var seriesUnread = false
+    override fun unread(kind: Kind, category: String) = when (kind) {
+        Kind.LIVE -> category in unread
+        Kind.MOVIE -> false
+        Kind.SERIES -> seriesUnread && !category.startsWith("vod:")
+    }
+
     /**
      * Some portals leave censored genres (often adult ones) out of get_all_channels and only give them per genre
      * (email 12 Dec: "For Adults", 0 channels on a Stalker portal). Each empty genre is asked once, as for Xtream.
@@ -348,7 +357,7 @@ class StalkerSource(
         // shortcut: at most 40 empty genres asked, so a portal full of empty ones isn't hit hundreds of times; raise if one needs more.
         val empty = genres.filter { it !in have }.take(40)
         return empty.flatMap { id ->
-            try { genre(id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { emptyList() }
+            try { genre(id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (e.mayPass()) unread += id; emptyList() }
         }.filter { it.id != null && seen.add(it.id) }
             .also { if (it.isNotEmpty()) android.util.Log.i("Stalker", "${it.size} live channels only given per genre (${empty.size} asked)") }
     }
@@ -395,7 +404,7 @@ class StalkerSource(
 
     /** Older portals have no series module: then only the VOD ones. */
     private suspend fun <T> optional(block: suspend () -> List<T>): List<T> =
-        try { block() } catch (e: StalkerException) { throw e } catch (e: Exception) { emptyList() }
+        try { block() } catch (e: StalkerException) { throw e } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { if (e.mayPass()) seriesUnread = true; emptyList() }
 
     private suspend fun ownSeriesCategories() = optional { categories(client.call("type" to "series", "action" to "get_categories"), Kind.SERIES) }
 

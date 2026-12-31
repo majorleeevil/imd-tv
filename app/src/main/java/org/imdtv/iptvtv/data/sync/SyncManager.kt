@@ -247,10 +247,10 @@ class SyncManager(
             if (p.at >= m.masterAt) {
                 val hash = sha256(snapshot.toByteArray())
                 if (force || hash != m.lastHash) notCopied = apply(snapshot, onPlaylist, onStage)
-                at = at.copy(name = if (m.host.isEmpty()) cleanName(p.name, m.name) else m.name, lastHash = hash, masterAt = p.at)
+                at = at.copy(name = if (m.host.isEmpty()) cleanName(p.name, m.name) else m.name, lastHash = hash.takeIf { notCopied == null }, masterAt = p.at)
             }
             merge(p.history, seenFile)
-            at = at.copy(driveSeen = file.changed)
+            at = at.copy(driveSeen = file.changed.takeIf { notCopied == null })
         }
         return at.copy(driveHash = leaveHistory(store, at, key, files)) to notCopied
     }
@@ -262,7 +262,7 @@ class SyncManager(
         val t2 = System.currentTimeMillis()
         afterMirror(r)
         Log.i(TAG, "Copied ${json.length} characters: apply ${t2 - t1} ms, after ${System.currentTimeMillis() - t2} ms (guide changed: ${r.guideChanged})")
-        // A playlist left out is tried again when the master changes or on Sync now (a forced pull).
+        // With a playlist left out the copy isn't remembered as done, so the next pull tries again.
         return r.failed.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.set_b_not_copied, it.joinToString()) }
     }
 
@@ -501,7 +501,7 @@ class SyncManager(
             } else {
                 when (res.status) {
                     304 -> Unit
-                    200 -> { notCopied = apply(String(open(key, res.body)), onPlaylist, onStage); at = at.copy(lastHash = res.hash) }
+                    200 -> { notCopied = apply(String(open(key, res.body)), onPlaylist, onStage); at = at.copy(lastHash = res.hash.takeIf { notCopied == null }) }
                     403 -> return@withLock run { problem.value = context.getString(R.string.set_b_no_longer_allows, m.name) }
                     else -> return@withLock run { problem.value = context.getString(R.string.set_b_sync_failed_status, m.name, res.status) }
                 }

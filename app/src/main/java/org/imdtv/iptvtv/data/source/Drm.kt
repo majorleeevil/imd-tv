@@ -33,6 +33,10 @@ fun Throwable.uiText(context: android.content.Context): String? {
 /** An [java.io.IOException] with a string resource for the screen (see [UiMessage]). */
 class UiIOException(message: String, @androidx.annotation.StringRes override val resId: Int? = null, override val args: List<Any> = emptyList()) : java.io.IOException(message), UiMessage
 
+/** The server or the way to it is in trouble, and it may work the next time; an HTTP 4xx is an answer ("not here"), but for 429. */
+internal fun Exception.mayPass() = this is java.io.IOException &&
+    Regex("""HTTP (\d{3})""").find(message.orEmpty())?.groupValues?.get(1)?.toInt().let { it == null || it == 429 || it >= 500 }
+
 /** The server answered a playlist request with a web page (HTML). */
 fun webPage() = UiIOException("The server sent a web page instead of the playlist", org.imdtv.iptvtv.R.string.set_b_web_page)
 

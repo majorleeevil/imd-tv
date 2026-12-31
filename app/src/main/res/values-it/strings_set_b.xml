@@ -233,6 +233,7 @@
     <string name="set_b_login_failed">Login non riuscito: %1$s</string>
     <string name="set_b_portal_login_failed">Login al portale non riuscito: %1$s</string>
     <string name="set_b_load_failed">Impossibile caricare la playlist: %1$s</string>
+    <string name="set_b_empty_answer">Il provider ha inviato una playlist vuota, quindi non è stato modificato nulla</string>
     <string name="set_b_add_playlist">Aggiungi playlist</string>
     <string name="set_b_edit_playlist">Modifica %1$s</string>
     <string name="set_b_server_url">URL del server</string>
