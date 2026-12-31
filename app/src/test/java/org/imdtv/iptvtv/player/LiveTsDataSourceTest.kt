@@ -108,6 +108,33 @@ class LiveTsDataSourceTest {
         assertArrayEquals(ts(0, 3_000), drain(src, 3_000 * 188))
     }
 
+    /** A user's logs, 31 Dec: a server behind the last one sent only older video and closed; playing it again froze the channel. */
+    @Test
+    fun aConnectionWithOnlyOlderVideoIsNotPlayedAgain() {
+        val src = LiveTsDataSource(Fake(listOf(ts(0, 900), ts(200, 600), ts(300, 700), ts(500, 3_000))), log = {})
+        assertArrayEquals(ts(0, 3_000), drain(src, 3_000 * 188))
+    }
+
+    @Test
+    fun onlyTheNewEndOfAShortConnectionIsPlayed() {
+        val src = LiveTsDataSource(Fake(listOf(ts(0, 900), ts(500, 910, seed = 2), ts(500, 3_000, seed = 2))), log = {})
+        assertArrayEquals(ts(0, 900) + ts(900, 3_000, seed = 2), drain(src, 3_000 * 188))
+    }
+
+    @Test
+    fun aServerThatStaysBehindEndsTheStream() {
+        val fake = Fake(listOf(ts(0, 900)) + List(20) { ts(200, 600) })
+        assertArrayEquals(ts(0, 900), drain(LiveTsDataSource(fake, log = {}), 3_000 * 188))
+        assertTrue("${fake.opens} connections", fake.opens <= 6)
+    }
+
+    /** The same logs: a slow connection was still repeating when the search's time was up, and the repeat was played. */
+    @Test
+    fun aSlowRepeatIsSearchedToItsEnd() {
+        val src = LiveTsDataSource(Fake(listOf(ts(0, 900), ts(200, 3_000))), windowMs = 0, log = {})
+        assertArrayEquals(ts(0, 3_000), drain(src, 3_000 * 188))
+    }
+
     @Test
     fun withoutAJoinPointTheNewDataIsPassedOnAsItCame() {
         val other = Random(2).nextBytes(50_000)

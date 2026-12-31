@@ -50,7 +50,7 @@ private fun firstPacket(b: ByteArray, from: Int, to: Int) =
 
 private const val SYNC = 0x47.toByte()
 
-class LiveTsDataSource(private val upstream: DataSource, private val retries: Int = 4, private val log: (String) -> Unit = { Log.i(TAG, it) }) : DataSource {
+class LiveTsDataSource(private val upstream: DataSource, private val retries: Int = 4, private val windowMs: Long = WINDOW_MS, private val log: (String) -> Unit = { Log.i(TAG, it) }) : DataSource {
     private var spec: DataSpec? = null
     private val tail = ByteArray(TAIL)
     private var tailLen = 0
@@ -136,6 +136,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
      * Reads the new connection until [needle] (the last bytes passed on) is found and returns what follows it. Gives up
      * after [WINDOW] bytes or [WINDOW_MS] and returns everything read: better a repeat than a gap. The stream's own clock
      * ends the search sooner, as long as it runs on steadily: a connection that starts a little after what was passed on repeats nothing.
+     * While that clock says it is all older video, the search goes on for [OLDER_MS] more, and a connection that ends there gives nothing.
      */
     private fun align(needle: ByteArray): ByteArray {
         if (needle.size < MIN_NEEDLE) return ByteArray(0)
@@ -149,18 +150,24 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
         var got = ByteArray(1 shl 20)
         var size = 0
         var matched = 0
-        val until = System.currentTimeMillis() + WINDOW_MS
+        val until = System.currentTimeMillis() + windowMs
         var last = clock // -1 = the clock can't be used: some providers' jumps by minutes between segments (user, 19 Dec)
         var before = -1L // the previous clock in this connection
         var packet = -1 // the next packet whose clock is looked at
         var lost = 0 // where to look for the next packet from, when that isn't known
         var started = false // a clock was seen: this connection repeats something
         var newer = -1 // the first packet after what was passed on
-        while (size < WINDOW && System.currentTimeMillis() < until) {
+        do {
             if (got.size - size < CHUNK) got = got.copyOf(got.size * 2)
             if (closed) throw IOException("closed")
             val n = upstream.read(got, size, CHUNK)
-            if (n == C.RESULT_END_OF_INPUT) break
+            if (n == C.RESULT_END_OF_INPUT) {
+                if (!started || last < 0 || newer >= 0) break
+                // A server behind the last one (a user's logs, 31 Dec): the next connection may be further on.
+                failures = 0; empty++; wholeRepeats = 0
+                log("only older video in $size bytes: not played again")
+                return ByteArray(0)
+            }
             for (i in size until size + n) {
                 while (matched > 0 && got[i] != needle[matched]) matched = fail[matched - 1]
                 if (got[i] == needle[matched]) matched++
@@ -193,9 +200,11 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
                     return got.copyOfRange(newer, size)
                 }
             }
-        }
-        log("join point not found in $size bytes: passing them on")
-        return got.copyOf(size)
+            // Still older video by its clock: playing it again froze the channel, so a slow connection gets longer.
+        } while (size < WINDOW && System.currentTimeMillis() < if (started && last >= 0 && newer < 0) until + OLDER_MS else until)
+        val from = if (last >= 0 && newer > 0) newer else 0 // by a steady clock, only the end is new
+        log("join point not found in $size bytes: passing on ${size - from}")
+        return got.copyOfRange(from, size)
     }
 
     private fun remember(b: ByteArray, off: Int, n: Int) {
@@ -226,6 +235,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
         private const val CHUNK = 64 * 1024
         private const val WINDOW = 48 shl 20
         private const val WINDOW_MS = 6_000L
+        private const val OLDER_MS = 14_000L
         private const val PCR_MASK = (1L shl 33) - 1
         private const val MAX_REPEAT = 45 * 90_000L
         private const val MAX_GAP = 45 * 90_000L
