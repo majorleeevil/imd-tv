@@ -21,7 +21,7 @@ static EXTRA: LazyLock<Map<String, Value>> = LazyLock::new(|| serde_json::from_s
         "guideRows": 5, "headerSize": "LARGE", "previewFade": true, "multiLineGuide": false, "channelWidth": "MEDIUM", "markPlaying": false,
         "playlistColours": false, "playlistInGuide": false, "playlistInPlayer": false, "playerTags": true, "playerDescription": false, "playerClockMode": "OFF",
         "titleSize": "LARGE", "epgTextSize": "MEDIUM", "descScrollSec": 3, "logoSize": "MEDIUM", "logoEven": false, "logoLeft": false, "vodTitleSize": "LARGE", "dateFormat": "DM",
-        "topMenuOrder": [], "topMenuNames": {}, "topMenuHidden": [], "topMenuStyle": "ICON_NAME", "topMenuDim": "LIGHT", "topMenuOpenOnHighlight": false, "autoHideMenu": false,
+        "topMenuOrder": [], "topMenuNames": {}, "topMenuHidden": [], "topMenuStyle": "ICON_NAME", "topMenuDim": "LIGHT", "topMenuOpenOnHighlight": false, "autoHideMenu": false, "showNavHints": true,
         "theme": "CELESTIAL_GLASS", "themeLooks": {}, "appFont": "", "themeColour": "DEFAULT", "themeDark": false, "customColours": "", "dpadKeys": "", "zapLeftRight": false, "backLastChannel": false,
         "multiLayout": "TILES", "multiFrame": false, "multiAddTile": true, "multiNames": true, "homeOn": true, "homeHidden": [], "homeOrder": [], "homeChannels": "", "homeSportCats": [],
         "tmdbOn": false, "tmdbTag": true, "tmdbDetails": false, "introDb": false, "vodTrending": false, "vodAutoLibrary": false, "vodAutoLibraryAll": true,

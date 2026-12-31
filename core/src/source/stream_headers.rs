@@ -32,13 +32,17 @@ fn decode(v: &str) -> String {
 
 pub fn split_stream_headers(url: &str) -> (&str, Headers) {
     let Some((address, suffix)) = url.split_once('|') else { return (url, Vec::new()) };
+    (address, headers_of(suffix))
+}
+/// `Header=v&Header2=v`, values percent-encoded or plain.
+pub(crate) fn headers_of(suffix: &str) -> Headers {
     let mut headers = Headers::new();
     for (k, v) in suffix.split('&').filter_map(|kv| kv.split_once('=')) {
         let k = ktrim(k);
         let name = match k.to_lowercase().as_str() { "user-agent" => "User-Agent", "referer" | "referrer" => "Referer", _ => k };
         put(&mut headers, name, &decode(v));
     }
-    (address, headers)
+    headers
 }
 
 fn suffix(headers: &[(String, String)]) -> String {
@@ -64,13 +68,15 @@ pub struct StreamRequest {
     pub headers: Headers,
     /// See [`MANIFEST_TYPE`]; none = not said.
     pub manifest_type: Option<String>,
+    /// For a channel encrypted with ClearKey.
+    pub keys: super::drm::Keys,
 }
 
 pub fn stream_request(saved_url: &str, user_agent: Option<&str>, login: Option<&Login>) -> StreamRequest {
     let (address, mut headers) = split_stream_headers(saved_url);
     let manifest_type = headers.iter().position(|h| h.0 == MANIFEST_TYPE).map(|i| headers.remove(i).1);
     if let Some(a) = user_agent.filter(|_| !headers.iter().any(|h| h.0 == "User-Agent")) { put(&mut headers, "User-Agent", a); }
-    StreamRequest { url: with_login(address, login), headers, manifest_type }
+    StreamRequest { url: with_login(address, login), headers, manifest_type, keys: vec![] }
 }
 
 #[cfg(test)]

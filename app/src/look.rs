@@ -255,6 +255,7 @@ pub fn apply(a: &Rc<App>) {
     w.set_tiled(tiled(&s));
     w.set_preview_fade(s.on("previewFade"));
     w.set_menu_dim(s.word("topMenuDim") == "STRONG");
+    w.set_nav_hints(s.on("showNavHints"));
     w.set_menu_hides(s.on("autoHideMenu"));
     let style = s.word("topMenuStyle");
     let l: Vec<TabLook> = tabs(&s).into_iter().map(|(i, page)| TabLook { page, name: tab_name(&s, i).into(), icon: style != "NAME", named: style != "ICON" && (style == "NAME" || !matches!(page, Page::Search | Page::Settings)) }).collect();

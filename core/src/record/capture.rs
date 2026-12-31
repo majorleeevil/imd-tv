@@ -273,7 +273,7 @@ mod tests {
     impl Clock for Fake { fn now(&self) -> i64 { self.0.load(Relaxed) } fn sleep(&self, ms: i64, _: &AtomicBool) { self.0.fetch_add(ms, Relaxed); } }
 
     const END: i64 = 3_600_000;
-    fn req(s: &Server, path: &str) -> StreamRequest { StreamRequest { url: format!("{}{path}", s.base), headers: vec![("User-Agent".into(), "x".into())], manifest_type: None } }
+    fn req(s: &Server, path: &str) -> StreamRequest { StreamRequest { url: format!("{}{path}", s.base), headers: vec![("User-Agent".into(), "x".into())], manifest_type: None, keys: vec![] } }
     fn path(l: &str) -> String { l.into() }
     /// The end, what was saved, and the time then. `stop_at`: the time is up once this much has come.
     fn run(s: &Server, p: &str, c: &Fake, whole: bool, from: u64, stop_at: usize) -> (End, Vec<u8>) {
@@ -403,7 +403,7 @@ mod tests {
         let (out, stop, s, url) = (Sink::default(), Arc::new(AtomicBool::new(false)), s.clone(), format!("{base}/1.ts"));
         let (o, st) = (out.clone(), stop.clone());
         let done = std::thread::spawn(move || { let w: Box<dyn Write + Send> = if bad { Box::new(Bad(std::io::ErrorKind::StorageFull)) } else { Box::new(o) };
-            s.save(1, Writer::new(w, || None, |_| ()), until, &st, move || Ok(StreamRequest { url: url.clone(), headers: vec![], manifest_type: None })) });
+            s.save(1, Writer::new(w, || None, |_| ()), until, &st, move || Ok(StreamRequest { url: url.clone(), headers: vec![], manifest_type: None, keys: vec![] })) });
         Rec { out, stop, done }
     }
     fn unbroken(b: &[u8]) { let v: Vec<u32> = b.chunks_exact(4).map(|c| u32::from_be_bytes(c.try_into().unwrap())).collect(); assert!(v.len() > 1000 && v.windows(2).all(|w| w[1] == w[0] + 1), "something is missing or twice"); }

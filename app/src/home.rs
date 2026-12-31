@@ -107,7 +107,7 @@ impl Home {
                     if later { line = format!("{} · {}", clock(p.start, &s), c.name); } else { note = format!("{} min left", ((p.stop - now) / 60_000).max(0)); }
                     (title, about) = (p.title, p.desc.unwrap_or_default());
                 }
-                if self.uhd.borrow().as_ref().is_some_and(|u| Some(&u.0) == self.here(a).as_ref()) { hint = "Menu key or right-click to watch in UHD"; }
+                if a.settings().on("showNavHints") && self.uhd.borrow().as_ref().is_some_and(|u| Some(&u.0) == self.here(a).as_ref()) { hint = "Menu key or right-click to watch in UHD"; }
             }
             Some((_, Card::CatchUp(c, e))) => { line = format!("{} · {}", clock(e.start, &s), c.name); title = e.title; about = e.desc.unwrap_or_default(); }
             Some((_, Card::Title(x, k))) => { title = x.name.clone(); about = a.vod.plot(k, x.id); }

@@ -4,7 +4,7 @@
 Server http://127.0.0.1:8099, username `user`, password `pass w0rd`. Everything else is made up.
 Channels 901 to 905 are bad on purpose: missing, silent, cut off after 4 s, frozen after 4 s, refused.
 """
-import argparse, json, os, struct, subprocess, sys, tempfile, threading, time, zlib
+import argparse, base64, json, os, struct, subprocess, sys, tempfile, threading, time, zlib
 from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -52,6 +52,29 @@ def api(action, q):
         i = int(q["series_id"][0])
         return {"info": {"name": f"Series {i}", "plot": "They work while others sleep.", "genre": "Crime"}, "episodes": {str(s): [{"id": str(i * 1000 + s * 100 + e), "episode_num": e, "title": f"Part {e}", "season": s, "container_extension": "mp4", "info": {"duration_secs": 600, "plot": f"What happened on night {e}."}} for e in range(1, 7)] for s in (1, 2)}}
     return []
+
+
+# Channels encrypted with ClearKey: http://127.0.0.1:8099/keys/list.m3u
+KID, KEY = "a1a2a3a4a5a6a7a8a9aaabacadaeafb0", "00112233445566778899aabbccddeeff"
+KID2, KEY2 = "b1a2a3a4a5a6a7a8a9aaabacadaeafb0", "ff112233445566778899aabbccddeeff"
+def b64(h): return base64.urlsafe_b64encode(bytes.fromhex(h)).decode().rstrip("=")
+def dashed(h): return "-".join((h[:8], h[8:12], h[12:16], h[16:20], h[20:]))
+LOCKED = {"Two Keys": ("clearkey", f"{KID}:{KEY},{KID2}:{KEY2}"), "Asked For": ("org.w3.clearkey", "BASE/keys/licence|X-Token=yes"), "No Keys": ("clearkey", ""), "Widevine": ("com.widevine.alpha", "https://licence.invalid/")}
+def make_encrypted(folder):
+    for n, src, codec, kid, key in (("v", "testsrc2=s=640x360:r=25", "libx264", KID, KEY), ("a", "sine=440", "aac", KID2, KEY2)):
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i", src, "-t", "120", "-c", codec, "-g", "50", "-encryption_scheme", "cenc-aes-ctr", "-encryption_key", key, "-encryption_kid", kid,
+            "-movflags", "+frag_keyframe+empty_moov+default_base_moof+dash+global_sidx", os.path.join(folder, f"enc-{n}.mp4")], check=True)
+def keys(what, headers, raw):
+    if what == "list.m3u":
+        l = "#EXTM3U\n"
+        for i, (n, (t, k)) in enumerate(LOCKED.items()): l += f'#KODIPROP:inputstream.adaptive.license_type={t}\n#KODIPROP:inputstream.adaptive.license_key={k.replace("BASE", base())}\n#EXTINF:-1 group-title="Locked",{n}\n{base()}/keys/{i}.mpd\n'
+        return l.encode(), "audio/x-mpegurl"
+    if what == "licence":
+        good = headers.get("X-Token") == "yes" and set(json.loads(raw)["kids"]) == {b64(KID), b64(KID2)}
+        return (json.dumps({"keys": [{"kty": "oct", "kid": b64(i), "k": b64(k)} for i, k in ((KID, KEY), (KID2, KEY2))]}).encode(), "application/json") if good else None
+    one = lambda t, i, kid, more: f'<AdaptationSet contentType="{t}" mimeType="{t}/mp4"><ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" cenc:default_KID="{dashed(kid)}"/><Representation id="{i}" {more}><BaseURL>enc-{i}.mp4</BaseURL></Representation></AdaptationSet>'
+    return ('<?xml version="1.0"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" xmlns:cenc="urn:mpeg:cenc:2013" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011" type="static" mediaPresentationDuration="PT120S" minBufferTime="PT2S"><Period>'
+        + one("video", "v", KID, 'bandwidth="500000" codecs="avc1.64001e" width="640" height="360"') + one("audio", "a", KID2, 'bandwidth="64000" codecs="mp4a.40.2" audioSamplingRate="44100"') + "</Period></MPD>").encode(), "application/dash+xml"
 
 
 def guide():
@@ -124,6 +147,10 @@ class Handler(streams.Handler):
             if code == "text": return self.send(body.encode(), "text/plain")
             if code == "picture": return self.send(png(body, 200, 300), "image/png")
             return self.send(json.dumps(body).encode(), code=code)
+        if p[0] == "keys":
+            if p[1].endswith(".mp4"): return self.file(os.path.join(self.server.folder, p[1].split("/")[-1]), "video/mp4")
+            r = keys(p[1], self.headers, raw)
+            return self.send(*r) if r else self.send(b"", code=403)
         if p[0] == "online.srt": return self.send(servers.SRT.replace("Beside the film", "From the site").encode(), "text/plain")
         if p[0] == "web":  # the app's --web: every other address
             code, body = tmdb.answer(unquote(u.path.removeprefix("/web/")), q)
@@ -164,6 +191,7 @@ if __name__ == "__main__":
         folder = args.folder or t
         os.makedirs(folder, exist_ok=True)
         if not os.path.exists(os.path.join(folder, "3.ts")): streams.make_clips(folder)
+        if not os.path.exists(os.path.join(folder, "enc-a.mp4")): make_encrypted(folder)
         film = os.path.join(folder, "film.mp4")
         if not os.path.exists(film):
             subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=25", "-f", "lavfi", "-i", "sine=frequency=220", "-f", "lavfi", "-i", "sine=frequency=880",

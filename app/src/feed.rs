@@ -70,7 +70,7 @@ fn size(dir: &Path) -> u64 { let list = |d: &Path| std::fs::read_dir(d).into_ite
 mod tests {
     use super::*;
     #[test] fn what_a_link_is() {
-        let k = |u: &str, m: Option<&str>| [false, true].map(|on| kind(&StreamRequest { url: u.into(), headers: vec![], manifest_type: m.map(Into::into) }, on));
+        let k = |u: &str, m: Option<&str>| [false, true].map(|on| kind(&StreamRequest { url: u.into(), headers: vec![], manifest_type: m.map(Into::into), keys: vec![] }, on));
         assert_eq!(k("http://h/live/u/p/1.ts?t=1", None), [(true, false); 2]);
         assert_eq!(k("http://h/a/index.M3U8", None), [(false, true); 2]);
         assert_eq!(k("http://h/live.php?x=1&extension=ts", None), [(false, false), (true, false)]);

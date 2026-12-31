@@ -1,0 +1,68 @@
+# The login's account, and channels encrypted with ClearKey
+key Ctrl+,
+wait 300
+section Playlists & Servers/Playlists
+pick 127.0.0.1
+expect dialog=[127.0.0.1: Account|
+expect note=[user  ·  Active  ·  No expiry date  ·  0 of 1 connections in use]
+shot account.png
+# Again, from the same row
+key Enter
+expect at=0 note=[user  ·  Active
+key Esc
+wait 200
+pick Add Playlist
+pick Type
+pick M3U
+wait 200
+key Down
+type http://127.0.0.1:8099/keys/list.m3u
+key Down Down Down
+type Locked
+pick Save
+expect list=[Locked⌃|Locked
+key Ctrl+1
+wait 300
+key Left
+key Home Down Enter
+expect guide=0/4
+expect at=Two Keys
+# Its keys are in the playlist: one for the picture, one for the sound
+key Enter
+expect 640×360
+picture
+shot keys.png
+key Down Enter
+expect now=[
+expect at=Asked For
+# The licence server is asked
+expect 640×360
+picture
+key Down Enter
+expect ClearKey channel without keys
+key Down Enter
+expect Widevine, which this app can't play
+# Another app wouldn't have the keys
+key Ctrl+,
+wait 300
+section Movies & Series
+pick External Player
+key Ctrl+1
+wait 300
+key Menu
+expect menu=[
+refuse External Player
+key Esc
+# The hint line of Teletext
+theme TELETEXT
+wait 500
+shot hints.png
+key Ctrl+,
+wait 300
+section Appearance/App
+pick Navigation Hints
+refuse Navigation Hints[on]
+key Ctrl+1
+wait 300
+shot no-hints.png
+quit

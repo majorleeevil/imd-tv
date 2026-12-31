@@ -276,10 +276,9 @@ impl Multi {
         let id = c.id;
         a.job(move |e| { let (row, r) = e.live(id)?; Ok::<_, imd_core::Error>((row, r, e.channel_delay(id)?)) }, move |a, r| match r {
             Err(e) => a.multi.fail(a, &key, asked, e.to_string(), true),
-            Ok((row, ..)) if row.drm_type.is_some() => a.multi.fail(a, &key, asked, "This channel is copy-protected, which this app can't play".into(), false),
             Ok((row, r, delay)) => {
                 let Some(plain) = a.multi.with(&key, asked, |t| { t.delay = delay; t.plain }) else { return };
-                let mut m = Media { live: true, url: r.url.clone(), headers: r.headers.clone(), ..Default::default() };
+                let mut m = Media { live: true, url: r.url.clone(), headers: r.headers.clone(), keys: r.keys.clone(), ..Default::default() };
                 if !plain && feed::kind(&r, false).0 {
                     let k = key.clone();
                     let unfit: feed::Unfit = Arc::new(move |_| { let (k, c) = (k.clone(), c.clone()); post(move |a| if a.multi.with(&k, asked, |t| !std::mem::replace(&mut t.plain, true)) == Some(true) { a.multi.fetch(a, k, asked, c) }) });

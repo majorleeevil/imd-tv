@@ -1,6 +1,6 @@
 //! The settings pages: 1.5's groups, pages, names and words, for what this app can do so far. What it can't yet is listed too, greyed.
 use crate::{Page, RailRow, engine::{Typed, playlist_of}, look, ui::{App, Do, Form, Row, Text, button, choice, day, field, header, info, later, switch, text}};
-use imd_core::{backup::file::Backup, db::rows::{CategoryRow, CustomGroupRow, EpgSourceRow, ProviderRow}, edit, epg::{matcher, status}, follow::{client, discover::{self, FoundBox}}, lists, logos::LogoPacks, model::*, names::{countries, display_name::{category_name, display_name, parse_strip_list}, logo_key::{LOGO_FOLDERS, LOGO_REGIONS}}, parental::pin_hash, secrets::Login, settings::*};
+use imd_core::{backup::file::Backup, db::rows::{CategoryRow, CustomGroupRow, EpgSourceRow, ProviderRow}, edit, epg::{matcher, status}, follow::{client, discover::{self, FoundBox}}, lists, logos::LogoPacks, model::*, names::{countries, display_name::{category_name, display_name, parse_strip_list}, logo_key::{LOGO_FOLDERS, LOGO_REGIONS}}, parental::pin_hash, secrets::Login, settings::*, source::xtream::Account};
 use slint::{ModelRc, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
 
@@ -373,7 +373,7 @@ fn tmdb(a: &Rc<App>, s: &Settings) -> Vec<Row> {
 // --- Appearance ---
 
 /// 1.5's list for Reset Appearance.
-const LOOKS: [&str; 25] = ["theme", "themeLooks", "appFont", "themeColour", "themeDark", "guideRows", "headerSize", "previewFade", "multiLineGuide", "channelWidth", "markPlaying", "playlistInPlayer", "playlistInGuide", "autoHideMenu", "playerClockMode", "epgTextSize", "logoSize", "customColours", "dateFormat",
+const LOOKS: [&str; 26] = ["theme", "themeLooks", "appFont", "themeColour", "themeDark", "guideRows", "headerSize", "previewFade", "multiLineGuide", "channelWidth", "markPlaying", "showNavHints", "playlistInPlayer", "playlistInGuide", "autoHideMenu", "playerClockMode", "epgTextSize", "logoSize", "customColours", "dateFormat",
     "topMenuOrder", "topMenuNames", "topMenuHidden", "topMenuStyle", "topMenuDim", "topMenuOpenOnHighlight"];
 
 fn appearance(s: &Settings) -> Vec<Row> {
@@ -403,6 +403,8 @@ fn appearance(s: &Settings) -> Vec<Row> {
         on(s, "Hide the Menu Until It's Used", "The menu fades away and comes back when you move onto it, like an auto-hiding taskbar", "autoHideMenu"),
         sub("Date and Time", "The clock and date at the top of the screen, and in the player", ""), sub("Top Menu", "Tabs, their order and names, and how the menu looks", ""),
         on(s, "Show Ping", "Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds", "showPing"),
+        header("General"),
+        on(s, "Navigation Hints", "The key hints in the TV guide and on Home", "showNavHints"),
         header("Category List"),
         flag("Channel Count in Categories", "The number of channels or titles beside each category name", s.show_category_counts, |s, v| s.show_category_counts = v),
         header("Reset"),
@@ -745,31 +747,58 @@ pub fn updated_at(a: &Rc<App>, t: i64) -> String { format!("updated {} {}", day(
 fn playlist(a: &Rc<App>, id: i64) {
     a.job(move |e| Ok::<_, imd_core::Error>((e.db.provider(id)?, e.providers.in_order()?.iter().filter(|p| !p.r#type.media_server()).map(|p| p.id).collect::<Vec<_>>())), move |a, r| {
         let (p, order) = match r { Ok((Some(p), o)) => (p, o), Ok(_) => return, Err(e) => return a.say(e.to_string()) };
-        let again = move |a: &Rc<App>, f: Box<dyn FnOnce(&crate::engine::Engine) -> imd_core::Result<()> + Send>| { a.close_dialogs(); a.job(move |e| f(e), move |a, r| { if let Err(e) = r { a.say(e.to_string()); } a.data_changed(); playlist(a, id); }); };
-        let save = move |a: &Rc<App>, p: ProviderRow| again(a, Box::new(move |e| e.save_playlist(&p)));
-        let mut l = vec![];
-        if Some(id) != a.active.get() && p.enabled { l.push(button("Use This Playlist", "Its channels open first", "", move |a| again(a, Box::new(move |e| e.providers.set_active(id))))); }
-        l.push(button("Update Playlist Now", "", "", move |a| { a.close_dialogs(); load(a, id); }));
-        { let p = p.clone(); l.push(button("Edit…", "Address, login and name", "", move |a| { a.close_dialogs(); form(a, Some(p.clone())); })); }
-        { let q = p.clone(); l.push(switch("Switched On", "Off: kept, but not shown or updated", p.enabled, move |a, on| save(a, ProviderRow { enabled: on, ..q.clone() }))); }
-        for (k, t) in [(Kind::Live, "Live TV"), (Kind::Movie, "Movies"), (Kind::Series, "Series")] {
-            let q = p.clone();
-            l.push(switch(t, format!("Load {t} from This Playlist"), p.loads(k), move |a, on| {
-                let last = Kind::ALL.iter().filter(|x| q.loads(**x)).count() == 1;
-                if !on && last { return a.say("A playlist has to load something"); }
-                if !on { return again(a, Box::new(move |e| e.providers.stop_loading(id, k))); }
-                let off = q.content_off.split(',').filter(|x| !x.is_empty() && *x != k.name()).collect::<Vec<_>>().join(",");
-                save(a, ProviderRow { content_off: off, last_sync: None, ..q.clone() });
-                a.say("Update the playlist to load it");
-            }));
-        }
-        { let q = p.clone(); let steps: Vec<i64> = status::offset_steps().collect(); let at = steps.iter().position(|s| *s == p.catch_up_offset_minutes).unwrap_or(steps.len() / 2);
-          l.push(choice("Catch-Up Time Offset", "Moves the times catch-up asks this playlist for, when its catch-up plays the wrong part of a programme", steps.iter().map(|m| status::format_offset(*m)).collect(), at, move |a, i| save(a, ProviderRow { catch_up_offset_minutes: steps[i], ..q.clone() }))); }
-        if order.len() > 1 { for (t, by) in [("Move Up", -1i64), ("Move Down", 1)] { let o = order.clone(); l.push(button(t, "In the list of playlists", "", move |a| { let mut o = o.clone(); let i = o.iter().position(|x| *x == id).unwrap_or(0) as i64; let j = (i + by).clamp(0, o.len() as i64 - 1); o.swap(i as usize, j as usize); again(a, Box::new(move |e| e.providers.set_order(&o))); })); } }
-        { let n = p.name.clone(); l.push(button("Delete Playlist", "Remove this playlist from the app", "", move |a| { a.close_dialogs(); a.confirm(&format!("Delete {n}?"), "Its channels, favourites, your categories and guide links are removed.", "Delete", move |a| { a.play.left(a); a.alter(move |e| e.remove(id)); }); })); }
-        l.push(button("Close", "", "", |a| a.close_dialogs()));
-        a.ask(&p.name, l);
+        if p.r#type != ProviderType::Xtream { a.ask(&p.name, playlist_rows(a, &p, &order, "")); return; }
+        a.ask(&p.name, playlist_rows(a, &p, &order, LOOKING));
+        ask_account(a, p, order);
     });
+}
+const LOOKING: &str = "Looking…";
+/// The login's name, status, expiry and connections as the provider reports them, in the question on screen; Enter asks again.
+fn ask_account(a: &Rc<App>, p: ProviderRow, order: Vec<i64>) {
+    let Some(id) = a.dialog_id() else { return };
+    a.dialog_rows(playlist_rows(a, &p, &order, LOOKING), Some(a.win().get_dialog_current()));
+    let q = p.clone();
+    a.job(move |e| e.providers.account(&q), move |a, r| if a.dialog_id() == Some(id) {
+        let rows = playlist_rows(a, &p, &order, &account_text(p.username.as_deref(), r));
+        a.dialog_rows(rows, Some(a.win().get_dialog_current()));
+    });
+}
+fn account_text(user: Option<&str>, a: Option<Account>) -> String {
+    let Some(a) = a else { return "The provider didn't answer. Enter tries again.".into() };
+    let ends = a.exp_date.and_then(|t| t.parse::<i64>().ok()).filter(|t| *t > 0).and_then(|t| chrono::TimeZone::timestamp_opt(&chrono::Local, t, 0).single());
+    [user.map(String::from), a.status, Some(ends.map_or("No expiry date".into(), |t| format!("Expires {}", t.format("%-d %b %Y")))),
+        a.max_connections.filter(|n| *n > 0).map(|n| format!("{} of {n} connections in use", a.active_connections.unwrap_or(0)))].into_iter().flatten().collect::<Vec<_>>().join("  ·  ")
+}
+fn playlist_rows(a: &Rc<App>, p: &ProviderRow, order: &[i64], account: &str) -> Vec<Row> {
+    let id = p.id;
+    let again = move |a: &Rc<App>, f: Box<dyn FnOnce(&crate::engine::Engine) -> imd_core::Result<()> + Send>| { a.close_dialogs(); a.job(move |e| f(e), move |a, r| { if let Err(e) = r { a.say(e.to_string()); } a.data_changed(); playlist(a, id); }); };
+    let save = move |a: &Rc<App>, p: ProviderRow| again(a, Box::new(move |e| e.save_playlist(&p)));
+    let mut l = vec![];
+    if Some(id) != a.active.get() && p.enabled { l.push(button("Use This Playlist", "Its channels open first", "", move |a| again(a, Box::new(move |e| e.providers.set_active(id))))); }
+    if p.r#type == ProviderType::Xtream {
+        let (p, order) = (p.clone(), order.to_vec());
+        l.push(button("Account", account, "", move |a| ask_account(a, p.clone(), order.clone())));
+    }
+    l.push(button("Update Playlist Now", "", "", move |a| { a.close_dialogs(); load(a, id); }));
+    { let p = p.clone(); l.push(button("Edit…", "Address, login and name", "", move |a| { a.close_dialogs(); form(a, Some(p.clone())); })); }
+    { let q = p.clone(); l.push(switch("Switched On", "Off: kept, but not shown or updated", p.enabled, move |a, on| save(a, ProviderRow { enabled: on, ..q.clone() }))); }
+    for (k, t) in [(Kind::Live, "Live TV"), (Kind::Movie, "Movies"), (Kind::Series, "Series")] {
+        let q = p.clone();
+        l.push(switch(t, format!("Load {t} from This Playlist"), p.loads(k), move |a, on| {
+            let last = Kind::ALL.iter().filter(|x| q.loads(**x)).count() == 1;
+            if !on && last { return a.say("A playlist has to load something"); }
+            if !on { return again(a, Box::new(move |e| e.providers.stop_loading(id, k))); }
+            let off = q.content_off.split(',').filter(|x| !x.is_empty() && *x != k.name()).collect::<Vec<_>>().join(",");
+            save(a, ProviderRow { content_off: off, last_sync: None, ..q.clone() });
+            a.say("Update the playlist to load it");
+        }));
+    }
+    { let q = p.clone(); let steps: Vec<i64> = status::offset_steps().collect(); let at = steps.iter().position(|s| *s == p.catch_up_offset_minutes).unwrap_or(steps.len() / 2);
+      l.push(choice("Catch-Up Time Offset", "For catch-up that plays the wrong part of a programme", steps.iter().map(|m| status::format_offset(*m)).collect(), at, move |a, i| save(a, ProviderRow { catch_up_offset_minutes: steps[i], ..q.clone() }))); }
+    if order.len() > 1 { for (t, by) in [("Move Up", -1i64), ("Move Down", 1)] { let o = order.to_vec(); l.push(button(t, "In the list of playlists", "", move |a| { let mut o = o.clone(); let i = o.iter().position(|x| *x == id).unwrap_or(0) as i64; let j = (i + by).clamp(0, o.len() as i64 - 1); o.swap(i as usize, j as usize); again(a, Box::new(move |e| e.providers.set_order(&o))); })); } }
+    { let n = p.name.clone(); l.push(button("Delete Playlist", "Remove this playlist from the app", "", move |a| { a.close_dialogs(); a.confirm(&format!("Delete {n}?"), "Its channels, favourites, your categories and guide links are removed.", "Delete", move |a| { a.play.left(a); a.alter(move |e| e.remove(id)); }); })); }
+    l.push(button("Close", "", "", |a| a.close_dialogs()));
+    l
 }
 
 const TYPES: [ProviderType; 4] = [ProviderType::Xtream, ProviderType::M3u, ProviderType::Dispatcharr, ProviderType::Stalker];
@@ -1140,6 +1169,12 @@ fn copy(a: &Rc<App>, stay: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn a_login_says_what_it_is() {
+        let a = |exp: Option<&str>, max| Some(Account { status: Some("Active".into()), max_connections: max, exp_date: exp.map(Into::into), ..Default::default() });
+        assert_eq!(account_text(Some("jo"), a(Some("1800000000"), Some(2))), "jo  ·  Active  ·  Expires 15 Jan 2027  ·  0 of 2 connections in use");
+        assert_eq!(account_text(None, a(Some("null"), Some(0))), "Active  ·  No expiry date");
+        assert!(account_text(None, None).contains("tries again"));
+    }
     #[test] fn an_order_changes_as_in_1_5() {
         let to = |l: &[i32], at, v| with_priority(l, at, v);
         assert_eq!((to(&[1, 2, 3], 0, Some(3)), to(&[1, 2], 1, Some(3)), to(&[1], 1, Some(2)), to(&[1, 2, 3], 1, None)), (vec![3, 2, 1], vec![1, 3], vec![1, 2], vec![1]));

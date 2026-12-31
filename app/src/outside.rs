@@ -82,7 +82,7 @@ fn title_unlocked(a: &Rc<App>, x: VodItem, k: Kind, ep: Option<Episode>, start_m
     a.job(move |e| {
         if !allowed && e.title_needs_pin(y.category_id, &key)? { return Ok(None); }
         let link = match epi { Some(e) => Some(e.stream_url), None => e.film(y.id)?.and_then(|m| m.stream_url) }.ok_or_else(|| imd_core::Error::data("That film is no longer in the playlist"))?;
-        if link.starts_with("smb:") { return Ok(Some(StreamRequest { url: share_link(&link), headers: vec![], manifest_type: None })); }
+        if link.starts_with("smb:") { return Ok(Some(StreamRequest { url: share_link(&link), headers: vec![], manifest_type: None, keys: vec![] })); }
         e.providers.play(y.provider_id, &link).map(Some)
     }, move |a, r| match r {
         Err(e) => a.say(e.to_string()),
@@ -116,7 +116,7 @@ fn channel_unlocked(a: &Rc<App>, c: ChannelItem, allowed: bool) {
 mod tests {
     use super::*;
     #[test] fn each_app_gets_its_own_words_and_the_link_comes_last() {
-        let r = StreamRequest { url: "http://h/1.mp4".into(), headers: vec![("User-Agent".into(), "Box".into()), ("Referer".into(), "http://a".into())], manifest_type: None };
+        let r = StreamRequest { url: "http://h/1.mp4".into(), headers: vec![("User-Agent".into(), "Box".into()), ("Referer".into(), "http://a".into())], manifest_type: None, keys: vec![] };
         assert_eq!(words(Path::new("/usr/bin/vlc"), &r, "Up", 65_400), ["--start-time=65", "--meta-title=Up", "--http-user-agent=Box", "--http-referrer=http://a", "http://h/1.mp4"]);
         assert_eq!(words(Path::new("/x/io.mpv.Mpv"), &r, "Up", 0), ["--force-media-title=Up", "--user-agent=Box", "--http-header-fields-append=Referer: http://a", "http://h/1.mp4"]);
         assert_eq!(words(Path::new("/usr/bin/totem"), &r, "Up", 9), ["http://h/1.mp4"]);

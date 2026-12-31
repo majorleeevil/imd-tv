@@ -192,7 +192,8 @@ impl Engine {
     /// The copy of a live channel to play now, and what to open.
     pub fn live(&self, channel: i64) -> Result<(ChannelRow, StreamRequest)> {
         let row = self.picker.pick(&self.db, &self.http, channel, self.settings().merge_by)?.ok_or_else(|| Error::data("That channel is no longer in the playlist"))?;
-        let r = self.providers.play(row.provider_id, &row.stream_url)?;
+        let mut r = self.providers.play(row.provider_id, &row.stream_url)?;
+        if let Some(t) = &row.drm_type { r.keys = imd_core::source::drm::keys(&imd_core::model::Drm { r#type: t.clone(), key: row.drm_key.clone() }, &self.http, &r.url, &r.headers)?; }
         Ok((row, r))
     }
 

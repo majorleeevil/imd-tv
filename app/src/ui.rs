@@ -339,6 +339,7 @@ impl App {
         if i + 1 == self.dialogs.borrow().len() { self.close_dialog(); } else { self.dialogs.borrow_mut().remove(i); }
         true
     }
+    pub fn dialog_id(&self) -> Option<u64> { self.dialogs.borrow().last().map(|d| d.id) }
     pub fn dialog_len(&self) -> i32 { self.dialogs.borrow().last().map_or(0, |d| d.form.len()) }
     pub fn close_dialog(self: &Rc<Self>) { self.dialogs.borrow_mut().pop(); self.show_dialog(); }
     /// Left without an answer.

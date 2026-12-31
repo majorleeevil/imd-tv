@@ -461,7 +461,7 @@ impl Live {
                 Err(e) => a.say(e.to_string()), Ok(None) => a.say("No guide for this channel"), Ok(Some(p)) => a.play.catch_up(a, c, p, 0) }); })); }
             let c = c.clone(); l.push(item("Catch-Up", false, move |a| a.live.aired(a, c.clone())));
         }
-        if s.on("externalPlayer") { let c = c.clone(); l.push(item("External Player", false, move |a| crate::outside::channel(a, c.clone()))); }
+        if s.on("externalPlayer") && !c.drm { let c = c.clone(); l.push(item("External Player", false, move |a| crate::outside::channel(a, c.clone()))); }
         { let c = c.clone(); l.push(item("Guide Options", false, move |a| a.live.guide_page(a, c.clone()))); }
         if grid || c.merge_head { let c = c.clone(); l.push(item("Merge Options", false, move |a| a.live.merge_page(a, &c, grid))); }
         { let c = c.clone(); l.push(item("Change Logo", false, move |a| a.live.logo_page(a, &c))); }

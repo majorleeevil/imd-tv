@@ -42,7 +42,7 @@ fn state(w: &MainWindow) -> String {
     if w.get_page() == crate::Page::Sports && let Some(a) = crate::ui::app() { s += &a.sports.state(&a); }
     if w.get_multi() && let Some(a) = crate::ui::app() { s += &a.multi.state(&a); }
     if w.get_menu() { s += &format!(" menu=[{}: {}]", w.get_menu_title(), w.get_menu_items().iter().map(|i| i.text.to_string()).collect::<Vec<_>>().join("|")); }
-    if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={}", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current()); }
+    if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={} note=[{}]", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current(), slint::Model::row_data(&w.get_dialog_rows(), w.get_dialog_current().max(0) as usize).map(|r| r.note).unwrap_or_default()); }
     if w.get_page() == crate::Page::Settings { s += &format!(" tabs=[{}]", w.get_tabs().iter().map(|t| t.name.to_string()).collect::<Vec<_>>().join("|")); s += &format!(" settings=[{}{}: {}] at={}", w.get_section_path().iter().map(|p| p.to_string()).collect::<Vec<_>>().join(" › "), "", rows(w.get_settings()), w.get_settings_current()); }
     if w.get_page() == crate::Page::Home && let Some(a) = crate::ui::app() { s += &a.home.state(&a); }
     if let Some(a) = crate::ui::app() { if a.settings().on("recordingOn") || w.get_page() == crate::Page::Live { s += &crate::record::told(&a); } if w.get_page() == crate::Page::Recordings { s += &a.rec.state(&a); } }

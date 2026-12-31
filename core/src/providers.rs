@@ -37,12 +37,18 @@ impl Providers {
     /// Tests give their own sources.
     #[cfg(test)]
     pub(crate) fn with_sources(db: Arc<Db>, make: impl Fn(&ProviderRow) -> Box<dyn PlaylistSource> + Send + Sync + 'static) -> Self { Self { make: Some(Box::new(make)), ..Self::new(db, Arc::new(Http::new())) } }
+    /// What an Xtream login says about itself; none for other playlists, or when the provider doesn't answer.
+    pub fn account(&self, p: &ProviderRow) -> Option<crate::source::xtream::Account> { if p.r#type == ProviderType::Xtream { self.xtream(p).account() } else { None } }
+    fn xtream(&self, p: &ProviderRow) -> XtreamSource {
+        let text = |s: &Option<String>| s.clone().unwrap_or_default();
+        XtreamSource::new(&p.url, text(&p.username), text(&p.password), p.stream_format, self.http.clone(), p.user_agent.clone())
+    }
     pub fn source_for(&self, p: &ProviderRow) -> Box<dyn PlaylistSource> {
         if let Some(m) = &self.make { return m(p); }
         let (http, agent, text) = (self.http.clone(), p.user_agent.clone(), |s: &Option<String>| s.clone().unwrap_or_default());
         let skip = p.skip_libraries.split(',').filter(|s| !s.is_empty()).map(Into::into).collect();
         match p.r#type {
-            ProviderType::Xtream => Box::new(XtreamSource::new(&p.url, text(&p.username), text(&p.password), p.stream_format, http, agent)),
+            ProviderType::Xtream => Box::new(self.xtream(p)),
             ProviderType::M3u => Box::new(M3uSource::new(p.url.clone(), p.guide_urls(), http, agent)),
             ProviderType::Dispatcharr => Box::new(DispatcharrSource::new(&p.url, |url, epg| M3uSource::new(url, epg, http, agent))),
             ProviderType::Stalker => Box::new(StalkerSource::new(p.id, self.links.client(p.id, &account(p)), !p.loads(Kind::Movie))),

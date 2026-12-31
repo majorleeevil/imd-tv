@@ -280,7 +280,6 @@ impl Play {
             if p.asked.get() != asked { return; }
             match r {
                 Err(e) => p.failed(a, asked, e),
-                Ok((row, ..)) if row.drm_type.is_some() => { p.fail(a, "This channel is copy-protected, which this app can't play".into()); if let Some(n) = p.now.borrow_mut().as_mut() { n.again = None; } }
                 Ok((row, r, delay)) => { if let Some(n) = p.now.borrow_mut().as_mut() { n.delay = delay; } p.options(a); p.start(a, row, r); }
             }
         });
@@ -294,7 +293,7 @@ impl Play {
         let unfit: feed::Unfit = Arc::new(move |as_is| crate::ui::post(move |a| a.play.unfit(a, asked, as_is)));
         let after = self.closing.borrow().clone();
         let shift = (!alone && (ts || hls)).then(|| feed::begin(&s, &a.e.http, r.clone(), hls, after.clone())).flatten();
-        let mut m = Media { live: true, ..self.media(r.url.clone(), r.headers.clone(), 0.0) };
+        let mut m = Media { live: true, keys: r.keys.clone(), ..self.media(r.url.clone(), r.headers.clone(), 0.0) };
         // It waits for the last connection itself, on its own thread.
         if let Some(shift) = &shift { m.feed = Some(Arc::new(feed::Kept { shift: shift.clone(), unfit })); m.after = None; }
         else if ts { m.feed = Some(Arc::new(feed::Straight { http: Arc::downgrade(&a.e), r, after, unfit })); m.after = None; }

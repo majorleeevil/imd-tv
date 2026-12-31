@@ -117,7 +117,7 @@ mod tests {
             while matches!(c.read(&mut b), Ok(n) if n > 0) {}
             t.elapsed()
         });
-        let d = Arc::new(Direct::new(&Http::new(), StreamRequest { url, headers: vec![], manifest_type: None }, None));
+        let d = Arc::new(Direct::new(&Http::new(), StreamRequest { url, headers: vec![], manifest_type: None, keys: vec![] }, None));
         let mut b = [0; 100];
         assert_eq!(d.read(&mut b), Ok(4));
         let r = { let d = d.clone(); std::thread::spawn(move || d.read(&mut [0; 100])) };

@@ -16,10 +16,16 @@ pub struct Media {
     /// Waited for before it opens: the last connection's end.
     pub after: Option<Arc<dyn Fn() + Send + Sync>>,
     pub subtitles: Vec<SideFile>,
+    /// Key ids and keys (hex) of an encrypted DASH stream.
+    pub keys: Vec<(String, String)>,
 }
 /// A subtitle file of its own: its address, what it is called and its language as the server says it ("eng", "en").
 #[derive(Clone, Debug, PartialEq)]
 pub struct SideFile { pub url: String, pub title: Option<String>, pub language: Option<String> }
+fn decryption(k: &[(String, String)]) -> String {
+    let Some(first) = k.first() else { return String::new() };
+    format!("cenc_decryption_key={},cenc_decryption_keys={}", first.1, k.iter().map(|(i, k)| format!("{i}={k}")).collect::<Vec<_>>().join(":"))
+}
 /// A command mpv does when it can: this one may wait for a server.
 fn later(mpv: &Mpv, name: &str, args: &[&str]) {
     let Ok(all) = std::iter::once(name).chain(args.iter().copied()).map(std::ffi::CString::new).collect::<Result<Vec<_>, _>>() else { return };
@@ -267,11 +273,14 @@ impl Control {
         let Some(n) = &mut self.now else { return };
         (n.shown, n.again) = (false, None);
         let (feed, after) = (n.media.feed.clone(), n.media.after.clone());
-        let (url, headers, start) = (if feed.is_some() { "imdtv://live".into() } else { n.media.url.clone() }, n.media.headers.clone(), n.media.start);
+        let (keys, url, headers, start) = (n.media.keys.clone(), if feed.is_some() { "imdtv://live".into() } else { n.media.url.clone() }, n.media.headers.clone(), n.media.start);
         n.rules.reopened(self.clock.elapsed());
         let (agent, others): (Vec<_>, Vec<_>) = headers.into_iter().partition(|(k, _)| k.eq_ignore_ascii_case("user-agent"));
         self.set("user-agent", agent.first().map_or("IMD TV", |a| a.1.as_str()));
         self.set("http-header-fields", &header_list(&others));
+        // The first also stands in for a stream that names no key id.
+        // shortcut: DASH only, FFmpeg has no such option for HLS; when a playlist has ClearKey over HLS.
+        self.set("demuxer-lavf-o", &decryption(&keys));
         self.set("start", &if start > 0.0 { format!("+{start:.3}") } else { "none".into() });
         let paused = self.now.as_ref().is_some_and(|n| n.paused);
         self.set("pause", if paused { "yes" } else { "no" });

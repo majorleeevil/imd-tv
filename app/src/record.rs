@@ -1,7 +1,7 @@
 //! Recordings on the screen (1.5's RecordingsScreen, RecordingPrompts and Reminders): the tab, what can be recorded from the guide, the
 //! questions about a login's one connection, and the reminders.
 use crate::{RecLine, engine::Engine, keys::Go, live::put, ui::{App, Do, button, clock, day, info, item}};
-use imd_core::{Error, Result, db::{all, rows::*}, epg::guide::window, lists::{self, ChannelItem, VodItem}, logos, model::{Episode, Kind}, now_ms, record::{self, Channel, Choices, Prompt, Status, from_past, playable, rules::{self, Hit}}, search, source::{stream_headers::StreamRequest, xtream::XtreamSource}};
+use imd_core::{Error, Result, db::{all, rows::*}, epg::guide::window, lists::{self, ChannelItem, VodItem}, logos, model::{Episode, Kind}, now_ms, record::{self, Channel, Choices, Prompt, Status, from_past, playable, rules::{self, Hit}}, search, source::stream_headers::StreamRequest};
 use slint::{ModelRc, SharedString, Timer, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, path::PathBuf, rc::Rc, sync::{Weak, atomic::Ordering}, time::Duration};
 
@@ -35,9 +35,7 @@ impl record::Host for Host {
     fn limit(&self, provider: i64) -> Option<i64> {
         let e = self.e.upgrade()?;
         let p = e.db.provider(provider).ok()??;
-        if p.r#type != imd_core::model::ProviderType::Xtream { return None; }
-        let text = |s: &Option<String>| s.clone().unwrap_or_default();
-        XtreamSource::new(&p.url, text(&p.username), text(&p.password), p.stream_format, e.http.clone(), p.user_agent.clone()).max_connections()
+        e.providers.account(&p)?.max_connections.filter(|n| *n > 0)
     }
     fn watching(&self) -> Option<i64> { let e = self.e.upgrade()?; Some(e.watching.load(Ordering::Relaxed)).filter(|p| *p != 0).or_else(|| tiled(&e).first().copied()) }
     fn watched(&self, provider: i64) -> i64 { self.e.upgrade().map_or(0, |e| (e.watching.load(Ordering::Relaxed) == provider) as i64 + tiled(&e).iter().filter(|p| **p == provider).count() as i64) }

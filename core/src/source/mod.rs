@@ -2,6 +2,7 @@ use crate::{Result, model::*};
 
 pub mod catchup;
 pub mod dispatcharr;
+pub mod drm;
 pub mod jellyfin;
 pub mod m3u;
 pub mod m3u_catchup;

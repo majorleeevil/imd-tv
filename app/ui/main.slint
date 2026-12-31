@@ -141,7 +141,7 @@ export component MainWindow inherits Window {
     in-out property <int> menu-current;
     in property <length> menu-x; in property <length> menu-y;
     in property <string> toast;
-    in property <string> hint; // what the keys do while something is carried
+    in property <bool> nav-hints; in property <string> hint; // what the keys do while something is carried
     in property <int> guide-carried: -1;
 
     out property <bool> narrow: root.width < 900px;
@@ -337,7 +337,7 @@ export component MainWindow inherits Window {
                     band := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
                 }
                 TextHero { u: root.u; x: at-hero.x; y: at-hero.y; width: at-hero.w; height: at-hero.h; channel: hero-channel.to-uppercase(); title: hero-title; times: hero-times; note: hero-note; about: hero-about; on: chrome && on-live; }
-                Words { u: root.u; x: 24 * u; y: at-guide.y - 19 * u; width: parent.width - 48 * u; height: 16 * u; text: busy != "" ? busy : "Left for categories  |  Right for later programmes"; size: 12; color: #00FFFF; }
+                Words { u: root.u; x: 24 * u; y: at-guide.y - 19 * u; width: parent.width - 48 * u; height: 16 * u; text: busy != "" ? busy : !nav-hints ? "" : "Left for categories  |  Right for later programmes"; size: 12; color: #00FFFF; }
                 Fastext { u: root.u; x: 24 * u; y: parent.height - 36 * u; width: parent.width - 48 * u; pressed(i) => { root.text-pressed(i); } }
                 Timer { interval: 1s; running: chrome && on-live; triggered => { root.tick(); } }
             }
