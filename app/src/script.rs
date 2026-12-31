@@ -75,6 +75,7 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
     let (weak, timer) = (w.as_weak(), Timer::default());
     // `expect` waits up to six seconds for what it looks for.
     let (mut until, mut trying) = (Instant::now(), None::<Instant>);
+    let mut looked = false;
     let mut looks: Vec<Vec<u8>> = vec![];
     timer.start(TimerMode::Repeated, Duration::from_millis(60), move || {
         let Some(w) = weak.upgrade() else { return };
@@ -123,10 +124,13 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
             },
             // The video's own pixels (in Multi-Watch those of the tile in place 1 to 4), twice: not all one colour, and not the same.
             "picture" => {
-                if trying.replace(Instant::now()).is_some() { looks.push(imd_player::looked()); }
+                let since = *trying.get_or_insert_with(|| { looked = false; Instant::now() });
+                if std::mem::replace(&mut looked, true) { looks.push(imd_player::looked()); }
                 if looks.len() < 2 { imd_player::look(rest.parse().unwrap_or(0)); w.window().request_redraw(); until = Instant::now() + Duration::from_millis(500); return; }
                 let (a, b) = (looks.pop().unwrap_or_default(), looks.pop().unwrap_or_default());
-                if moving(&a, &b) { tell(format!("ok   {step}")); } else { tell(format!("FAIL {step}: black or still")); failed.set(true); }
+                if moving(&a, &b) { tell(format!("ok   {step}")); }
+                // A busy computer takes a while to the first picture.
+                else if since.elapsed() < Duration::from_secs(6) { looked = false; return; } else { tell(format!("FAIL {step}: black or still")); failed.set(true); }
             }
             "moves" => {
                 let part = || w.window().take_snapshot().ok().and_then(|p| image::RgbaImage::from_raw(p.width(), p.height(), p.as_bytes().to_vec())).map_or(vec![], |i| {

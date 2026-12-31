@@ -7,7 +7,7 @@ key Left Up
 expect poster=0,0
 key Enter
 expect details=[Film 3
-expect Drama / ▶  Play|☆  Favourite|Mark Watched]
+expect Drama / ▶  Play|☆  Favourite|Mark Watched|Add to Multi-Watch]
 expect more=6
 key Enter
 expect full=true

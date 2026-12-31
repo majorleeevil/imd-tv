@@ -474,7 +474,8 @@ mod tests {
         let side = |l: &str| SideFile { url: format!("{}/beside.srt", s.base), title: Some(l.into()), language: Some(l.into()) };
         p.play(Media { url: format!("{}/short", s.base), subtitles: vec![side("ger"), side("eng")], ..Default::default() });
         let st = until(&p, "the subtitles", |s| s.subtitles.len() == 2);
-        assert_eq!(st.subtitles.iter().map(|t| t.on).collect::<Vec<_>>(), [false, true]);
+        // They load side by side, so either may come first in the list.
+        assert_eq!(st.subtitles.iter().filter(|t| t.on).map(|t| t.title.as_deref()).collect::<Vec<_>>(), [Some("eng")]);
     }
     #[test] fn plays_pauses_changes_and_stops_with_one_connection() {
         let (s, p) = (server(), player());
