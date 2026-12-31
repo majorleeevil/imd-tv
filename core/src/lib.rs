@@ -2,15 +2,19 @@
 //! and everything blocks: call it from a background thread.
 pub mod backup;
 pub mod db;
+pub mod edit;
 pub mod epg;
 pub mod error;
 pub mod follow;
 pub mod http;
+pub mod lists;
+pub mod logos;
 pub mod merge;
 pub mod model;
 pub mod names;
 pub mod parental;
 pub mod providers;
+pub mod search;
 pub mod secrets;
 pub mod settings;
 pub mod source;
