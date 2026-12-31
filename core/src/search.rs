@@ -164,6 +164,32 @@ pub fn programmes(db: &Db, active: i64, playlist: i64, query: &str, s: &Settings
     })
 }
 
+/// What each of the playlist's channels shows at `at`, or within ten minutes of it, on the channel's clock.
+pub(crate) fn on_at(db: &Db, playlist: i64, at: i64, s: &Settings, wanted: impl Fn(&str, &str) -> bool) -> Result<Vec<GuideHit>> {
+    let soon = at + 10 * 60_000;
+    db.read(|c| {
+        let links = linked(c, playlist)?;
+        let (sources, slack) = offsets(c, playlist)?;
+        let keys: Vec<&String> = links.keys().collect();
+        let mut found = vec![];
+        for part in keys.chunks(CHUNK - 2) {
+            let mut p: Vec<Value> = part.iter().map(|k| Value::from((*k).clone())).collect();
+            // Nothing lasts over a day: the index is by start.
+            p.extend([Value::from(soon + slack), Value::from(at - slack - DAY)]);
+            let sql = format!("SELECT sourceId, epgChannelKey, start, stop, title, desc FROM programme WHERE epgChannelKey IN ({}) AND start <= ? AND start > ? AND stop > {} AND gen = (SELECT gen FROM epg_source WHERE id = programme.sourceId)", marks(part.len()), at - slack);
+            for p in all(c, &sql, params_from_iter(p), |r| Ok(Programme { source: r.get(0)?, key: r.get(1)?, start: r.get(2)?, stop: r.get(3)?, title: r.get(4)?, desc: r.get(5)?, episode_num: None, icon: None, age_rating: None }))? {
+                if !wanted(&p.title, p.desc.as_deref().unwrap_or("")) { continue; }
+                // Every channel with this guide shows it.
+                for l in &links[&p.key] { found.push((Programme { key: p.key.clone(), title: p.title.clone(), desc: p.desc.clone(), episode_num: None, icon: None, ..p }, *l)); }
+            }
+        }
+        let mut out = hits(c, found, &sources, &lists::name_strip(c, playlist, s)?)?;
+        out.retain(|h| h.start <= soon && h.stop > at);
+        out.sort_by_key(|h| h.start);
+        Ok(out)
+    })
+}
+
 /// Catch-up: programmes that are over, still in their channel's archive, newest first.
 pub fn past(db: &Db, playlist: i64, query: &str, s: &Settings, now: i64) -> Result<Vec<GuideHit>> {
     let words = query_words(query);

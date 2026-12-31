@@ -18,6 +18,7 @@ pub mod search;
 pub mod secrets;
 pub mod settings;
 pub mod source;
+pub mod sports;
 pub mod sync;
 
 pub use error::{Error, Result};

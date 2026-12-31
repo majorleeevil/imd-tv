@@ -89,6 +89,21 @@ pub struct Settings {
     pub continue_wide: bool,
     pub continue_episode: bool,
     pub vod_two_rows: bool,
+    /// SportsHub's tab. Nothing is asked for until its page opens, or reminders are on.
+    pub sports_tab: bool,
+    pub spoiler_free: bool,
+    pub sports_reminders: bool,
+    /// The sports offered, by [`crate::sports::Sport::key`].
+    pub sports: Vec<String>,
+    /// The one shown, or "all".
+    pub sports_sport: String,
+    /// Followed competitions ("soccer/eng.1") and teams ("soccer:362:Aston Villa").
+    pub sports_leagues: Vec<String>,
+    pub sports_teams: Vec<String>,
+    pub sports_preview_fade: bool,
+    pub sports_team_results: bool,
+    pub sports_focus_preview: bool,
+    pub sports_followed_only: bool,
     pub autoplay_next: bool,
     pub skip_forward_s: i64,
     pub skip_back_s: i64,
@@ -116,7 +131,9 @@ impl Default for Settings {
             show_category_counts: true, show_channel_numbers: true, number_per_category: false, all_channels: false, categories_az: false, global_groups: false, groups_above_playlists: false,
             favourites_per_playlist: false, favourites_sort_by: None, rail_other_playlists: true, rail_docked: false, merge_channels: false, merge_across: false, merge_by: MergeBy::Resolution, catch_up_on: true,
             video_aspect: VideoAspect::Auto, live_subtitles_on: false, subtitles_on: false, subtitle_language: None, subtitle_background: true, vod_audio_language: None, vod_tabs: true, vod_sort: VodSort::Playlist,
-            vod_all_one_list: false, vod_tidy_titles: false, vod_recently_added: false, vod_unwatched_favs: false, continue_first: false, continue_wide: false, continue_episode: false, vod_two_rows: false, autoplay_next: true, skip_forward_s: 0, skip_back_s: 0, info_bar_sec: 5,
+            vod_all_one_list: false, vod_tidy_titles: false, vod_recently_added: false, vod_unwatched_favs: false, continue_first: false, continue_wide: false, continue_episode: false, vod_two_rows: false,
+            sports_tab: true, spoiler_free: false, sports_reminders: false, sports: crate::sports::Sport::ALL.iter().map(|s| s.key().into()).collect(), sports_sport: "soccer".into(), sports_leagues: vec![], sports_teams: vec![],
+            sports_preview_fade: true, sports_team_results: false, sports_focus_preview: true, sports_followed_only: false, autoplay_next: true, skip_forward_s: 0, skip_back_s: 0, info_bar_sec: 5,
             buffer_seconds: 0, audio_delay_ms: 0, parental_on: false, parental_pin: None, parental_word: None, age_limit: AgeLimit::A12, unlock_for: UnlockFor::App, lock_unrated: false, lock_settings: false,
             other: Map::new(),
         }
