@@ -13,16 +13,21 @@ pub struct Secrets { cipher: Aes256Gcm, pub persistent: bool }
 fn random<const N: usize>() -> [u8; N] { let mut b = [0; N]; getrandom::fill(&mut b).expect("the system gives random numbers"); b }
 
 impl Secrets {
-    pub fn system() -> Self {
-        let stored = || -> std::result::Result<Vec<u8>, keyring::Error> {
-            let e = keyring::Entry::new("IMD TV", "playlist logins")?;
-            match e.get_secret() {
-                Ok(k) if k.len() == 32 => Ok(k),
-                Ok(_) | Err(keyring::Error::NoEntry) => { let k: [u8; 32] = random(); e.set_secret(&k)?; Ok(k.to_vec()) }
-                Err(e) => Err(e),
+    pub fn system() -> Self { Self::stored("IMD TV") }
+    fn stored(service: &str) -> Self {
+        let key = || -> std::result::Result<Vec<u8>, keyring::Error> {
+            let e = keyring::Entry::new(service, "playlist logins")?;
+            // As text: KDE's store refuses other bytes.
+            let read = || e.get_password().map(|s| B64.decode(s).ok().filter(|k| k.len() == 32));
+            match read() {
+                Ok(Some(k)) => return Ok(k),
+                Ok(None) | Err(keyring::Error::NoEntry | keyring::Error::BadEncoding(_)) => e.set_password(&B64.encode(random::<32>()))?,
+                Err(e) => return Err(e),
             }
+            // Only one that can be read again is of use.
+            read()?.ok_or(keyring::Error::NoEntry)
         };
-        match stored() {
+        match key() {
             Ok(k) => Self { cipher: Aes256Gcm::new_from_slice(&k).expect("32 bytes"), persistent: true },
             Err(e) => { log::warn!("No key store, so logins are kept until the app closes: {e}"); Self::session() }
         }
@@ -163,4 +168,13 @@ mod tests {
         assert_ne!(a.encrypt("S3cret").unwrap(), e);
     }
     #[test] fn a_login_is_not_printed() { assert_eq!(format!("{:?}", login()), "Login(…)") }
+    /// Uses this computer's own key store, under a name of its own: `cargo test -p imd-core -- --ignored key_store`.
+    #[test] #[ignore] fn the_key_store_gives_the_key_back() {
+        let e = keyring::Entry::new("IMD TV test", "playlist logins").unwrap();
+        let _ = e.delete_credential();
+        let (a, b) = (Secrets::stored("IMD TV test"), Secrets::stored("IMD TV test"));
+        let _ = e.delete_credential();
+        assert!(a.persistent && b.persistent);
+        assert_eq!(b.decrypt(&a.encrypt("pw").unwrap()).as_deref(), Some("pw"));
+    }
 }
