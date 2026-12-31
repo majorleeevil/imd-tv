@@ -1,0 +1,144 @@
+expect guide=0/13
+# Merging: 49 is channel 7 again
+key Ctrl+,
+wait 300
+key Home Down Down Down Down
+expect settings=[Live TV
+key Right Enter
+expect Merge duplicate channels[on]
+key Down Down Down Down Down Down Enter
+expect All channels[on]
+key Ctrl+1
+expect guide=0/12
+expect rail=2/9
+key Menu
+expect Show merged channels apart
+key Esc
+key Enter
+expect opening=false
+key s
+# Rename and renumber
+key Menu
+key Down Down Down Down Down Down Enter
+expect dialog=[Channel name
+type My first
+key Enter
+expect at=My first
+key Menu
+key Down Down Down Down Down Down Down Enter
+expect dialog=[Channel number
+type 500
+key Enter
+expect hero=[500  My first
+key 5 0 0
+expect playing=
+expect now=[500 
+key s
+# A category of one's own
+key Menu
+key Down Down Down Enter
+expect dialog=[Your categories
+key Enter
+expect dialog=[New category
+type Mine
+key Enter
+expect rail=3/10
+key Ctrl+1
+click 100 71
+wait 500
+say
+# Hide a category and bring it back
+key Ctrl+,
+wait 300
+key Home Down
+expect settings=[Categories
+key Right Down Down Down Down Down
+key Enter
+expect UK: News|UK: Sport[on]
+key Enter
+expect UK: News[on]
+key Home
+key Right
+expect Categories of=Films
+expect Drama[on]
+# The clock, and the guide's times with it
+key Left Left
+key Ctrl+1
+key Ctrl+,
+wait 300
+key Home Down Down Down Down
+key Right End Up Up
+say
+# A second playlist, from the same server
+key Ctrl+,
+wait 300
+key Home
+expect settings=[Playlists
+key Right Enter
+expect dialog=[Add a playlist
+key Down
+type http://127.0.0.1:8099/
+key Down
+type user
+key Down
+type pass w0rd
+key Down Down
+type Second
+key Enter
+wait 3000
+expect page=Live
+wait 1500
+say
+shot second.png
+key Ctrl+,
+wait 300
+key Home
+expect settings=[Playlists
+key Right
+expect Second=In use
+key Down Down
+key Enter
+expect dialog=[Second
+say
+key Enter
+wait 500
+say
+key Esc
+# Remove both
+key Ctrl+,
+wait 300
+key Home
+expect settings=[Playlists
+key Right Down Enter
+expect Remove…
+key End Up Enter
+expect dialog=[Remove 
+key Down Enter
+wait 800
+key Down Enter
+expect Remove…
+key End Up Enter
+expect dialog=[Remove 
+key Down Enter
+wait 800
+say
+key Ctrl+1
+expect guide=0/0
+expect rail=0/0
+key Down Up Enter Right Left Menu
+key Esc
+key PageDown End
+key 5
+wait 2000
+key Ctrl+2
+wait 300
+key Down Enter Right Menu
+key Esc
+key Ctrl+f
+type news
+wait 600
+shot none.png
+key Ctrl+1
+wait 300
+shot none-live.png
+quit

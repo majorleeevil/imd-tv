@@ -7,6 +7,8 @@ const FROZEN: Duration = Duration::from_secs(5);
 const NO_START: Duration = Duration::from_secs(12);
 /// Two freezes this close together: the stream is bad, not the moment.
 const AGAIN: Duration = Duration::from_secs(60);
+/// A film this many seconds from its end is over.
+const SHORT: f64 = 10.0;
 const TRIES: u32 = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -14,15 +16,21 @@ pub enum Next { Wait, Reopen(Duration), Ended, GiveUp }
 
 /// One stream's story, from when it was asked for. `now` counts from any fixed moment.
 #[derive(Clone, Debug)]
-pub struct Rules { live: bool, tries: u32, opened: Duration, started: bool, at: f64, moved: Duration, froze: Option<Duration> }
+pub struct Rules { live: bool, tries: u32, opened: Duration, started: bool, at: f64, moved: Duration, froze: Option<Duration>, cut: Option<f64> }
 
 impl Rules {
-    pub fn new(live: bool, now: Duration) -> Self { Self { live, tries: 0, opened: now, started: false, at: 0.0, moved: now, froze: None } }
+    pub fn new(live: bool, now: Duration) -> Self { Self { live, tries: 0, opened: now, started: false, at: 0.0, moved: now, froze: None, cut: None } }
     /// Opened again after a [`Next::Reopen`].
     pub fn reopened(&mut self, now: Duration) { (self.opened, self.moved, self.started) = (now, now, false); }
-    /// The stream ended without an error.
-    pub fn ended(&mut self, _now: Duration) -> Next {
-        match (self.started, self.live) { (false, _) => self.failed(false), (true, true) => Next::Reopen(Duration::ZERO), (true, false) => Next::Ended }
+    /// The stream ended without an error, at `at` of `length` seconds (0: not known). A server that breaks off
+    /// looks the same as the end, and in a .ts it is: only the likes of .mkv and .mp4 say how long they are.
+    pub fn ended(&mut self, at: f64, length: f64) -> Next {
+        if !self.started { return self.failed(false); }
+        if self.live { return Next::Reopen(Duration::ZERO); }
+        if length <= 0.0 || at + SHORT >= length { return Next::Ended; }
+        // Twice at the same place: there is no more.
+        if self.cut.replace(at).is_some_and(|c| (at - c).abs() < SHORT) { return Next::GiveUp; }
+        self.failed(false)
     }
     /// `gone`: the server says there is no such stream, so asking again is no use.
     pub fn failed(&mut self, gone: bool) -> Next {
@@ -61,13 +69,23 @@ mod tests {
     #[test] fn a_live_stream_that_ends_is_opened_again_and_a_film_is_over() {
         let mut r = Rules::new(true, s(0));
         r.tick(Some(1.0), false, s(1));
-        assert_eq!(r.ended(s(100)), Next::Reopen(s(0))); // the provider's usual cut
+        assert_eq!(r.ended(1.0, 0.0), Next::Reopen(s(0))); // the provider's usual cut
         r.reopened(s(100));
-        assert_eq!(r.ended(s(101)), Next::Reopen(s(1))); // never played: like a failure
+        assert_eq!(r.ended(1.0, 0.0), Next::Reopen(s(1))); // never played: like a failure
         let mut film = Rules::new(false, s(0));
         film.tick(Some(1.0), false, s(1));
-        assert_eq!(film.ended(s(100)), Next::Ended);
-        assert_eq!(Rules::new(false, s(0)).ended(s(1)), Next::Reopen(s(1)));
+        assert_eq!(film.ended(1.0, 9.0), Next::Ended);
+        assert_eq!(Rules::new(false, s(0)).ended(0.0, 0.0), Next::Reopen(s(1)));
+    }
+    #[test] fn a_film_that_breaks_off_is_tried_again_until_it_stops_at_the_same_place() {
+        let mut r = Rules::new(false, s(0));
+        for at in [100.0, 900.0] { r.tick(Some(at), false, s(1)); assert_eq!(r.ended(at, 5400.0), Next::Reopen(s(1))); r.reopened(s(2)); }
+        r.tick(Some(901.0), false, s(3));
+        assert_eq!(r.ended(901.0, 5400.0), Next::GiveUp);
+        r.tick(Some(5395.0), false, s(4));
+        assert_eq!(r.ended(5395.0, 5400.0), Next::Ended);
+        r.tick(Some(10.0), false, s(4));
+        assert_eq!(r.ended(10.0, 0.0), Next::Ended); // its length isn't known
     }
     #[test] fn a_live_stream_that_stands_still_is_opened_again() {
         let mut r = Rules::new(true, s(0));

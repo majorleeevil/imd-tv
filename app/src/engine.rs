@@ -110,6 +110,12 @@ impl Engine {
         *s = s.clone().clamped();
         s.save(&self.settings_file)
     }
+    /// After a change to what decides a merge; nothing is written when it comes out the same.
+    pub fn merge_again(&self) -> Result<()> {
+        for p in self.providers.in_order()? { merge::apply_auto(&self.db, p.id, self.sync_options().merge)?; }
+        Ok(())
+    }
+    pub fn save_playlist(&self, p: &ProviderRow) -> Result<()> { self.providers.update(p)?; self.merge_again() } // its words to leave out decide merges too
     pub fn sync_options(&self) -> SyncOptions { let s = self.settings(); SyncOptions { keep_language: s.match_tv_language.then(|| self.language.clone()), merge: (&s).into(), skip: vec![] } }
 
     // --- Watching ---
@@ -327,6 +333,18 @@ pub mod tests {
         let old = ProviderRow { id: 7, name_strip: "UK".into(), username: Some("00:1A:79:12:34:56".into()), password: Some("s1\ndev1".into()), ..Default::default() };
         let e = playlist_of(&t(ProviderType::Stalker, "http://h/c", "00:1a:79:12:34:57", "s2"), Some(&old)).unwrap();
         assert_eq!((e.id, e.name_strip.as_str(), e.username.as_deref(), e.password.as_deref()), (7, "UK", Some("00:1A:79:12:34:57"), Some("s2\ndev1")));
+    }
+    #[test] fn what_decides_a_merge_merges_again() {
+        let (_d, e) = engine();
+        let p = ProviderRow { name: "P".into(), url: "http://h".into(), enabled: true, merge_on: true, ..Default::default() };
+        let id = e.db.save_provider(&p).unwrap();
+        e.db.tx(|c| { for r in ["One HD", "One SD"] { ChannelRow { provider_id: id, remote_id: r.into(), name: r.into(), stream_url: format!("http://h/{r}"), ..Default::default() }.insert(c)?; } Ok(()) }).unwrap();
+        let merged = || e.db.read(|c| c.query_row("SELECT count(*) FROM channel WHERE mergedInto IS NOT NULL", [], |r| r.get::<_, i64>(0))).unwrap();
+        e.change(|s| s.merge_channels = true).unwrap();
+        e.merge_again().unwrap();
+        assert_eq!(merged(), 1);
+        e.save_playlist(&ProviderRow { id, merge_on: false, ..p }).unwrap();
+        assert_eq!(merged(), 0);
     }
     #[test] fn a_locked_channel_needs_the_pin_whatever_the_list_says() {
         let (_d, e) = engine();

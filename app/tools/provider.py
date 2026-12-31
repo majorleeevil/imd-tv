@@ -26,7 +26,7 @@ def png(n, w, h):
 
 def base(): return f"http://127.0.0.1:{args.port}"
 def ids(): return list(range(1, args.channels + 1)) + list(FAULTS)
-def name(i): return f"UK: Bad {FAULTS[i]}" if i in FAULTS else ["UK: Channel {} HD", "UK: Channel {} FHD", "Channel {}"][i % 3].format(i)
+def name(i): return "UK: Channel 7 SD" if i == 49 else f"UK: Bad {FAULTS[i]}" if i in FAULTS else ["UK: Channel {} HD", "UK: Channel {} FHD", "Channel {}"][i % 3].format(i)
 
 
 def api(action, q):

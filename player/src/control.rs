@@ -1,6 +1,6 @@
 //! mpv on its own threads. Nothing here waits: orders are queued, and what mpv does comes back as a [`Status`].
 use crate::rules::{Next, Rules};
-use libmpv2::{EndFileReason, Mpv, events::Event, mpv_end_file_reason, mpv_error};
+use libmpv2::Mpv;
 use std::{fmt, sync::{Arc, Mutex, OnceLock, atomic::{AtomicBool, AtomicU64, Ordering}, mpsc::{self, Receiver, RecvTimeoutError, Sender}}, time::{Duration, Instant}};
 
 #[derive(Clone, Default, PartialEq)]
@@ -58,7 +58,7 @@ pub struct Options {
     pub subtitle_background: bool,
 }
 
-enum Order { Play(u64, Media), Stop, Pause(bool), To(f64), By(f64), Volume(i64), Mute(bool), Audio(i64), Subtitle(Option<i64>), Options(Options), Begun, Shown, Over(Result<(), bool>), Tracks, Said(Why), Surface(bool), Quit(Sender<()>) }
+enum Order { Play(u64, Media), Stop, Pause(bool), To(f64), By(f64), Volume(i64), Mute(bool), Audio(i64), Subtitle(Option<i64>), Options(Options), Begun(i64), Shown, /** `true`: without an error. */ Over(bool), Tracks, Said(Why), Surface(bool), Quit(Sender<()>) }
 
 /// Addresses mpv may open: it has others of its own that read files or start programs.
 pub fn allowed(url: &str) -> bool {
@@ -124,21 +124,22 @@ impl Player {
     pub fn quit(&self) { let (done, wait) = mpsc::channel(); self.order(Order::Quit(done)); let _ = wait.recv_timeout(Duration::from_secs(1)); }
 }
 
-/// Turns what mpv says into orders for the control thread.
+/// Turns what mpv says into orders for the control thread. Read raw: the binding leaves out which entry a file is.
 fn listen(mpv: &Mpv, to: &Sender<Order>) {
+    use libmpv2::{events::mpv_event_id as id, mpv_end_file_reason as why};
     loop {
-        let o = match mpv.wait_event(-1.0) {
-            Some(Ok(Event::Shutdown)) => return,
-            Some(Ok(Event::StartFile)) => Order::Begun,
-            Some(Ok(Event::PlaybackRestart)) => Order::Shown,
-            Some(Ok(Event::FileLoaded | Event::VideoReconfig | Event::AudioReconfig)) => Order::Tracks,
-            Some(Ok(Event::EndFile(why))) => match why { mpv_end_file_reason::Eof => Order::Over(Ok(())), mpv_end_file_reason::Error => Order::Over(Err(false)), _ => { let _: EndFileReason = why; continue } },
-            Some(Err(libmpv2::Error::Raw(e))) if [mpv_error::LoadingFailed, mpv_error::UnknownFormat, mpv_error::NothingToPlay, mpv_error::Unsupported].contains(&e) => Order::Over(Err(true)),
-            Some(Ok(Event::LogMessage { text, .. })) => match text.find("HTTP error ").and_then(|i| text.get(i + 11..i + 14)?.parse::<u16>().ok()) {
-                Some(404 | 410) => Order::Said(Why::Gone),
-                Some(400..500) => Order::Said(Why::Refused),
-                _ => continue,
-            },
+        // The event and what it points to are ours until the next call, and only this thread calls.
+        let e = unsafe { *libmpv2_sys::mpv_wait_event(mpv.ctx.as_ptr(), -1.0) };
+        let o = match e.event_id {
+            id::Shutdown => return,
+            id::StartFile => Order::Begun(unsafe { *(e.data as *const libmpv2_sys::mpv_event_start_file) }.playlist_entry_id),
+            id::PlaybackRestart => Order::Shown,
+            id::FileLoaded | id::VideoReconfig | id::AudioReconfig => Order::Tracks,
+            id::EndFile => match unsafe { *(e.data as *const libmpv2_sys::mpv_event_end_file) }.reason { why::Eof => Order::Over(true), why::Error => Order::Over(false), _ => continue },
+            id::LogMessage => {
+                let text = unsafe { std::ffi::CStr::from_ptr((*(e.data as *const libmpv2_sys::mpv_event_log_message)).text) }.to_string_lossy();
+                match text.find("HTTP error ").and_then(|i| text.get(i + 11..i + 14)?.parse::<u16>().ok()) { Some(404 | 410) => Order::Said(Why::Gone), Some(400..500) => Order::Said(Why::Refused), _ => continue }
+            }
             _ => continue,
         };
         if to.send(o).is_err() { return; }
@@ -148,7 +149,7 @@ fn listen(mpv: &Mpv, to: &Sender<Order>) {
 /// What plays now.
 struct Now { id: u64, media: Media, rules: Rules, shown: bool, again: Option<Duration>, why: Why, paused: bool, stuck: bool }
 
-struct Control { mpv: &'static Mpv, status: Arc<Mutex<Status>>, on_change: Box<dyn Fn() + Send>, now: Option<Now>, /** Files mpv has begun, and those asked for: an end counts only when they match, or it is the last one's. */ begun: u64, asked: u64, volume: i64, options: Options, /** mpv drops the video of anything it opens without somewhere to draw. */ ready: bool, clock: Instant }
+struct Control { mpv: &'static Mpv, status: Arc<Mutex<Status>>, on_change: Box<dyn Fn() + Send>, now: Option<Now>, /** mpv numbers what it opens, upwards: the one it has begun, and the first that counts. A stream that is a list of others gets new numbers for those. */ begun: i64, asked: i64, volume: i64, options: Options, /** mpv drops the video of anything it opens without somewhere to draw. */ ready: bool, clock: Instant }
 
 impl Control {
     fn run(mut self, inbox: Receiver<Order>) {
@@ -196,14 +197,16 @@ impl Control {
             Order::Audio(id) => { let _ = self.mpv.set_property("aid", id); self.tracks(); }
             Order::Subtitle(id) => { match id { Some(id) => { let _ = self.mpv.set_property("sid", id); } None => self.set("sid", "no") } self.tracks(); }
             Order::Options(o) => { self.options = o; self.set_options(); }
-            Order::Begun => self.begun += 1,
-            Order::Shown => if self.begun == self.asked && let Some(n) = &mut self.now { n.shown = true; },
+            Order::Begun(id) => self.begun = id,
+            // Shown while waiting to try again: mpv went on to the next of a list by itself.
+            Order::Shown => if self.begun >= self.asked && let Some(n) = &mut self.now && !n.stuck { (n.shown, n.again) = (true, None); },
             Order::Tracks => self.tracks(),
             Order::Said(why) => if let Some(n) = &mut self.now && !n.shown { n.why = why; },
             Order::Over(how) => {
-                if self.begun != self.asked { return; } // the one before it
+                if self.begun < self.asked { return; } // the one before it
+                let (at, length) = { let s = self.status.lock().unwrap(); (s.at, s.length) };
                 let Some(n) = self.now.as_mut().filter(|n| n.again.is_none() && !n.stuck) else { return };
-                let next = match how { Ok(()) => n.rules.ended(t), Err(_) => n.rules.failed(n.why == Why::Gone) };
+                let next = if how { n.rules.ended(at, length) } else { n.rules.failed(n.why == Why::Gone) };
                 self.act(next);
             }
             Order::Surface(there) => { self.ready = there; if there && let Some(n) = &self.now && !n.stuck { self.open(); } }
@@ -223,8 +226,9 @@ impl Control {
         self.set("start", &if start > 0.0 { format!("+{start:.3}") } else { "none".into() });
         let paused = self.now.as_ref().is_some_and(|n| n.paused);
         self.set("pause", if paused { "yes" } else { "no" });
-        self.asked += 1;
-        if let Err(e) = self.mpv.command("loadfile", &[&url, "replace"]) { log::warn!("mpv loadfile: {e}"); self.begun = self.asked; self.give_up(Why::Address); }
+        if let Err(e) = self.mpv.command("loadfile", &[&url, "replace"]) { log::warn!("mpv loadfile: {e}"); return self.give_up(Why::Address); }
+        // Now the only one in mpv's list.
+        self.asked = self.number("playlist/0/id");
     }
 
     fn act(&mut self, next: Next) {
@@ -237,7 +241,7 @@ impl Control {
                 if !n.media.live { let at = self.status.lock().unwrap().at; if at > 0.0 { n.media.start = at; } }
                 n.again = Some(self.clock.elapsed() + after);
             }
-            Next::Ended => { n.stuck = true; self.status.lock().unwrap().state = State::Ended; (self.on_change)(); }
+            Next::Ended => { n.stuck = true; let _ = self.mpv.command("stop", &[]); self.status.lock().unwrap().state = State::Ended; (self.on_change)(); }
             Next::GiveUp => { let why = n.why; let _ = self.mpv.command("stop", &[]); self.give_up(why); (self.on_change)(); }
         }
     }
@@ -256,7 +260,9 @@ impl Control {
             if t >= at { self.open(); }
         } else {
             let (shown, paused) = (n.shown, n.paused);
-            let at = shown.then(|| self.float("time-pos"));
+            // What a filling buffer gains counts as moving, up to what it waits for: a full one that doesn't play is a freeze.
+            let more = if self.flag("paused-for-cache") { self.float("demuxer-cache-duration").min(self.options.buffer_seconds.max(2) as f64) } else { 0.0 };
+            let at = shown.then(|| self.float("time-pos") + more);
             let next = self.now.as_mut().map_or(Next::Wait, |n| n.rules.tick(at, paused, t));
             if next != Next::Wait { return self.act(next); }
         }
@@ -264,7 +270,8 @@ impl Control {
         let mut new = self.status.lock().unwrap().clone();
         (new.play, new.paused) = (n.id, n.paused);
         new.state = if !n.shown { State::Opening } else if self.flag("paused-for-cache") { State::Buffering } else { State::Playing };
-        if n.shown { (new.at, new.length) = (self.float("time-pos"), self.float("duration")); }
+        // Neither is there once the file has closed: the last known stand.
+        if n.shown && let Ok(at) = self.mpv.get_property("time-pos") { (new.at, new.length) = (at, self.float("duration")); }
         self.put(new);
     }
     fn put(&self, new: Status) {
@@ -314,6 +321,7 @@ mod tests {
     }
 
     /// Endless sound at the speed it is played: `/live`; the same for two seconds: `/cut`, and as a file with an end: `/short`.
+    /// `/half` breaks off long before its end; `/radio.pls` and `/radio.m3u` only say where the stream is, in several places.
     struct Server { base: String, open: Arc<AtomicUsize>, most: Arc<AtomicUsize>, seen: Arc<Mutex<Vec<String>>> }
     fn server() -> Server {
         let l = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -328,6 +336,17 @@ mod tests {
                 let path = head.split(' ').nth(1).unwrap_or("").to_string();
                 seen.lock().unwrap().push(head);
                 if path == "/gone" { let _ = c.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); return; }
+                if path.starts_with("/radio") {
+                    let at = format!("http://{}", c.local_addr().unwrap());
+                    let list = if path == "/radio.pls" { format!("[playlist]\nFile1={at}/cut\nFile2={at}/live\nNumberOfEntries=2\nVersion=2\n") } else { format!("#EXTM3U\n#EXTINF:-1,One\n{at}/live\n") };
+                    let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{list}", if path == "/radio.pls" { "audio/x-scpls" } else { "audio/x-mpegurl" }, list.len()).as_bytes());
+                    return;
+                }
+                if path == "/half" { // the start of a film of a minute
+                    let _ = c.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: video/x-matroska\r\nContent-Length: 60000\r\nConnection: close\r\n\r\n");
+                    let _ = c.write_all(include_bytes!("../tests/broken-off.mkv"));
+                    return;
+                }
                 most.fetch_max(open.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
                 let rate = 16_000u32;
                 let len = if path == "/short" { rate * 2 * 3 } else { u32::MAX - 100 };
@@ -392,6 +411,39 @@ mod tests {
         let st = until(&p, "its length", |s| s.play == id && s.length > 0.0);
         assert!((st.length - 3.0).abs() < 0.2, "{st:?}");
         until(&p, "the end", |s| s.play == id && s.state == State::Ended);
+        p.quit();
+    }
+    #[test] fn a_stream_that_is_a_list_plays_and_so_does_what_comes_after() {
+        let (s, p) = (server(), player());
+        for path in ["radio.m3u", "live", "radio.pls", "live", "live"] {
+            let id = p.play(Media { url: format!("{}/{path}", s.base), live: true, ..Default::default() });
+            until(&p, path, |s| s.play == id && s.state == State::Playing && s.at > 0.2);
+            if path == "radio.pls" { std::thread::sleep(Duration::from_secs(3)); until(&p, "its second", |s| s.state == State::Playing); }
+        }
+        p.quit();
+    }
+    #[test] fn the_last_of_many_asked_for_at_once_plays() {
+        let (s, p) = (server(), player());
+        for _ in 0..20 {
+            let mut id = 0;
+            for _ in 0..4 { id = p.play(Media { url: format!("{}/live", s.base), live: true, ..Default::default() }); }
+            until(&p, "the last", |s| s.play == id && s.state == State::Playing);
+        }
+        p.quit();
+    }
+    #[test] fn filling_a_long_buffer_is_not_standing_still() {
+        let (s, p) = (server(), player());
+        p.options(Options { buffer_seconds: 10, ..Default::default() });
+        p.play(Media { url: format!("{}/live", s.base), live: true, ..Default::default() });
+        until(&p, "playing", |s| { assert!(!matches!(s.state, State::Failed(_)), "{s:?}"); s.state == State::Playing && s.at > 1.0 });
+        assert_eq!(s.seen.lock().unwrap().len(), 1);
+        p.quit();
+    }
+    #[test] fn a_film_the_server_cuts_off_is_tried_again_and_never_over() {
+        let (s, p) = (server(), player());
+        p.play(Media { url: format!("{}/half", s.base), ..Default::default() });
+        until(&p, "the end of trying", |s| { assert!(s.state != State::Ended, "{s:?}"); matches!(s.state, State::Failed(_)) });
+        assert!(s.seen.lock().unwrap().len() > 1);
         p.quit();
     }
 }

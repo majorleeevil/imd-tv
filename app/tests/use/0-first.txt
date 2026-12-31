@@ -35,5 +35,6 @@ wait 500
 wait 25000
 expect busy=[]
 key Ctrl+1
-expect hero=[7  UK: Channel 7 FHD / G
+expect hero=[7  UK: Channel 7 FHD
+refuse hero=[7  UK: Channel 7 FHD /  /
 quit

@@ -184,7 +184,7 @@ fn playlist(a: &Rc<App>, id: i64) {
     a.job(move |e| Ok::<_, imd_core::Error>((e.db.provider(id)?, e.providers.in_order()?.iter().map(|p| p.id).collect::<Vec<_>>())), move |a, r| {
         let (p, order) = match r { Ok((Some(p), o)) => (p, o), Ok(_) => return, Err(e) => return a.say(e.to_string()) };
         let again = move |a: &Rc<App>, f: Box<dyn FnOnce(&crate::engine::Engine) -> imd_core::Result<()> + Send>| { a.close_dialogs(); a.job(move |e| f(e), move |a, r| { if let Err(e) = r { a.say(e.to_string()); } a.data_changed(); playlist(a, id); }); };
-        let save = move |a: &Rc<App>, p: ProviderRow| again(a, Box::new(move |e| e.providers.update(&p)));
+        let save = move |a: &Rc<App>, p: ProviderRow| again(a, Box::new(move |e| e.save_playlist(&p)));
         let mut l = vec![];
         if Some(id) != a.active.get() && p.enabled { l.push(button("Use this playlist", "Its channels open first", "", move |a| again(a, Box::new(move |e| e.providers.set_active(id))))); }
         l.push(button("Update now", "", "", move |a| { a.close_dialogs(); load(a, id); }));

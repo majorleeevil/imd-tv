@@ -1,6 +1,6 @@
 //! What every screen uses: the app itself, work in the background, forms, questions, menus and messages.
 use crate::{FormRow, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, images::Images, live::Live, play::Play, search::Search, settings::Pages, vod::Vod};
-use imd_core::settings::Settings;
+use imd_core::{merge::MergeOptions, settings::Settings};
 use imd_player::Player;
 use slint::{ComponentHandle, Model, ModelRc, Timer, VecModel};
 use std::{cell::{Cell, RefCell}, rc::Rc, sync::Arc, time::Duration};
@@ -154,6 +154,7 @@ impl App {
         let now = Rc::new(self.e.settings());
         *self.settings.borrow_mut() = now.clone();
         if *was != *now { self.play.options(self); self.data_changed(); self.minute(); }
+        if MergeOptions::from(&*was) != MergeOptions::from(&*now) { self.alter(|e| e.merge_again()); }
         self.pages.refresh(self);
     }
     /// The database or the settings are not what the screens were made from.
