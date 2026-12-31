@@ -1,12 +1,12 @@
 import { Theme } from "theme.slint";
 import { Label, Words, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuItem } from "widgets.slint";
 import { Rail, RailRow, Guide, GuideRow, Cell, Hero } from "live.slint";
-import { PosterGrid, PosterRow, Poster, Details } from "vod.slint";
+import { VodHome, PosterRow, Poster, Fact, EpisodeCard, EpisodeRow, Details } from "vod.slint";
 import { TopBar } from "top.slint";
 import "inter.ttf";
 import { Controls, Playing } from "player.slint";
 
-export { Theme, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Playing }
+export { Theme, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing }
 
 export enum Page { live, movies, series, search, settings }
 export enum Zone { top, rail, main }
@@ -37,7 +37,6 @@ export component MainWindow inherits Window {
     // Live
     in property <[RailRow]> rail-rows;
     in-out property <int> rail-current;
-    in-out property <length> rail-w: 220px;
     in property <bool> rail-docked;
     in property <string> category;
     in property <[GuideRow]> guide-rows;
@@ -54,13 +53,18 @@ export component MainWindow inherits Window {
 
     // Films and series
     in property <[PosterRow]> posters;
-    in property <int> poster-columns: 1;
-    in-out property <int> poster-current;
+    in property <bool> poster-grid;
+    in property <float> poster-size: 165; in property <float> poster-pitch: 125; in property <int> poster-columns: 7;
+    in-out property <int> poster-row; in-out property <int> poster-col;
+    out property <float> poster-across: vod.across;
     in property <string> poster-empty;
+    in-out property <string> vod-query;
+    in property <string> vod-category; in property <string> vod-heading; in property <string> vod-title; in property <[Fact]> vod-facts; in property <string> vod-about; in property <image> vod-picture;
     in property <bool> details;
-    in property <string> details-title; in property <string> details-facts; in property <string> details-about; in property <image> details-picture;
-    in property <[FormRow]> details-rows;
-    in-out property <int> details-current;
+    in property <bool> details-series;
+    in property <string> details-title; in property <[Fact]> details-facts; in property <string> details-about; in property <string> details-credits; in property <string> details-note; in property <image> details-picture;
+    in property <[string]> details-buttons; in property <PosterRow> details-more; in property <[string]> details-seasons; in property <int> details-season; in property <[EpisodeRow]> details-episodes;
+    in-out property <int> details-row; in-out property <int> details-col;
 
     // Search
     in-out property <string> query;
@@ -97,7 +101,6 @@ export component MainWindow inherits Window {
     // One of 1.5's units (a TV is 960 by 540 of them): the window as it opens looks as the TV does, a bigger one holds more.
     out property <length> u: max(0.8px, min(1.4px, min(root.width / 960, root.height / 540)));
     property <length> top-h: 64 * u;
-    property <length> rail-now: (narrow && zone != Zone.rail) || page == Page.settings || page == Page.search ? 0px : min(rail-w, root.width * 0.5);
     out property <bool> preview: page == Page.live && !full;
     out property <bool> hole: preview && video;
     out property <length> preview-h: max(300 * u, min(root.height * 0.38, root.width * 0.55 * 9 / 16));
@@ -108,14 +111,15 @@ export component MainWindow inherits Window {
     property <bool> beside: rail-docked && !narrow;
     out property <float> guide-minutes: guide.minutes;
     property <bool> chrome: !full || guide-over;
+    property <bool> films: page == Page.movies || page == Page.series;
 
     callback key(string, bool, bool) -> bool;
     callback go(Page);
     callback rail-chosen(int); callback rail-menu(int, length, length);
     callback guide-play(int, bool); callback guide-open(int, int); callback guide-menu(int, int, length, length); callback guide-time(int);
     callback preview-clicked;
-    callback poster-open(int); callback poster-menu(int, length, length); callback columns-wanted(int);
-    callback details-chosen(int, int); callback details-menu(int, length, length); callback categories; callback details-back;
+    callback poster-open(int, int); callback poster-menu(int, int, length, length); callback poster-pointed(int, int); callback posters-sized; callback vod-searched; callback vod-leave(int);
+    callback details-pressed(int); callback more-open(int); callback more-menu(int, length, length); callback season-chosen(int); callback episode-open(int, int); callback episode-menu(int, int, length, length); callback categories; callback details-back;
     callback searched(string); callback result-chosen(int, int);
     callback section-chosen(int); callback setting-chosen(int, int); callback setting-edited(int, string);
     callback dialog-chosen(int, int); callback dialog-edited(int, string); callback dialog-accepted; callback dialog-closed; callback dialog-leave(int);
@@ -129,12 +133,13 @@ export component MainWindow inherits Window {
 
     public function show-rail(i: int) { rail.show(i); }
     public function show-guide(i: int) { guide.show(i); }
-    public function show-poster(i: int) { grid.show(i); }
-    public function posters-top() { grid.top(); }
+    public function show-posters(r: int) { vod.show(r); }
+    public function type-vod() { vod.type-search(); }
+    public function show-episodes(r: int) { detail-page.show(r + 2); }
+    public function show-season(i: int) { detail-page.show-season(i); }
     public function show-setting(i: int) { settings-form.show(i); }
     public function show-section(i: int) { section-rail.show(i); }
     public function show-result(i: int) { results-form.show(i); }
-    public function show-detail(i: int) { detail-page.show(i); }
     public function show-dialog-row(i: int) { dialog-form.show(i); }
     public function guide-page() -> int { return guide.page; }
     public function take-keys() { keys.focus(); }
@@ -175,17 +180,19 @@ export component MainWindow inherits Window {
             }
         }
 
-        grid := PosterGrid {
-            visible: chrome && !details && (page == Page.movies || page == Page.series);
-            x: rail-now + 8px; y: top-h + 6px; width: max(1px, parent.width - self.x - 4px); height: parent.height - self.y;
-            rows: posters; columns: poster-columns; current <=> poster-current; empty: poster-empty; active: zone == Zone.main && !dialog && !menu;
-            open(i) => { root.poster-open(i); } menu(i, x, y) => { root.poster-menu(i, x, y); } columns-wanted(n) => { root.columns-wanted(n); }
+        vod := VodHome {
+            visible: chrome && !details && films; u: root.u;
+            picture: vod-picture; title: vod-title; facts: vod-facts; about: vod-about; category: vod-category; heading: vod-heading; query <=> vod-query;
+            rows: posters; grid: poster-grid; size: poster-size; pitch: poster-pitch; at-row <=> poster-row; at-col <=> poster-col; empty: poster-empty; active: zone == Zone.main && !dialog && !menu;
+            open(r, c) => { root.poster-open(r, c); } menu(r, c, x, y) => { root.poster-menu(r, c, x, y); } pointed(r, c) => { root.poster-pointed(r, c); }
+            searched(t) => { root.vod-searched(); } leave-search(by) => { root.vod-leave(by); } categories => { root.categories(); } sized => { root.posters-sized(); }
         }
         detail-page := Details {
-            visible: chrome && details && (page == Page.movies || page == Page.series);
-            y: top-h; height: parent.height - top-h;
-            title: details-title; facts: details-facts; about: details-about; picture: details-picture; rows: details-rows; current <=> details-current; active: zone == Zone.main && !dialog && !menu;
-            chosen(id, by) => { root.details-chosen(id, by); } menu(id, x, y) => { root.details-menu(id, x, y); } back => { root.details-back(); }
+            visible: chrome && details && films; u: root.u;
+            picture: details-picture; title: details-title; facts: details-facts; about: details-about; credits: details-credits; note: details-note; buttons: details-buttons; more: details-more;
+            seasons: details-seasons; season: details-season; episodes: details-episodes; series: details-series; at-row <=> details-row; at-col <=> details-col; active: zone == Zone.main && !dialog && !menu;
+            pressed(i) => { root.details-pressed(i); } more-open(c) => { root.more-open(c); } more-menu(c, x, y) => { root.more-menu(c, x, y); } season-chosen(i) => { root.season-chosen(i); }
+            episode-open(r, c) => { root.episode-open(r, c); } episode-menu(r, c, x, y) => { root.episode-menu(r, c, x, y); } back => { root.details-back(); }
         }
 
         Rectangle {
@@ -212,34 +219,29 @@ export component MainWindow inherits Window {
         }
 
         TopBar {
-            visible: chrome; y: 0; width: 100%;
+            visible: chrome && !(films && details); y: 0; width: 100%;
             u: root.u; short: narrow; clock: narrow && page != Page.live ? "" : root.clock; note: page == Page.live ? "" : busy;
             current: page == Page.live ? 0 : page == Page.movies ? 1 : page == Page.series ? 2 : page == Page.search ? 3 : 4; tab: root.tab; active: zone == Zone.top && !dialog && !menu;
             chosen(i) => { root.go(i == 0 ? Page.live : i == 1 ? Page.movies : i == 2 ? Page.series : i == 3 ? Page.search : Page.settings); }
         }
-        if chrome && narrow && !details && (page == Page.movies || page == Page.series): Button { x: parent.width - self.width - 12px; y: 22 * u; width: self.min-width; text: "Categories"; current: zone == Zone.rail; clicked => { root.categories(); } }
 
         // Over the guide: anywhere else closes it.
-        if chrome && page == Page.live && !beside && zone == Zone.rail: TouchArea { clicked => { root.categories(); } scroll-event(e) => { return accept; } }
+        if chrome && rail.over && zone == Zone.rail: TouchArea { clicked => { root.categories(); } scroll-event(e) => { return accept; } }
         rail := Rail {
-            property <bool> over: page == Page.live && !beside;
             property <bool> docked: page == Page.live && beside;
-            visible: chrome && (page == Page.live ? beside || zone == Zone.rail : rail-now > 0px && !details);
-            u: page == Page.live ? root.u : 1px;
-            x: docked ? 24 * root.u : 0px; y: over ? 0px : docked ? preview-h - 12 * root.u : top-h;
-            width: page == Page.live ? 260 * root.u : rail-now; height: parent.height - self.y - (docked ? 12 * root.u : 0px);
-            pad: over ? 20 * root.u : docked ? 12 * root.u : 6px; top-pad: over ? 72 * root.u : docked ? 12 * root.u : 0px;
-            background: over ? Theme.panel : docked ? #2F4EA459 : Theme.panel.with-alpha(0.55);
+            property <bool> over: !docked && (page == Page.live || (films && !details));
+            visible: chrome && (docked || (over && zone == Zone.rail));
+            u: root.u;
+            x: docked ? 24 * root.u : 0px; y: docked ? preview-h - 12 * root.u : 0px;
+            width: 260 * root.u; height: parent.height - self.y - (docked ? 12 * root.u : 0px);
+            pad: over ? 20 * root.u : 12 * root.u; top-pad: over ? 72 * root.u : 12 * root.u;
+            background: over ? Theme.panel : #2F4EA459;
             border-radius: docked ? 4 * root.u : 0px; border-width: docked ? 1 * root.u : 0px; border-color: #FFFFFF29;
             drop-shadow-blur: over ? 30 * root.u : 0px; drop-shadow-color: #000000A0;
             rows: rail-rows; current <=> rail-current; active: zone == Zone.rail && !dialog && !menu;
             chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); }
             if rail.over: Words { u: root.u; x: 20 * root.u; y: 38 * root.u; height: 16 * root.u; text: "CATEGORIES"; size: 12; font-weight: 600; color: Theme.muted; letter-spacing: 2 * root.u; }
             if rail.over: Image { x: parent.width - self.width - 20 * root.u; y: 35 * root.u; height: 22 * root.u; width: self.height * 910.74 / 248.58; source: @image-url("logo.svg"); }
-        }
-        if chrome && !details && (page == Page.movies || page == Page.series) && rail-now > 0px: TouchArea {
-            x: rail-now - 4px; y: top-h; width: 8px; height: parent.height - top-h; mouse-cursor: ew-resize;
-            moved => { rail-w = clamp(rail-w + self.mouse-x - self.pressed-x, 140px, 420px); }
         }
 
         if full && !guide-over: Controls {

@@ -86,16 +86,18 @@ key s
 expect video=false
 # Films
 key Ctrl+2
-expect posters=26
-right 100 173
+expect row=[Drama]
+key Left
+expect zone=Rail
+right 100 157
 key Down Down
 expect Lock category
 key Enter
 type 1234
 key Enter
 wait 500
-click 100 173
-expect posters=27
+click 100 157
+expect grid=[Drama] titles=26
 key Enter
 expect dialog=[Enter the PIN
 key Esc

@@ -76,7 +76,7 @@ pub fn next_episode<'a>(episodes: &'a [Episode], rows: &[ProgressRow]) -> Option
     eps.sort_by_key(|e| (e.season, e.number));
     let first = *eps.first()?;
     let at = |r: &ProgressRow| eps.iter().position(|e| e.remote_id == r.episode);
-    let Some(last) = rows.iter().filter(|r| at(r).is_some()).max_by_key(|r| r.updated_at) else { return Some((first, 0, false)) };
+    let Some(last) = rows.iter().filter(|r| at(r).is_some()).max_by_key(|r| (r.updated_at, at(r))) else { return Some((first, 0, false)) };
     let i = at(last)?;
     Some(if last.completed { (eps.get(i + 1).copied().unwrap_or(first), 0, false) } else { (eps[i], last.position_ms, true) })
 }
@@ -334,6 +334,8 @@ pub mod tests {
         assert_eq!(next(&[seen("c", 2, 0, true)]), ("a".into(), 0, false));
         assert_eq!(next(&[seen("gone", 9, 5, false)]), ("a".into(), 0, false));
         assert_eq!(episode_after(&eps, "b").unwrap().remote_id, "c");
+        // A season marked at once, in whatever order the rows come.
+        assert_eq!((next(&[seen("b", 2, 0, true), seen("a", 2, 0, true)]), next(&[seen("a", 2, 0, true), seen("b", 2, 0, true)])), (("c".into(), 0, false), ("c".into(), 0, false)));
         assert!(episode_after(&eps, "c").is_none() && next_episode(&[], &[]).is_none());
     }
     #[test] fn what_was_typed_becomes_a_playlist() {

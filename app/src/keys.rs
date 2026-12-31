@@ -104,7 +104,7 @@ fn full(a: &Rc<App>, g: Go, c: char) -> bool {
 }
 
 /// Up from the first row.
-fn to_top(a: &Rc<App>) { let w = a.win(); w.set_tab(TABS.iter().position(|p| *p == w.get_page()).unwrap_or(0) as i32); w.set_zone(Zone::Top); }
+pub fn to_top(a: &Rc<App>) { let w = a.win(); w.set_tab(TABS.iter().position(|p| *p == w.get_page()).unwrap_or(0) as i32); w.set_zone(Zone::Top); }
 
 fn rail(a: &Rc<App>, g: Go) -> bool {
     let w = a.win();
@@ -153,28 +153,7 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
             }
             true
         }
-        Page::Movies | Page::Series if w.get_details() => {
-            if g == Go::Back || g == Go::Left { a.vod.close(a); return true; }
-            let at = w.get_details_current();
-            if g == Go::Menu { a.vod.details_menu(a, at, (300.0, 200.0)); return true; }
-            let up = form(&a.vod.form, at, g, |i, by| a.vod.form.act(a, i, by), |i, _| { w.set_details_current(i); w.invoke_show_detail(i); });
-            if !up && g == Go::Up { to_top(a); }
-            up || g == Go::Up
-        }
-        Page::Movies | Page::Series => {
-            let (at, n) = (w.get_poster_current(), w.get_poster_columns().max(1));
-            let to = match g {
-                Go::Up if at < n => { to_top(a); return true; }
-                Go::Left if at % n == 0 => { w.set_zone(Zone::Rail); return true; }
-                Go::Up => at - n, Go::Down => at + n, Go::Left => at - 1, Go::Right => at + 1, Go::PageUp => (at - 3 * n).max(at % n), Go::PageDown => at + 3 * n, Go::Home => 0, Go::End => i32::MAX,
-                Go::Enter | Go::Other(' ') => { a.vod.details(a, at); return true; }
-                Go::Menu => { a.vod.poster_menu(a, at, (300.0, 160.0)); return true; }
-                Go::Back => { w.set_zone(Zone::Rail); return true; }
-                _ => return false,
-            };
-            a.vod.select(a, to);
-            true
-        }
+        Page::Movies | Page::Series => if w.get_details() { a.vod.page_key(a, g) } else { a.vod.key(a, g, c) },
         Page::Search => {
             let at = w.get_results_current();
             if g == Go::Back || g == Go::Up && at <= a.search.form.first() { w.set_results_current(-1); if g == Go::Back && at < 0 { a.go(Page::Live); } else if at < 0 { to_top(a) } else { w.invoke_type_search(); } return true; }

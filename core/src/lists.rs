@@ -436,25 +436,32 @@ fn vod_rail(db: &Db, active: i64, kind: Kind, s: &Settings) -> Result<Vec<RailIt
     Ok(l)
 }
 
-/// The titles of an entry, the whole list.
-fn vods(db: &Db, active: i64, kind: Kind, sel: Selection, s: &Settings) -> Result<Vec<VodItem>> {
+/// The first `most` titles of an entry: a row of posters shows only a few of what may be thousands.
+pub fn first_titles(db: &Db, active: i64, kind: Kind, sel: Selection, most: usize, s: &Settings) -> Result<Vec<VodItem>> {
+    let mut l = vods(db, active, kind, sel, most as i64, s)?;
+    l.truncate(most);
+    Ok(l)
+}
+
+/// The titles of an entry, `most` of them where the database can stop there; -1 = the whole list.
+fn vods(db: &Db, active: i64, kind: Kind, sel: Selection, most: i64, s: &Settings) -> Result<Vec<VodItem>> {
     // Playlist order = first seen, by id.
     let by = match s.vod_sort { VodSort::Playlist => "m.id", VodSort::Az => "m.name, m.id", VodSort::Added => "m.addedAt DESC, m.id" };
     match sel {
         Selection::Continue => continue_watching(db, active, kind, s),
         Selection::Favourites => favourite_titles(db, active, kind, s),
         Selection::UnwatchedFavourites => unwatched_favourites(db, active, kind, s),
-        Selection::Category(id) => db.read(|c| titles(c, kind, &format!("m.categoryId = ? ORDER BY {by}"), &[id], s)),
+        Selection::Category(id) => db.read(|c| titles(c, kind, &format!("m.categoryId = ? ORDER BY {by} LIMIT {most}"), &[id], s)),
         Selection::All => {
             let ids: Vec<i64> = std::iter::once(active).chain(other_playlists(db, active, kind, s)?.iter().map(|p| p.provider_id)).collect();
-            db.read(|c| titles(c, kind, &format!("m.categoryId IN (SELECT id FROM category WHERE providerId IN ({}) AND hidden = 0) ORDER BY {by}", marks(ids.len())), &ids, s))
+            db.read(|c| titles(c, kind, &format!("m.categoryId IN (SELECT id FROM category WHERE providerId IN ({}) AND hidden = 0) ORDER BY {by} LIMIT {most}", marks(ids.len())), &ids, s))
         }
         Selection::RecentlyAdded => db.read(|c| titles(c, kind, &format!("m.categoryId IN (SELECT id FROM category WHERE providerId = ? AND hidden = 0) ORDER BY m.addedAt DESC, m.id LIMIT {RECENT_TITLES}"), &[active], s)),
         _ => Ok(vec![]),
     }
 }
-pub fn movies(db: &Db, active: i64, sel: Selection, s: &Settings) -> Result<Vec<VodItem>> { vods(db, active, Kind::Movie, sel, s) }
-pub fn series(db: &Db, active: i64, sel: Selection, s: &Settings) -> Result<Vec<VodItem>> { vods(db, active, Kind::Series, sel, s) }
+pub fn movies(db: &Db, active: i64, sel: Selection, s: &Settings) -> Result<Vec<VodItem>> { vods(db, active, Kind::Movie, sel, -1, s) }
+pub fn series(db: &Db, active: i64, sel: Selection, s: &Settings) -> Result<Vec<VodItem>> { vods(db, active, Kind::Series, sel, -1, s) }
 
 /// The playlist Movies or Series shows: the active one if it has the kind, else the first that does; while none has any, the first that loads it.
 pub fn vod_playlist(db: &Db, active: Option<i64>, kind: Kind) -> Result<Option<i64>> {
@@ -774,6 +781,8 @@ pub(crate) mod tests {
         let q = provider(&db, "q"); film(&db, q, cat_of(&db, q, Kind::Movie, "9", 0, false), "Theirs", 25);
         let st = Settings { vod_sort: VodSort::Added, ..s() };
         assert_eq!(movies(&db, p, Selection::All, &st).unwrap().iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["New", "Theirs", "Mid", "Old"]);
+        assert_eq!(first_titles(&db, p, Kind::Movie, Selection::All, 2, &st).unwrap().iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["New", "Theirs"]);
+        assert_eq!(first_titles(&db, p, Kind::Movie, Selection::RecentlyAdded, 1, &st).unwrap().len(), 1);
         assert_eq!(movies(&db, p, Selection::RecentlyAdded, &st).unwrap().iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), ["New", "Mid", "Old"]);
     }
 

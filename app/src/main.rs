@@ -57,7 +57,7 @@ fn connect(w: &MainWindow) {
     macro_rules! on { ($set:ident, |$a:ident $(, $x:ident)*| $do:expr) => { w.$set(move |$($x),*| { if let Some($a) = app() { let $a = &$a; $do; } }) }; }
     w.on_key(|t, ctrl, shift| app().is_some_and(|a| keys::key(&a, &t, ctrl, shift)));
     on!(on_go, |a, p| a.go(p));
-    on!(on_rail_chosen, |a, i| { if a.win().get_page() == Page::Live { a.live.open(a, i) } else { a.vod.close(a); a.vod.pick(a, i) } a.win().set_zone(Zone::Main); });
+    on!(on_rail_chosen, |a, i| { if a.win().get_page() == Page::Live { a.live.open(a, i) } else { a.vod.pick(a, i) } a.win().set_zone(Zone::Main); });
     on!(on_categories, |a| { let w = a.win(); w.set_zone(if w.get_zone() == Zone::Rail { Zone::Main } else { Zone::Rail }); });
     on!(on_rail_menu, |a, i, x, y| if a.win().get_page() == Page::Live { a.live.rail_menu(a, i, (x, y)) } else { a.vod.rail_menu(a, i, (x, y)) });
     on!(on_guide_play, |a, i, twice| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.set_focus(a, None); if !twice { a.live.enter(a, i, None) } else if let Some(c) = a.live.at(i) { a.play.live(a, c, true) } });
@@ -65,11 +65,18 @@ fn connect(w: &MainWindow) {
     on!(on_guide_menu, |a, i, t, x, y| a.live.channel_menu(a, i, (t >= 0).then_some(t as i64), (x, y)));
     on!(on_guide_time, |a, by| a.live.slide(a, by as i64));
     on!(on_preview_clicked, |a| a.play.full(a, true));
-    on!(on_poster_open, |a, i| { a.win().set_zone(Zone::Main); a.vod.details(a, i) });
-    on!(on_poster_menu, |a, i, x, y| a.vod.poster_menu(a, i, (x, y)));
-    on!(on_columns_wanted, |a, n| a.vod.columns(a, n));
-    on!(on_details_chosen, |a, i, by| a.vod.form.act(a, i, by));
-    on!(on_details_menu, |a, i, x, y| a.vod.details_menu(a, i, (x, y)));
+    on!(on_poster_open, |a, r, c| a.vod.enter(a, r, c));
+    on!(on_poster_menu, |a, r, c, x, y| a.vod.poster_menu(a, r, c, (x, y)));
+    on!(on_poster_pointed, |a, r, c| a.vod.pointed(a, r, c));
+    on!(on_posters_sized, |a| a.vod.sized(a));
+    on!(on_vod_searched, |a| a.vod.searched(a));
+    on!(on_vod_leave, |a, by| a.vod.leave_search(a, by));
+    on!(on_details_pressed, |a, i| a.vod.press(a, i));
+    on!(on_more_open, |a, c| a.vod.more_open(a, c));
+    on!(on_more_menu, |a, c, x, y| a.vod.more_menu(a, c, (x, y)));
+    on!(on_season_chosen, |a, i| a.vod.pick_season(a, i));
+    on!(on_episode_open, |a, r, c| a.vod.episode(a, r, c));
+    on!(on_episode_menu, |a, r, c, x, y| a.vod.episode_menu(a, r, c, (x, y)));
     on!(on_details_back, |a| a.vod.close(a));
     on!(on_searched, |a, t| a.search.typed(a, &t));
     on!(on_result_chosen, |a, i, by| a.search.form.act(a, i, by));

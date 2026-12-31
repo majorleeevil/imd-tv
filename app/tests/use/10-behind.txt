@@ -2,11 +2,11 @@
 expect guide=0/13
 expect rail=1/8
 key Ctrl+2
-expect rail=0/3
+expect rail=0/4
 key Ctrl+1
 expect rail=1/8
 key Ctrl+2
-expect rail=0/3
+expect rail=0/4
 wait 800
 key Enter
 expect details=[Film
@@ -17,7 +17,6 @@ click 1000 650
 wait 300
 expect details=[Film
 # Left before it began: it doesn't open over another page.
-key Home
 key Enter Ctrl+,
 wait 2500
 expect page=Settings
@@ -58,11 +57,11 @@ key Ctrl+3
 wait 800
 key Enter
 expect details=[Series
-expect 1. Part 1
+expect episodes=6
 shot series.png
-right 700 433
+right 150 520
 
-expect Mark this and earlier as watched
+expect Watched up to Here|Mark Season Watched
 key Esc
 # Categories with the mouse in a small window
 size 700 480
