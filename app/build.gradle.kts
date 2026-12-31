@@ -20,8 +20,8 @@ android {
         // 25: Fire Stick 4K 1st gen (Fire OS 6 = Android 7.1) said "problem parsing the package" at 26 (#30).
         minSdk = 25
         targetSdk = 35
-        versionCode = 34
-        versionName = "1.5.0-beta1"
+        versionCode = 36
+        versionName = "1.5.0"
         // Google Drive backup: the "TVs and Limited Input devices" client file from Google, kept outside the repo in
         // ~/.config/imd-google-client. Without it the app builds as before and leaves Google Drive out.
         val google = File(System.getProperty("user.home"), ".config/imd-google-client").takeIf { it.isFile }
