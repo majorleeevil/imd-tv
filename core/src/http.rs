@@ -16,6 +16,8 @@ pub struct Req<'a> {
     pub strict: bool,
     /// Sent as a POST, with its content type.
     pub post: Option<(&'a str, &'a [u8])>,
+    /// Hand back a redirect instead of following it.
+    pub no_redirects: bool,
 }
 
 pub struct Response { inner: ureq::http::Response<Body> }
@@ -39,6 +41,8 @@ fn agent(strict: bool) -> Agent {
         .timeout_recv_response(Some(Duration::from_secs(60)))
         .timeout_per_read(Some(Duration::from_secs(60)))
         .http_status_as_error(false)
+        // 1.5 sends none unless asked to.
+        .accept(ureq::config::AutoHeaderValue::None)
         .tls_config(TlsConfig::builder().disable_verification(!strict).build())
         .build().into()
 }
@@ -79,12 +83,14 @@ impl Http {
             Some((kind, body)) => {
                 let mut q = a.post(u.as_str()).header("User-Agent", agent).header("Content-Type", kind);
                 for (k, v) in r.headers { q = q.header(*k, *v); }
-                q.config().timeout_global(r.timeout).build().send(body)
+                let q = q.config().timeout_global(r.timeout);
+                if r.no_redirects { q.max_redirects(0) } else { q }.build().send(body)
             }
             None => {
                 let mut q = a.get(u.as_str()).header("User-Agent", agent);
                 for (k, v) in r.headers { q = q.header(*k, *v); }
-                q.config().timeout_global(r.timeout).build().call()
+                let q = q.config().timeout_global(r.timeout);
+                if r.no_redirects { q.max_redirects(0) } else { q }.build().call()
             }
         }
     }
