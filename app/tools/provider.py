@@ -8,6 +8,7 @@ import argparse, json, os, struct, subprocess, sys, tempfile, threading, time, z
 from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
+import scores
 import streams
 
 USER, PASS = "user", "pass w0rd"
@@ -65,6 +66,9 @@ def guide():
             rating = '<rating><value>18</value></rating>' if n % 40 == 0 else ""
             out.append(f'<programme start="{stamp(t)}" stop="{stamp(t + length)}" channel="ch{i}"><title>{NAMES[n % 10]}</title><desc>Number {n} on this channel.{more}</desc>{rating}</programme>')
             t, n = t + length, n + 1
+    # Channel 5 has the game on now, on top of its own programme; 6 has it under another name.
+    a, b = scores.names(); now = int(time.time())
+    out.append(f'<programme start="{stamp(now - 5400)}" stop="{stamp(now + 5400)}" channel="ch5"><title>Live: {a} v {b}</title><desc>From the Championship.</desc></programme>')
     return "".join(out + ["</tv>"]).encode()
 
 
@@ -105,6 +109,9 @@ class Handler(streams.Handler):
             return self.send(json.dumps(api(q.get("action", [""])[0], q)).encode()) if p[0] == "player_api.php" else self.send(self.server.guide, "application/xml")
         if p[0] == "slow":  # http://127.0.0.1:8099/slow: the same, but every answer takes its time
             time.sleep(1); self.path = self.path.removeprefix("/slow"); return self.do_GET()
+        if p[0] == "scores":  # the app's --scores: ?u= is what it would have asked
+            body = scores.answer(q["u"][0], base())
+            return self.send(body) if body else self.send(b"", code=404)
         if p[0] == "img":
             n = int(p[2].split(".")[0])
             return self.send(png(n, 96, 64) if p[1] == "logo" else png(n, 200, 300), "image/png")

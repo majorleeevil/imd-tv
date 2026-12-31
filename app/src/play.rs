@@ -76,6 +76,7 @@ impl Play {
 
     /// The live channel playing or being opened.
     pub fn channel(&self) -> Option<i64> { match &self.now.borrow().as_ref()?.what { What::Live(c) => Some(c.id), _ => None } }
+    fn live_item(&self) -> Option<ChannelItem> { match &self.now.borrow().as_ref()?.what { What::Live(c) => Some(c.clone()), _ => None } }
     /// Where the channel before and after are counted from.
     pub fn aimed(&self) -> Option<i64> { self.aimed.get().or_else(|| self.channel()) }
     pub fn anything(&self) -> bool { self.now.borrow().is_some() }
@@ -117,6 +118,16 @@ impl Play {
         if self.channel() == Some(c.id) && self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) { return self.full(a, true); }
         self.unlocked(a, c, full, false);
     }
+    /// In a corner of another page. Nothing is asked: a locked channel isn't played there.
+    pub fn preview(&self, a: &Rc<App>, c: ChannelItem) {
+        self.asked.set(self.asked.get() + 1);
+        let (asked, id) = (self.asked.get(), c.id);
+        a.job(move |e| { let on = e.on_now(id, now_ms())?; let pin = e.channel_needs_pin(id, on.as_ref().and_then(|p| p.age_rating), &format!("c{id}"))?; Ok::<_, imd_core::Error>((on, pin)) }, move |a, r| {
+            let p = &a.play;
+            if p.asked.get() != asked { return; }
+            match r { Ok((on, false)) => p.open(a, c, on, false), _ => if p.anything() { p.stop(a) } }
+        });
+    }
     /// `allowed`: the PIN was just given ("Every time" would ask for ever).
     fn unlocked(&self, a: &Rc<App>, c: ChannelItem, full: bool, allowed: bool) {
         self.asked.set(self.asked.get() + 1);
@@ -140,7 +151,8 @@ impl Play {
     }
     fn open(&self, a: &Rc<App>, c: ChannelItem, on: Option<ProgrammeRow>, full: bool) {
         let id = c.id;
-        a.live.find(a, &c);
+        // Another page's preview leaves the guide where it is.
+        if full || a.win().get_page() == crate::Page::Live { a.live.find(a, &c); }
         let asked = self.set(a, What::Live(c));
         if let Some(n) = self.now.borrow_mut().as_mut() { n.on = on; }
         if full { self.full(a, true); } else if a.win().get_full() { self.wake(a); }
@@ -316,9 +328,10 @@ impl Play {
         if on && !self.anything() { return; }
         w.set_guide_over(false);
         if w.get_full() != on { w.set_full(on); }
+        if on && w.get_page() != crate::Page::Live && let Some(c) = self.live_item() { a.live.find(a, &c); }
         if on { a.close_menu(); self.wake(a); w.invoke_take_keys(); }
         // Only live has a picture outside full screen.
-        else if self.anything() && !self.is_live() { self.stop(a); }
+        else if self.anything() && !self.is_live() { self.stop(a); } else { a.sports.back(a); }
     }
     pub fn wake(&self, a: &Rc<App>) {
         self.shown.set(Some(Instant::now() + Duration::from_secs(a.settings().info_bar_sec.clamp(2, 30) as u64)));

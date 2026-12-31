@@ -1,5 +1,5 @@
 //! What the screens ask for, without any screen: everything here may be slow and runs on worker threads.
-use imd_core::{Error, Result, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}};
+use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}};
 use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, RwLock}};
 
 pub struct Engine {
@@ -7,6 +7,7 @@ pub struct Engine {
     pub damaged: bool,
     pub db: Arc<Db>,
     pub http: Arc<Http>,
+    pub sports: Espn,
     pub providers: Providers,
     pub picker: Picker,
     pub logos: LogoRepo,
@@ -109,7 +110,17 @@ impl Engine {
         let db = Arc::new(db);
         let http = Arc::new(Http::new());
         let settings_file = dir.join("settings.json");
+        let sports = cache.join("espn");
+        // Tests have the scores from the pretend provider.
+        let sports = match crate::arg("--scores") {
+            None => Espn::new(http.clone(), sports),
+            Some(from) => { let http = http.clone(); Espn::with(sports, Box::new(move |url| {
+                let r = http.send(&format!("{from}?u={}", url::form_urlencoded::byte_serialize(url.as_bytes()).collect::<String>()), &Default::default())?;
+                Ok(Answer { status: r.status(), retry: None, body: r.text(32 << 20)? })
+            })) }
+        };
         Ok(Engine {
+            sports,
             providers: Providers::new(db.clone(), http.clone()), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
             catch_up: Mutex::new(CatchUpHistory::open(dir.join("catchup.json"))), settings: RwLock::new(Settings::load(&settings_file)),
             damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), updating: Default::default(),

@@ -1,5 +1,5 @@
 //! What every screen uses: the app itself, work in the background, forms, questions, menus and messages.
-use crate::{FormRow, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, images::Images, live::Live, play::Play, search::Search, settings::Pages, vod::Vod};
+use crate::{FormRow, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, images::Images, live::Live, play::Play, search::Search, settings::Pages, sports::Sports, vod::Vod};
 use imd_core::{merge::MergeOptions, settings::Settings};
 use imd_player::Player;
 use slint::{ComponentHandle, Model, ModelRc, Timer, VecModel};
@@ -12,6 +12,7 @@ pub struct App {
     pub images: Images,
     pub live: Live,
     pub vod: Vod,
+    pub sports: Sports,
     pub play: Play,
     pub search: Search,
     pub pages: Pages,
@@ -133,7 +134,7 @@ impl App {
     pub fn new(win: &MainWindow, e: Arc<Engine>, player: Player, images: Images) -> Rc<App> {
         let settings = RefCell::new(Rc::new(e.settings()));
         let active = Cell::new(e.providers.active().ok().flatten());
-        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, live: Live::default(), vod: Vod::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
+        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, live: Live::default(), vod: Vod::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
     }
     /// Only called while the window is there: the app is taken away before it goes.
     pub fn win(&self) -> MainWindow { self.win.unwrap() }
@@ -164,6 +165,7 @@ impl App {
         self.win().set_ready(self.active.get().is_some());
         self.live.reload(self);
         self.vod.reload(self);
+        self.sports.reload(self);
         self.pages.refresh(self);
     }
     /// Once a minute: the clock and what is on now.
@@ -197,15 +199,16 @@ impl App {
         w.set_zone(Zone::Main);
         w.set_details(false);
         w.invoke_take_keys();
+        // Films and series play on their own screen; live carries on in the corner when the guide is back.
+        if p != Page::Live { self.play.left(self); }
         match p {
             Page::Live => self.live.shown(self),
             Page::Movies => self.vod.open(self, imd_core::model::Kind::Movie),
             Page::Series => self.vod.open(self, imd_core::model::Kind::Series),
+            Page::Sports => self.sports.open(self),
             Page::Search => { w.set_results_current(-1); w.invoke_type_search(); }
             Page::Settings => { w.set_zone(Zone::Rail); self.pages.open(self); }
         }
-        // Films and series play on their own screen; live carries on in the corner when the guide is back.
-        if p != Page::Live { self.play.left(self); }
     }
 
     // --- Questions ---

@@ -7,6 +7,7 @@ export component TopBar inherits Rectangle {
     in property <int> current; // the page open
     in property <int> tab; // the one the arrow keys are on
     in property <bool> active; // the arrow keys are up here
+    in property <bool> sports; // SportsHub is among them
     in property <bool> short; // pictures only
     in property <string> clock;
     in property <string> note;
@@ -22,13 +23,15 @@ export component TopBar inherits Rectangle {
                 { icon: @image-url("icons/live.svg"), name: "Live", bare: false },
                 { icon: @image-url("icons/movies.svg"), name: "Movies", bare: false },
                 { icon: @image-url("icons/series.svg"), name: "Series", bare: false },
+                { icon: @image-url("icons/sports.svg"), name: "SportsHub", bare: false },
                 { icon: @image-url("icons/search.svg"), name: "Search", bare: true },
                 { icon: @image-url("icons/settings.svg"), name: "Settings", bare: true },
             ]: Rectangle {
+                visible: i != 3 || sports;
                 property <bool> lit: active && tab == i;
                 property <bool> bare: t.bare || short;
                 property <color> ink: lit ? black : current == i || touch.has-hover ? white : Theme.muted;
-                width: bare ? 32 * u : 46 * u + name.preferred-width;
+                width: !self.visible ? 0px : bare ? 32 * u : 46 * u + name.preferred-width;
                 border-radius: 12 * u;
                 background: lit ? white : current == i ? #FFFFFF1F : touch.has-hover ? #FFFFFF12 : transparent;
                 accessible-role: AccessibleRole.tab; accessible-label: t.name; accessible-item-selected: current == i;

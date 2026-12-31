@@ -1,6 +1,6 @@
 # Films and series with the mouse alone, at the size the window opens and in a small and a big one.
 expect guide=0/13
-click 580 52
+click 505 52
 expect page=Movies
 expect rows=3
 move 480 500

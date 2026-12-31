@@ -3,7 +3,9 @@ use crate::{Page, RowKind, Zone, ui::{App, Form}};
 use slint::platform::Key;
 use std::rc::Rc;
 
-const TABS: [Page; 5] = [Page::Live, Page::Movies, Page::Series, Page::Search, Page::Settings];
+const TABS: [Page; 6] = [Page::Live, Page::Movies, Page::Series, Page::Sports, Page::Search, Page::Settings];
+/// The tab `by` on from `at`; SportsHub may be off the bar.
+fn tab(at: i32, by: i32, sports: bool) -> i32 { let to = (at + by).clamp(0, TABS.len() as i32 - 1); if !sports && TABS[to as usize] == Page::Sports { to + by } else { to } }
 
 /// Keys that move a list.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -22,7 +24,7 @@ fn moved(g: Go, at: i32, len: i32, page: i32) -> Option<i32> {
 }
 
 /// Up and down a form. `focus` puts the highlight on a row, `true` when it is a field to type in.
-fn form(f: &Form, at: i32, g: Go, act: impl Fn(i32, i32), focus: impl Fn(i32, bool)) -> bool {
+pub fn form(f: &Form, at: i32, g: Go, act: impl Fn(i32, i32), focus: impl Fn(i32, bool)) -> bool {
     let to = match g {
         Go::Up => f.next(at, -1), Go::Down => f.next(at, 1), Go::Home => Some(f.first()), Go::End => f.next(f.len(), -1),
         Go::PageUp => (0..8).try_fold(at, |i, _| f.next(i, -1).ok_or(i)).map_or_else(Some, Some), Go::PageDown => (0..8).try_fold(at, |i, _| f.next(i, 1).ok_or(i)).map_or_else(Some, Some),
@@ -56,23 +58,23 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
     if ctrl && c == 'q' { let _ = slint::quit_event_loop(); return true; }
     if ctrl && c == 'f' || is(Key::F3) { a.go(Page::Search); return true; }
     if ctrl && c == ',' { a.go(Page::Settings); return true; }
-    if ctrl && let Some(i) = c.to_digit(10).filter(|i| (1..=5).contains(i)) { a.go(TABS[i as usize - 1]); return true; }
+    if ctrl && let Some(i) = c.to_digit(10).filter(|i| (1..=6).contains(i)) { let p = TABS[i as usize - 1]; if p != Page::Sports || w.get_sports_tab() { a.go(p); } return true; }
     if ctrl { return false; }
     if a.play.anything() {
         match c { 'm' => { a.play.mute(a); return true; } '+' | '=' => { a.play.louder(a, 5); return true; } '-' => { a.play.louder(a, -5); return true; } _ => {} }
         if is(Key::F11) || c == 'f' { a.play.full(a, !w.get_full()); return true; }
         if c == 's' { a.play.stop(a); return true; }
-        if c == 'g' && w.get_full() && a.play.is_live() { w.set_guide_over(!w.get_guide_over()); w.set_zone(Zone::Main); return true; }
+        if c == 'g' && w.get_full() && a.play.is_live() && w.get_page() == Page::Live { w.set_guide_over(!w.get_guide_over()); w.set_zone(Zone::Main); return true; }
     }
-    if c.is_ascii_digit() && (w.get_page() == Page::Live) && (!w.get_full() || a.play.is_live()) { a.play.digit(a, c); return true; }
+    if c.is_ascii_digit() && (w.get_page() == Page::Live && (!w.get_full() || a.play.is_live()) || w.get_page() == Page::Sports && w.get_full()) { a.play.digit(a, c); return true; }
     if g == Go::Back && a.play.undial(a) || g == Go::Enter && a.play.dial(a) { return true; }
     if w.get_full() && !w.get_guide_over() { return full(a, g, c); }
     if g == Go::Back && w.get_guide_over() { w.set_guide_over(false); return true; }
     match w.get_zone() {
         Zone::Top => {
             match g {
-                Go::Left => w.set_tab((w.get_tab() - 1).max(0)),
-                Go::Right => w.set_tab((w.get_tab() + 1).min(4)),
+                Go::Left => w.set_tab(tab(w.get_tab(), -1, w.get_sports_tab())),
+                Go::Right => w.set_tab(tab(w.get_tab(), 1, w.get_sports_tab())),
                 Go::Enter | Go::Other(' ') => a.go(TABS[w.get_tab() as usize]),
                 Go::Down | Go::Back => w.set_zone(Zone::Main),
                 _ => return false,
@@ -111,7 +113,7 @@ fn rail(a: &Rc<App>, g: Go) -> bool {
     if w.get_page() == Page::Settings {
         let at = w.get_section();
         if g == Go::Up && at == 0 { to_top(a); return true; }
-        if let Some(i) = moved(g, at, 10, 5) { a.pages.pick(a, i); w.invoke_show_section(i); return true; }
+        if let Some(i) = moved(g, at, crate::settings::SECTIONS.len() as i32, 5) { a.pages.pick(a, i); w.invoke_show_section(i); return true; }
         return match g { Go::Right | Go::Enter => { w.set_zone(Zone::Main); w.set_settings_current(a.pages.form.first()); true } Go::Back => { a.go(Page::Live); true } _ => false };
     }
     let (at, rows) = (w.get_rail_current(), w.get_rail_rows());
@@ -154,6 +156,7 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
             true
         }
         Page::Movies | Page::Series => if w.get_details() { a.vod.page_key(a, g) } else { a.vod.key(a, g, c) },
+        Page::Sports => a.sports.key(a, g, c),
         Page::Search => {
             let at = w.get_results_current();
             if g == Go::Back || g == Go::Up && at <= a.search.form.first() { w.set_results_current(-1); if g == Go::Back && at < 0 { a.go(Page::Live); } else if at < 0 { to_top(a) } else { w.invoke_type_search(); } return true; }
@@ -194,6 +197,9 @@ mod tests {
 
     #[test] fn lists_stop_at_their_ends() {
         assert_eq!((moved(Go::Up, 0, 5, 3), moved(Go::PageDown, 3, 5, 3), moved(Go::End, 0, 5, 3), moved(Go::Down, 0, 0, 3), moved(Go::Enter, 1, 5, 3)), (Some(0), Some(4), Some(4), Some(0), None));
+    }
+    #[test] fn the_tabs_skip_sportshub_when_it_is_off() {
+        assert_eq!((tab(2, 1, true), tab(2, 1, false), tab(4, -1, false), tab(5, 1, true), tab(0, -1, false)), (3, 4, 2, 5, 0));
     }
     #[test] fn a_form_is_used_without_a_mouse() {
         let f = Form::default();

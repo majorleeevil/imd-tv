@@ -2,7 +2,7 @@ expect guide=0/13
 # Merging: 49 is channel 7 again
 key Ctrl+,
 wait 300
-key Home Down Down Down Down
+section Live TV
 expect settings=[Live TV
 key Right Enter
 expect Merge duplicate channels[on]
@@ -52,7 +52,7 @@ say
 # Hide a category and bring it back
 key Ctrl+,
 wait 300
-key Home Down
+section Categories
 expect settings=[Categories
 key Right Down Down Down Down Down
 key Enter
@@ -68,7 +68,7 @@ key Left Left
 key Ctrl+1
 key Ctrl+,
 wait 300
-key Home Down Down Down Down
+section Live TV
 key Right End Up Up
 say
 # A second playlist, from the same server

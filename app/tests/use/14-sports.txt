@@ -1,0 +1,87 @@
+# SportsHub, against the pretend scores: the games, a game's page, favourites, tables and its settings.
+key Ctrl+4
+expect page=Sports
+expect part=Games
+expect days=[*Today|Tomorrow|
+expect games=[English League Championship: Bristol City 0-2 Wrexham 63'
+# Nothing followed: the game on now is the big card
+expect box=0/1 [Bristol City 0 – 2 Wrexham 63']
+expect spot=0,1
+key Down
+expect spot=1,0
+key Right Enter
+expect days=[Today|*Tomorrow|
+expect games=[English League Championship: Bristol City - Wrexham
+expect stale=[]
+key Left Enter
+expect days=[*Today|
+expect 63'
+key Down
+expect spot=2,0
+key Down
+expect spot=3,0
+# Resting on it previews it: channel 5 has it
+expect pane=[video Watch Full Screen Bristol City v Wrexham 0 – 2]
+expect video=true
+key Enter
+expect spot=2,1
+key Enter
+expect full=true
+expect Channel 5
+key Esc
+expect full=false
+expect page=Sports
+expect pane=[video Watch Full Screen
+# The next game's menu: its team followed, then not
+key Down Right Menu
+expect menu=[Cardiff v Preston: Preview|Stats / All Streams|Choose Channels|Add Cardiff City to Favourites|Add Preston North End to Favourites]
+key Down Down Down Enter
+expect [Cardiff City v Preston North End Kick-off in
+key Menu
+expect Remove Cardiff City from Favourites
+key Esc
+# A game's page, and back
+key Left Menu
+expect menu=[Bristol City v Wrexham
+key Down Enter
+expect match=[Bristol City v Wrexham]
+expect chips=[*Channel 5|
+expect players=11 subs=9 form=5
+expect events=17
+expect video=false
+key Esc
+expect match=none
+expect page=Sports
+# Teams
+click 407 101
+expect part=Teams
+expect |Arsenal|
+click 420 300
+expect mine=[Cardiff City|Brentford]
+click 420 300
+expect mine=[Cardiff City]
+# Competitions
+click 620 101
+expect part=Competitions
+expect England|Premier League|Championship|
+click 400 210
+expect Premier League[on]
+# Tables
+click 806 101
+expect part=Standings
+expect 1 Arsenal 11 9 1 1 17 7 +10 28
+# Its own settings
+click 976 101
+expect part=Settings
+# Reminders on: Cardiff's game is minutes away
+click 836 257
+expect dialog=[Reminder: Cardiff City v Preston North End starts at
+key Esc
+# Another sport
+click 118 101
+expect menu=[Sport: All Sports|Football|
+key Down Down Down Down Down Down Down Down Down Enter
+expect sport=[Formula 1]
+click 263 101
+expect Las Vegas Grand Prix
+quit

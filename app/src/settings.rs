@@ -4,7 +4,7 @@ use imd_core::{backup::file::Backup, db::rows::{CategoryRow, EpgSourceRow, Provi
 use slint::{ModelRc, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
 
-const SECTIONS: [&str; 10] = ["Playlists", "Categories", "Languages and countries", "Guide", "Live TV", "Films and series", "Playback", "Parental controls", "Backup and TV box", "About"];
+pub const SECTIONS: [&str; 11] = ["Playlists", "Categories", "Languages and countries", "Guide", "Live TV", "Films and series", "SportsHub", "Playback", "Parental controls", "Backup and TV box", "About"];
 
 /// Two letters, three letters, name.
 pub const LANGUAGES: &[(&str, &str, &str)] = &[("ar", "ara", "Arabic"), ("bg", "bul", "Bulgarian"), ("cs", "cze", "Czech"), ("da", "dan", "Danish"), ("nl", "dut", "Dutch"), ("en", "eng", "English"), ("et", "est", "Estonian"),
@@ -101,9 +101,10 @@ impl Pages {
                 flag("Continue watching first", "", s.continue_first, |s, v| s.continue_first = v),
                 flag("Play the next episode by itself", "", s.autoplay_next, |s, v| s.autoplay_next = v),
             ],
-            6 => playback(a, &s),
-            7 => parental(&s),
-            8 => boxes(&s, &k),
+            6 => sports(&s),
+            7 => playback(a, &s),
+            8 => parental(&s),
+            9 => boxes(&s, &k),
             _ => vec![
                 info(format!("IMD TV {} for Linux, Windows and macOS.", env!("CARGO_PKG_VERSION"))),
                 info("Free software under the GNU General Public License, version 3 or later. It comes with no warranty."),
@@ -309,6 +310,30 @@ thread_local! { static FAILED: RefCell<Option<Rc<dyn Fn(&Rc<App>, &str)>>> = con
 fn sentence(t: &str) -> String { let mut c = t.chars(); c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect::<String>() + "…") }
 
 // --- The other pages ---
+
+/// Here and on SportsHub's own page.
+pub fn sports(s: &Settings) -> Vec<Row> {
+    let mut l = vec![
+        header("Games"),
+        flag("Show SportsHub", "The SportsHub tab in the top menu. Scores are only fetched while it is open.", s.sports_tab, |s, v| s.sports_tab = v),
+        flag("Game Reminders", "A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open", s.sports_reminders, |s, v| s.sports_reminders = v),
+        flag("Spoiler-Free", "Hide scores, results, match events and recent form", s.spoiler_free, |s, v| s.spoiler_free = v),
+        flag("Followed Games Only", "The list only shows the leagues and teams you follow", s.sports_followed_only, |s, v| s.sports_followed_only = v),
+        flag("Today's Results", "Keep a favourite team's game in the favourites box after full time", s.sports_team_results, |s, v| s.sports_team_results = v),
+        header("Preview"),
+        flag("Preview Fade", "Fade the preview into the background, like the TV guide. Off: a framed box.", s.sports_preview_fade, |s, v| s.sports_preview_fade = v),
+        flag("Preview on Focus", "Resting on a game switches the preview to it. Off: right-click a game and choose Preview.", s.sports_focus_preview, |s, v| s.sports_focus_preview = v),
+        header("Sports"),
+    ];
+    for sport in imd_core::sports::Sport::ALL {
+        let key = sport.key();
+        l.push(switch(sport.name(), "Listed in Change sport", s.sports.iter().any(|k| k == key), move |a, on| {
+            if !on && a.settings().sports.iter().filter(|k| *k != key).count() == 0 { return a.say("SportsHub needs at least one sport"); }
+            a.change(|s| { s.sports.retain(|k| k != key); if on { s.sports.push(key.into()); } });
+        }));
+    }
+    l
+}
 
 fn languages(a: &Rc<App>, s: &Settings, k: &Known) -> Vec<Row> {
     let Some(p) = a.active.get() else { return vec![info("Add a playlist first.")] };

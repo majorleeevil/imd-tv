@@ -11,6 +11,7 @@ mod script;
 mod search;
 mod selftest;
 mod settings;
+mod sports;
 mod ui;
 mod vod;
 
@@ -78,6 +79,27 @@ fn connect(w: &MainWindow) {
     on!(on_episode_open, |a, r, c| a.vod.episode(a, r, c));
     on!(on_episode_menu, |a, r, c, x, y| a.vod.episode_menu(a, r, c, (x, y)));
     on!(on_details_back, |a| a.vod.close(a));
+    on!(on_sports_open_part, |a, i| a.sports.open_part(a, i));
+    on!(on_sports_open_day, |a, i| a.sports.open_day(a, i));
+    on!(on_sports_open_hero, |a| a.sports.open_hero(a));
+    on!(on_sports_hero_step, |a, by| a.sports.hero_step(a, by));
+    on!(on_sports_hero_pointed, |a| a.sports.point(a, 2, 0));
+    on!(on_sports_hero_menu, |a, x, y| a.sports.hero_menu(a, (x, y)));
+    on!(on_sports_open_pane, |a| a.sports.open_pane(a));
+    on!(on_sports_pane_pointed, |a| a.sports.point(a, 2, 1));
+    on!(on_sports_open_game, |a, r, c| a.sports.click_game(a, r, c));
+    on!(on_sports_game_pointed, |a, r, c| a.sports.point(a, r + 3, c));
+    on!(on_sports_game_menu, |a, r, c, x, y| a.sports.game_menu(a, r, c, (x, y)));
+    on!(on_sports_slide, |a, r, by| a.sports.slide(a, r, by));
+    on!(on_sports_pick_league, |a, i| a.sports.pick_league(a, i));
+    on!(on_sports_drop_team, |a, i| a.sports.drop_team(a, i));
+    on!(on_sports_pick_team, |a, r, c| a.sports.pick_team(a, r, c));
+    on!(on_sports_pick_comp, |a, r, c| a.sports.pick_comp(a, r, c));
+    on!(on_sports_pick_table, |a| a.sports.pick_table(a));
+    on!(on_sports_setting, |a, i, by| { a.sports.spot(a, 1, 0); a.sports.form.act(a, i, by) });
+    on!(on_sports_sized, |a| a.sports.redraw(a));
+    on!(on_game_chip, |a, r, c| a.sports.open_chip(a, r, c));
+    on!(on_game_back, |a| a.sports.close_game(a));
     on!(on_searched, |a, t| a.search.typed(a, &t));
     on!(on_result_chosen, |a, i, by| a.search.form.act(a, i, by));
     on!(on_section_chosen, |a, i| { a.win().set_zone(Zone::Main); a.pages.pick(a, i) });
@@ -93,7 +115,7 @@ fn connect(w: &MainWindow) {
         if w.get_dialog() { if by == 0 { a.cancel_dialog() } else { a.dialog_move(by) } }
         else if w.get_page() == Page::Search {
             w.invoke_take_keys();
-            if by > 0 { w.set_results_current(a.search.form.first()); w.invoke_show_result(0); } else if by == 0 { a.go(Page::Live) } else { w.set_tab(3); w.set_zone(Zone::Top) }
+            if by > 0 { w.set_results_current(a.search.form.first()); w.invoke_show_result(0); } else if by == 0 { a.go(Page::Live) } else { w.set_tab(4); w.set_zone(Zone::Top) }
         }
     });
     on!(on_menu_chosen, |a, i| a.menu_act(i));
@@ -115,7 +137,10 @@ fn connect(w: &MainWindow) {
 
 fn page(w: &MainWindow) {
     let s = w.window().size().to_logical(w.window().scale_factor());
-    w.set_page_picture(slint::Image::from_rgba8_premultiplied(page::pixels((s.width, s.height), w.get_hole().then(|| (w.get_preview_x(), w.get_preview_h())))));
+    w.set_page_picture(slint::Image::from_rgba8_premultiplied(page::pixels((s.width, s.height), w.get_hole().then(|| {
+        let at = (w.get_preview_x(), w.get_preview_y(), w.get_preview_w(), w.get_preview_h());
+        if w.get_page() == Page::Sports { page::Hole::boxed(at, !w.get_sports_pane().framed) } else { page::Hole::corner(at.0, at.2, at.3) }
+    }))));
 }
 
 fn run() -> Result<ExitCode, String> {
@@ -157,6 +182,7 @@ fn run() -> Result<ExitCode, String> {
     page(&w);
     a.live.begin(&a);
     a.vod.begin(&a);
+    a.sports.begin(&a);
     a.pages.begin(&a);
     a.play.begin(&a);
     a.minute();
@@ -172,7 +198,7 @@ fn run() -> Result<ExitCode, String> {
     let (tick, minute, due) = (Timer::default(), Timer::default(), Timer::default());
     tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a) });
     let mut last = 0;
-    minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } });
+    minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } if let Some(a) = app() { a.sports.tick(&a); } });
     due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false) });
     drop(a);
     let failed = Rc::new(std::cell::Cell::new(false));
@@ -203,7 +229,7 @@ impl App {
         thread_local! { static SOON: Timer = Timer::default(); }
         // Many come at once while scrolling.
         SOON.with(|t| if !t.running() { t.start(TimerMode::SingleShot, Duration::from_millis(60), || if let Some(a) = app() {
-            if a.win().get_page() == Page::Live { a.live.redraw(); a.live.hero(&a); } else { a.vod.arrived(&a); }
+            if a.win().get_page() == Page::Live { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else { a.vod.arrived(&a); }
         }) });
     }
 }

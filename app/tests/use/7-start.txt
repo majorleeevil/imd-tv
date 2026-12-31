@@ -10,7 +10,7 @@ key End
 key Esc
 key Ctrl+,
 wait 300
-key Home Down Down Down Down Down Down Down
+section Parental controls
 key Right Enter
 type 1234
 key Enter

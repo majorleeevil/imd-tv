@@ -30,6 +30,7 @@ fn state(w: &MainWindow) -> String {
         w.get_hero_channel(), w.get_hero_title(), w.get_hero_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "), w.get_guide_playing(), 
         n.title, n.line, n.stream, n.at, n.length, n.can_seek, n.paused, n.opening, w.get_toast(), w.get_busy(), w.get_number());
     if matches!(w.get_page(), crate::Page::Movies | crate::Page::Series) && let Some(a) = crate::ui::app() { s += &a.vod.state(&a); }
+    if w.get_page() == crate::Page::Sports && let Some(a) = crate::ui::app() { s += &a.sports.state(&a); }
     if w.get_menu() { s += &format!(" menu=[{}: {}]", w.get_menu_title(), w.get_menu_items().iter().map(|i| i.text.to_string()).collect::<Vec<_>>().join("|")); }
     if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={}", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current()); }
     if w.get_page() == crate::Page::Settings { s += &format!(" settings=[{}: {}] at={}", w.get_section_title(), rows(w.get_settings()), w.get_settings_current()); }
@@ -78,6 +79,8 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
             "size" => w.window().set_size(LogicalSize::new(at().x, at().y)),
             "wait" => until = Instant::now() + Duration::from_millis(rest.parse().unwrap_or(0)),
             "shot" => shot(&w, rest),
+            // A settings page by its name, once settings are open.
+            "section" => { if let (Some(a), Some(i)) = (crate::ui::app(), crate::settings::SECTIONS.iter().position(|s| *s == rest)) { a.pages.pick(&a, i as i32); } else { tell(format!("FAIL no such page: {rest}")); failed.set(true); } }
             "say" => tell(state(&w)),
             // The video's own pixels, twice: not all one colour, and not the same.
             "picture" => {

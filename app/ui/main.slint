@@ -2,13 +2,15 @@ import { Theme } from "theme.slint";
 import { Label, Words, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuItem } from "widgets.slint";
 import { Rail, RailRow, Guide, GuideRow, Cell, Hero } from "live.slint";
 import { VodHome, PosterRow, Poster, Fact, EpisodeCard, EpisodeRow, Details } from "vod.slint";
+import { SportsHub, MatchView, SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine } from "sports.slint";
 import { TopBar } from "top.slint";
 import "inter.ttf";
 import { Controls, Playing } from "player.slint";
 
 export { Theme, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing }
+export { SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine }
 
-export enum Page { live, movies, series, search, settings }
+export enum Page { live, movies, series, sports, search, settings }
 export enum Zone { top, rail, main }
 
 export component MainWindow inherits Window {
@@ -66,6 +68,19 @@ export component MainWindow inherits Window {
     in property <[string]> details-buttons; in property <PosterRow> details-more; in property <[string]> details-seasons; in property <int> details-season; in property <[EpisodeRow]> details-episodes;
     in-out property <int> details-row; in-out property <int> details-col;
 
+    // SportsHub
+    in property <bool> sports-tab: true;
+    in property <SportsPart> sports-part; in property <string> sports-sport; in property <int> spot-row; in property <int> spot-col;
+    in property <[string]> sports-days; in property <int> sports-day; in property <string> sports-stale;
+    in property <[HeroGame]> sports-heroes; in property <int> sports-hero; in property <string> sports-hero-empty; in property <GamePane> sports-pane;
+    in property <[GameRow]> sports-rows; in property <string> sports-empty;
+    in property <[string]> sports-leagues; in property <int> sports-league; in property <[string]> sports-mine; in property <[TeamLine]> sports-teams; in property <string> sports-teams-note; in property <string> sports-teams-empty;
+    in property <[CompLine]> sports-comps; in property <float> sports-comps-h;
+    in property <string> sports-table-league; in property <[TableLine]> sports-table; in property <string> sports-table-empty; in property <int> sports-bold;
+    in property <[FormRow]> sports-settings; in-out property <int> sports-settings-current;
+    in property <bool> game-open; in property <bool> game-waiting; in property <MatchPage> game-page; in property <[WatchRow]> game-watch;
+    out property <int> sports-across: hub.across; out property <int> sports-teams-across: hub.teams-across;
+
     // Search
     in-out property <string> query;
     in property <[FormRow]> results;
@@ -101,12 +116,14 @@ export component MainWindow inherits Window {
     // One of 1.5's units (a TV is 960 by 540 of them): the window as it opens looks as the TV does, a bigger one holds more.
     out property <length> u: max(0.8px, min(1.4px, min(root.width / 960, root.height / 540)));
     property <length> top-h: 64 * u;
-    out property <bool> preview: page == Page.live && !full;
+    property <bool> sports: page == Page.sports;
+    out property <bool> preview: !full && (page == Page.live || (sports && sports-pane.video && !game-open));
     out property <bool> hole: preview && video;
-    out property <length> preview-h: max(300 * u, min(root.height * 0.38, root.width * 0.55 * 9 / 16));
+    property <length> corner-h: max(300 * u, min(root.height * 0.38, root.width * 0.55 * 9 / 16));
+    out property <length> preview-h: sports ? hub.pane-height : corner-h;
     out property <length> preview-w: preview-h * 16 / 9;
-    out property <length> preview-x: root.width - preview-w;
-    out property <length> preview-y: 0px;
+    out property <length> preview-x: sports ? hub.pane-x : root.width - preview-w;
+    out property <length> preview-y: sports ? hub.pane-y : 0px;
     // The category list lies over the guide while it is used, or beside it.
     property <bool> beside: rail-docked && !narrow;
     out property <float> guide-minutes: guide.minutes;
@@ -120,6 +137,10 @@ export component MainWindow inherits Window {
     callback preview-clicked;
     callback poster-open(int, int); callback poster-menu(int, int, length, length); callback poster-pointed(int, int); callback posters-sized; callback vod-searched; callback vod-leave(int);
     callback details-pressed(int); callback more-open(int); callback more-menu(int, length, length); callback season-chosen(int); callback episode-open(int, int); callback episode-menu(int, int, length, length); callback categories; callback details-back;
+    callback sports-open-part(int); callback sports-open-day(int); callback sports-open-hero; callback sports-hero-step(int); callback sports-hero-pointed; callback sports-hero-menu(length, length); callback sports-open-pane; callback sports-pane-pointed;
+    callback sports-open-game(int, int); callback sports-game-pointed(int, int); callback sports-game-menu(int, int, length, length); callback sports-slide(int, int);
+    callback sports-pick-league(int); callback sports-drop-team(int); callback sports-pick-team(int, int); callback sports-pick-comp(int, int); callback sports-pick-table; callback sports-setting(int, int); callback sports-sized;
+    callback game-chip(int, int); callback game-back;
     callback searched(string); callback result-chosen(int, int);
     callback section-chosen(int); callback setting-chosen(int, int); callback setting-edited(int, string);
     callback dialog-chosen(int, int); callback dialog-edited(int, string); callback dialog-accepted; callback dialog-closed; callback dialog-leave(int);
@@ -130,6 +151,7 @@ export component MainWindow inherits Window {
     changed height => { resized(); }
     changed hole => { resized(); }
     changed beside => { resized(); }
+    changed page => { if (hole) { resized(); } }
 
     public function show-rail(i: int) { rail.show(i); }
     public function show-guide(i: int) { guide.show(i); }
@@ -137,6 +159,15 @@ export component MainWindow inherits Window {
     public function type-vod() { vod.type-search(); }
     public function show-episodes(r: int) { detail-page.show(r + 2); }
     public function show-season(i: int) { detail-page.show-season(i); }
+    public function show-game(r: int) { hub.show-game(r); }
+    public function top-games() { hub.top-games(); }
+    public function show-league(i: int) { hub.show-league(i); }
+    public function show-team(r: int) { hub.show-team(r); }
+    public function show-comp(at: float, end: float) { hub.show-comp(at, end); }
+    public function show-table(r: int) { hub.show-table(r); }
+    public function show-sports-setting(i: int) { hub.show-setting(i); }
+    public function scroll-game(by: int) -> bool { return game-view.scroll(by); }
+    public function begin-game() { game-view.begin(); }
     public function show-setting(i: int) { settings-form.show(i); }
     public function show-section(i: int) { section-rail.show(i); }
     public function show-result(i: int) { results-form.show(i); }
@@ -195,6 +226,23 @@ export component MainWindow inherits Window {
             episode-open(r, c) => { root.episode-open(r, c); } episode-menu(r, c, x, y) => { root.episode-menu(r, c, x, y); } back => { root.details-back(); }
         }
 
+        hub := SportsHub {
+            visible: chrome && sports && !game-open; u: root.u; width: 100%; height: 100%;
+            part: sports-part; sport: sports-sport; at-row: spot-row; at-col: spot-col; active: zone == Zone.main && !dialog && !menu;
+            days: sports-days; day: sports-day; stale: sports-stale; heroes: sports-heroes; hero: sports-hero; hero-empty: sports-hero-empty; pane: sports-pane; hole: root.hole; rows: sports-rows; empty: sports-empty;
+            leagues: sports-leagues; league: sports-league; mine: sports-mine; teams: sports-teams; teams-note: sports-teams-note; teams-empty: sports-teams-empty; comps: sports-comps; comps-h: sports-comps-h;
+            table-league: sports-table-league; table: sports-table; table-empty: sports-table-empty; bold: sports-bold; settings: sports-settings; settings-current <=> sports-settings-current;
+            open-part(i) => { root.sports-open-part(i); } open-day(i) => { root.sports-open-day(i); } open-hero => { root.sports-open-hero(); } hero-step(by) => { root.sports-hero-step(by); } hero-pointed => { root.sports-hero-pointed(); } hero-menu(x, y) => { root.sports-hero-menu(x, y); }
+            open-pane => { root.sports-open-pane(); } pane-pointed => { root.sports-pane-pointed(); } open-game(r, c) => { root.sports-open-game(r, c); } game-pointed(r, c) => { root.sports-game-pointed(r, c); } game-menu(r, c, x, y) => { root.sports-game-menu(r, c, x, y); } slide(r, by) => { root.sports-slide(r, by); }
+            pick-league(i) => { root.sports-pick-league(i); } drop-team(i) => { root.sports-drop-team(i); } pick-team(r, c) => { root.sports-pick-team(r, c); } pick-comp(r, c) => { root.sports-pick-comp(r, c); } pick-table => { root.sports-pick-table(); }
+            setting-chosen(i, by) => { root.sports-setting(i, by); } sized => { root.sports-sized(); }
+        }
+        game-view := MatchView {
+            visible: chrome && sports && game-open; u: root.u; width: 100%; height: 100%;
+            m: game-page; watch: game-watch; waiting: game-waiting; at-row: spot-row; at-col: spot-col; active: zone == Zone.main && !dialog && !menu;
+            open-chip(r, c) => { root.game-chip(r, c); } back => { root.game-back(); }
+        }
+
         Rectangle {
             visible: chrome && page == Page.search;
             y: top-h; height: parent.height - top-h;
@@ -219,10 +267,10 @@ export component MainWindow inherits Window {
         }
 
         TopBar {
-            visible: chrome && !(films && details); y: 0; width: 100%;
+            visible: chrome && !(films && details) && !(sports && game-open); y: 0; width: 100%;
             u: root.u; short: narrow; clock: narrow && page != Page.live ? "" : root.clock; note: page == Page.live ? "" : busy;
-            current: page == Page.live ? 0 : page == Page.movies ? 1 : page == Page.series ? 2 : page == Page.search ? 3 : 4; tab: root.tab; active: zone == Zone.top && !dialog && !menu;
-            chosen(i) => { root.go(i == 0 ? Page.live : i == 1 ? Page.movies : i == 2 ? Page.series : i == 3 ? Page.search : Page.settings); }
+            current: page == Page.live ? 0 : page == Page.movies ? 1 : page == Page.series ? 2 : sports ? 3 : page == Page.search ? 4 : 5; sports: sports-tab; tab: root.tab; active: zone == Zone.top && !dialog && !menu;
+            chosen(i) => { root.go(i == 0 ? Page.live : i == 1 ? Page.movies : i == 2 ? Page.series : i == 3 ? Page.sports : i == 4 ? Page.search : Page.settings); }
         }
 
         // Over the guide: anywhere else closes it.

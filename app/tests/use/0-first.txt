@@ -25,7 +25,7 @@ expect guide=0/13
 expect UK: Channel 7 FHD / 
 key Ctrl+,
 wait 300
-key Home Down Down Down
+section Guide
 expect settings=[Guide
 key Right
 key Down Down Down Down Down Down Down

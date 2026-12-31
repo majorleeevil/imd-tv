@@ -7,11 +7,11 @@ click 900 600
 expect zone=Main
 expect page=Live
 expect playing=-1
-click 580 52
+click 505 52
 expect page=Movies
-click 838 52
+click 915 52
 expect page=Settings
-key Home Down Down Down Down
+section Live TV
 expect settings=[Live TV
 expect Keep the category list open
 key Ctrl+1

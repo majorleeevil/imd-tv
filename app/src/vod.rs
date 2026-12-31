@@ -51,7 +51,7 @@ pub struct Vod {
 }
 
 /// Rows made when they are drawn: a grid may hold a hundred thousand titles.
-struct Lines<T> { notify: ModelNotify, count: fn(&Rc<App>) -> usize, line: fn(&Rc<App>, usize) -> Option<T> }
+pub struct Lines<T> { pub notify: ModelNotify, pub count: fn(&Rc<App>) -> usize, pub line: fn(&Rc<App>, usize) -> Option<T> }
 impl<T: 'static> Model for Lines<T> {
     type Data = T;
     fn row_count(&self) -> usize { app().map_or(0, |a| (self.count)(&a)) }
@@ -89,7 +89,7 @@ fn facts(x: &VodItem, d: Option<&Detail>, page: bool) -> Vec<Fact> {
     if let Some(d) = d.filter(|d| !d.genre.is_empty()) { l.push(fact(d.genre.replace(", ", " · "))); }
     l
 }
-fn model<T: Clone + 'static>(l: Vec<T>) -> ModelRc<T> { ModelRc::from(Rc::new(VecModel::from(l))) }
+pub fn model<T: Clone + 'static>(l: Vec<T>) -> ModelRc<T> { ModelRc::from(Rc::new(VecModel::from(l))) }
 fn places(l: &[&Option<String>]) -> Vec<String> { l.iter().filter_map(|p| p.as_ref().filter(|p| !p.is_empty()).cloned()).collect() }
 
 impl Vod {
