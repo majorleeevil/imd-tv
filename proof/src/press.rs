@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{ComponentHandle, LogicalPosition, SharedString};
+use slint::{ComponentHandle, LogicalPosition, LogicalSize, SharedString};
 
 use crate::MainWindow;
 
@@ -38,6 +38,10 @@ fn send(window: &MainWindow, name: &str) {
             w.dispatch_event(WindowEvent::PointerReleased { position, button: PointerEventButton::Left });
             return;
         }
+        "Min" => return w.set_minimized(true),
+        "Restore" => return w.set_minimized(false),
+        "Tiny" => return w.set_size(LogicalSize::new(60.0, 40.0)),
+        "Big" => return w.set_size(LogicalSize::new(1500.0, 900.0)),
         other => other.into(),
     };
     w.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
