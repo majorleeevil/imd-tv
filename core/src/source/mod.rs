@@ -23,4 +23,6 @@ pub trait PlaylistSource: Send + Sync {
     fn epg_urls(&self) -> Vec<String>;
     /// Malformed entries left out while reading (ask after the lists).
     fn skipped(&self) -> usize { 0 }
+    /// Part of `kind` couldn't be asked for just now, so what is missing from its list isn't gone (ask after the lists).
+    fn incomplete(&self, _kind: Kind) -> bool { false }
 }

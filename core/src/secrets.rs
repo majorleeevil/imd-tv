@@ -38,7 +38,6 @@ impl Secrets {
         let sealed = self.cipher.encrypt(&Nonce::<Aes256Gcm>::from(iv), s.as_bytes()).map_err(|_| Error::data("The login couldn't be encrypted, so it wasn't saved"))?;
         Ok(PREFIX.to_string() + &B64.encode([&iv[..], &sealed].concat()))
     }
-    pub fn encrypt_opt(&self, s: &Option<String>) -> Result<Option<String>> { s.as_deref().map(|v| self.encrypt(v)).transpose() }
     /// None when it was encrypted with another key: the login has to be entered again.
     pub fn decrypt(&self, s: &str) -> Option<String> {
         if s.is_empty() { return Some(String::new()); }

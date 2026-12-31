@@ -45,7 +45,7 @@ pub fn sync(db: &Db, provider: i64, source: &dyn PlaylistSource, o: &SyncOptions
     };
     let first_time = db.read(|c| one(c, "SELECT lastSync FROM provider WHERE id = ?", [provider], |r| r.get::<_, Option<i64>>(0)))?.flatten().is_none();
     let mut r = SyncResult::default();
-    let mut connected = false;
+    let (mut connected, mut kept) = (false, false);
     on(Stage::Connecting);
     for &kind in Kind::ALL {
         if o.skip.contains(&kind) { on(Stage::Loaded { kind, items: None }); continue; }
@@ -53,13 +53,16 @@ pub fn sync(db: &Db, provider: i64, source: &dyn PlaylistSource, o: &SyncOptions
         let start = Stage::Loading { kind, done: None, total: None };
         if connected { on(start.clone()); }
         let cats = match kind { Kind::Live => source.live_categories(), Kind::Movie => source.vod_categories(), Kind::Series => source.series_categories() }?;
+        // A server in trouble answers with an empty list: what is here isn't thrown away for that.
+        let cats = if cats.is_empty() { kept_categories(db, provider, kind)? } else { cats };
         if !connected { connected = true; on(start); }
         let mut early = 0;
         let part = match kind {
-            Kind::Live => store(db, provider, kind, &cats, &source.live_channels()?, o, true, on)?,
-            Kind::Movie => { let l = arriving(db, provider, kind, &cats, o, first_time, &mut early, on, |a| source.movies(a))?; store(db, provider, kind, &cats, &l, o, true, on)? }
-            Kind::Series => { let l = arriving(db, provider, kind, &cats, o, first_time, &mut early, on, |a| source.series(a))?; store(db, provider, kind, &cats, &l, o, true, on)? }
+            Kind::Live => { let l = source.live_channels()?; whole(db, provider, kind, &cats, &l, o, source, on)? }
+            Kind::Movie => { let l = arriving(db, provider, kind, &cats, o, first_time, &mut early, on, |a| source.movies(a))?; whole(db, provider, kind, &cats, &l, o, source, on)? }
+            Kind::Series => { let l = arriving(db, provider, kind, &cats, o, first_time, &mut early, on, |a| source.series(a))?; whole(db, provider, kind, &cats, &l, o, source, on)? }
         };
+        let Some(part) = part else { kept = true; on(Stage::Loaded { kind, items: Some(0) }); continue };
         on(Stage::Loaded { kind, items: Some(part.items) });
         r.categories += part.categories;
         r.newly_hidden += part.hidden + early;
@@ -67,7 +70,19 @@ pub fn sync(db: &Db, provider: i64, source: &dyn PlaylistSource, o: &SyncOptions
     }
     for &k in Kind::ALL { if !loads(k)? { clear(db, provider, k)?; } }
     r.skipped = source.skipped();
+    if kept && r.channels + r.movies + r.series == 0 { return Err(Error::data("The server sent an empty playlist, so nothing was changed")); }
     Ok(r)
+}
+
+/// The categories here, for a list that came without any.
+fn kept_categories(db: &Db, provider: i64, kind: Kind) -> Result<Vec<Category>> {
+    db.read(|c| all(c, "SELECT remoteId, name FROM category WHERE providerId = ? AND kind = ? AND remoteId != ? ORDER BY sortOrder", params![provider, kind, UNCATEGORISED], |r| Ok(Category { remote_id: r.get(0)?, name: r.get(1)?, kind })))
+}
+/// Writes a list that is all there is of its kind. None: it was empty and there are some here, which stay.
+#[allow(clippy::too_many_arguments)]
+fn whole<T: Item>(db: &Db, provider: i64, kind: Kind, cats: &[Category], items: &[T], o: &SyncOptions, source: &dyn PlaylistSource, on: &mut dyn FnMut(Stage)) -> Result<Option<Part>> {
+    if items.is_empty() && db.read(|c| one(c, &format!("SELECT 1 FROM {} WHERE providerId = ? LIMIT 1", T::TABLE), [provider], |_| Ok(())))?.is_some() { return Ok(None); }
+    store(db, provider, kind, cats, items, o, !source.incomplete(kind), on).map(Some)
 }
 
 /// Removes one kind of a playlist, with its favourites and watch positions, without fetching anything.
@@ -248,7 +263,7 @@ pub(crate) mod tests {
     use std::cell::RefCell;
 
     #[derive(Default, Clone)]
-    pub struct Fake { pub live_cats: Vec<Category>, pub channels: Vec<Channel>, pub vod_cats: Vec<Category>, pub movies: Vec<Movie>, pub series_cats: Vec<Category>, pub series: Vec<Series>, pub epg: Vec<String>, pub skipped: usize }
+    pub struct Fake { pub live_cats: Vec<Category>, pub channels: Vec<Channel>, pub vod_cats: Vec<Category>, pub movies: Vec<Movie>, pub series_cats: Vec<Category>, pub series: Vec<Series>, pub epg: Vec<String>, pub skipped: usize, pub incomplete: Vec<Kind> }
     impl PlaylistSource for Fake {
         fn live_categories(&self) -> Result<Vec<Category>> { Ok(self.live_cats.clone()) }
         fn live_channels(&self) -> Result<Vec<Channel>> { Ok(self.channels.clone()) }
@@ -260,6 +275,7 @@ pub(crate) mod tests {
         fn series_detail(&self, _: &str) -> Result<SeriesDetail> { unreachable!() }
         fn epg_urls(&self) -> Vec<String> { self.epg.clone() }
         fn skipped(&self) -> usize { self.skipped }
+        fn incomplete(&self, k: Kind) -> bool { self.incomplete.contains(&k) }
     }
     pub fn cat(kind: Kind, id: &str, name: &str) -> Category { Category { remote_id: id.into(), name: name.into(), kind } }
     pub fn live(id: &str, name: &str) -> Category { cat(Kind::Live, id, name) }
@@ -442,5 +458,36 @@ pub(crate) mod tests {
         assert_eq!(after.iter().find(|m| m.remote_id == "4321").unwrap().name, "New name");
         assert!(before[1..].iter().zip(&after).all(|(a, b)| a.id == b.id && a.remote_id == b.remote_id));
         assert_eq!(movies(&db, other).len(), 100);
+    }
+
+    // --- A server that misbehaves ---
+
+    fn stocked(db: &Db, p: i64) -> Fake {
+        let s = Fake { live_cats: vec![live("5", "UK")], channels: vec![channel("a", "A"), channel("b", "B")], vod_cats: vec![cat(Kind::Movie, "c", "Films")], movies: films(1..=2), ..Default::default() };
+        run(db, p, &s);
+        exec(db, "UPDATE category SET parentalLock = 1; INSERT INTO favourite(providerId, kind, itemId, addedAt) SELECT providerId, 'LIVE', id, 0 FROM channel; UPDATE provider SET lastSync = 1");
+        s
+    }
+    #[test] fn a_server_that_suddenly_has_nothing_is_not_believed() {
+        let (_d, db) = test_db(); let p = provider(&db);
+        let s = stocked(&db, p);
+        assert!(matches!(sync(&db, p, &Fake::default(), &Default::default(), &mut |_| ()), Err(Error::Data(_))));
+        assert_eq!((channels(&db, p).len(), movies(&db, p).len(), count(&db, "SELECT count(*) FROM favourite")), (2, 2, 2));
+        // One kind only: that one stays as it was.
+        run(&db, p, &Fake { movies: vec![], channels: vec![channel("a", "A")], ..s });
+        assert_eq!((channels(&db, p).len(), movies(&db, p).len()), (1, 2));
+    }
+    #[test] fn channels_without_their_categories_stay_in_them_and_locked() {
+        let (_d, db) = test_db(); let p = provider(&db);
+        let s = stocked(&db, p);
+        run(&db, p, &Fake { live_cats: vec![], ..s });
+        let c = live_cat(&db, p, "5");
+        assert!(c.parental_lock && chan(&db, p, "a").unwrap().category_id == Some(c.id));
+    }
+    #[test] fn what_a_source_could_not_ask_for_stays() {
+        let (_d, db) = test_db(); let p = provider(&db);
+        let s = stocked(&db, p);
+        run(&db, p, &Fake { channels: vec![channel("a", "A2")], incomplete: vec![Kind::Live], ..s });
+        assert_eq!(channels(&db, p).iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["A2", "B"]);
     }
 }

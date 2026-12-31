@@ -61,11 +61,19 @@ impl Db {
         let row = self.sealed(p)?;
         self.tx(|c| { let new = row.insert(c)?; Ok(if row.id == 0 { new } else { row.id }) })
     }
+    /// `new` encrypted. A field that can't be read now, because the key store isn't there this time, came out blank: saved as blank
+    /// again, what is stored stays.
+    fn seal(&self, new: &str, stored: Option<&str>) -> Result<String> {
+        if new.is_empty() && let Some(s) = stored && self.secrets.decrypt(s).is_none() { return Ok(s.into()); }
+        self.secrets.encrypt(new)
+    }
     /// As it is stored. The guide addresses typed with it can carry a login too.
     pub(crate) fn sealed(&self, p: &ProviderRow) -> Result<ProviderRow> {
-        let s = &self.secrets;
-        let guides = if p.epg_override_urls.is_empty() { String::new() } else { s.encrypt(&p.epg_override_urls)? };
-        Ok(ProviderRow { url: s.encrypt(&p.url)?, username: s.encrypt_opt(&p.username)?, password: s.encrypt_opt(&p.password)?, epg_override_urls: guides, ..p.clone() })
+        let old = if p.id == 0 { None } else { self.read(|c| one(c, "SELECT * FROM provider WHERE id = ?", [p.id], ProviderRow::from_row))? };
+        let old = old.as_ref();
+        let opt = |new: &Option<String>, stored: Option<&str>| -> Result<Option<String>> { match new { Some(v) => self.seal(v, stored).map(Some), None => Ok(Some(self.seal("", stored)?).filter(|v| !v.is_empty())) } };
+        Ok(ProviderRow { url: self.seal(&p.url, old.map(|o| o.url.as_str()))?, username: opt(&p.username, old.and_then(|o| o.username.as_deref()))?, password: opt(&p.password, old.and_then(|o| o.password.as_deref()))?,
+            epg_override_urls: self.seal(&p.epg_override_urls, old.map(|o| o.epg_override_urls.as_str()))?, ..p.clone() })
     }
     fn plain(&self, p: ProviderRow) -> ProviderRow {
         let s = &self.secrets;
@@ -80,7 +88,10 @@ impl Db {
         let l = self.read(|c| all(c, "SELECT * FROM epg_source WHERE providerId = ? ORDER BY priority, id", [provider], EpgSourceRow::from_row))?;
         Ok(l.into_iter().map(|e| EpgSourceRow { url: self.secrets.decrypt(&e.url).unwrap_or_default(), ..e }).collect())
     }
-    pub(crate) fn sealed_source(&self, e: &EpgSourceRow) -> Result<EpgSourceRow> { Ok(EpgSourceRow { url: self.secrets.encrypt(&e.url)?, ..e.clone() }) }
+    pub(crate) fn sealed_source(&self, e: &EpgSourceRow) -> Result<EpgSourceRow> {
+        let old = if e.id == 0 { None } else { self.read(|c| one(c, "SELECT url FROM epg_source WHERE id = ?", [e.id], |r| r.get::<_, String>(0)))? };
+        Ok(EpgSourceRow { url: self.seal(&e.url, old.as_deref())?, ..e.clone() })
+    }
     pub fn save_epg_source(&self, e: &EpgSourceRow) -> Result<i64> { let e = self.sealed_source(e)?; self.tx(|c| e.insert(c)) }
 
     /// Something the app remembers for itself.
@@ -196,5 +207,31 @@ mod tests {
         db.tx(|c| c.pragma_update(None, "user_version", 99)).unwrap();
         drop(db);
         assert!(Db::open(&p, s).is_err());
+    }
+    #[test] fn saving_without_the_key_keeps_the_login() {
+        let (d, db) = test_db();
+        let at = d.0.join("keys.db");
+        drop(db);
+        let open = |k: u8| Db::open(&at, Arc::new(Secrets::with_key(&[k; 32]))).unwrap();
+        let db = open(1);
+        let id = db.save_provider(&playlist()).unwrap();
+        let g = db.save_epg_source(&EpgSourceRow { provider_id: id, url: "http://more.example/g".into(), ..Default::default() }).unwrap();
+        drop(db);
+        // The key store wasn't there this time.
+        let db = open(2);
+        let p = db.provider(id).unwrap().unwrap();
+        assert!(p.url.is_empty() && p.password.is_none());
+        db.save_provider(&ProviderRow { enabled: false, username: Some("new".into()), ..p }).unwrap();
+        let e = db.epg_sources(id).unwrap().remove(0);
+        db.save_epg_source(&EpgSourceRow { offset_minutes: 60, ..e }).unwrap();
+        drop(db);
+        let db = open(1);
+        let p = db.provider(id).unwrap().unwrap();
+        assert_eq!((p.enabled, p.url.as_str(), p.password.as_deref(), p.username.clone()), (false, "http://host.example/x", Some("S3cretPw"), None));
+        let e = db.epg_sources(id).unwrap().remove(0);
+        assert_eq!((e.id, e.offset_minutes, e.url.as_str()), (g, 60, "http://more.example/g"));
+        // Emptied on purpose, with the key there.
+        db.save_provider(&ProviderRow { password: None, ..p }).unwrap();
+        assert_eq!(db.provider(id).unwrap().unwrap().password, None);
     }
 }

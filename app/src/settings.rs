@@ -422,6 +422,11 @@ fn boxes(s: &Settings, k: &Known) -> Vec<Row> {
     }
     l
 }
+/// At the start, over the form for a first playlist.
+pub fn damaged(a: &Rc<App>) {
+    a.ask("Your playlists couldn't be read", vec![info("The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back."),
+        button("Restore a backup…", "", "", |a| { a.close_dialogs(); pick_file(a, "Backup", &["json", "backup", "txt"], restore_file); }), button("Start again", "", "", |a| a.close_dialog())]);
+}
 /// The system's own window; it waits on its own thread where the system allows that.
 fn pick_file(a: &Rc<App>, what: &str, ends: &[&str], f: fn(&Rc<App>, std::path::PathBuf)) {
     let d = rfd::FileDialog::new().add_filter(what, ends).add_filter("All files", &["*"]);

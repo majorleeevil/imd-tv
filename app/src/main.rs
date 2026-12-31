@@ -149,7 +149,8 @@ fn run() -> Result<ExitCode, String> {
     a.data_changed();
     let first = a.active.get().is_none();
     if first { a.pages.pick(&a, 0); a.go(Page::Settings); settings::form(&a, None); }
-    else if a.settings().last_channel_on_start {
+    if e.damaged { settings::damaged(&a); }
+    if !first && a.settings().last_channel_on_start {
         a.job(|e| { let id = e.number("channel", 0.0) as i64; imd_core::lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), &[id], &e.settings()) }, |a, r| if let Some(c) = r.ok().and_then(|l| l.into_iter().next()) && !a.play.anything() { a.play.live(a, c, false) });
     }
     if !selftest::on() && !std::env::args().any(|a| a == "--no-updates") { a.update(false, true); }

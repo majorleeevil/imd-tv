@@ -93,7 +93,8 @@ fn pull_with(providers: &Providers, now: &Settings, o: &SyncOptions, force: bool
         SnapshotAnswer::Unchanged { .. } => None,
         SnapshotAnswer::New { snapshot, hash, .. } => {
             let r = mirror(db, providers, &snapshot, now, o, on)?;
-            m.last_hash = hash;
+            // Not all of it came: asked for again next time, whether or not the box changes.
+            m.last_hash = hash.filter(|_| r.failed.is_empty());
             Some(r)
         }
         SnapshotAnswer::Refused => return Err(refused(&m.name)),

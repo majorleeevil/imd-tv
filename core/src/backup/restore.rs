@@ -61,7 +61,11 @@ pub(crate) fn mirror(db: &Db, providers: &Providers, s: &Snapshot, now: &Setting
     for (i, b) in s.backup.playlists.iter().enumerate() {
         if !ProviderType::parse(&b.r#type).is_some_and(ProviderType::supported) { r.unsupported.push(b.name.clone()); continue; }
         let login = s.logins.get(i).and_then(Option::as_ref).map(|l| Login::new(l.username.clone(), l.password.clone()));
-        match put(providers, b, login.as_ref(), true, o, on, &mut r) { Ok(id) => { put_in.insert(i, id); } Err(e) => r.failed.push(format!("{} ({e})", b.name)) }
+        match put(providers, b, login.as_ref(), true, o, on, &mut r) { Ok(id) => { put_in.insert(i, id); } Err(e) => {
+            r.failed.push(format!("{} ({e})", b.name));
+            // What is here of it stays: the box has it, only the download failed.
+            if let Some(p) = existing(db, b, login.as_ref().map(|l| l.username.as_str()))? { put_in.insert(i, p.id); }
+        } }
     }
     let keep: HashSet<i64> = put_in.values().copied().collect();
     // The playlist in use here is going: switch to the box's.
@@ -118,11 +122,15 @@ fn put(providers: &Providers, b: &BPlaylist, login: Option<&Login>, mirror: bool
     };
     let id = match &old { Some(p) => { providers.update(&row)?; p.id } None => providers.add(&row)? };
     put_guides(providers, id, &b.epg_sources)?;
-    if !mirror || old.as_ref().is_none_or(|p| p.last_sync.is_none() || p.content_off != b.content_off) { providers.sync_now(id, o, &mut |s| on(&b.name, s))?; }
+    let mut loaded = Ok(());
+    if !mirror || old.as_ref().is_none_or(|p| p.last_sync.is_none() || p.content_off != b.content_off) { loaded = providers.sync_now(id, o, &mut |s| on(&b.name, s)).map(|_| ()); }
+    // Of a new one nothing came: it can be restored again as if this hadn't been.
+    if let Err(e) = &loaded && old.is_none() && !db.read(|c| c.query_row("SELECT EXISTS (SELECT 1 FROM category WHERE providerId = ?)", [id], |r| r.get::<_, bool>(0)))? { providers.remove(id)?; return Err(e.clone()); }
+    // Even when only part of it loaded: locked and hidden categories must not stay open.
     let (applied, skipped) = apply(providers, id, b, mirror)?;
     r.applied += applied;
     r.skipped += skipped;
-    Ok(id)
+    loaded.map(|()| id)
 }
 
 /// Guides kept by address keep their id (and imported programmes); the rest are added or removed. Open-source ones are untouched.
@@ -137,7 +145,9 @@ fn put_guides(providers: &Providers, id: i64, wanted: &[BEpgSource]) -> Result<(
     for c in current.iter().filter(|c| !wanted.iter().any(|w| w.0 == c.url)) { providers.remove_epg_source(c.id)?; }
     for (url, s) in wanted {
         let row = current.iter().find(|c| c.url == url).cloned().unwrap_or_else(|| EpgSourceRow { provider_id: id, url, origin: ORIGIN_PLAYLIST.into(), ..Default::default() });
-        db.save_epg_source(&EpgSourceRow { name: s.name.clone(), priority: s.priority, offset_minutes: s.offset_minutes, ..row })?;
+        if row.id == 0 { db.save_epg_source(&EpgSourceRow { name: s.name.clone(), priority: s.priority, offset_minutes: s.offset_minutes, ..row })?; }
+        // Only these: an import may have finished since the row was read.
+        else { db.tx(|c| c.execute("UPDATE epg_source SET name = ?, priority = ?, offsetMinutes = ? WHERE id = ?", params![s.name, s.priority, s.offset_minutes, row.id]))?; }
     }
     Ok(())
 }
@@ -576,7 +586,8 @@ pub(crate) mod tests {
         let got = run(&r, &b, &typed(2));
         assert_eq!(got.failed.len(), 1);
         assert!(got.failed[0].starts_with("Bad ("), "{got:?}");
-        assert!(got.applied == 0 && r.db.providers().unwrap().len() == 2);
+        // Not kept: loaded later by an update, its locked categories would be open. The backup can be restored again.
+        assert!(got.applied == 0 && r.db.providers().unwrap().len() == 1);
         // A follower doesn't keep one it couldn't load.
         let (_d2, db) = test_db();
         let f = Providers::with_sources(Arc::new(db), |_| Box::new(crate::source::m3u::M3uSource::new("nonsense", vec![], Arc::new(crate::http::Http::new()), None)));
@@ -646,5 +657,43 @@ pub(crate) mod tests {
         // Only what is new since the last exchange is sent.
         assert_eq!(history(&r.db, 25).unwrap()[0].progress.iter().map(|b| b.position_ms).collect::<Vec<_>>(), [45_000]);
         assert!(history(&r.db, 30).unwrap().is_empty());
+    }
+    /// Films answer with an error as long as `down` says so.
+    struct Half(Fake, Arc<std::sync::atomic::AtomicBool>);
+    impl PlaylistSource for Half {
+        fn live_categories(&self) -> Result<Vec<crate::model::Category>> { self.0.live_categories() }
+        fn live_channels(&self) -> Result<Vec<Channel>> { self.0.live_channels() }
+        fn vod_categories(&self) -> Result<Vec<crate::model::Category>> { self.0.vod_categories() }
+        fn movies(&self, a: &mut dyn FnMut(&[crate::model::Movie])) -> Result<Vec<crate::model::Movie>> { if self.1.load(std::sync::atomic::Ordering::SeqCst) { Err(Error::Http(503)) } else { self.0.movies(a) } }
+        fn movie_detail(&self, _: &str) -> Result<crate::model::MovieDetail> { unreachable!() }
+        fn series_categories(&self) -> Result<Vec<crate::model::Category>> { self.0.series_categories() }
+        fn series(&self, a: &mut dyn FnMut(&[Series])) -> Result<Vec<Series>> { self.0.series(a) }
+        fn series_detail(&self, _: &str) -> Result<crate::model::SeriesDetail> { unreachable!() }
+        fn epg_urls(&self) -> Vec<String> { self.0.epg_urls() }
+    }
+    fn failing() -> (Dir, Providers, Arc<std::sync::atomic::AtomicBool>) {
+        let (d, db) = test_db();
+        let down = Arc::new(std::sync::atomic::AtomicBool::new(true));
+        let x = down.clone();
+        (d, Providers::with_sources(Arc::new(db), move |_| Box::new(Half(catalogue(), x.clone())) as Box<dyn PlaylistSource>), down)
+    }
+    #[test] fn what_did_load_of_a_restored_playlist_is_locked_and_hidden_as_it_was() {
+        let (_d, r, _) = failing();
+        let mut p = full();
+        p["categories"][1]["parentalLock"] = json!(true);
+        let got = run(&r, &backup(&[p], json!({})), &typed(1));
+        assert_eq!(got.failed.len(), 1);
+        let id = r.db.providers().unwrap()[0].id;
+        assert!(live_cat(&r.db, id, "5").hidden && live_cat(&r.db, id, "6").parental_lock);
+        assert_eq!(text(&r, "SELECT count(*) FROM favourite"), ["1"]);
+    }
+    #[test] fn following_keeps_a_playlist_whose_download_failed() {
+        let (_d, r, down) = failing();
+        down.store(false, std::sync::atomic::Ordering::SeqCst);
+        added(&r, &xtream("Main", "http://h"));
+        down.store(true, std::sync::atomic::Ordering::SeqCst);
+        let got = copy(&r, &backup(&[playlist(json!({"contentOff": "SERIES"}))], json!({})), 1, Some(0), &Settings::default());
+        assert_eq!((got.failed.len(), r.db.providers().unwrap().len()), (1, 1));
+        assert_eq!(text(&r, "SELECT count(*) FROM movie"), ["1"]);
     }
 }

@@ -187,6 +187,8 @@ fn import_source(db: &Db, http: &Http, source: &EpgSourceRow, o: &Opts, on: &mut
     let mut r = state.into_inner();
     flush(&mut r);
     if let Some(e) = r.failed { return Err(e); }
+    // Also a web page saying "try later", which reads as a guide without anything in it.
+    if r.channels.is_empty() && r.stored == 0 { return Err(Error::data("The guide is empty")); }
     let genre: HashMap<&str, &str> = r.genres.iter().filter_map(|(id, n)| Some((id.as_str(), main_genre(n)?.name()))).collect();
     // The new guide is shown, its channels with it.
     db.tx(|c| {
@@ -391,5 +393,13 @@ mod tests {
         let blocked = Server::new(|_, _| "<html>Checking your browser</html>".into());
         assert!(sync_share_from(&db, &h, p, "English", &blocked.base).is_err());
         assert_eq!(db.epg_sources(p).unwrap().len(), 3);
+    }
+    #[test] fn an_empty_answer_or_a_web_page_leaves_the_guide() {
+        for bad in ["<tv></tv>", "<html><body><h1>Try later</h1></body></html>"] {
+            let (_d, db, _s, src) = setup_at(vec![generated(5, now()), bad.into()]);
+            run(&db, &src, &opts()).unwrap();
+            assert!(run(&db, &src, &opts()).is_err(), "{bad}");
+            assert_eq!((programmes(&db), channel_ids(&db).len()), (5, 1));
+        }
     }
 }

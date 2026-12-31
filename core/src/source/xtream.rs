@@ -4,7 +4,7 @@ use crate::{Error, Result, http::{Http, Req}, model::*, secrets::{PASS_TOKEN, US
 use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
 use serde::de::{Deserializer as _, SeqAccess, Visitor};
 use serde_json::Value;
-use std::{collections::HashSet, io::{BufRead, BufReader, Read}, sync::{Arc, Mutex}};
+use std::{collections::HashSet, io::{BufRead, BufReader, Read}, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering::Relaxed}}};
 
 // OkHttp's path segments, so saved links are the same as 1.5's. Unlike a path in general, [ and ] stay.
 const SEGMENT: &AsciiSet = &CONTROLS.add(b' ').add(b'"').add(b'<').add(b'>').add(b'^').add(b'`').add(b'{').add(b'}').add(b'|').add(b'/').add(b'\\').add(b'?').add(b'#').add(b'%');
@@ -132,13 +132,15 @@ pub struct XtreamSource {
     http: Arc<Http>,
     user_agent: Option<String>,
     authenticated: Mutex<bool>,
+    /// A category's channels couldn't be asked for.
+    missed: AtomicBool,
 }
 
 impl XtreamSource {
     pub fn new(base_url: &str, username: impl Into<String>, password: impl Into<String>, format: StreamFormat, http: Arc<Http>, user_agent: Option<String>) -> Self {
         let root = url::Url::parse(ktrim(base_url).trim_end_matches('/')).ok().filter(|u| matches!(u.scheme(), "http" | "https"))
             .map(|u| u[..url::Position::AfterPath].trim_end_matches('/').to_string());
-        Self { root, username: username.into(), password: password.into(), format, http, user_agent, authenticated: Default::default() }
+        Self { root, username: username.into(), password: password.into(), format, http, user_agent, authenticated: Default::default(), missed: Default::default() }
     }
 
     fn root(&self) -> Result<&str> { self.root.as_deref().ok_or_else(|| Error::data("That isn't a web address")) }
@@ -239,10 +241,11 @@ impl XtreamSource {
         let have: HashSet<&str> = all.iter().filter_map(|s| s.category_id.as_deref()).collect();
         let mut seen: HashSet<String> = all.iter().filter_map(|s| s.stream_id.clone()).collect();
         // shortcut: at most 40 empty categories asked, so a panel full of empty ones isn't hit hundreds of times; raise if one needs more.
-        let empty = self.live_categories().unwrap_or_default().into_iter().map(|c| c.remote_id).filter(|id| !have.contains(id.as_str())).take(40);
+        let missed = |e: Error| { log::info!("a category wasn't given: {e}"); if e.passing() { self.missed.store(true, Relaxed); } };
+        let empty = self.live_categories().map_err(missed).unwrap_or_default().into_iter().map(|c| c.remote_id).filter(|id| !have.contains(id.as_str())).take(40);
         let mut out = Vec::new();
         for id in empty {
-            for mut s in self.live(&[("category_id", &id)]).unwrap_or_default() {
+            for mut s in self.live(&[("category_id", &id)]).map_err(missed).unwrap_or_default() {
                 s.category_id.get_or_insert_with(|| id.clone());
                 if s.stream_id.as_ref().is_some_and(|i| seen.insert(i.clone())) { out.push(s); }
             }
@@ -268,6 +271,8 @@ impl PlaylistSource for XtreamSource {
     fn live_categories(&self) -> Result<Vec<Category>> { self.categories("get_live_categories", Kind::Live) }
     fn vod_categories(&self) -> Result<Vec<Category>> { self.categories("get_vod_categories", Kind::Movie) }
     fn series_categories(&self) -> Result<Vec<Category>> { self.categories("get_series_categories", Kind::Series) }
+
+    fn incomplete(&self, kind: Kind) -> bool { kind == Kind::Live && self.missed.load(Relaxed) }
 
     fn live_channels(&self) -> Result<Vec<Channel>> {
         let mut all = self.live(&[])?;
@@ -546,5 +551,20 @@ mod tests {
         assert_eq!(["2019-05-06", " 1999", "199", "May 2019", ""].map(|s| year_of(Some(s))), [Some(2019), Some(1999), None, None, None]);
         assert_eq!(year_of(None), None);
         assert_eq!(["7.5", "7", "-1", "N/A", "7.5/10", ""].map(quick_double), [Some(7.5), Some(7.0), Some(-1.0), None, None, None]);
+    }
+    #[test] fn a_category_that_could_not_be_asked_for_is_told_of() {
+        let s = Server::new(|p, _| match (param(p, "action").as_deref(), param(p, "category_id").as_deref()) {
+            (None, _) => fx!("auth_ok.json").into(),
+            (Some("get_live_categories"), _) => fx!("live_categories.json").into(),
+            (Some("get_live_streams"), None) => fx!("live_streams.json").into(),
+            _ => Answer::status(500),
+        });
+        let src = source(&s);
+        assert!(!src.live_channels().unwrap().is_empty());
+        assert!(src.incomplete(Kind::Live) && !src.incomplete(Kind::Movie));
+        let (s, _) = (ok(), ());
+        let src = source(&s);
+        src.live_channels().unwrap();
+        assert!(!src.incomplete(Kind::Live));
     }
 }

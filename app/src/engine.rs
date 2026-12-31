@@ -3,6 +3,8 @@ use imd_core::{Error, Result, backup::restore::Restored, db::{Db, one, rows::*},
 use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, RwLock}};
 
 pub struct Engine {
+    /// The database couldn't be read at the start, so this is a new one.
+    pub damaged: bool,
     pub db: Arc<Db>,
     pub http: Arc<Http>,
     pub providers: Providers,
@@ -93,13 +95,24 @@ impl Engine {
         let language = language_name(parts.next().unwrap_or("en")).to_string();
         let country = parts.find(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_uppercase())).map(String::from);
         let keeps_logins = secrets.persistent;
-        let db = Arc::new(Db::open(&dir.join("imdtv.db"), Arc::new(secrets))?);
+        let (file, secrets) = (dir.join("imdtv.db"), Arc::new(secrets));
+        let (db, damaged) = match Db::open(&file, secrets.clone()) {
+            // Set aside, not deleted: someone may still get something out of it.
+            Err(Error::Damaged) => {
+                let t = now_ms();
+                for end in ["", "-wal", "-shm"] { let f = dir.join(format!("imdtv.db{end}")); if f.exists() { std::fs::rename(f, dir.join(format!("damaged-{t}.db{end}")))?; } }
+                log::error!("the database was damaged and is now damaged-{t}.db");
+                (Db::open(&file, secrets)?, true)
+            }
+            r => (r?, false),
+        };
+        let db = Arc::new(db);
         let http = Arc::new(Http::new());
         let settings_file = dir.join("settings.json");
         Ok(Engine {
             providers: Providers::new(db.clone(), http.clone()), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
             catch_up: Mutex::new(CatchUpHistory::open(dir.join("catchup.json"))), settings: RwLock::new(Settings::load(&settings_file)),
-            db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), updating: Default::default(),
+            damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), updating: Default::default(),
         })
     }
 
@@ -372,5 +385,17 @@ pub mod tests {
         assert_eq!(links(&p, &ch("http://h/a.m3u8", Some("shift|"))), [format!("http://h/a.m3u8?utc={}&lutc={}", start / 1000 + 3600, start / 1000 + 7200)]);
         assert_eq!(links(&p, &ch("http://h/live/~iptvu~/~iptvp~/7.ts", Some("xc|"))).len(), 2);
         assert!(links(&ProviderRow { r#type: ProviderType::Stalker, ..Default::default() }, &ch("stalker://1", None)).is_empty());
+    }
+    #[test] fn a_damaged_database_is_set_aside() {
+        let (d, e) = engine();
+        e.db.save_provider(&ProviderRow { name: "P".into(), ..Default::default() }).unwrap();
+        assert!(!e.damaged);
+        drop(e);
+        std::fs::write(d.join("imdtv.db"), vec![b'x'; 9000]).unwrap();
+        let e = Engine::open(&d, &d.join("cache"), Secrets::session()).unwrap();
+        assert!(e.damaged && e.db.providers().unwrap().is_empty());
+        assert!(std::fs::read_dir(&d).unwrap().flatten().any(|f| f.file_name().to_string_lossy().starts_with("damaged-") && std::fs::read(f.path()).unwrap().starts_with(b"xxx")));
+        drop(e);
+        assert!(!Engine::open(&d, &d.join("cache"), Secrets::session()).unwrap().damaged);
     }
 }

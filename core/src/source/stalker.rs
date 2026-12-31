@@ -2,7 +2,7 @@
 use crate::{Error, Result, http::{Http, Req, Response}, model::*, secrets::enc_query, source::PlaylistSource};
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
-use std::{collections::{HashMap, HashSet}, fmt, io::{BufReader, Read}, sync::{Arc, LazyLock, Mutex}, thread::sleep, time::Duration};
+use std::{collections::{HashMap, HashSet}, fmt, io::{BufReader, Read}, sync::{Arc, LazyLock, Mutex, atomic::{AtomicBool, Ordering::Relaxed}}, thread::sleep, time::Duration};
 
 const MAG_AGENT: &str = "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG200 stbapp ver: 2 rev: 250 Safari/533.3";
 const RATE_LIMIT_RETRIES: u32 = 6;
@@ -416,10 +416,6 @@ fn categories(js: &Value, kind: Kind) -> Vec<Category> {
     }).collect()
 }
 
-/// Older portals lack some modules: then there is nothing from them.
-fn optional<T>(r: Result<Vec<T>>) -> Result<Vec<T>> {
-    match r { Err(e) if !matches!(e, Error::Data(_) | Error::Cancelled) => Ok(vec![]), x => x }
-}
 
 struct Vod { movies: Vec<Movie>, series: Vec<Series>, series_categories: Vec<Category> }
 #[derive(Default)]
@@ -432,10 +428,18 @@ pub struct StalkerSource {
     /// Movies switched off for this playlist: the film pages are then read only if its series are in them.
     movies_off: bool,
     vod: Mutex<VodCache>,
+    /// Part of the channels, or of the series, couldn't be asked for.
+    missed: [AtomicBool; 2],
 }
 
 impl StalkerSource {
-    pub fn new(provider_id: i64, client: Arc<StalkerClient>, movies_off: bool) -> Self { Self { provider_id, client, movies_off, vod: Default::default() } }
+    pub fn new(provider_id: i64, client: Arc<StalkerClient>, movies_off: bool) -> Self { Self { provider_id, client, movies_off, vod: Default::default(), missed: Default::default() } }
+
+    fn miss(&self, kind: Kind, e: &Error) { log::info!("Stalker: part of the {} list wasn't given: {e}", kind.name()); if e.passing() { self.missed[(kind == Kind::Series) as usize].store(true, Relaxed); } }
+    /// Older portals lack some modules: then there is nothing from them.
+    fn optional<T>(&self, r: Result<Vec<T>>) -> Result<Vec<T>> {
+        match r { Err(e) if !matches!(e, Error::Data(_) | Error::Cancelled) => { self.miss(Kind::Series, &e); Ok(vec![]) } x => x }
+    }
 
     /// For play time; see [`StalkerLinks`] when only the saved link is at hand.
     pub fn resolve(&self, stream_url: &str) -> Result<String> { self.client.resolve(stream_url) }
@@ -461,7 +465,7 @@ impl StalkerSource {
         let have: HashSet<&String> = all.iter().filter_map(|r| r.genre.as_ref()).collect();
         let mut seen: HashSet<String> = all.iter().filter_map(|r| r.id.clone()).collect();
         // shortcut: at most 40 empty genres asked, so a portal full of empty ones isn't hit hundreds of times; raise if one needs more.
-        let found: Vec<Row> = genres.iter().filter(|g| !have.contains(g)).take(40).flat_map(|g| self.genre(g).unwrap_or_default())
+        let found: Vec<Row> = genres.iter().filter(|g| !have.contains(g)).take(40).flat_map(|g| self.genre(g).map_err(|e| self.miss(Kind::Live, &e)).unwrap_or_default())
             .filter(|r| r.id.as_ref().is_some_and(|id| seen.insert(id.clone()))).collect();
         if !found.is_empty() { log::info!("Stalker: {} live channels only given per genre", found.len()); }
         found
@@ -508,7 +512,7 @@ impl StalkerSource {
     }
 
     fn own_series_categories(&self) -> Result<Vec<Category>> {
-        optional(self.client.call(&[("type", "series"), ("action", "get_categories")]).map(|js| categories(&js, Kind::Series)))
+        self.optional(self.client.call(&[("type", "series"), ("action", "get_categories")]).map(|js| categories(&js, Kind::Series)))
     }
 
     /// Series mixed into the film pages; with Movies off and a series module, not worth reading every film for.
@@ -549,6 +553,8 @@ impl PlaylistSource for StalkerSource {
         }).collect())
     }
 
+    fn incomplete(&self, kind: Kind) -> bool { kind != Kind::Movie && self.missed[(kind == Kind::Series) as usize].load(Relaxed) }
+
     fn vod_categories(&self) -> Result<Vec<Category>> { self.vod_cats(&mut self.vod.lock().unwrap()) }
 
     fn movies(&self, arrived: &mut dyn FnMut(&[Movie])) -> Result<Vec<Movie>> { Ok(self.vod(arrived)?.movies.clone()) }
@@ -564,7 +570,7 @@ impl PlaylistSource for StalkerSource {
 
     fn series(&self, arrived: &mut dyn FnMut(&[Series])) -> Result<Vec<Series>> {
         let cats = self.own_series_categories()?;
-        let mut own = optional(cats.iter().map(|c| {
+        let mut own = self.optional(cats.iter().map(|c| {
             let rows = self.client.paged(&[("type", "series"), ("category", &c.remote_id)], &mut |page| {
                 arrived(&page.iter().filter_map(|r| self.series_row(c, r)).collect::<Vec<_>>())
             })?;
@@ -664,6 +670,8 @@ mod tests {
         drop_once: bool,
         /// Answer this many requests after the login with 429 first.
         busy: u32,
+        /// The series module answers with this.
+        series: u16,
         profile: String,
         all_channels: String,
         genres: String,
@@ -709,6 +717,7 @@ mod tests {
             _ => return Answer::status(404),
         }
         let action = get("action");
+        if s.series > 0 && get("type") == "series" { return Answer::status(s.series); }
         if action == "handshake" { s.tokens += 1; return format!(r#"{{"js":{{"token":"T{}"}}}}"#, s.tokens).into(); }
         if !all.contains(&format!("authorization: Bearer T{}\r\n", s.tokens)) { return Answer::status(401); }
         if s.busy > 0 && action != "get_profile" { s.busy -= 1; return with(429, "Retry-After", "1"); }
@@ -1005,5 +1014,16 @@ mod tests {
         assert_eq!(l(Some("SN"), Some("DEV"), Some(" "), Some("")).packed().as_deref(), Some("SN\nDEV"));
         assert_eq!(l(Some(" "), None, None, None).packed(), None);
         assert_eq!(from(&l(None, Some("DEV"), None, None).packed().unwrap()), l(None, Some("DEV"), None, None));
+    }
+    #[test] fn a_passing_error_is_not_a_portal_without_series() {
+        let p = portal();
+        p.set().series = 502;
+        let s = p.source();
+        assert!(s.series_categories().is_ok() && s.series(&mut |_| {}).is_ok());
+        assert!(s.incomplete(Kind::Series) && !s.incomplete(Kind::Live));
+        p.set().series = 404;
+        let s = p.source();
+        s.series(&mut |_| {}).unwrap();
+        assert!(!s.incomplete(Kind::Series));
     }
 }

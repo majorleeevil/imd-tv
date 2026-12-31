@@ -232,7 +232,12 @@ impl M3uSource {
         if let Some(c) = &*cached { return Ok(c.clone()); }
         let mut got = self.fetch()?;
         // Ids are addresses too, so the login comes out before anything is made from them.
-        if let Some(l) = m3u_login(&self.url) { for e in &mut got.entries { e.url = without_login(&e.url, &l); } }
+        if let Some(l) = m3u_login(&self.url) { for e in &mut got.entries {
+            e.url = without_login(&e.url, &l);
+            if let Some(s) = e.attrs.get_mut("catchup-source") { *s = without_login(s, &l); }
+            // shortcut: a logo behind the login isn't shown, as it would be saved with it; stand-ins need every picture to know its playlist.
+            if e.attrs.get("tvg-logo").is_some_and(|s| without_login(s, &l) != *s) { e.attrs.remove("tvg-logo"); }
+        } }
         let c = Arc::new(build(got));
         *cached = Some(c.clone());
         Ok(c)
@@ -291,6 +296,7 @@ impl PlaylistSource for M3uSource {
 mod tests {
     use super::*;
     use crate::http::testing::{Answer, Server};
+    use crate::secrets::{Login, with_login};
     use crate::source::stream_headers::{split_stream_headers, stream_request};
 
     fn parse_str(t: &str) -> ParseResult { parse(t.as_bytes()).unwrap() }
@@ -498,5 +504,15 @@ mod tests {
             let _ = write!(s, "HTTP/1.1 200 X\r\nContent-Length: 5000\r\nConnection: close\r\n\r\n{PLAYLIST}");
         });
         assert!(source(url, None).live_channels().is_err());
+    }
+    #[test] fn a_login_is_in_nothing_that_is_saved() {
+        let s = Server::new(|_, _| "#EXTM3U\n#EXTINF:-1 catchup=\"default\" catchup-days=\"3\" catchup-source=\"http://h/timeshift/al/s3/{duration}/{Y}-{m}-{d}:{H}-{M}/1.ts\" tvg-logo=\"http://h/logo/al/s3/1.png\",One\nhttp://h/live/al/s3/1.ts\n#EXTINF:-1 tvg-logo=\"http://cdn/2.png\",Two\nhttp://h/live/al/s3/2.ts\n".into());
+        let c = M3uSource::new(format!("{}/get.php?username=al&password=s3", s.base), vec![], Default::default(), None).live_channels().unwrap();
+        assert!(!format!("{c:?}").contains("s3"), "{c:?}");
+        assert_eq!((c[0].logo.as_deref(), c[1].logo.as_deref()), (None, Some("http://cdn/2.png")));
+        let l = Login::new("al", "s3");
+        assert_eq!(with_login(c[0].catchup_source.as_deref().unwrap().split_once('|').unwrap().1, Some(&l)), "http://h/timeshift/al/s3/{duration}/{Y}-{m}-{d}:{H}-{M}/1.ts");
+        let u = crate::source::m3u_catchup::url(&c[0].stream_url, c[0].catchup_source.as_deref(), 1_700_000_000_000, 1_700_003_600_000, 1_700_100_000_000).unwrap();
+        assert!(with_login(&u, Some(&l)).starts_with("http://h/timeshift/al/s3/"), "{u}");
     }
 }
