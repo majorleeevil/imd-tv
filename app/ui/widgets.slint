@@ -271,7 +271,7 @@ export component NameCard inherits Rectangle {
         VerticalLayout {
             x: tile.x + tile.width + 10 * u; y: 42 * u; width: parent.width - self.x - 10 * u; height: self.preferred-height; spacing: 3 * u;
             if title != "": Words { u: root.u; height: 19 * u; text: title; size: 14 * Theme.title-k; font-weight: 600; color: ink; }
-            for l in lines: Words { u: root.u; height: 17 * u; text: l; size: 12; color: ink.with-alpha(0.8); }
+            for l in lines: Words { u: root.u; height: l == "" ? 0px : 17 * u; text: l; size: 12; color: ink.with-alpha(0.8); }
             if done >= 0: Rectangle { height: 4 * u; border-radius: 2 * u; background: #2E8B1E33; Rectangle { x: 0; width: parent.width * min(1, done); border-radius: 2 * u; background: #2E8B1E; } }
             if badges.length > 0: HorizontalLayout {
                 height: 17 * u; spacing: 5 * u; alignment: start;
