@@ -37,3 +37,5 @@ CREATE TABLE custom_group (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, provid
 CREATE INDEX index_custom_group_providerId ON custom_group (providerId);
 CREATE TABLE custom_group_channel (groupId INTEGER NOT NULL, channelId INTEGER NOT NULL, sortOrder INTEGER NOT NULL, PRIMARY KEY(groupId, channelId), FOREIGN KEY(groupId) REFERENCES custom_group(id) ON DELETE CASCADE , FOREIGN KEY(channelId) REFERENCES channel(id) ON DELETE CASCADE );
 CREATE INDEX index_custom_group_channel_channelId ON custom_group_channel (channelId);
+-- Not in 1.5's database, which keeps it elsewhere: the picture a merged channel's source really had, by its saved link.
+CREATE TABLE measured (streamUrl TEXT PRIMARY KEY NOT NULL, height INTEGER NOT NULL, fps INTEGER NOT NULL) WITHOUT ROWID;
