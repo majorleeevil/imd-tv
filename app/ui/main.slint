@@ -1,0 +1,272 @@
+import { Theme } from "theme.slint";
+import { Label, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuItem } from "widgets.slint";
+import { Rail, RailRow, Guide, GuideRow, Cell, Hero } from "live.slint";
+import { PosterGrid, PosterRow, Poster, Details } from "vod.slint";
+import { Controls, Playing } from "player.slint";
+
+export { Theme, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Playing }
+
+export enum Page { live, movies, series, search, settings }
+export enum Zone { top, rail, main }
+
+component Piece inherits Rectangle {
+    in property <length> full-w; in property <length> full-h; in property <float> shade;
+    clip: true;
+    Rectangle { x: -root.x; y: -root.y; width: full-w; height: full-h; background: Theme.page; opacity: shade; }
+}
+
+// The page's colours everywhere but in the hole the video shows through.
+component Backdrop inherits Rectangle {
+    in property <bool> hole;
+    in property <length> hx; in property <length> hy; in property <length> hw; in property <length> hh;
+    in property <float> shade: 1;
+    if !hole: Piece { x: 0; y: 0; width: root.width; height: root.height; full-w: root.width; full-h: root.height; shade: root.shade; }
+    if hole: Piece { x: 0; y: 0; width: root.width; height: hy; full-w: root.width; full-h: root.height; shade: root.shade; }
+    if hole: Piece { x: 0; y: hy + hh; width: root.width; height: max(0px, root.height - hy - hh); full-w: root.width; full-h: root.height; shade: root.shade; }
+    if hole: Piece { x: 0; y: hy; width: hx; height: hh; full-w: root.width; full-h: root.height; shade: root.shade; }
+    if hole: Piece { x: hx + hw; y: hy; width: max(0px, root.width - hx - hw); height: hh; full-w: root.width; full-h: root.height; shade: root.shade; }
+}
+
+export component MainWindow inherits Window {
+    title: "IMD TV";
+    icon: @image-url("icon.png");
+    preferred-width: 1280px;
+    preferred-height: 760px;
+    min-width: 640px;
+    min-height: 420px;
+    default-font-size: 14px;
+    // The video is drawn before this. Until there is one, a hole would show the desktop.
+    background: video ? transparent : Theme.deep;
+    full-screen: full;
+
+    in-out property <Page> page: live;
+    in-out property <Zone> zone: main;
+    in-out property <int> tab: 0;
+    in-out property <bool> full;
+    in-out property <bool> guide-over; // the guide, see-through, over full-screen video
+    in property <bool> video; // something plays, so the hole is real
+    in property <bool> ready: true; // there is a playlist
+    in property <string> clock;
+    in property <string> busy; // what an update is doing
+
+    // Live
+    in property <[RailRow]> rail-rows;
+    in-out property <int> rail-current;
+    in-out property <length> rail-w: 220px;
+    in-out property <bool> rail-hidden;
+    in property <[GuideRow]> guide-rows;
+    in property <[string]> guide-times;
+    in property <string> guide-day;
+    in property <float> guide-now;
+    in-out property <int> guide-current;
+    in property <int> guide-focus: -1;
+    in property <int> guide-playing: -1;
+    in property <string> guide-empty;
+    in property <string> hero-channel; in property <string> hero-title; in property <string> hero-time; in property <string> hero-about; in property <string> hero-stream;
+    in property <float> hero-done: -1;
+    in property <image> hero-logo;
+
+    // Films and series
+    in property <[PosterRow]> posters;
+    in property <int> poster-columns: 1;
+    in-out property <int> poster-current;
+    in property <string> poster-empty;
+    in property <bool> details;
+    in property <string> details-title; in property <string> details-facts; in property <string> details-about; in property <image> details-picture;
+    in property <[FormRow]> details-rows;
+    in-out property <int> details-current;
+
+    // Search
+    in-out property <string> query;
+    in property <[FormRow]> results;
+    in-out property <int> results-current: -1;
+
+    // Settings
+    in property <[RailRow]> sections;
+    in-out property <int> section;
+    in property <string> section-title;
+    in property <[FormRow]> settings;
+    in-out property <int> settings-current;
+    in property <int> settings-typing: -1;
+
+    // Player
+    in property <Playing> now;
+    in property <bool> controls;
+    in property <string> number;
+
+    // On top of everything
+    in property <bool> dialog;
+    in property <string> dialog-title;
+    in property <[FormRow]> dialog-rows;
+    in-out property <int> dialog-current;
+    in property <int> dialog-typing: -1;
+    in property <bool> menu;
+    in property <string> menu-title;
+    in property <[MenuItem]> menu-items;
+    in-out property <int> menu-current;
+    in property <length> menu-x; in property <length> menu-y;
+    in property <string> toast;
+
+    out property <bool> narrow: root.width < 900px;
+    property <length> top-h: 52px;
+    property <length> rail-now: rail-hidden || (narrow && zone != Zone.rail) || page == Page.settings || page == Page.search ? 0px : min(rail-w, root.width * 0.5);
+    out property <bool> preview: page == Page.live && !full;
+    out property <length> preview-x: rail-now + 12px;
+    out property <length> preview-y: top-h + 8px;
+    out property <length> preview-w: min(root.width * 0.34, (root.height * 0.32) * 16 / 9);
+    out property <length> preview-h: preview-w * 9 / 16;
+    property <bool> chrome: !full || guide-over;
+
+    callback key(string, bool, bool) -> bool;
+    callback go(Page);
+    callback rail-chosen(int); callback rail-menu(int, length, length);
+    callback guide-play(int, bool); callback guide-open(int, int); callback guide-menu(int, int, length, length); callback guide-time(int);
+    callback preview-clicked;
+    callback poster-open(int); callback poster-menu(int, length, length); callback columns-wanted(int);
+    callback details-chosen(int, int); callback details-back;
+    callback searched(string); callback result-chosen(int, int);
+    callback section-chosen(int); callback setting-chosen(int, int); callback setting-edited(int, string);
+    callback dialog-chosen(int, int); callback dialog-edited(int, string); callback dialog-accepted; callback dialog-closed; callback dialog-leave(int);
+    callback menu-chosen(int); callback menu-closed;
+    callback woke; callback video-clicked; callback back; callback pause; callback seek(float); callback skip(int); callback volume(float); callback mute; callback tracks(length, length); callback full-wanted(bool); callback wheel(int); callback player-menu(length, length);
+    callback resized;
+    changed width => { resized(); }
+    changed height => { resized(); }
+
+    public function show-rail(i: int) { rail.show(i); }
+    public function show-guide(i: int) { guide.show(i); }
+    public function show-poster(i: int) { grid.show(i); }
+    public function posters-top() { grid.top(); }
+    public function show-setting(i: int) { settings-form.show(i); }
+    public function show-section(i: int) { section-rail.show(i); }
+    public function show-result(i: int) { results-form.show(i); }
+    public function show-detail(i: int) { detail-page.show(i); }
+    public function show-dialog-row(i: int) { dialog-form.show(i); }
+    public function guide-page() -> int { return Math.max(1, Math.floor(guide.visible-h / 46px)); }
+    public function take-keys() { keys.focus(); }
+    public function type-search() { search-field.take(); }
+
+    forward-focus: keys;
+    keys := FocusScope {
+        key-pressed(e) => { return root.key(e.text, e.modifiers.control, e.modifiers.shift) ? accept : reject; }
+
+        if chrome: Backdrop {
+            hole: root.preview && root.video; hx: preview-x; hy: preview-y; hw: preview-w; hh: preview-h; shade: guide-over ? 0.72 : 1;
+        }
+
+        // The bar at the top
+        Rectangle {
+            visible: chrome;
+            y: 0; height: top-h; background: Theme.panel.with-alpha(0.5);
+            Label { x: 16px; height: 100%; text: "IMD TV"; font-size: 18px; font-weight: 800; }
+            HorizontalLayout {
+                x: 104px; width: parent.width - 104px; padding-top: 9px; padding-bottom: 9px; padding-right: 14px; spacing: 6px;
+                for t[i] in [{ p: Page.live, n: "Live TV" }, { p: Page.movies, n: "Movies" }, { p: Page.series, n: "Series" }]: Button { text: t.n; current: (page == t.p && zone != Zone.top) || (zone == Zone.top && tab == i); clicked => { root.go(t.p); } }
+                Rectangle { horizontal-stretch: 1; Label { width: 100%; height: 100%; horizontal-alignment: right; text: busy; color: Theme.muted; font-size: 13px; } }
+                Button { text: "Search"; current: (page == Page.search && zone != Zone.top) || (zone == Zone.top && tab == 3); clicked => { root.go(Page.search); } }
+                Button { text: "Settings"; current: (page == Page.settings && zone != Zone.top) || (zone == Zone.top && tab == 4); clicked => { root.go(Page.settings); } }
+                Label { text: clock; font-size: 15px; font-weight: 600; min-width: self.preferred-width; }
+            }
+        }
+
+        rail := Rail {
+            visible: chrome && rail-now > 0px;
+            x: 0; y: top-h; width: rail-now; height: parent.height - top-h;
+            rows: rail-rows; current <=> rail-current; active: zone == Zone.rail && !dialog && !menu;
+            chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); }
+        }
+        if chrome && rail-now > 0px: TouchArea {
+            x: rail-now - 4px; y: top-h; width: 8px; height: parent.height - top-h; mouse-cursor: ew-resize;
+            moved => { rail-w = clamp(rail-w + self.mouse-x - self.pressed-x, 140px, 420px); }
+        }
+
+        Rectangle {
+            visible: chrome && page == Page.live;
+            x: rail-now; y: top-h; width: parent.width - rail-now; height: parent.height - top-h;
+            if !video || full: Rectangle { x: 12px; y: 8px; width: preview-w; height: preview-h; border-radius: 6px; background: full ? transparent : Theme.panel; if !video: Label { width: 100%; height: 100%; horizontal-alignment: center; text: ready ? "Choose a channel" : "No playlist yet"; color: Theme.muted; } }
+            TouchArea { x: 12px; y: 8px; width: preview-w; height: preview-h; mouse-cursor: video ? pointer : default; clicked => { root.preview-clicked(); } }
+            Hero {
+                x: preview-w + 28px; y: 8px; width: max(0px, parent.width - self.x - 12px); height: preview-h; clip: true;
+                channel: hero-channel; title: hero-title; time: hero-time; about: hero-about; stream: hero-stream; done: hero-done; logo: hero-logo;
+            }
+            guide := Guide {
+                x: 8px; y: preview-h + 18px; width: parent.width - 12px; height: max(0px, parent.height - self.y);
+                rows: guide-rows; times: guide-times; day: guide-day; now-x: guide-now; current <=> guide-current; focus-time: guide-focus; playing: guide-playing; empty: guide-empty;
+                active: zone == Zone.main && !dialog && !menu;
+                play(i, twice) => { root.guide-play(i, twice); } open(i, t) => { root.guide-open(i, t); } menu(i, t, x, y) => { root.guide-menu(i, t, x, y); } move-time(by) => { root.guide-time(by); }
+            }
+        }
+
+        grid := PosterGrid {
+            visible: chrome && (page == Page.movies || page == Page.series);
+            x: rail-now + 8px; y: top-h + 6px; width: max(1px, parent.width - self.x - 4px); height: parent.height - self.y;
+            rows: posters; columns: poster-columns; current <=> poster-current; empty: poster-empty; active: zone == Zone.main && !dialog && !menu;
+            open(i) => { root.poster-open(i); } menu(i, x, y) => { root.poster-menu(i, x, y); } columns-wanted(n) => { root.columns-wanted(n); }
+        }
+        detail-page := Details {
+            visible: chrome && details && (page == Page.movies || page == Page.series);
+            y: top-h; height: parent.height - top-h;
+            title: details-title; facts: details-facts; about: details-about; picture: details-picture; rows: details-rows; current <=> details-current; active: zone == Zone.main && !dialog && !menu;
+            chosen(id, by) => { root.details-chosen(id, by); } back => { root.details-back(); }
+        }
+
+        Rectangle {
+            visible: chrome && page == Page.search;
+            y: top-h; height: parent.height - top-h;
+            search-field := Field {
+                x: 24px; y: 16px; width: parent.width - 48px; height: 42px; hint: "Channels, programmes, films and series";
+                text <=> query;
+                edited(t) => { root.searched(t); } accepted => { root.dialog-leave(1); } leave(by) => { root.dialog-leave(by); } cancelled => { root.dialog-leave(0); }
+            }
+            results-form := Form { x: 24px; y: 70px; width: parent.width - 48px; height: parent.height - 76px; rows: results; current <=> results-current; active: zone == Zone.main && !dialog && !menu; chosen(id, by) => { root.result-chosen(id, by); } }
+        }
+
+        Rectangle {
+            visible: chrome && page == Page.settings;
+            y: top-h; height: parent.height - top-h;
+            section-rail := Rail { x: 0; width: narrow ? 160px : 220px; height: 100%; rows: sections; current <=> section; active: zone == Zone.rail && !dialog && !menu; chosen(i) => { root.section-chosen(i); } }
+            Label { x: section-rail.width + 24px; y: 10px; height: 34px; text: section-title; font-size: 22px; font-weight: 700; }
+            settings-form := Form {
+                x: section-rail.width + 16px; y: 52px; width: min(860px, parent.width - self.x - 8px); height: parent.height - 56px;
+                rows: settings; current <=> settings-current; typing: settings-typing; active: zone == Zone.main && !dialog && !menu;
+                chosen(id, by) => { root.setting-chosen(id, by); } edited(id, t) => { root.setting-edited(id, t); } accepted => { root.dialog-leave(1); } cancelled => { root.dialog-leave(0); } leave(by) => { root.dialog-leave(by); }
+            }
+        }
+
+        if full && !guide-over: Controls {
+            now: root.now; shown: controls; number: root.number;
+            woke => { root.woke(); } clicked => { root.video-clicked(); } back => { root.back(); } pause => { root.pause(); } seek(v) => { root.seek(v); } skip(n) => { root.skip(n); } volume(v) => { root.volume(v); } mute => { root.mute(); }
+            tracks(x, y) => { root.tracks(x, y); } leave-full => { root.full-wanted(false); } wheel(n) => { root.wheel(n); } menu(x, y) => { root.player-menu(x, y); }
+        }
+
+        if dialog: Rectangle {
+            background: #00000090;
+            TouchArea { scroll-event(e) => { return accept; } }
+        }
+        Rectangle {
+            visible: dialog;
+            width: min(620px, root.width - 40px); height: min(root.height - 60px, 66px + dialog-form.wanted);
+            border-radius: 12px; background: Theme.menu; border-width: 1px; border-color: Theme.cell;
+            accessible-role: groupbox; accessible-label: dialog-title;
+            Label { x: 20px; y: 10px; width: parent.width - 40px; height: 34px; text: dialog-title; font-size: 19px; font-weight: 700; }
+            dialog-form := Form {
+                in property <length> wanted: dialog-rows.length * 56px + 14px;
+                x: 14px; y: 50px; width: parent.width - 22px; height: parent.height - 60px;
+                rows: dialog-rows; current <=> dialog-current; typing: dialog-typing; active: dialog && !menu;
+                chosen(id, by) => { root.dialog-chosen(id, by); } edited(id, t) => { root.dialog-edited(id, t); } accepted => { root.dialog-accepted(); } cancelled => { root.dialog-closed(); } leave(by) => { root.dialog-leave(by); }
+            }
+        }
+
+        if menu: ContextMenu {
+            title: menu-title; items: menu-items; current <=> menu-current; at-x: menu-x; at-y: menu-y;
+            chosen(id) => { root.menu-chosen(id); } closed => { root.menu-closed(); }
+        }
+
+        if toast != "": Rectangle {
+            x: (parent.width - self.width) / 2; y: parent.height - 90px; width: min(parent.width - 40px, note.preferred-width + 40px); height: max(44px, note.preferred-height + 20px);
+            border-radius: 10px; background: Theme.menu; border-width: 1px; border-color: Theme.cell;
+            accessible-role: text; accessible-label: toast;
+            note := Text { x: 20px; width: parent.width - 40px; height: 100%; vertical-alignment: center; horizontal-alignment: center; text: toast; color: Theme.text; wrap: word-wrap; font-size: 15px; }
+        }
+    }
+}

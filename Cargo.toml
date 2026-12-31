@@ -1,5 +1,5 @@
 [workspace]
-members = ["core", "player"]
+members = ["core", "player", "app"]
 exclude = ["proof", ".worktrees"]
 resolver = "3"
 

@@ -1,0 +1,147 @@
+import { Theme } from "theme.slint";
+import { Label, Button } from "widgets.slint";
+import { ListView } from "std-widgets.slint";
+
+export struct RailRow { text: string, count: string, header: bool, locked: bool }
+// `when`: 0 still to come, 1 on now, 2 over, 3 over and can be watched. `start` and `end` are minutes from the guide's first day.
+export struct Cell { title: string, x: float, w: float, start: int, end: int, when: int }
+export struct GuideRow { number: string, name: string, logo: image, marks: string, cells: [Cell], wait: bool }
+
+export component Rail inherits Rectangle {
+    in property <[RailRow]> rows;
+    in-out property <int> current;
+    in property <bool> active;
+    callback chosen(int);
+    callback menu(int, length, length);
+    background: Theme.panel.with-alpha(0.55);
+    public function show(i: int) {
+        if (i * 38px + list.content-y < 0px) { list.content-y = -i * 38px; }
+        else if ((i + 1) * 38px + list.content-y > list.visible-height) { list.content-y = min(0px, list.visible-height - (i + 1) * 38px); }
+    }
+    list := ListView {
+        for row[i] in rows: Rectangle {
+            height: 38px;
+            Rectangle {
+                x: 6px; y: 2px; width: parent.width - 18px; height: 34px; border-radius: 8px;
+                property <bool> here: i == current && !row.header;
+                background: here && active ? Theme.focus : here ? Theme.cell : t.has-hover && !row.header ? Theme.cell-dim : transparent;
+                property <color> ink: here && active ? Theme.on-focus : Theme.text;
+                accessible-role: list-item; accessible-label: row.text; accessible-item-selected: here; accessible-item-index: i;
+                accessible-action-default => { if (!row.header) { root.chosen(i); } }
+                Label { x: 10px; width: parent.width - 20px - n.preferred-width - 6px; height: 100%; text: row.text; color: row.header ? Theme.accent : ink; font-weight: here || row.header ? 700 : 400; font-size: row.header ? 13px : 14px; }
+                n := Label { x: parent.width - self.preferred-width - 10px; height: 100%; text: (row.locked ? "🔒 " : "") + row.count; color: ink.with-alpha(0.65); font-size: 12px; }
+            }
+            t := TouchArea {
+                mouse-cursor: row.header ? default : pointer;
+                clicked => { if (!row.header) { root.chosen(i); } }
+                pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down && !row.header) { root.menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+            }
+        }
+    }
+}
+
+export component Guide inherits Rectangle {
+    in property <[GuideRow]> rows;
+    in property <[string]> times;
+    in property <string> day;
+    // Where now is across the shown time, below 0 or over 1 when it isn't.
+    in property <float> now-x;
+    in-out property <int> current;
+    // The minute the highlighted programme holds; -1 = the channel itself is highlighted.
+    in property <int> focus-time: -1;
+    in property <int> playing: -1;
+    in property <bool> active;
+    in property <string> empty;
+    out property <length> visible-h: list.visible-height;
+    in-out property <length> content-y <=> list.content-y;
+    callback play(int, bool); // row, and whether it was a double click
+    callback open(int, int); // row, the programme's start
+    callback menu(int, int, length, length);
+    callback move-time(int);
+    property <length> row-h: 46px;
+    property <length> name-w: min(260px, root.width * 0.34);
+    property <length> grid-w: root.width - name-w - 12px;
+    clip: true;
+    public function show(i: int) {
+        if (i * row-h + list.content-y < 0px) { list.content-y = -i * row-h; }
+        else if ((i + 1) * row-h + list.content-y > list.visible-height) { list.content-y = min(0px, list.visible-height - (i + 1) * row-h); }
+    }
+    function wheel(dx: length, dy: length, shift: bool) -> bool {
+        if (shift || abs(dx / 1px) > abs(dy / 1px)) { move-time((dx + dy) > 0px ? -30 : 30); return true; }
+        return false;
+    }
+    Label { x: 12px; height: 28px; width: name-w - 12px; text: day; color: Theme.muted; }
+    for t[i] in times: Label { x: name-w + grid-w * i / times.length; height: 28px; width: grid-w / times.length; text: t; color: Theme.muted; }
+    list := ListView {
+        y: 28px; height: max(0px, parent.height - 28px);
+        for row[i] in rows: Rectangle {
+            height: row-h;
+            property <bool> here: active && i == current;
+            Rectangle {
+                x: 4px; y: 2px; width: name-w - 8px; height: row-h - 4px; border-radius: 6px;
+                background: here && focus-time < 0 ? Theme.focus : i == playing ? Theme.light : name-touch.has-hover ? Theme.cell : Theme.cell-dim;
+                property <color> ink: here && focus-time < 0 ? Theme.on-focus : Theme.text;
+                accessible-role: list-item; accessible-label: row.number + " " + row.name; accessible-item-selected: here; accessible-item-index: i;
+                accessible-action-default => { root.play(i, false); }
+                Label { x: 6px; width: 40px; height: 100%; text: row.number; color: ink.with-alpha(0.65); font-size: 12px; }
+                Image { x: 48px; y: 4px; width: 44px; height: parent.height - 8px; source: row.logo; image-fit: contain; }
+                Label { x: 98px; width: parent.width - 104px - marks.preferred-width; height: 100%; text: row.name; color: ink; font-weight: i == playing ? 700 : 500; }
+                marks := Label { x: parent.width - self.preferred-width - 6px; height: 100%; text: row.marks; color: i == playing || !here ? Theme.accent : ink; font-size: 12px; }
+                name-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.play(i, false); }
+                    double-clicked => { root.play(i, true); }
+                    pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, -1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+                    scroll-event(e) => { return wheel(e.delta-x, e.delta-y, e.modifiers.shift) ? accept : reject; }
+                }
+            }
+            if row.cells.length == 0: Rectangle {
+                x: name-w; y: 2px; width: grid-w; height: row-h - 4px; border-radius: 6px; background: Theme.cell-dim.with-alpha(0.15);
+                Label { x: 10px; height: 100%; text: row.wait ? "" : "No guide"; color: Theme.muted; font-size: 13px; }
+                TouchArea { clicked => { root.play(i, false); } double-clicked => { root.play(i, true); } scroll-event(e) => { return wheel(e.delta-x, e.delta-y, e.modifiers.shift) ? accept : reject; }
+                    pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, -1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
+            }
+            for cell in row.cells: Rectangle {
+                property <bool> lit: here && focus-time >= cell.start && focus-time < cell.end;
+                x: name-w + grid-w * cell.x; y: 2px;
+                width: max(2px, grid-w * cell.w - 3px); height: row-h - 4px;
+                border-radius: 6px; clip: true;
+                background: lit ? Theme.focus : cell.when == 1 ? Theme.cell : cell-touch.has-hover ? Theme.cell : Theme.cell-dim;
+                opacity: cell.when == 2 && !lit ? 0.55 : 1;
+                accessible-role: button; accessible-label: cell.title;
+                accessible-action-default => { root.open(i, cell.start); }
+                Label { x: 8px; width: parent.width - 12px; height: 100%; text: (cell.when == 3 ? "↺ " : "") + cell.title; color: lit ? Theme.on-focus : Theme.text; }
+                cell-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.open(i, cell.start); }
+                    pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, cell.start, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+                    scroll-event(e) => { return wheel(e.delta-x, e.delta-y, e.modifiers.shift) ? accept : reject; }
+                }
+            }
+        }
+    }
+    if now-x > 0 && now-x < 1: Rectangle { x: name-w + grid-w * now-x; y: 24px; width: 2px; height: parent.height - 24px; background: Theme.accent; }
+    if rows.length == 0: Label { y: 60px; width: 100%; horizontal-alignment: center; text: empty; color: Theme.muted; font-size: 16px; wrap: word-wrap; }
+}
+
+// The programme next to the preview.
+export component Hero inherits Rectangle {
+    in property <string> channel;
+    in property <string> title;
+    in property <string> time;
+    in property <string> about;
+    in property <float> done; // how far the programme is, 0 to 1; below 0 = not on now
+    in property <string> stream;
+    in property <image> logo;
+    VerticalLayout {
+        padding: 4px; spacing: 5px; alignment: start;
+        HorizontalLayout { spacing: 10px;
+            Image { width: 56px; height: 34px; source: logo; image-fit: contain; }
+            Label { text: channel; color: Theme.muted; font-size: 15px; horizontal-stretch: 1; }
+        }
+        Label { text: title; font-size: 22px; font-weight: 700; }
+        Label { text: time + (stream != "" ? "    " + stream : ""); color: Theme.muted; }
+        if done >= 0: Rectangle { height: 4px; border-radius: 2px; background: Theme.cell; Rectangle { x: 0; width: parent.width * min(1, done); height: 100%; border-radius: 2px; background: Theme.accent; } }
+        Text { text: about; color: Theme.text; font-size: 14px; wrap: word-wrap; overflow: elide; height: max(0px, root.height - 130px); }
+    }
+}

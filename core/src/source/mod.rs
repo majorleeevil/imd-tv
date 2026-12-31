@@ -10,7 +10,7 @@ pub mod stream_headers;
 pub mod xtream;
 
 /// A provider's catalogue. Stream addresses are on the items, with stand-ins for the login.
-pub trait PlaylistSource {
+pub trait PlaylistSource: Send + Sync {
     fn live_categories(&self) -> Result<Vec<Category>>;
     fn live_channels(&self) -> Result<Vec<Channel>>;
     fn vod_categories(&self) -> Result<Vec<Category>>;
