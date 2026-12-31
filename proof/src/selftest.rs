@@ -11,8 +11,8 @@ use std::time::{Duration, Instant};
 use slint::{ComponentHandle, Timer};
 
 use crate::guide::CHANNELS;
-use crate::report::{Report, p95};
-use crate::video::Player;
+use crate::report::{Report, moving, p95};
+use crate::video::{self, Player};
 use crate::{MainWindow, Mode};
 
 /// What has been drawn so far.
@@ -97,17 +97,35 @@ impl Test {
         server(&self.base, "/reset", "").map(|_| ())
     }
 
-    /// Waits for a picture of what is playing now; false if none came in time.
-    async fn picture(&self, limit_ms: u64) -> bool {
-        let (before, asked) = (self.frames.borrow().pictures, Instant::now());
+    /// Waits for a picture of `channel`; false if none came in time.
+    async fn picture(&self, channel: i32, limit_ms: u64) -> bool {
+        let asked = Instant::now();
+        let url = format!("{}/ch/{channel}", self.base);
+        while self.player.text("path").as_ref() != Some(&url) || self.player.text("time-pos").is_none() {
+            if asked.elapsed().as_millis() >= limit_ms as u128 {
+                return false;
+            }
+            sleep(10).await;
+        }
+        let before = self.frames.borrow().pictures;
         while asked.elapsed().as_millis() < limit_ms as u128 {
             sleep(20).await;
-            // The first new picture can still be the old channel's.
-            if self.frames.borrow().pictures > before + 2 {
+            if self.frames.borrow().pictures > before {
                 return true;
             }
         }
         false
+    }
+
+    /// Whether the window really shows a moving picture where the video belongs.
+    async fn moving(&self) -> bool {
+        let mut lines = Vec::new();
+        for _ in 0..2 {
+            video::look();
+            sleep(300).await;
+            lines.push(video::looked());
+        }
+        moving(&lines[0], &lines[1])
     }
 
     /// Scrolls `rows` rows in `ms`, and returns the time between frames.
@@ -135,23 +153,28 @@ impl Test {
         let idle_frames = self.frames.borrow().drawn - before;
 
         w.invoke_play(0);
-        if !self.picture(10_000).await {
+        if !self.picture(0, 10_000).await {
             return Err("no picture from the first channel".into());
         }
         sleep(5000).await;
         println!("memory, video     {} MB counting files shared with other programs", memory_with_shared());
         let (video_mb, hwdec) = (memory(), self.player.text("hwdec-current").unwrap_or_default());
-        for _ in 0..5 {
+        for round in 0..5 {
             for mode in [Mode::Overlay, Mode::Full, Mode::Preview] {
                 w.set_mode(mode);
                 sleep(250).await;
+                if round == 0 && !self.moving().await {
+                    other.push(format!("no moving picture in the window ({mode:?})"));
+                }
             }
         }
         let mode_connections = server(&self.base, "/stats", "total")?;
 
         w.set_mode(Mode::Overlay);
         sleep(500).await;
+        let before = self.frames.borrow().pictures;
         let gaps = self.scroll(2000.0, 10_000).await;
+        let scroll_pictures = self.frames.borrow().pictures - before;
         let dropped = self.player.number("frame-drop-count").unwrap_or(-1);
 
         self.reset()?;
@@ -159,9 +182,12 @@ impl Test {
         for n in 1..=50 {
             let asked = Instant::now();
             w.invoke_play(n);
-            slow += !self.picture(3000).await as u32;
+            slow += !self.picture(n, 3000).await as u32;
             times.push(asked.elapsed().as_secs_f32() * 1000.0);
             sleep(200).await;
+            if n % 10 == 0 {
+                println!("memory, {n} changes {} MB", memory());
+            }
             if n == 10 {
                 zap10_mb = memory();
             }
@@ -176,7 +202,7 @@ impl Test {
             w.invoke_play(n);
             sleep(50).await;
         }
-        let shown = self.picture(5000).await;
+        let shown = self.picture(119, 5000).await;
         sleep(500).await;
         if !shown || !self.player.text("path").unwrap_or_default().ends_with("/ch/119") {
             other.push("after 20 quick channel changes the last one isn't playing".into());
@@ -198,11 +224,16 @@ impl Test {
             other.push("no message for a channel that doesn't answer".into());
         }
 
+        if video::errors() > 0 {
+            other.push(format!("{} drawing errors", video::errors()));
+        }
+
         // The end of the list can be reached.
         w.set_guide_y(-(CHANNELS as f32) * 48.0 + 400.0);
         sleep(300).await;
         let report = Report {
             startup_ms, guide_mb, idle_frames, video_mb, zap10_mb, zap50_mb, dropped, hwdec, max_open, mode_connections,
+            scroll_pictures,
             scroll_p95_ms: p95(&gaps),
             scroll_worst_ms: gaps.iter().copied().fold(0.0, f32::max),
         };

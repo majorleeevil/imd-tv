@@ -82,8 +82,10 @@ fn run(started: Instant) -> Result<ExitCode, String> {
             }
         });
     }
-    let code = Rc::new(StdCell::new(ExitCode::SUCCESS));
-    if std::env::args().any(|a| a == "--selftest") {
+    // Closing the window part way isn't a pass.
+    let test = std::env::args().any(|a| a == "--selftest");
+    let code = Rc::new(StdCell::new(ExitCode::from(test as u8)));
+    if test {
         selftest::run(&window, &player, &base, started, frames, code.clone());
     }
     window.run().map_err(|e| no_opengl(e.to_string()))?;
@@ -94,7 +96,18 @@ fn run(started: Instant) -> Result<ExitCode, String> {
     }
 }
 
+/// glibc gives every one of mpv's threads its own store of memory and keeps what each has held: 449 MB after 80 channels, against 237 MB with two.
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+fn share_memory() {
+    unsafe extern "C" { fn mallopt(param: i32, value: i32) -> i32; }
+    const M_ARENA_MAX: i32 = -8;
+    // SAFETY: called first in main, before any other thread exists.
+    unsafe { mallopt(M_ARENA_MAX, 2) };
+}
+
 fn main() -> ExitCode {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    share_memory();
     match run(Instant::now()) {
         Ok(code) => code,
         Err(e) => {

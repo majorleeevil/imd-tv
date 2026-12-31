@@ -87,6 +87,23 @@ thread_local! {
     static WAITING: RefCell<Option<String>> = const { RefCell::new(None) };
     /// mpv has a picture that isn't in the texture yet.
     static NEW_PICTURE: Cell<bool> = const { Cell::new(false) };
+    /// Drawing that mpv or OpenGL said went wrong.
+    static ERRORS: Cell<u32> = const { Cell::new(0) };
+    /// The video's pixels, as last asked for with `look`.
+    static LOOK: RefCell<Option<Vec<u8>>> = const { RefCell::new(None) };
+}
+
+pub fn errors() -> u32 {
+    ERRORS.get()
+}
+
+/// Asks for the pixels in the window at the next drawing; `looked` gives them.
+pub fn look() {
+    LOOK.set(Some(Vec::new()));
+}
+
+pub fn looked() -> Vec<u8> {
+    LOOK.take().unwrap_or_default()
 }
 
 /// Slint's loader, only used while the render context is being made.
@@ -132,7 +149,7 @@ impl Surface {
                 return;
             }
             let (weak, done) = (weak.clone(), waiting.clone());
-            let _ = slint::invoke_from_event_loop(move || {
+            let asked = slint::invoke_from_event_loop(move || {
                 done.store(false, Ordering::Release);
                 let flags = SURFACE.with_borrow(|s| s.as_ref().and_then(|s| s.mpv.update().ok()).unwrap_or(0));
                 if flags & mpv_render_update::Frame != 0
@@ -142,6 +159,9 @@ impl Surface {
                     window.window().request_redraw();
                 }
             });
+            if asked.is_err() {
+                waiting.store(false, Ordering::Release);
+            }
         });
 
         unsafe {
@@ -178,6 +198,8 @@ impl Surface {
             let mut view = [0; 4];
             gl.get_parameter_i32_slice(glow::VIEWPORT, &mut view);
 
+            // mpv expects OpenGL as it starts out; Slint leaves blending on.
+            gl.disable(glow::BLEND);
             gl.disable(glow::SCISSOR_TEST);
             let resized = self.size != (rect.w, rect.h);
             if resized {
@@ -187,6 +209,7 @@ impl Surface {
                 && let Err(e) = self.mpv.render::<Loader>(self.fbo.0.get() as i32, rect.w, rect.h, true)
             {
                 eprintln!("mpv draw: {e}");
+                ERRORS.set(ERRORS.get() + 1);
             }
             let gl = &self.gl;
             gl.disable(glow::SCISSOR_TEST);
@@ -195,6 +218,18 @@ impl Surface {
             gl.clear(glow::COLOR_BUFFER_BIT);
             gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(self.fbo));
             gl.blit_framebuffer(0, 0, rect.w, rect.h, rect.x, rect.y, rect.x + rect.w, rect.y + rect.h, glow::COLOR_BUFFER_BIT, glow::NEAREST);
+            LOOK.with_borrow_mut(|line| {
+                if let Some(line) = line.as_mut().filter(|l| l.is_empty()) {
+                    line.resize((rect.w * rect.h) as usize * 4, 0);
+                    gl.bind_framebuffer(glow::READ_FRAMEBUFFER, target);
+                    gl.read_pixels(rect.x, rect.y, rect.w, rect.h, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(line)));
+                }
+            });
+            let error = gl.get_error();
+            if error != glow::NO_ERROR {
+                eprintln!("OpenGL error {error:#x}");
+                ERRORS.set(ERRORS.get() + 1);
+            }
 
             gl.bind_framebuffer(glow::READ_FRAMEBUFFER, read);
             gl.use_program(program);
@@ -223,6 +258,18 @@ pub fn attach(window: &MainWindow, player: &Player, mut on_frame: impl FnMut(Fra
     window
         .window()
         .set_rendering_notifier(move |state, api| {
+            // The window can already be gone by now, and mpv has to let go while OpenGL is still there.
+            if let RenderingState::RenderingTeardown = state {
+                if let Some(mut s) = SURFACE.take() {
+                    // libmpv2 frees the callback before it stops mpv calling it; this one has nothing to free.
+                    s.mpv.set_update_callback(|| {});
+                    unsafe {
+                        s.gl.delete_framebuffer(s.fbo);
+                        s.gl.delete_texture(s.texture);
+                    }
+                }
+                return;
+            }
             let Some(window) = weak.upgrade() else { return };
             match state {
                 RenderingState::BeforeRendering => {
@@ -248,14 +295,6 @@ pub fn attach(window: &MainWindow, player: &Player, mut on_frame: impl FnMut(Fra
                         }
                     });
                     on_frame(if std::mem::take(&mut had_picture) { FrameKind::Video } else { FrameKind::Drawn });
-                }
-                RenderingState::RenderingTeardown => {
-                    if let Some(s) = SURFACE.take() {
-                        unsafe {
-                            s.gl.delete_framebuffer(s.fbo);
-                            s.gl.delete_texture(s.texture);
-                        }
-                    }
                 }
                 _ => {}
             }

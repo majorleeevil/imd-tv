@@ -17,9 +17,10 @@ $names = & "$bin\dumpbin.exe" /exports target\mpv\libmpv-2.dll | Select-String '
 @('LIBRARY libmpv-2.dll', 'EXPORTS') + $names | Set-Content target\mpv\mpv.def
 & "$bin\lib.exe" /def:target\mpv\mpv.def /out:target\mpv\mpv.lib /machine:x64 | Out-Null
 
-$env:RUSTFLAGS = "-L native=$((Resolve-Path target\mpv).Path)"
+# Without crt-static it needs a Microsoft runtime that a new PC may not have.
+$env:RUSTFLAGS = "-C target-feature=+crt-static -L native=$((Resolve-Path target\mpv).Path)"
 $env:PATH += ";$((Resolve-Path target\mpv).Path)"
 cargo test --release
 cargo build --release
-Compress-Archive -Force target\release\imd-tv-proof.exe, target\mpv\libmpv-2.dll dist\imd-tv-proof-windows.zip
+Compress-Archive -Force target\release\imd-tv-proof.exe, target\mpv\libmpv-2.dll, tools\streams.py, TESTING.md dist\imd-tv-proof-windows.zip
 Get-ChildItem dist

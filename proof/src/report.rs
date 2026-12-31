@@ -11,6 +11,8 @@ pub struct Report {
     pub zap50_mb: u64,
     pub scroll_p95_ms: f32,
     pub scroll_worst_ms: f32,
+    /// New video pictures shown during the 10 seconds of scrolling; the test streams have 50 a second.
+    pub scroll_pictures: u32,
     pub dropped: i64,
     pub hwdec: String,
     /// The most connections open at once over the channel changes.
@@ -27,6 +29,8 @@ impl Report {
             (self.idle_frames > 2, format!("{} frames drawn while idle, limit 2", self.idle_frames)),
             (self.zap50_mb > self.zap10_mb + 20, format!("memory grew from {} to {} MB over 40 channel changes, limit 20", self.zap10_mb, self.zap50_mb)),
             (self.scroll_p95_ms > 20.0, format!("scrolling over video: {:.1} ms a frame, limit 20", self.scroll_p95_ms)),
+            (self.scroll_worst_ms > 250.0, format!("scrolling over video stopped for {:.0} ms, limit 250", self.scroll_worst_ms)),
+            (self.scroll_pictures < 450, format!("{} of 500 pictures shown while scrolling, expected 450", self.scroll_pictures)),
             (self.max_open > 1, format!("{} connections open at once, limit 1", self.max_open)),
             (self.mode_connections != 1, format!("{} connections while changing view, expected 1", self.mode_connections)),
             (self.hwdec.is_empty() || self.hwdec == "no", "video isn't decoded by the graphics card".into()),
@@ -44,6 +48,7 @@ impl Report {
         println!("memory, video     {} MB", self.video_mb);
         println!("decoder           {}", self.hwdec);
         println!("scroll frame time {:.1} ms (95%), {:.1} ms worst", self.scroll_p95_ms, self.scroll_worst_ms);
+        println!("video, scrolling  {} of 500 pictures", self.scroll_pictures);
         println!("dropped pictures  {}", self.dropped);
         println!("memory, 10 zaps   {} MB", self.zap10_mb);
         println!("memory, 50 zaps   {} MB", self.zap50_mb);
@@ -56,7 +61,13 @@ impl Report {
 pub fn p95(ms: &[f32]) -> f32 {
     let mut sorted = ms.to_vec();
     sorted.sort_by(f32::total_cmp);
-    sorted.get((sorted.len() * 95).div_ceil(100).saturating_sub(1)).copied().unwrap_or(0.0)
+    sorted.get((sorted.len() * 95).div_ceil(100).saturating_sub(1)).copied().unwrap_or(f32::INFINITY)
+}
+
+/// Two looks at the same RGBA pixels: neither is all one colour, and they differ.
+pub fn moving(a: &[u8], b: &[u8]) -> bool {
+    let varied = |l: &[u8]| l.chunks_exact(4).any(|p| p[..3] != l[..3]);
+    varied(a) && varied(b) && a != b
 }
 
 #[cfg(test)]
@@ -73,6 +84,7 @@ mod tests {
             zap50_mb: 420,
             scroll_p95_ms: 20.0,
             scroll_worst_ms: 90.0,
+            scroll_pictures: 450,
             dropped: 7,
             hwdec: "nvdec".into(),
             max_open: 1,
@@ -97,6 +109,8 @@ mod tests {
         assert_eq!(one(|r| r.idle_frames = 3), 1);
         assert_eq!(one(|r| r.zap50_mb = r.zap10_mb + 21), 1);
         assert_eq!(one(|r| r.scroll_p95_ms = 20.1), 1);
+        assert_eq!(one(|r| r.scroll_worst_ms = 251.0), 1);
+        assert_eq!(one(|r| r.scroll_pictures = 449), 1);
         assert_eq!(one(|r| r.max_open = 2), 1);
         assert_eq!(one(|r| r.mode_connections = 2), 1);
         assert_eq!(one(|r| r.hwdec = "no".into()), 1);
@@ -106,6 +120,15 @@ mod tests {
     fn p95_of_hundred() {
         let v: Vec<f32> = (1..=100).map(|n| n as f32).collect();
         assert_eq!(p95(&v), 95.0);
-        assert_eq!(p95(&[]), 0.0);
+        assert_eq!(p95(&[]), f32::INFINITY);
+    }
+
+    #[test]
+    fn black_or_frozen_is_not_moving() {
+        let (black, one, two) = ([0u8, 0, 0, 255].repeat(3), [0, 0, 0, 255, 9, 0, 0, 255], [0, 0, 0, 255, 0, 9, 0, 255]);
+        assert!(moving(&one, &two));
+        assert!(!moving(&one, &one));
+        assert!(!moving(&black, &one));
+        assert!(!moving(&[], &one));
     }
 }

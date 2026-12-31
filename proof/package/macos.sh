@@ -24,5 +24,9 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 PLIST
 dylibbundler -od -b -x "$app/Contents/MacOS/imd-tv-proof" -d "$app/Contents/libs" -p @executable_path/../libs/
 codesign --force --deep -s - "$app"
-ditto -c -k --keepParent "$app" dist/imd-tv-proof-macos-arm64.zip
+out=target/macos
+rm -rf "$out"
+mkdir -p "$out"
+cp -R "$app" tools/streams.py TESTING.md "$out/"
+ditto -c -k "$out" dist/imd-tv-proof-macos-arm64.zip
 ls -l dist
