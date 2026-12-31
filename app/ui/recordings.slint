@@ -1,4 +1,4 @@
-import { Theme } from "theme.slint";
+import { Say, Theme } from "theme.slint";
 import { Words, Logo } from "widgets.slint";
 import { ScrollView } from "std-widgets.slint";
 
@@ -50,7 +50,7 @@ export component RecordingsView inherits Rectangle {
                             height: here ? min(66 * u, more.preferred-height) : 16 * u; clip: true;
                             more := Text { x: 0; y: 0; width: 100%; height: 100%; text: r.about; font-size: 12 * u; letter-spacing: 0.5 * u; color: ink.with-alpha(0.75); wrap: here ? word-wrap : no-wrap; overflow: elide; }
                         }
-                        if r.over: Words { u: root.u; text: "Overlaps more recordings than your playlist allows at once"; size: 12; color: here ? ink : #E5A00D; }
+                        if r.over: Words { u: root.u; text: Say.of(Say.lang, "Overlaps more recordings than your playlist allows at once"); size: 12; color: here ? ink : #E5A00D; }
                     }
                     said := Words { u: root.u; x: parent.width - self.width - 16 * u; width: min(self.preferred-width, parent.width * 0.4); height: 100%; text: r.status; size: 13; color: r.red ? #E53935 : ink.with-alpha(0.85); }
                 }

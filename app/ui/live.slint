@@ -1,4 +1,4 @@
-import { Theme, Grid, Look } from "theme.slint";
+import { Say, Theme, Grid, Look } from "theme.slint";
 import { Label, Words, ScrollingText, Logo } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
@@ -140,7 +140,7 @@ export component Guide inherits Rectangle {
             }
             if row.cells.length == 0: Rectangle {
                 x: name-w; y: 0; width: grid-w - apart; height: cell-h; border-radius: cell-corner; background: Theme.cell-dim;
-                Words { u: root.u; x: 10 * u; height: 100%; text: row.wait ? "" : "No guide information"; color: Theme.muted; size: 12; }
+                Words { u: root.u; x: 10 * u; height: 100%; text: row.wait ? "" : Say.of(Say.lang, "No guide information"); color: Theme.muted; size: 12; }
                 TouchArea { clicked => { root.play(i, false); } double-clicked => { root.play(i, true); } scroll-event(e) => { return wheel(e.delta-x, e.delta-y, e.modifiers.shift) ? accept : reject; }
                     pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, -1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
             }

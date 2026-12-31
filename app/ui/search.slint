@@ -1,4 +1,4 @@
-import { Theme } from "theme.slint";
+import { Say, Theme } from "theme.slint";
 import { Words, Logo } from "widgets.slint";
 import { Poster, PosterCard } from "vod.slint";
 import { ListView } from "std-widgets.slint";
@@ -117,8 +117,8 @@ export component HitLine inherits Rectangle {
             }
         }
     }
-    if slide.content-x < -1px: Step { u: root.u; x: 4 * u; y: slide.y + 40 * u; text: "◂"; label: "Back in " + r.title; clicked => { slide.content-x = min(0px, slide.content-x + max(step, slide.width - step)); } }
-    if slide.content-x > -over + 1px: Step { u: root.u; x: parent.width - self.width - 4 * u; y: slide.y + 40 * u; text: "▸"; label: "More of " + r.title; clicked => { slide.content-x = max(-over, slide.content-x - max(step, slide.width - step)); } }
+    if slide.content-x < -1px: Step { u: root.u; x: 4 * u; y: slide.y + 40 * u; text: "◂"; label: Say.of(Say.lang, "Back in ") + r.title; clicked => { slide.content-x = min(0px, slide.content-x + max(step, slide.width - step)); } }
+    if slide.content-x > -over + 1px: Step { u: root.u; x: parent.width - self.width - 4 * u; y: slide.y + 40 * u; text: "▸"; label: Say.of(Say.lang, "More of ") + r.title; clicked => { slide.content-x = max(-over, slide.content-x - max(step, slide.width - step)); } }
 }
 
 // 1.5's search (SearchScreen.kt): the field, then a row for channels, films, series and the guide.
@@ -142,11 +142,11 @@ export component SearchView inherits Rectangle {
         x: 24 * u; y: 70 * u; width: parent.width - 48 * u; height: 44 * u; border-radius: 22 * u; background: #FFFFFF1F; border-width: input.has-focus ? 2 * u : 0px; border-color: Theme.mark;
         TouchArea { mouse-cursor: MouseCursor.text; clicked => { input.focus(); } }
         Image { x: 18 * u; width: 20 * u; height: 20 * u; source: @image-url("icons/search.svg"); colorize: Theme.text; }
-        if input.text == "": Words { u: root.u; x: 50 * u; width: parent.width - 100 * u; height: 100%; text: "Search channels, films and series"; size: 18; color: Theme.muted; }
+        if input.text == "": Words { u: root.u; x: 50 * u; width: parent.width - 100 * u; height: 100%; text: Say.of(Say.lang, "Search channels, films and series"); size: 18; color: Theme.muted; }
         input := TextInput {
             x: 50 * u; width: parent.width - 100 * u; height: 100%; vertical-alignment: center; text <=> root.query; font-size: 18 * u; letter-spacing: 0.5 * u; color: Theme.text; single-line: true;
             selection-background-color: Theme.light; selection-foreground-color: Theme.text;
-            accessible-role: text-input; accessible-label: "Search channels, films and series";
+            accessible-role: text-input; accessible-label: Say.of(Say.lang, "Search channels, films and series");
             edited => { root.searched(self.text); }
             accepted => { root.leave(1); }
             key-pressed(e) => {
@@ -157,12 +157,12 @@ export component SearchView inherits Rectangle {
             }
         }
         if input.text != "": Rectangle {
-            x: parent.width - 42 * u; width: 28 * u; accessible-role: button; accessible-label: "Clear"; accessible-action-default => { root.query = ""; root.searched(""); }
+            x: parent.width - 42 * u; width: 28 * u; accessible-role: button; accessible-label: Say.of(Say.lang, "Clear"); accessible-action-default => { root.query = ""; root.searched(""); }
             Words { u: root.u; width: 100%; height: 100%; text: "✕"; size: 14; horizontal-alignment: center; color: clear.has-hover ? Theme.text : Theme.muted; overflow: clip; }
             clear := TouchArea { mouse-cursor: pointer; clicked => { root.query = ""; root.searched(""); input.focus(); } }
         }
     }
-    if rows.length == 0: Words { u: root.u; x: 24 * u; y: 128 * u; width: parent.width - 48 * u; height: 20 * u; text: "Type part of a name"; size: 15; color: Theme.muted; }
+    if rows.length == 0: Words { u: root.u; x: 24 * u; y: 128 * u; width: parent.width - 48 * u; height: 20 * u; text: Say.of(Say.lang, "Type part of a name"); size: 15; color: Theme.muted; }
     list := ListView {
         x: 16 * u; y: 128 * u; width: parent.width - 28 * u; height: max(0px, parent.height - self.y);
         for row[r] in rows: HitLine {

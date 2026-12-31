@@ -1,4 +1,4 @@
-import { Theme } from "theme.slint";
+import { Say, Theme } from "theme.slint";
 import { Words, BackButton, Form, FormRow } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
@@ -129,7 +129,7 @@ component Hero inherits Rectangle {
         if g.small != "": Words { u: root.u; text: g.small; size: 12; color: g.small-gold ? gold : Theme.muted; }
         HorizontalLayout {
             padding-top: 6 * u; spacing: 8 * u; alignment: start;
-            Pill { u: root.u; text: "Stats / All Streams"; here: root.here; clicked => { root.clicked(); } }
+            Pill { u: root.u; text: Say.of(Say.lang, "Stats / All Streams"); here: root.here; clicked => { root.clicked(); } }
             Words { u: root.u; text: g.note; size: 11; color: Theme.muted; }
         }
     }
@@ -233,7 +233,7 @@ export component SportsHub inherits Rectangle {
     clip: true;
     pills := HorizontalLayout {
         x: 24 * u; y: 62 * u; width: self.preferred-width; height: 27 * u; spacing: 8 * u;
-        for t[i] in root.width < 850 * u ? [sport + " ▾", "Games", "Teams", "Competitions", "Standings", "Settings"] : ["Sport: " + sport + " ▾", "Games", "Favourite Teams", "Favourite Competitions", "Standings", "SportsHub Settings"]: Pill {
+        for t[i] in root.width < 850 * u ? [sport + " ▾", Say.of(Say.lang, "Games"), Say.of(Say.lang, "Teams"), Say.of(Say.lang, "Competitions"), Say.of(Say.lang, "Standings"), Say.of(Say.lang, "Settings")] : [Say.of(Say.lang, "Sport: ") + sport + " ▾", Say.of(Say.lang, "Games"), Say.of(Say.lang, "Favourite Teams"), Say.of(Say.lang, "Favourite Competitions"), Say.of(Say.lang, "Standings"), Say.of(Say.lang, "SportsHub Settings")]: Pill {
             u: root.u; text: t; here: active && at-row == 0 && at-col == i;
             chosen: i == (part == SportsPart.games ? 1 : part == SportsPart.teams ? 2 : part == SportsPart.competitions ? 3 : part == SportsPart.standings ? 4 : 5);
             clicked => { root.open-part(i); }
@@ -269,8 +269,8 @@ export component SportsHub inherits Rectangle {
             }
             if heroes.length == 0: Text { x: 20 * u; width: parent.width - 40 * u; height: 100%; text: hero-empty; font-size: 12 * u; letter-spacing: 0.5 * u; color: Theme.muted; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap; }
         }
-        if hero > 0: More { u: root.u; x: box.x + (box.width - self.width) / 2; y: 1 * u; width: 40 * u; height: 19 * u; text: "▴"; label: "The game before"; clicked => { root.hero-step(-1); } }
-        if hero < heroes.length - 1: More { u: root.u; x: box.x + (box.width - self.width) / 2; y: parent.height - self.height - 1 * u; width: 40 * u; height: 19 * u; text: "▾"; label: "The next game"; clicked => { root.hero-step(1); } }
+        if hero > 0: More { u: root.u; x: box.x + (box.width - self.width) / 2; y: 1 * u; width: 40 * u; height: 19 * u; text: "▴"; label: Say.of(Say.lang, "The game before"); clicked => { root.hero-step(-1); } }
+        if hero < heroes.length - 1: More { u: root.u; x: box.x + (box.width - self.width) / 2; y: parent.height - self.height - 1 * u; width: 40 * u; height: 19 * u; text: "▾"; label: Say.of(Say.lang, "The next game"); clicked => { root.hero-step(1); } }
     }
     if part == SportsPart.games && pane.shown: Rectangle {
         property <bool> here: active && at-row == 2 && at-col == 1;
@@ -287,8 +287,8 @@ export component SportsHub inherits Rectangle {
         if pane.multi: Rectangle {
             property <bool> lit: (active && at-row == 2 && at-col == 2) || adds.has-hover;
             x: parent.width - self.width - 8 * u; y: parent.height - self.height - 8 * u; width: also.preferred-width + 20 * u; height: 24 * u; border-radius: 10 * u; background: lit ? Theme.text : #00000059;
-            accessible-role: button; accessible-label: "Add to Multi-Watch"; accessible-action-default => { root.add-pane(); }
-            also := Words { u: root.u; x: 10 * u; width: self.preferred-width; height: 100%; text: "Add to Multi-Watch"; size: 11; color: lit ? Theme.on-mark : Theme.text; overflow: clip; }
+            accessible-role: button; accessible-label: Say.of(Say.lang, "Add to Multi-Watch"); accessible-action-default => { root.add-pane(); }
+            also := Words { u: root.u; x: 10 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "Add to Multi-Watch"); size: 11; color: lit ? Theme.on-mark : Theme.text; overflow: clip; }
             adds := TouchArea { mouse-cursor: pointer; clicked => { root.add-pane(); } }
         }
     }
@@ -306,8 +306,8 @@ export component SportsHub inherits Rectangle {
                 u: root.u; x: c * (card-w + 6 * u); y: 20 * u; width: card-w; height: 56 * u; g: g; here: active && at-row == r + 3 && at-col == c;
                 clicked => { root.open-game(r, c); } pointed => { root.game-pointed(r, c); } menu(x, y) => { root.game-menu(r, c, x, y); }
             }
-            if row.after: More { u: root.u; x: list-w - 5 * u; y: 28 * u; width: 15 * u; height: 40 * u; text: "▸"; label: "More of " + row.title; clicked => { root.slide(r, 1); } }
-            if row.before: More { u: root.u; x: 0; y: 28 * u; width: 15 * u; height: 40 * u; text: "◂"; label: "Back in " + row.title; clicked => { root.slide(r, -1); } }
+            if row.after: More { u: root.u; x: list-w - 5 * u; y: 28 * u; width: 15 * u; height: 40 * u; text: "▸"; label: Say.of(Say.lang, "More of ") + row.title; clicked => { root.slide(r, 1); } }
+            if row.before: More { u: root.u; x: 0; y: 28 * u; width: 15 * u; height: 40 * u; text: "◂"; label: Say.of(Say.lang, "Back in ") + row.title; clicked => { root.slide(r, -1); } }
         }
     }
 
@@ -321,7 +321,7 @@ export component SportsHub inherits Rectangle {
             for t[i] in leagues: Rectangle { height: 31 * u; Pill { u: root.u; x: 0; y: 0; width: min(self.wanted, 188 * u); text: t; chosen: i == league; here: active && at-row == i + 1 && at-col == -1; clicked => { root.pick-league(i); } } }
         }
         Panel { u: root.u; x: 222 * u; width: parent.width - self.x; height: 100%; }
-        Words { u: root.u; x: 234 * u; y: 12 * u; width: parent.width - self.x; height: 16 * u; text: "Your Teams (Click One to Remove It)"; size: 13; font-weight: 500; }
+        Words { u: root.u; x: 234 * u; y: 12 * u; width: parent.width - self.x; height: 16 * u; text: Say.of(Say.lang, "Your Teams (Click One to Remove It)"); size: 13; font-weight: 500; }
         if mine.length == 0: Words { u: root.u; x: 234 * u; y: 34 * u; width: parent.width - self.x - 12 * u; height: 27 * u; text: teams-note; size: 12; color: Theme.muted; }
         Flickable {
             x: 234 * u; y: 34 * u; width: parent.width - self.x - 12 * u; height: 27 * u; content-width: my-pills.preferred-width; content-height: self.height;
@@ -401,7 +401,7 @@ export component SportsHub inherits Rectangle {
         }
         if table.length == 0: Words { u: root.u; width: 100%; height: 100%; text: table-empty; size: 13; color: Theme.muted; horizontal-alignment: center; }
     }
-    if part == SportsPart.standings && table-league == "": Words { u: root.u; x: 24 * u; y: 104 * u; height: 20 * u; text: "No tables for this sport"; size: 13; color: Theme.muted; }
+    if part == SportsPart.standings && table-league == "": Words { u: root.u; x: 24 * u; y: 104 * u; height: 20 * u; text: Say.of(Say.lang, "No tables for this sport"); size: 13; color: Theme.muted; }
 
     // --- Its settings ---
     form := Form {
@@ -499,7 +499,7 @@ export component MatchView inherits Rectangle {
             Text { x: 40 * u; y: t.below ? 0px : -1 * u; width: parent.width - self.x - (t.below ? 0px : points.width + 6 * u); height: t.below ? 18 * u : 38 * u; text: t.name; font-size: 15 * u; font-weight: 700; color: Theme.text; wrap: word-wrap; overflow: elide; vertical-alignment: center; }
             points := Words { u: root.u; x: t.below ? 40 * u : parent.width - self.width; y: t.below ? 18 * u : t.overs != "" ? 0px : 4 * u; width: self.preferred-width; height: t.below ? 20 * u : 27 * u; text: t.score; size: t.below ? 18 : 22; font-weight: 700; overflow: clip; letter-spacing: 0; }
             if t.overs != "": Words { u: root.u; x: 40 * u; y: (t.below ? 38 : 27) * u; width: parent.width - self.x; height: 13 * u; text: t.overs; size: 10; color: Theme.muted; horizontal-alignment: t.below ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
-            if t.form.length > 0: Words { u: root.u; x: 0; y: (t.overs != "" ? 54 : 42) * u; height: 14 * u; text: "Recent Form"; size: 11; color: Theme.muted; }
+            if t.form.length > 0: Words { u: root.u; x: 0; y: (t.overs != "" ? 54 : 42) * u; height: 14 * u; text: Say.of(Say.lang, "Recent Form"); size: 11; color: Theme.muted; }
             for f[n] in t.form: Rectangle {
                 x: 0; y: ((t.overs != "" ? 71 : 59) + n * 15) * u; width: parent.width; height: 15 * u;
                 Rectangle { x: 0; width: 18 * u; height: 13 * u; border-radius: 4 * u; background: f.result == "W" ? #2E7D32 : f.result == "L" ? #C62828 : #757575; Words { u: root.u; width: 100%; height: 100%; text: f.result; size: 10; font-weight: 700; horizontal-alignment: center; overflow: clip; } }
@@ -515,7 +515,7 @@ export component MatchView inherits Rectangle {
             if t.players.length > 0: Pitch { u: root.u; x: 12 * u; y: 12 * u; width: parent.width - 24 * u - subs-w; height: parent.height - 24 * u; t: t; }
             if t.players.length == 0 && m.stats.length > 0: Stats { u: root.u; x: 12 * u; y: 12 * u; width: parent.width - 24 * u - subs-w; height: parent.height - 24 * u; stats: m.stats; home: i == 0; }
             if t.note != "": Words { u: root.u; x: 12 * u; y: m.stats.length > 0 ? parent.height - 26 * u : 0px; width: parent.width - 24 * u; height: m.stats.length > 0 ? 14 * u : parent.height; text: t.note; size: m.stats.length > 0 ? 11 : 12; color: Theme.muted; horizontal-alignment: m.stats.length > 0 ? TextHorizontalAlignment.left : TextHorizontalAlignment.center; }
-            if t.subs.length > 0: Words { u: root.u; x: parent.width - 130 * u; y: 12 * u; height: 14 * u; text: "Subs"; size: 11; font-weight: 700; color: Theme.muted; }
+            if t.subs.length > 0: Words { u: root.u; x: parent.width - 130 * u; y: 12 * u; height: 14 * u; text: Say.of(Say.lang, "Subs"); size: 11; font-weight: 700; color: Theme.muted; }
             for s[n] in t.subs: Words { u: root.u; x: parent.width - 130 * u; y: (28 + n * 12) * u; width: 118 * u; height: 12 * u; text: s.text; size: 10; color: s.on ? Theme.accent : Theme.text; }
         }
     }
@@ -523,8 +523,8 @@ export component MatchView inherits Rectangle {
         visible: m.trouble == "" && !m.race && m.football;
         u: root.u; x: parent.width - 194 * u; y: top; width: 170 * u; height: body-h; clip: true;
         border-width: on-list ? 2 * u : 1px; border-color: on-list ? Theme.mark : #FFFFFF22;
-        Words { u: root.u; x: 10 * u; y: 10 * u; height: 15 * u; text: "Match Events"; size: 12; font-weight: 700; }
-        if m.events.length == 0: Text { x: 10 * u; y: 31 * u; width: parent.width - 20 * u; text: "Goals, cards and subs appear here from kick-off"; font-size: 11 * u; letter-spacing: 0.5 * u; color: Theme.muted; wrap: word-wrap; }
+        Words { u: root.u; x: 10 * u; y: 10 * u; height: 15 * u; text: Say.of(Say.lang, "Match Events"); size: 12; font-weight: 700; }
+        if m.events.length == 0: Text { x: 10 * u; y: 31 * u; width: parent.width - 20 * u; text: Say.of(Say.lang, "Goals, cards and subs appear here from kick-off"); font-size: 11 * u; letter-spacing: 0.5 * u; color: Theme.muted; wrap: word-wrap; }
         events := Flickable {
             x: 10 * u; y: 31 * u; width: parent.width - 16 * u; height: max(0px, parent.height - 41 * u); content-width: self.width; content-height: happened.preferred-height; interactive: false;
             happened := VerticalLayout {
@@ -578,7 +578,7 @@ export component MatchView inherits Rectangle {
                 }
             }
         }
-        if m.order.length == 0: Words { u: root.u; x: 12 * u; y: 12 * u; height: 16 * u; text: "Results appear here once the session starts."; size: 12; color: Theme.muted; }
+        if m.order.length == 0: Words { u: root.u; x: 12 * u; y: 12 * u; height: 16 * u; text: Say.of(Say.lang, "Results appear here once the session starts."); size: 12; color: Theme.muted; }
     }
-    if waiting: Words { u: root.u; width: 100%; height: 100%; text: "Loading…"; size: 13; color: Theme.muted; horizontal-alignment: center; }
+    if waiting: Words { u: root.u; width: 100%; height: 100%; text: Say.of(Say.lang, "Loading…"); size: 13; color: Theme.muted; horizontal-alignment: center; }
 }

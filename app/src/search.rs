@@ -1,4 +1,5 @@
 //! Search over everything (1.5's SearchScreen): channels, films, series and the guide, a row of tiles for each.
+use crate::tr::tr;
 use crate::{Hit, HitKind, HitRow, Page, Zone, keys::Go, ui::{App, clock}, vod::model};
 use imd_core::{db::rows::ProgrammeRow, lists::{ChannelItem, VodItem}, model::Kind, now_ms, search::{self, GuideHit, Results}, settings::Settings};
 use slint::Timer;
@@ -32,9 +33,9 @@ fn heading(t: &str, shown: usize, total: usize) -> String { if total > shown { f
 /// "On Now", "21:00" today, else "Sat 22/11 21:00".
 fn when(start: i64, stop: i64, now: i64, s: &Settings) -> String {
     use chrono::{Local, TimeZone};
-    if start <= now && now < stop { return "On Now".into(); }
+    if start <= now && now < stop { return tr("On Now"); }
     let day = |ms| Local.timestamp_millis_opt(ms).single();
-    match (day(start), day(now)) { (Some(d), Some(n)) if d.date_naive() != n.date_naive() => format!("{} {}", d.format("%a %-d/%-m"), clock(start, s)), _ => clock(start, s) }
+    match (day(start), day(now)) { (Some(d), Some(n)) if d.date_naive() != n.date_naive() => format!("{} {}", crate::tr::date(&d, "%a %-d/%-m"), clock(start, s)), _ => clock(start, s) }
 }
 /// How high a row is, in 1.5's units.
 fn height(l: &Line, many: bool) -> f32 {
@@ -120,7 +121,7 @@ impl Search {
                 }
             }).collect();
             at += h;
-            HitRow { kind: l.kind, group: l.group.into(), title: l.title.as_str().into(), none: l.none.into(), tiles: model(tiles), at: at - h, h, ..Default::default() }
+            HitRow { kind: l.kind, group: tr(l.group).into(), title: tr(&l.title).into(), none: tr(l.none).into(), tiles: model(tiles), at: at - h, h, ..Default::default() }
         }).collect();
         if new { self.cols.borrow_mut().clear(); w.set_hit_row(-1); w.set_hit_col(0); w.invoke_top_hits(); }
         w.set_hits(model(rows));

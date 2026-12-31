@@ -8,7 +8,7 @@ expect Start on Boot[on]
 shot app.png
 # Simple Mode: few settings, no SportsHub, short menus
 pick Simple Mode
-expect settings=[App: General|Simple Mode[on]|Language=English[off]]
+expect settings=[App: General|Simple Mode[on]|Language=System Default]
 expect tabs=[Live|Movies|Series|Search|Settings]
 wait 300
 shot simple.png

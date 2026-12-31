@@ -21,6 +21,7 @@ mod servers;
 mod settings;
 mod sports;
 mod system;
+mod tr;
 mod ui;
 mod vod;
 
@@ -225,6 +226,8 @@ fn run() -> Result<ExitCode, String> {
 
     let (width, height) = (e.number("window-w", 1280.0) as f32, e.number("window-h", 760.0) as f32);
     w.window().set_size(slint::LogicalSize::new(width.clamp(640.0, 7680.0), height.clamp(420.0, 4320.0)));
+    w.global::<Say>().on_of(|_, t| tr::tr(&t).into());
+    a.speak();
     page(&w);
     a.live.begin(&a);
     a.vod.begin(&a);

@@ -1,4 +1,4 @@
-import { Theme } from "theme.slint";
+import { Say, Theme } from "theme.slint";
 import { ListView } from "std-widgets.slint";
 
 export component Label inherits Text { color: Theme.text; font-size: 14px; vertical-alignment: center; overflow: elide; }
@@ -31,9 +31,9 @@ export component BackButton inherits Rectangle {
     width: 40 * u + word.preferred-width; height: 30 * u; border-radius: 15 * u;
     background: touch.has-hover ? Theme.mark : #FFFFFF2E; border-width: 1 * u; border-color: #FFFFFF40;
     property <color> ink: touch.has-hover ? Theme.on-mark : Theme.text;
-    accessible-role: button; accessible-label: "Back"; accessible-action-default => { root.clicked(); }
+    accessible-role: button; accessible-label: Say.of(Say.lang, "Back"); accessible-action-default => { root.clicked(); }
     Image { x: 11 * u; y: (parent.height - self.height) / 2; width: 14 * u; height: 14 * u; source: @image-url("icons/back.svg"); colorize: ink; }
-    word := Words { u: root.u; x: 28 * u; width: self.preferred-width; height: 100%; text: "Back"; size: 13; font-weight: 600; color: ink; overflow: clip; }
+    word := Words { u: root.u; x: 28 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "Back"); size: 13; font-weight: 600; color: ink; overflow: clip; }
     touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
 

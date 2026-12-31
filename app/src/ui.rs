@@ -1,4 +1,5 @@
 //! What every screen uses: the app itself, work in the background, forms, questions, menus and messages.
+use crate::tr::tr;
 use crate::{FormRow, Look, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, images::Images, live::Live, play::Play, record::Rec, search::Search, settings::Pages, sports::Sports, vod::Vod};
 use imd_core::{merge::MergeOptions, settings::Settings};
 use imd_player::Player;
@@ -121,7 +122,7 @@ impl Form {
         while m.row_count() > new.len() { m.remove(m.row_count() - 1); }
         for (i, r) in new.into_iter().enumerate() { match m.row_data(i) { None => m.push(r), Some(old) if old != r => m.set_row_data(i, r), _ => {} } }
     }
-    fn rows_of(rows: &[Row]) -> Vec<FormRow> { rows.iter().enumerate().map(|(i, r)| FormRow { id: i as i32, logo: app().filter(|_| !r.logo.is_empty()).and_then(|a| a.images.get(r.logo.clone(), (160, 100))).unwrap_or_default(), ..r.row.clone() }).collect() }
+    fn rows_of(rows: &[Row]) -> Vec<FormRow> { rows.iter().enumerate().map(|(i, r)| FormRow { id: i as i32, logo: app().filter(|_| !r.logo.is_empty()).and_then(|a| a.images.get(r.logo.clone(), (160, 100))).unwrap_or_default(), title: tr(&r.row.title).into(), note: tr(&r.row.note).into(), value: if r.row.kind == RowKind::Field { r.row.value.clone() } else { tr(&r.row.value).into() }, ..r.row.clone() }).collect() }
     /// Pictures that came since.
     pub fn arrived(&self) { let l = self.rows.borrow().clone(); if l.iter().any(|r| !r.logo.is_empty()) { self.update(l); } }
     pub fn act(&self, a: &Rc<App>, i: i32, by: i32) { let f = self.rows.borrow().get(i as usize).and_then(|r| r.act.clone()); if let Some(f) = f { f(a, by); } }
@@ -146,7 +147,7 @@ pub fn clock(ms: i64, s: &Settings) -> String {
 pub fn day(ms: i64) -> String {
     use chrono::{Local, TimeZone};
     let Some(t) = Local.timestamp_millis_opt(ms).single() else { return String::new() };
-    match (t.date_naive() - Local::now().date_naive()).num_days() { 0 => "Today".into(), 1 => "Tomorrow".into(), -1 => "Yesterday".into(), _ => t.format("%a %-d %b").to_string() }
+    match (t.date_naive() - Local::now().date_naive()).num_days() { 0 => tr("Today"), 1 => tr("Tomorrow"), -1 => tr("Yesterday"), _ => crate::tr::date(&t, "%a %-d %b") }
 }
 
 impl App {
@@ -178,6 +179,11 @@ impl App {
         self.pages.refresh(self);
     }
     /// The database or the settings are not what the screens were made from.
+    /// The app's words in the language picked, else the computer's.
+    pub fn speak(&self) {
+        crate::tr::set(self.e.db.state("language").ok().flatten().as_deref().unwrap_or(&self.e.language_code));
+        self.win().global::<crate::Say>().set_lang(crate::tr::at() as i32);
+    }
     pub fn data_changed(self: &Rc<Self>) {
         *self.settings.borrow_mut() = Rc::new(self.e.settings());
         self.active.set(self.e.providers.active().ok().flatten());
@@ -240,7 +246,7 @@ impl App {
     }
 
     pub fn say(&self, t: impl Into<String>) {
-        self.win().set_toast(t.into().into());
+        self.win().set_toast(tr(&t.into()).into());
         self.toast.start(slint::TimerMode::SingleShot, Duration::from_secs(5), || { if let Some(a) = app() { a.win().set_toast(Default::default()); } });
     }
 
@@ -312,7 +318,7 @@ impl App {
         let (current, field) = {
             let d = self.dialogs.borrow();
             let Some(d) = d.last() else { w.set_dialog(false); w.set_dialog_rows(Default::default()); return w.invoke_take_keys() };
-            w.set_dialog_title(d.title.as_str().into());
+            w.set_dialog_title(tr(&d.title).into());
             w.set_dialog_rows(d.model.clone());
             w.set_dialog(true);
             (d.current.get(), d.form.kind(d.current.get()) == Some(RowKind::Field))
@@ -380,8 +386,8 @@ impl App {
     pub fn open_menu(self: &Rc<Self>, title: &str, at: (f32, f32), items: Vec<(String, bool, Do)>) {
         if items.is_empty() { return; }
         let w = self.win();
-        w.set_menu_title(title.into());
-        w.set_menu_items(ModelRc::from(Rc::new(VecModel::from(items.iter().enumerate().map(|(i, m)| MenuItem { id: i as i32, text: m.0.as_str().into(), checked: m.1, enabled: true }).collect::<Vec<_>>()))));
+        w.set_menu_title(tr(title).into());
+        w.set_menu_items(ModelRc::from(Rc::new(VecModel::from(items.iter().enumerate().map(|(i, m)| MenuItem { id: i as i32, text: tr(&m.0).into(), checked: m.1, enabled: true }).collect::<Vec<_>>()))));
         *self.menu.borrow_mut() = items.into_iter().map(|m| m.2).collect();
         w.set_menu_current(0);
         w.set_menu_x(at.0);
@@ -394,7 +400,7 @@ impl App {
     pub fn menu_len(&self) -> i32 { self.menu.borrow().len() as i32 }
 
     /// What an update says it is doing; the last word is taken away when it ends.
-    pub fn busy(t: String) { post(move |a| a.win().set_busy(t.into())); }
+    pub fn busy(t: String) { post(move |a| a.win().set_busy(tr(&t).into())); }
     /// Playlists and guides in the background.
     pub fn update(self: &Rc<Self>, all: bool, starting: bool) {
         self.job(move |e| {

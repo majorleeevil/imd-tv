@@ -1,4 +1,4 @@
-import { Theme } from "theme.slint";
+import { Say, Theme } from "theme.slint";
 import { Words, Logo, BackButton } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
@@ -133,7 +133,7 @@ export component Controls inherits Rectangle {
     }
     if now.opening && now.trouble == "": Image {
         width: 40 * u; height: 40 * u; source: @image-url("icons/player/spinner.svg"); transform-rotation: mod(animation-tick() / 0.9s, 1) * 360deg;
-        accessible-role: image; accessible-label: "Loading";
+        accessible-role: image; accessible-label: Say.of(Say.lang, "Loading");
     }
     if now.trouble != "": Rectangle {
         width: min(said.preferred-width, parent.width - 96 * u) + 48 * u; height: said.preferred-height + 48 * u; background: #000000CC; border-radius: 12 * u;
@@ -167,12 +167,12 @@ export component Controls inherits Rectangle {
     if shown && !now.live: Rectangle {
         y: parent.height - 146 * u; height: 146 * u;
         HorizontalLayout { x: (parent.width - self.width) / 2; y: 0; width: self.preferred-width; height: 56 * u; spacing: 14 * u; for b[i] in buttons: VerticalLayout { alignment: center; Round { u: root.u; b: b; here: spot == Osd.buttons && at == i; clicked(x, y) => { root.pressed(b.id, x, y); } pointed(on) => { label = on ? b.name : ""; } } } }
-        Bar { u: root.u; x: side; y: 62 * u; width: parent.width - 2 * side; value: now.done; name: "Position"; enabled: now.can-seek; here: spot == Osd.bar; moved(v) => { root.seek(v); } }
+        Bar { u: root.u; x: side; y: 62 * u; width: parent.width - 2 * side; value: now.done; name: Say.of(Say.lang, "Position"); enabled: now.can-seek; here: spot == Osd.bar; moved(v) => { root.seek(v); } }
         Words { u: root.u; x: side; y: 88 * u; width: 200 * u; height: 38 * u; text: now.at + "  ·  " + now.length; size: 13; }
         Words { u: root.u; x: (parent.width - self.width) / 2; y: 88 * u; width: 260 * u; height: 38 * u; text: named; size: 13; horizontal-alignment: center; }
         HorizontalLayout {
             x: parent.width - self.width - side; y: 88 * u; width: self.preferred-width; height: 38 * u; spacing: 12 * u;
-            Bar { u: root.u; width: 80 * u; y: 8 * u; value: now.muted ? 0 : now.volume; name: "Volume"; moved(v) => { root.volume(v); } }
+            Bar { u: root.u; width: 80 * u; y: 8 * u; value: now.muted ? 0 : now.volume; name: Say.of(Say.lang, "Volume"); moved(v) => { root.volume(v); } }
             for b[i] in tools: Round { u: root.u; b: b; here: spot == Osd.tools && at == i; clicked(x, y) => { root.pressed(b.id, x, y); } pointed(on) => { label = on ? b.name : ""; } }
         }
     }
@@ -185,9 +185,9 @@ export component Controls inherits Rectangle {
     }
     if now.skip-part == "" && now.next-shade >= 0: Rectangle {
         x: parent.width - self.width - side; y: parent.height - self.height - (shown ? 156 : 110) * u; width: offer.preferred-width + 36 * u; height: 36 * u; border-radius: 8 * u; clip: true; background: now.counts ? #A6ACB8 : white;
-        accessible-role: button; accessible-label: "Next Episode"; accessible-action-default => { root.play-next(); }
+        accessible-role: button; accessible-label: Say.of(Say.lang, "Next Episode"); accessible-action-default => { root.play-next(); }
         if now.counts: Rectangle { x: 0; width: parent.width * now.next-shade; background: white; }
-        offer := Words { u: root.u; x: 18 * u; width: self.preferred-width; height: 100%; text: "Next Episode"; size: 15; color: black; overflow: clip; }
+        offer := Words { u: root.u; x: 18 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "Next Episode"); size: 15; color: black; overflow: clip; }
         TouchArea { mouse-cursor: pointer; clicked => { root.play-next(); } }
     }
 
@@ -213,8 +213,8 @@ export component Controls inherits Rectangle {
             HorizontalLayout {
                 height: 32 * u; padding-top: 10 * u;
                 Words { u: root.u; width: 64 * u; text: now.at; size: 13; }
-                Bar { u: root.u; horizontal-stretch: 1; value: now.kept ? now.kept-part : now.done; name: "Position"; enabled: now.kept; here: spot == Osd.bar; thin: now.kept ? 2 : 3; moved(v) => { root.seek(v); } }
-                if now.kept && spot == Osd.bar: Words { u: root.u; width: self.preferred-width + 10 * u; text: "  " + (now.behind == "" ? "LIVE" : now.behind); size: 12; font-weight: 600; overflow: clip; }
+                Bar { u: root.u; horizontal-stretch: 1; value: now.kept ? now.kept-part : now.done; name: Say.of(Say.lang, "Position"); enabled: now.kept; here: spot == Osd.bar; thin: now.kept ? 2 : 3; moved(v) => { root.seek(v); } }
+                if now.kept && spot == Osd.bar: Words { u: root.u; width: self.preferred-width + 10 * u; text: "  " + (now.behind == "" ? Say.of(Say.lang, "LIVE") : now.behind); size: 12; font-weight: 600; overflow: clip; }
                 Words { u: root.u; width: max(84 * u, self.preferred-width + 12 * u); text: now.left; size: 13; horizontal-alignment: right; }
             }
             Rectangle {
@@ -222,11 +222,11 @@ export component Controls inherits Rectangle {
                 HorizontalLayout {
                     x: (parent.width - self.width) / 2; y: 12 * u; width: self.preferred-width; height: 56 * u; spacing: 14 * u;
                     for b[i] in buttons: VerticalLayout { alignment: center; Round { u: root.u; b: b; here: spot == Osd.buttons && at == i; clicked(x, y) => { root.pressed(b.id, x, y); } pointed(on) => { label = on ? b.name : ""; } } }
-                    VerticalLayout { alignment: center; Bar { u: root.u; width: 80 * u; value: now.muted ? 0 : now.volume; name: "Volume"; moved(v) => { root.volume(v); } } }
+                    VerticalLayout { alignment: center; Bar { u: root.u; width: 80 * u; value: now.muted ? 0 : now.volume; name: Say.of(Say.lang, "Volume"); moved(v) => { root.volume(v); } } }
                     if up-there || cards-there: VerticalLayout {
                         alignment: center; padding-left: 4 * u;
-                        if up-there: Hint { u: root.u; up: true; text: "TV Guide"; clicked => { root.open-guide(true); } }
-                        if cards-there: Hint { u: root.u; up: false; text: "Recent Channels"; clicked => { root.open-cards(!cards-open); } }
+                        if up-there: Hint { u: root.u; up: true; text: Say.of(Say.lang, "TV Guide"); clicked => { root.open-guide(true); } }
+                        if cards-there: Hint { u: root.u; up: false; text: Say.of(Say.lang, "Recent Channels"); clicked => { root.open-cards(!cards-open); } }
                     }
                 }
             }
@@ -266,7 +266,7 @@ export component Controls inherits Rectangle {
     if shown && now.live && !up-open && !cards-open: HorizontalLayout {
         x: parent.width - self.width - side; y: parent.height - 40 * u; width: self.preferred-width; height: 18 * u; spacing: 8 * u;
         VerticalLayout { alignment: center; Rectangle { width: 8 * u; height: 8 * u; border-radius: 4 * u; background: #E5332A; } }
-        Words { u: root.u; text: now.behind == "" ? "LIVE" : now.behind; size: 13; font-weight: 600; overflow: clip; }
+        Words { u: root.u; text: now.behind == "" ? Say.of(Say.lang, "LIVE") : now.behind; size: 13; font-weight: 600; overflow: clip; }
     }
     if now.badge != "": Rectangle {
         x: side; y: 27 * u; width: late.preferred-width + 28 * u; height: 26 * u; border-radius: 13 * u; background: #00000099;

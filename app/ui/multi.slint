@@ -1,4 +1,4 @@
-import { Theme, Look } from "theme.slint";
+import { Say, Theme, Look } from "theme.slint";
 import { Words, BackButton, GlassPanel } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
@@ -36,11 +36,11 @@ export component MultiView inherits Rectangle {
     for t[i] in tiles: Rectangle {
         property <bool> here: active && !panel && i == at;
         x: t.x * u; y: t.y * u; width: t.w * u; height: t.h * u;
-        accessible-role: button; accessible-label: t.add ? "Add a Channel" : t.name; accessible-item-selected: i == at; accessible-action-default => { root.pressed(i, self.absolute-position.x, self.absolute-position.y); }
+        accessible-role: button; accessible-label: t.add ? Say.of(Say.lang, "Add a Channel") : t.name; accessible-item-selected: i == at; accessible-action-default => { root.pressed(i, self.absolute-position.x, self.absolute-position.y); }
         Rectangle { border-radius: t.bare ? 0px : 10 * u; background: t.add ? (here || touch.has-hover ? #2A3560 : #1B2244) : #111111; }
         if t.add: Rectangle {
             Words { u: root.u; y: parent.height / 2 - 34 * u; width: 100%; height: 40 * u; text: "+"; size: 34; color: white; horizontal-alignment: center; }
-            Words { u: root.u; y: parent.height / 2 + 8 * u; width: 100%; height: 20 * u; text: "Add a Channel"; size: 14; color: white; horizontal-alignment: center; }
+            Words { u: root.u; y: parent.height / 2 + 8 * u; width: 100%; height: 20 * u; text: Say.of(Say.lang, "Add a Channel"); size: 14; color: white; horizontal-alignment: center; }
         }
         if t.seen: Image { width: 100%; height: 100%; source: pictures[t.slot]; image-fit: fill; }
         // The picture's corners can't be cut, so the page is laid over them.
@@ -65,7 +65,7 @@ export component MultiView inherits Rectangle {
     away := Timer { interval: 3s; running: root.mouse; triggered => { root.mouse = false; } }
     if hint: Rectangle {
         y: parent.height - self.height - 14 * u; width: said.preferred-width + 24 * u; height: 24 * u; border-radius: 10 * u; background: #00000099;
-        said := Words { u: root.u; x: 12 * u; width: self.preferred-width; height: 100%; text: "Enter or a click on a tile › Add Channel · Esc to leave"; size: 11; color: white; overflow: clip; }
+        said := Words { u: root.u; x: 12 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "Enter or a click on a tile › Add Channel · Esc to leave"); size: 11; color: white; overflow: clip; }
     }
     if mouse && !panel: Rectangle { x: 16 * u; y: 14 * u; width: out.width; height: out.height; border-radius: 15 * u; background: #000000B3; out := BackButton { u: root.u; x: 0; y: 0; clicked => { root.leave(); } } }
 
@@ -80,10 +80,10 @@ export component MultiView inherits Rectangle {
         background: Theme.look == Look.liquid ? Theme.deep : Theme.cell.with-alpha(0.96); border-width: 1 * u; border-color: #FFFFFF40;
         if Theme.look == Look.liquid: GlassPanel { u: root.u; round: 18 * u; width: 100%; height: 100%; }
         TouchArea { }
-        Words { u: root.u; x: 18 * u; y: 18 * u; width: parent.width - 52 * u; height: 23 * u; text: "Create Your Own Multi-Watch"; size: 18; font-weight: 600; color: white; }
-        Words { u: root.u; x: 18 * u; y: 41 * u; width: parent.width - 36 * u; height: 16 * u; text: "Choose up to 4 channels"; size: 12; color: #FFFFFFBF; }
+        Words { u: root.u; x: 18 * u; y: 18 * u; width: parent.width - 52 * u; height: 23 * u; text: Say.of(Say.lang, "Create Your Own Multi-Watch"); size: 18; font-weight: 600; color: white; }
+        Words { u: root.u; x: 18 * u; y: 41 * u; width: parent.width - 36 * u; height: 16 * u; text: Say.of(Say.lang, "Choose up to 4 channels"); size: 12; color: #FFFFFFBF; }
         Rectangle {
-            x: parent.width - 34 * u; y: 14 * u; width: 28 * u; height: 28 * u; border-radius: 14 * u; background: cross.has-hover ? #FFFFFF33 : transparent; accessible-role: button; accessible-label: "Close"; accessible-action-default => { root.closed(); }
+            x: parent.width - 34 * u; y: 14 * u; width: 28 * u; height: 28 * u; border-radius: 14 * u; background: cross.has-hover ? #FFFFFF33 : transparent; accessible-role: button; accessible-label: Say.of(Say.lang, "Close"); accessible-action-default => { root.closed(); }
             Words { u: root.u; width: 100%; height: 100%; text: "✕"; size: 14; color: white; horizontal-alignment: center; overflow: clip; }
             cross := TouchArea { mouse-cursor: pointer; clicked => { root.closed(); } }
         }
@@ -103,7 +103,7 @@ export component MultiView inherits Rectangle {
                     if r.kind == MultiRowKind.category: Rectangle {
                         Words { u: root.u; x: 34 * u; width: parent.width - 68 * u; height: 100%; text: r.title; size: 14; font-weight: 500; color: white; horizontal-alignment: center; }
                         for by in [-1, 1]: Rectangle {
-                            x: by < 0 ? 0px : parent.width - self.width; width: 34 * u; accessible-role: button; accessible-label: by < 0 ? "Category before" : "Next category"; accessible-action-default => { root.turned(by); }
+                            x: by < 0 ? 0px : parent.width - self.width; width: 34 * u; accessible-role: button; accessible-label: by < 0 ? Say.of(Say.lang, "Category before") : Say.of(Say.lang, "Next category"); accessible-action-default => { root.turned(by); }
                             Words { u: root.u; width: 100%; height: 100%; text: by < 0 ? "◀" : "▶"; size: 14; color: step.has-hover ? Theme.accent : white; horizontal-alignment: center; overflow: clip; }
                             step := TouchArea { mouse-cursor: pointer; clicked => { root.turned(by); } }
                         }

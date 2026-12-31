@@ -1,0 +1,1052 @@
+  Guide update failed; trying again at {1}	  Rehber güncellemesi başarısız; {1} saatinde yeniden denenecek
+1 row	1 satır
+12A and up	12A ve üzeri
+13:05 instead of 1.05pm	13:05, 1:05 PM yerine
+15 and up	15 ve üzeri
+18 only	Yalnızca 18
+2 rows	2 satır
+24-Hour Clock	24 saat biçimi
+A Box	Bir kutu
+A category of the newest movies and series (by the date the playlist gives) after Continue Watching	İzlemeye devam et'ten sonra en yeni film ve dizilerin (listenin tarihine göre) bulunduğu bir kategori
+A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	Rehberi olmayan kanal, aynı adlı bir kanalınkini kullanır; örneğin Sport HEVC, Sport'u kullanır
+A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart	Listeleri ayırt etmek için her kanalın logosunda ve liste adının yanında renkli bir nokta
+A hex colour such as #E5A00D. Leave it empty for the theme's own	#E5A00D gibi bir hex renk. Temanın kendi rengi için boş bırakın
+A smaller header makes the guide taller, with more channels	Daha küçük üst alan, rehberi uzatır ve daha fazla kanal gösterir
+A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide	Oynatılan kanalın adının önünde bir ▶, rehberde gezindikten sonra onu yeniden bulmanız için
+API Key	API anahtarı
+About	Hakkında
+About {1} GB free ≈ {2} HD	Yaklaşık {1} GB boş ≈ {2} HD
+Above Provider Categories	Sağlayıcı kategorilerinin üstü
+Above and Below	Üst üste
+Accent Colour	Vurgu rengi
+Accent Text Colour	Vurgu metin rengi
+Account	Hesap
+Account {1}	Hesap {1}
+Across Categories	Kategoriler arası
+Add & Update	Ekle & güncelle
+Add Add-Ons by URL	URL ile eklenti ekle
+Add Another Add-On	Başka eklenti ekle
+Add Category	Kategori ekle
+Add Channel	Kanal ekle
+Add Emby Server	Emby sunucusu ekle
+Add Jellyfin Server	Jellyfin sunucusu ekle
+Add Network Share	Ağ paylaşımı ekle
+Add Playlist	Oynatma listesi ekle
+Add Plex Server	Plex sunucusu ekle
+Add Server	Sunucu ekle
+Add Source	Kaynak ekle
+Add Stremio Account	Stremio hesabı ekle
+Add a Channel	Kanal ekle
+Add a Keyword	Anahtar kelime ekle
+Add another Xtream, M3U, Dispatcharr or Stalker playlist	Başka bir Xtream, M3U, Dispatcharr veya Stalker listesi ekleyin
+Add to Category	Kategoriye ekle
+Add to Favourites	Favorilere ekle
+Add to Multi-Watch	Multi-Watch'a ekle
+Add {1} to	{1} şuraya eklensin
+Add {1} to Favourites	Favorilere ekle: {1}
+Add, rename, time-shift or remove guide sources	Rehber kaynaklarını ekleyin, yeniden adlandırın, zamanını kaydırın veya kaldırın
+Add, update and manage your playlists	Oynatma listelerinizi ekleyin, güncelleyin ve yönetin
+Add-on Address	Eklenti adresi
+Adding server…	Sunucu ekleniyor…
+Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	Listeye Tüm spor, Tüm haberler, Tüm çocuk ve daha fazlasını ekler; her biri listenin adında bunu geçen kategorilerini toplar
+Adds a category with every channel of the categories you show (up to 5,000)	Gösterdiğiniz kategorilerdeki tüm kanalları içeren bir kategori ekler (en fazla 5.000)
+Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	Bitirmediğiniz favorilerin olduğu bir kategori ekler. Yeni bölümü çıkan dizi geri gelir.
+Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	Bitirdiğiniz filmleri ve bölümleri Trakt geçmişinize ekler, başka yerde izlediklerinizi işaretler ve Trakt izleme listenizi gösterir
+Africa (Other Countries)	Afrika (diğer ülkeler)
+All	Tümü
+All Categories	Tüm kategoriler
+All Channels	Tüm kanallar
+All Countries	Tüm ülkeler
+All Movies	Tüm filmler
+All Playlists	Tüm listeler
+All Series	Tüm Diziler
+All Sports	Tüm spor
+All as One List	Tümü tek listede
+Allow {1}?	{1} kutusuna izin verilsin mi?
+Alphabetical	Alfabetik
+Always shown, so the menu can't lock you out	Her zaman gösterilir, menü sizi dışarıda bırakmasın
+American Football	Amerikan futbolu
+Any Channel	Herhangi bir kanal
+App	Uygulama
+Appearance	Görünüm
+Appearance settings reset to default	Görünüm ayarları varsayılana döndürüldü
+As in Settings ({1})	Ayarlar'daki gibi ({1})
+Asia	Asya
+Asia (Other Countries)	Asya (diğer ülkeler)
+Ask for a PIN before rated content or a locked category plays	Dereceli içerik veya kilitli bir kategori oynatılmadan önce PIN iste
+Ask for the PIN	PIN iste
+Ask to Watch from the Start	Baştan izlemeyi sor
+Aspect Ratio: {1}	En boy oranı: {1}
+Audio	Ses
+Audio Sync	Ses senkronu
+Audio Sync: {1}	Ses senkronu: {1}
+Audio: {1}	Ses: {1}
+Australian Rules	Avustralya futbolu
+Auto	Otomatik
+Auto-Play Next Episode	Sonraki bölümü otomatik oynat
+Automatic	Otomatik
+Automatic Guide	Otomatik rehber
+Automatic Library	Otomatik kitaplık
+Autoplay While Scrolling	Gezinirken otomatik oynat
+BACK	GERİ
+Back	Geri
+Back Goes to Last Channel	Geri tuşu son kanala gider
+Back Through Watched Channels	İzlenen kanallarda geri
+Back in TV Guide	TV rehberinde Geri
+Background Colour	Arka plan rengi
+Background colour of {1}	{1} arka plan rengi
+Backup & Restore	Yedekleme & geri yükleme
+Backup & Sync	Yedekleme & eşitleme
+Backup Word	Yedek kelime
+Backups and sync through your own Google Drive	Kendi Google Drive’ın üzerinden yedekleme ve eşitleme
+Baseball	Beyzbol
+Basketball	Basketbol
+Before You Record	Kayıttan önce
+Before You Turn On Sync	Eşitlemeyi açmadan önce
+Below Provider Categories	Sağlayıcı kategorilerinin altı
+Blend the preview into the background; off shows it as a framed box	Önizlemeyi arka plana karıştırır; kapalıyken çerçeveli kutu olarak görünür
+Borrow Guide from Similar Channels	Benzer kanallardan rehber ödünç al
+Both	Her ikisi
+Boxing	Boks
+Browse Files…	Dosyalara göz at…
+Buffer Before Playing	Oynatmadan önce arabellek
+CATEGORIES	KATEGORİLER
+Can't play {1}: {2}	{1} oynatılamıyor: {2}
+Can't reach TMDB	TMDB'ye ulaşılamıyor
+Can't reach {1} from this TV	{1} sunucusuna bu TV'den ulaşılamıyor
+Cancel	İptal
+Cancel Recording	Kaydı iptal et
+Cancel Reminder	Hatırlatıcıyı iptal et
+Capitalise Names	İsimleri büyük harfle başlat
+Caribbean	Karayipler
+Cast & Title Logos	Oyuncular ve başlık logoları
+Cast: {1}	Oyuncular: {1}
+Catch-Up	Geri izleme
+Catch-Up Category	Catch-up Kategorisi
+Catch-Up Time Offset	Geri izleme saat farkı
+Catch-Up on {1}	{1} için geri izleme
+Catch-up in the live category list (catch-up from the guide still works)	Canlı TV kategori listesinde Catch-up (rehberden catch-up çalışmaya devam eder)
+Categories	Kategoriler
+Categories A–Z	Kategoriler A–Z
+Categories Chosen: {1}	Seçilen kategoriler: {1}
+Categories hidden by your settings: {1}	Ayarlarınızın gizlediği kategoriler: {1}
+Category	Kategori
+Category List	Kategori listesi
+Category Name	Kategori adı
+Category Name Clean-Up	Kategori adı temizleme
+Change Channel Number	Kanal numarasını değiştir
+Change Logo	Logoyu değiştir
+Change PIN	PIN'i değiştir
+Channel Count in Categories	Kategorilerde Kanal Sayısı
+Channel Display	Kanal görünümü
+Channel List	Kanal listesi
+Channel Logo Size	Kanal logosu boyutu
+Channel Logos	Kanal logoları
+Channel Name	Kanal adı
+Channel Name Clean-Up	Kanal adı temizleme
+Channel Name Width	Kanal adı genişliği
+Channel Names	Kanal adları
+Channel Number	Kanal numarası
+Channel Numbers	Kanal numaraları
+Channel Tiles	Kanal kutucukları
+Channel logos from the tv-logos collection. Each one is downloaded the first time it is shown	tv-logos koleksiyonundan kanal logoları. Her biri ilk gösterildiğinde indirilir
+Channel names written all in capitals show as “Sky Movies Action”; initials such as BBC, ITV and HD stay in capitals	Tamamen büyük harfle yazılmış kanal adları “Sky Movies Action” olarak görünür; BBC, ITV ve HD gibi kısaltmalar büyük kalır
+Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	{1} numaralı kanal {2} kanalına atanmış. Onayla'ya basarsanız {2} kanalı {3} numarasına taşınır.
+Channels	Kanallar
+Channels & Categories	Kanallar & kategoriler
+Channels in Guide	Rehberdeki kanallar
+Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	Bir kategoride yalnızca ön ek / son ek ile ya da Channel One yerine Channel 1 gibi farklarla ayrılan kanallar tek bir kanal olarak görünür.
+Check for Updates	Güncellemeleri denetle
+Checking your Plex account…	Plex hesabınız kontrol ediliyor…
+Checking…	Kontrol ediliyor…
+Choose Channels	Kanalları seç
+Choose Source	Kaynak seç
+Choose a Backup Word	Bir yedek kelime seçin
+Choose a Box	Bir kutu seçin
+Choose up to {1} channels	En fazla {1} kanal seç
+Clear Guide Data	Rehber verilerini temizle
+Clear Watch History	İzleme geçmişini temizle
+ClearKey channel without keys	Anahtarsız ClearKey kanalı
+ClearKey key set without “{1}”	“{1}” içermeyen ClearKey anahtar kümesi
+ClearKey key “{1}” is neither hex nor base64	ClearKey anahtarı “{1}” ne hex ne de base64
+ClearKey keys and key ids must be 16 bytes	ClearKey anahtarları ve anahtar kimlikleri 16 bayt olmalı
+Clock	Saat
+Clock in Player	Oynatıcıda saat
+Close	Kapat
+Close Multi-Watch	Multi-Watch'u kapat
+Code Shown on {1}	{1} kutusunda gösterilen kod
+Code: {1}	Kod: {1}
+Colon in Times	Saatlerde iki nokta
+Comma-separated find=replace, e.g. 3840P=4K, RAW=	Virgülle ayrılmış bul=değiştir, örn. 3840P=4K, RAW=
+Comma-separated, e.g. UK|, US |, 4K:	Virgülle ayırın, örn. UK|, US |, 4K:
+Confirm	Onayla
+Connect	Bağlan
+Connect Trakt	Trakt’a bağlan
+Connected	Bağlandı
+Connected as {1}	{1} olarak bağlı
+Connected as {1}. Backups go to the IMD TV Backups folder. Disconnecting leaves them there	{1} olarak bağlandı. Yedekler IMD TV Backups klasöründe saklanır ve bağlantıyı kessen de orada kalır
+Connecting…	Bağlanıyor…
+Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds	Üst çubukta Cloudflare (1.1.1.1) bağlantı süresi, her 30 saniyede bir ölçülür
+Contact	İletişim
+Continue	Devam
+Continue Watching First	Önce İzlemeye devam et
+Copy {1} to	{1} şuraya kopyala
+Copying {1}	{1} kopyalanıyor
+Couldn't add the server	Sunucu eklenemedi
+Couldn't load the playlist: {1}	Oynatma listesi yüklenemedi: {1}
+Couldn't reach the portal: {1}	Portala ulaşılamadı: {1}
+Couldn't reach {1}	{1} kutusuna ulaşılamadı
+Couldn't save the backup: {1}	Yedek kaydedilemedi: {1}
+Country	Ülke
+Create Your Own Multi-Watch	Kendi Multi-Watch'ını oluştur
+Create a category of your own	Kendi kategorinizi oluşturun
+Create, rename and delete your own categories	Kendi kategorilerinizi oluşturun, yeniden adlandırın ve silin
+Cricket	Kriket
+Custom	Özel
+D	B
+DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	DRM hatası ({1}): lisans veya anahtarlar reddedildi ya da bu cihaz bu DRM'yi oynatamıyor
+Dark	Koyu
+Dark uses near-black versions of the theme colour	Koyu mod, tema renginin siyaha yakın tonlarını kullanır
+Darts	Dart
+Date	Tarih
+Date Format	Tarih biçimi
+Date and Time	Tarih ve saat
+Days of past programmes stored at each update	Her güncellemede saklanan geçmiş program günü sayısı
+Days of upcoming programmes stored at each update	Her güncellemede saklanan gelecek program günü sayısı
+Default	Varsayılan
+Delete	Sil
+Delete Media Server	Medya sunucusunu sil
+Delete Playlist	Oynatma listesini sil
+Delete {1}?	{1} silinsin mi?
+Delete {1}? Its channels, favourites, your categories and guide links are removed. OK to confirm.	{1} silinsin mi? Kanalları, favorileri, kendi kategorileriniz ve rehber bağlantıları kaldırılır. Onaylamak için Tamam.
+Delete {1}? Its films, series and watch progress are removed. OK to confirm.	{1} silinsin mi? Filmleri, dizileri ve izleme ilerlemesi kaldırılır. Onaylamak için Tamam.
+Delete “{1}”? Its channels stay in their own categories	“{1}” silinsin mi? Kanalları kendi kategorilerinde kalır
+Description Time to Scroll	Kaydırma öncesi bekleme
+Dim Behind	Arka planı karart
+Director	Yönetmen
+Director & Producers	Yönetmen ve yapımcılar
+Director: {1}	Yönetmen: {1}
+Disable Parental Lock	Ebeveyn Kilidini devre dışı bırak
+Disconnect Trakt	Trakt bağlantısını kes
+Dismiss	Kapat
+Documentaries	Belgesel
+Done	Bitti
+Don’t Download	İndirme
+Down While Watching	İzlerken aşağı
+Download	İndir
+Download One at a Time	Birer birer indir
+Download every playlist each time the app opens	Uygulama her açıldığında tüm oynatma listelerini indir
+Download of {1} was interrupted. Resume?	{1} indirmesi kesildi. Devam edilsin mi?
+Download the TV Guide Now	TV rehberini şimdi indir
+Download the guide after a playlist update	Oynatma listesi güncellemesinden sonra rehberi indir
+Download the guide each time the app opens	Uygulama her açıldığında rehberi indir
+Downloading {1}	{1} indiriliyor
+Downloading {1} ({2} of {3})	{1} indiriliyor ({2} / {3})
+Downloading · {1}	İndiriliyor · {1}
+Downloading… {1}%	İndiriliyor… %{1}
+EPG Logos	EPG logoları
+EPG Sources	EPG kaynakları
+EPG Sources · {1}	EPG kaynakları · {1}
+Edit {1}	{1} öğesini düzenle
+Email	E-posta
+Emby Server Address	Emby sunucu adresi
+Emby request failed: HTTP {1}	Emby isteği başarısız: HTTP {1}
+Enable Parental Lock	Ebeveyn Kilidini etkinleştir
+End 5 min Earlier	5 dk erken bitir
+End 5 min Later	5 dk geç bitir
+End Late	Geç bitir
+Ends at {1}	Bitiş {1}
+England	İngiltere
+Enter it below as you would in the Emby app, for example http://192.168.1.10:8096.	Emby uygulamasındaki gibi aşağıya girin, örneğin http://192.168.1.10:8096.
+Enter it below as you would in the Jellyfin app, for example http://192.168.1.10:8096.	Jellyfin uygulamasındaki gibi aşağıya girin, örneğin http://192.168.1.10:8096.
+Enter the share's username and password below. Leave both empty for a guest share.	Paylaşımın kullanıcı adını ve parolasını aşağıya girin. Misafir paylaşımı için ikisini de boş bırakın.
+Enter your Emby username and password below.	Emby kullanıcı adınızı ve şifrenizi aşağıya girin.
+Enter your Jellyfin username and password below.	Jellyfin kullanıcı adınızı ve şifrenizi aşağıya girin.
+Enter your Stremio email and password below.	Stremio e-posta adresinizi ve şifrenizi aşağıya girin.
+Entertainment	Eğlence
+Entries that could not be read: {1}	Okunamayan kayıtlar: {1}
+Episode on Continue Watching Cards	İzlemeye devam et kartlarında bölüm
+Europe	Avrupa
+Europe (Other Countries)	Avrupa (diğer ülkeler)
+Even Logo Sizes	Eşit logo boyutları
+Event Channels: Name as Guide	Etkinlik kanalları: ad rehber olarak
+Every Time	Her seferinde
+Every category detected as {1}	{1} olarak algılanan tüm kategoriler
+Every server on this Plex account is already added	Bu Plex hesabındaki tüm sunucular zaten eklendi
+Expires {1}	Bitiş: {1}
+External Player	Harici oynatıcı
+E{1}	B{1}
+Fade the preview into the background, like the TV guide. Off: a framed box.	Ön izleme, TV rehberi gibi arka plana karışır. Kapalı: çerçeveli kutu.
+Failed	Başarısız
+Failed — couldn't save to {1}: {2}	Başarısız — {1} konumuna kaydedilemedi: {2}
+Failed — the channel didn't start (HTTP {1})	Başarısız — kanal başlamadı (HTTP {1})
+Failed: {1}	Başarısız: {1}
+Fast-forward	İleri sar
+Favourites	Favoriler
+Favourites and Recent Channels	Favoriler ve son kanallar
+Favourites and Your Categories First	Önce Favoriler ve kategorileriniz
+Favourites per Playlist	Listeye göre favoriler
+Favourites show only the favourites of the playlist in use, not those of every playlist	Favoriler yalnızca kullanılan listenin favorilerini gösterir, tüm listelerinkini değil
+Fill	Doldur
+Films and episodes you save wait for each other instead of all downloading at once	Kaydettiğiniz film ve bölümler aynı anda inmek yerine sırayla iner
+First Priority	Birinci öncelik
+Followed Games Only	Yalnızca takip edilen maçlar
+Followers	Takipçiler
+Following {1}: changes made here are replaced at the next sync.	{1} takip ediliyor: burada yapılan değişiklikler sonraki eşitlemede değiştirilir.
+Font	Yazı tipi
+Football	Futbol
+For Nuvio and other Stremio add-on users: no account needed	Nuvio ve diğer Stremio eklentisi kullanıcıları için: hesap gerekmez
+Forget Master	Ana kutuyu unut
+Forward Through Watched Channels	İzlenen kanallarda ileri
+Fourth Priority	Dördüncü öncelik
+Frame: Around the Picture	Çerçeve: görüntünün çevresinde
+Frame: Around the Tile	Çerçeve: kutucuğun çevresinde
+Free Space	Boş alan
+Free and open source. Buy me a coffee if you'd like	Özgür ve açık kaynaklı. İsterseniz bana bir kahve ısmarlayın
+From {1}, Record For	{1} itibarıyla kayıt süresi
+Full Screen	Tam ekran
+Full Screen After	Tam ekrana geçiş süresi
+Full Time	Maç sonu
+Full screen live TV: what this arrow does	Tam ekran canlı TV: bu okun yaptığı iş
+GA	YG
+GD	AV
+GF	AG
+Gaelic Games	Gal sporları
+Game Reminders	Maç hatırlatıcıları
+Games	Oyunlar
+General	Genel
+Genres	Türler
+Go to Full Screen	Tam ekrana git
+Go to Live	Canlıya git
+Go to the Categories	Kategorilere git
+Go to the Menu	Menüye git
+Graphite	Grafit
+Green	Yeşil
+Guide Layout	Rehber düzeni
+Guide Options	Rehber seçenekleri
+Guide Options · {1}	Rehber seçenekleri · {1}
+Guide Time Offset · {1}	Rehber zaman kayması · {1}
+Guide Time Offset: {1}	Rehber zaman kayması: {1}
+Guide for {1}	{1} için rehber
+Guide rows, header and titles	Rehber satırları, başlık ve başlıklar
+Guide times drift: scheduled recordings start this much earlier	Rehber saatleri kayar: planlı kayıtlar bu kadar erken başlar
+Half-time	Devre arası
+Handball	Hentbol
+Header Size	Üst alan boyutu
+Hidden	Gizli
+Hide	Gizle
+Hide All	Tümünü gizle
+Hide Channel Names	Kanal adlarını gizle
+Hide Header Channels	Başlık kanallarını gizle
+Hide divider rows such as “#### CHANNEL ####”	“#### KANAL ####” gibi ayırıcı satırları gizle
+Hide or show the {1} ticked channel	İşaretli {1} kanalı gizle veya göster
+Hide or show the {1} ticked channels	İşaretli {1} kanalı gizle veya göster
+Hide scores, results, match events and recent form	Skorları, sonuçları, maç olaylarını ve son formu gizle
+Hide the Add Tile	Ekleme kutusunu gizle
+Hide the Menu Until It's Used	Menü kullanılana kadar gizle
+Hides every category that isn't {1} again, in every playlist	Her listede {1} olmayan tüm kategorileri yeniden gizler
+Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles	Film ve dizi başlıklarının başındaki “TOP -”, “NF -” veya “UK:” gibi etiketleri gizler
+Hold {1} to return to full screen	Tam ekrana dönmek için {1} tuşunu basılı tutun
+Home	Ana Sayfa
+Home Page	Ana sayfa
+How dates show next to the clock. Each choice shows today as an example	Tarihlerin saatin yanında nasıl gösterileceği. Her seçenek örnek olarak bugünün tarihini gösterir
+How each tab is drawn in the top menu	Her sekmenin üst menüde nasıl gösterileceği
+How long a long programme description waits before it scrolls	Uzun bir program açıklamasının kaymadan önce ne kadar bekleyeceği
+How long an unlock lasts	Kilit açmanın ne kadar sürdüğü
+How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	Filmler ve Diziler sayfalarının aynı anda kaç afiş satırı göstereceği; 2 satır daha küçük afiş kullanır
+How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	Oynatmadan önce ve takılmadan sonra yayının ne kadarının yükleneceği. Daha fazlası daha az takılma ama daha yavaş başlangıç demektir. Başlattığın bir sonraki kanal veya başlıktan itibaren geçerli olur.
+How much the picture behind the top menu is darkened	Üst menünün arkasındaki görüntünün ne kadar karartılacağı
+How often every media server downloads its films and series again in the background	Her medya sunucusunun film ve dizilerini arka planda ne sıklıkla yeniden indirdiği
+How often every playlist downloads again in the background	Her oynatma listesinin arka planda ne sıklıkla yeniden indirildiği
+How often the guide downloads in the background	Rehberin arka planda ne sıklıkla indirileceği
+How the whole app looks	Tüm uygulamanın görünümü
+IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV, Trakt’ı kullanır ancak Trakt tarafından desteklenmez veya onaylanmaz.
+IMD TV {1} is available	IMD TV {1} mevcut
+Ice Hockey	Buz hokeyi
+Icon & Name	Simge ve ad
+Icon Only	Yalnızca simge
+In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	Listelerdeki dizilerde, IntroDB'nin ücretsiz topluluk listesinden. IntroDB hangi bölümü oynattığını öğrenir.
+Info Bar Stays For	Bilgi Çubuğunun Süresi
+Info Overlay	Bilgi katmanı
+International	Uluslararası
+Invalid username or password	Kullanıcı adı veya parola geçersiz
+Jellyfin Server Address	Jellyfin sunucu adresi
+Jellyfin request failed: HTTP {1}	Jellyfin isteği başarısız: HTTP {1}
+Keep Categories on the Left	Kategoriler hep solda
+Keep It	Koru
+Keep Recording	Kayda devam et
+Keep Watching	İzlemeye devam et
+Keep for Later	Sonrası için sakla
+Key Invalid	Geçersiz anahtar
+Key Status	Anahtar durumu
+Kick-off	Başlama vuruşu
+Kick-off in {1}	Başlama vuruşuna {1}
+Kids	Çocuk
+L	M
+LIVE Tag on the Preview	Önizlemede LIVE etiketi
+Lacrosse	Lakros
+Language	Dil
+Languages & Countries	Diller & ülkeler
+Large	Büyük
+Last 5	Son 5
+Last Channel on Start	Açılışta son kanal
+Last synced {1}	Son eşitleme: {1}
+Latency	Gecikme
+Later	Sonra
+Latin America (Other Countries)	Latin Amerika (diğer ülkeler)
+Layout	Düzen
+Leave Multi-Watch?	Multi-Watch'tan çıkılsın mı?
+Leave empty for the usual name	Olağan ad için boş bırakın
+Leave {1} Out of the Restore	{1} geri yüklemeye dahil edilmesin
+Leaving out: {1}	Dışarıda bırakılan: {1}
+Left While Watching	İzlerken sol
+Left and Right Skip	Sol ve Sağ atlar
+Libraries to Load from {1}	{1} sunucusundan yüklenecek kitaplıklar
+Licence	Lisans
+Light	Açık
+Lines channel logos up on the left instead of centring them.	Kanal logolarını ortalamak yerine sola hizalar.
+Lineups announced	Kadrolar açıklandı
+Lineups appear about an hour before kick-off.	Kadrolar maçtan yaklaşık bir saat önce görünür.
+Lineups due any minute	Kadrolar her an açıklanabilir
+Lineups in {1}	Kadrolara {1}
+Listed in Change sport	Spor değiştir listesinde yer alır
+Live	Canlı
+Live Pause	Canlı duraklatma
+Live Pause and Rewind	Canlı duraklatma ve geri sarma
+Live TV	Canlı TV
+Live TV categories	Canlı TV kategorileri
+Load {1} from This Media Server	{1} bu medya sunucusundan yüklensin
+Load {1} from This Playlist	{1} bu oynatma listesinden yüklensin
+Loading episodes…	Bölümler yükleniyor…
+Loads the libraries switched on above	Yukarıda açık olan kitaplıkları yükler
+Lock Content Rated	İçeriği şu dereceden kilitle
+Lock Content with No Rating	Derecelendirmesiz içeriği kilitle
+Lock Settings	Ayarları kilitle
+Locked	Kilitli
+Login failed: {1}	Giriş başarısız: {1}
+Login for {1}	{1} için giriş bilgileri
+Login rejected by server (HTTP {1})	Giriş sunucu tarafından reddedildi (HTTP {1})
+Logo Only	Yalnızca logo
+Logo for {1}	{1} logosu
+Logos & Names	Logolar & adlar
+Logos on the Left	Logolar solda
+Logos, name clean-up and header channels	Logolar, ad temizleme ve başlık kanalları
+Logos: {1}	Logolar: {1}
+Look in These Categories	Bu kategorilerde ara
+Looking…	Aranıyor…
+MAC Address	MAC adresi
+MOVIES	FİLMLER
+Make Main Picture	Ana görüntü yap
+Makes square logos smaller, so they look about as big as wide ones.	Kare logoları küçültür, böylece geniş olanlarla yaklaşık aynı büyüklükte görünürler.
+Manage	Yönet
+Manage Channels	Kanalları yönet
+Manage Provider Categories	Sağlayıcı kategorilerini yönet
+Mark E{1} Watched	B{1} izlendi olarak işaretle
+Mark Season Watched	Sezonu izlendi olarak işaretle
+Mark Unwatched	İzlenmedi olarak işaretle
+Mark Watched	İzlendi olarak işaretle
+Mark the Playing Channel	Oynatılan kanalı işaretle
+Master	Ana kutu
+Match Again Now	Şimdi yeniden eşleştir
+Match Details	Maç ayrıntıları
+Match TV Language	TV diliyle eşleştir
+Matched {1} of {2} images	{2} görselden {1} tanesi eşleşti
+Media Servers	Medya sunucuları
+Medium	Orta
+Menu & Top Bar	Menü & üst çubuk
+Merge Across	Birleştirme kapsamı
+Merge Channel	Kanalı birleştir
+Merge Channels	Kanalları birleştir
+Merge Options	Birleştirme seçenekleri
+Merge Options · {1}	Birleştirme seçenekleri · {1}
+Merge across, merge by and playlists	Birleştirme kapsamı, birleştirme ölçütü ve oynatma listeleri
+Merge by	Birleştirme ölçütü
+Merge only within each category, or also when the same channel is in different categories	Yalnızca her kategori içinde birleştir ya da aynı kanal farklı kategorilerdeyse de birleştir
+Merge this playlist's duplicate channels	Bu oynatma listesinin yinelenen kanallarını birleştir
+Merged into {1}	{1} içine birleştirilenler
+Merging	Birleştirme
+Middle East	Orta Doğu
+Missing Guides	Eksik rehberler
+More Like This	Benzerleri
+Motorsport	Motor sporları
+Move	Taşı
+Move to Another Category	Başka bir kategoriye taşı
+Move {1} To	{1} kanalını şuraya taşı
+Movie categories	Film kategorileri
+Movies	Filmler
+Movies & Series	Filmler ve Diziler
+Movies & Series Audio Language	Film ve dizi ses dili
+Movies & Series Rows	Filmler & Diziler satırları
+Movies & series and live TV	Filmler & diziler ve canlı TV
+Movies and Series show everything in one grid under All, in the Sort By order, instead of a row per category	Filmler ve Diziler, Tümü altında her şeyi kategori başına bir satır yerine sıralama düzeninde tek bir ızgarada gösterir
+Movies and TV shows from a NAS or a computer's shared folder	Bir NAS'tan ya da bir bilgisayarın paylaşılan klasöründen filmler ve diziler
+Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	Filmler ve diziler altyazıyı kendi API anahtarınızla bu sitede de arar; oynatıcının altyazı seçeneklerinde görünür
+Movies and series from the add-ons on your Stremio account	Stremio hesabınızdaki eklentilerden filmler ve diziler
+Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	Bir kanalı taşımak bu kategorinin sıralamasını Manuel yapar. Şu anda gösterilen sıradan başlar.
+Multi-Line Names	Çok satırlı adlar
+Music	Müzik
+My Logo Pack	Logo paketim
+My Pack	Paketim
+Name	Ad
+Name + Logo	Ad + logo
+Name Only	Yalnızca ad
+Navigation Hints	Gezinme İpuçları
+Needs a TMDB key: Settings › Movies & Series › TMDB Ratings	TMDB anahtarı gerekir: Ayarlar › Filmler ve diziler › TMDB puanları
+Network Share Address	Ağ paylaşımı adresi
+New Category	Yeni kategori
+New number	Yeni numara
+News	Haber
+News and help	Haberler ve yardım
+Next Channel	Sonraki kanal
+Next Episode	Sonraki bölüm
+Next: {1} {2}	Sıradaki: {1} {2}
+No Stalker portal found at {1}	{1} adresinde Stalker portalı bulunamadı
+No Stremio add-on answered at that address	Bu adreste hiçbir Stremio eklentisi yanıt vermedi
+No category names change	Hiçbir kategori adı değişmiyor
+No channel names change	Hiçbir kanal adı değişmiyor
+No channel {1}	{1} numaralı kanal yok
+No channels found	Kanal bulunamadı
+No expiry date	Bitiş tarihi yok
+No favourite teams yet: pick a league on the left, then a team.	Henüz favori takım yok: soldan bir lig, sonra bir takım seç.
+No free connection: {1} is recording	Boş bağlantı yok: {1} kaydediliyor
+No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	Bu gün takımlarının veya yarışmalarının maçı yok. Bunları Favori takımlar ve Favori yarışmalar bölümünden seç.
+No games on this day.	Bu gün maç yok.
+No guide for this channel	Bu kanal için rehber yok
+No guide information	Rehber bilgisi yok
+No images in this zip	Bu zip içinde görsel yok
+No matches	Eşleşme yok
+No movies found	Film bulunamadı
+No programmes found	Program bulunamadı
+No series found	Dizi bulunamadı
+No stats for this game yet.	Bu maç için henüz istatistik yok.
+No tables for this sport	Bu spor için tablo yok
+No video files found on the share	Paylaşımda video dosyası bulunamadı
+None	Yok
+None found	Bulunamadı
+None of the leagues or teams you follow play on this day	Bu gün takip ettiğiniz hiçbir lig veya takım oynamıyor
+None of these are in your playlists	Bunların hiçbiri listelerinde yok
+Not Now	Şimdi değil
+Not Set	Ayarlanmadı
+Not a readable backup file	Okunabilir bir yedek dosyası değil
+Not copied: {1}	Kopyalanmadı: {1}
+Not downloaded	İndirilmedi
+Not enough space to import this pack	Bu paketi içe aktarmak için yeterli alan yok
+Not loaded from this media server	Bu medya sunucusundan yüklenmiyor
+Not on any of your channels right now	Şu an kanallarının hiçbirinde yok
+Not synced yet	Henüz eşitlenmedi
+Not updated yet	Henüz güncellenmedi
+Nothing	Hiçbir şey
+Nothing Here	Burada hiçbir şey yok
+Nothing here yet. Channels, movies and series you watch show up here.	Burada henüz bir şey yok. İzlediğiniz kanallar, filmler ve diziler burada görünür.
+Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.	Burada henüz bir şey yok. Listende film veya dizi varsa kategorileri Ayarlar'da gizlenmiş olabilir.
+Number from 1 in Each Category	Her kategoride 1'den numarala
+Number {1} of {2} in the top menu	Üst menüde {2} içinde {1}. sırada
+OK	Tamam
+OK Opens Full Screen	OK tam ekran açar
+OK for options · hold OK to move · {1}	Seçenekler için OK · taşımak için OK'a basılı tutun · {1}
+OK · {1} · {2} programmes	OK · {1} · {2} program
+Off	Kapalı
+Off hides both tabs, for live TV only. Playlists keep their movies and series	Kapalıyken iki sekme de gizlenir, yalnızca canlı TV. Listeler film ve dizilerini korur
+Off keeps it in the list but never downloads or uses it	Kapalıyken listede kalır ancak hiç indirilmez ve kullanılmaz
+Off: no Home tab, and the app opens on Live TV.	Kapalı: Ana sayfa sekmesi yok, uygulama Canlı TV ile açılır.
+On (Live TV Only)	Açık (yalnızca canlı TV)
+On (Universal)	Açık (her yerde)
+On Now	Şimdi yayında
+On a phone or computer signed in to Jellyfin, open Settings › Quick Connect and enter this code.	Jellyfin'de oturum açmış bir telefon veya bilgisayarda Ayarlar › Quick Connect'i açıp bu kodu girin.
+On a phone or computer, open {1} and enter this code	Telefonda veya bilgisayarda {1} adresini açıp bu kodu girin
+On or off, and which countries they come from	Açık veya kapalı, ve hangi ülkelerden geldikleri
+On your phone or computer, go to plex.tv/link and enter this code.	Telefonunuzda veya bilgisayarınızda plex.tv/link adresine gidip bu kodu girin.
+On {1} at {2}	{1} kanalında, saat {2}
+On: 11:20pm. Off: 11.20pm	Açık: 11:20pm. Kapalı: 11.20pm
+On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	Açık: kullandığınız her oynatma listesi açık kaynak rehber alır, bu yüzden güncellemeler daha uzun sürer. Kapalı: yalnızca kullanılan liste.
+One Large	Biri büyük
+Online Subtitles	Çevrimiçi altyazılar
+Only direct links play: titles whose add-ons offer only torrents can't play here.	Yalnızca doğrudan bağlantılar oynatılır: eklentileri yalnızca torrent sunan yapımlar burada oynatılamaz.
+Only this country's channels in the automatic guide	Otomatik rehberde yalnızca bu ülkenin kanalları
+Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	Yalnızca izlemek için gerekenler: SportsHub, Kayıtlar, Multi-Watch ile çoğu ayar ve menüyü gizler, güncelleme mesajı göstermez. Kapatınca hepsi geri gelir.
+Open Categories as You Move	Kategoriler gezinirken açılsın
+Open Tabs on Highlight	Vurgulayınca sekmeyi aç
+Open-Source Guide	Açık kaynak rehber
+Open-Source Guides for Every Playlist	Her oynatma listesi için açık kaynak rehber
+Open-Source Logos	Açık kaynak logolar
+Open-source	Açık kaynak
+Opening Settings needs the PIN, so nobody else can change them.	Ayarları açmak için PIN gerekir, böylece başkası değiştiremez.
+Opening a catch-up channel in full screen asks: live, or the programme from its start	Catch-up destekli bir kanal tam ekran açılınca sorar: canlı mı, programın başından mı
+Order of movies and series in every category	Her kategorideki film ve dizilerin sırası
+Other	Diğer
+Other Playlists in the Category List	Kategori listesinde diğer oynatma listeleri
+P	O
+PG and Up	PG ve üzeri
+Paired with {1}	{1} ile eşleşti
+Parental Controls	Ebeveyn denetimi
+Partly	Kısmen
+Password	Parola
+Past Days to Keep	Saklanacak geçmiş gün
+Pause	Duraklat
+Per Programme	Program başına
+Pick a Day · {1}	Gün seç · {1}
+Pick a Server	Bir sunucu seçin
+Picture	Görüntü
+Picture & Sound	Görüntü ve ses
+Picture in Picture	Resim içinde resim
+Play	Oynat
+Play from Start	Baştan oynat
+Playback	Oynatma
+Player Info	Oynatıcı bilgileri
+Playing	Oynatılıyor
+Playlist	Oynatma listesi
+Playlist Colours	Liste renkleri
+Playlist Name	Playlist adı
+Playlist Name in the Guide	Rehberde liste adı
+Playlist Name in the Player	Oynatıcıda liste adı
+Playlist request failed: HTTP {1} {2}	Oynatma listesi isteği başarısız: HTTP {1} {2}
+Playlists	Oynatma listeleri
+Playlists & Servers	Oynatma listeleri ve sunucular
+Plays this language when the film or episode has it	Film veya bölümde varsa bu dili oynatır
+Plex request failed: HTTP {1}	Plex isteği başarısız: HTTP {1}
+Plex, Jellyfin, Emby, Stremio and network folders	Plex, Jellyfin, Emby, Stremio ve ağ klasörleri
+Portal login failed: {1}	Portal girişi başarısız: {1}
+Portal: {1}\nIt may also need this box's serial number and device ID. Copy them from the app or box where the portal works.	Portal: {1}\nSeri numarası ve cihaz kimliği de gerekebilir. Bunları portalın çalıştığı uygulama veya kutudan kopyalayın.
+Position	Konum
+Practice {1}	Antrenman {1}
+Prefixes or Suffixes to Remove	Kaldırılacak ön ekler veya son ekler
+Prefixes or Suffixes to Rename	Yeniden adlandırılacak ön ekler veya son ekler
+Press {1} on this channel for full screen	Tam ekran için bu kanalda {1} tuşuna basın
+Press {1} to exit application	Uygulamadan çıkmak için {1} tuşuna basın
+Press {1} to return to full screen	Tam ekrana dönmek için {1} tuşuna basın
+Preview	Önizleme
+Preview Fade	Önizleme geçişi
+Preview on Focus	Odakta önizleme
+Previous Channel	Önceki kanal
+Priority	Öncelik
+Programme Description	Program açıklaması
+Pts	P
+Purple	Mor
+Put Back in Its Own Category	Kendi kategorisine geri koy
+Puts the Continue Watching row above Favourites	İzlemeye devam et satırını favorilerin üstüne koyar
+QR Code for {1}	{1} için QR kodu
+Qualifying	Sıralama turları
+Questions and feedback	Sorular ve geri bildirim
+RECORDINGS	KAYITLAR
+Race	Yarış
+Recent Channels in Info Bar	Bilgi Çubuğunda Son Kanallar
+Recently Added	Son eklenenler
+Recently Added Category	Son eklenenler kategorisi
+Recently Watched	Son izlenenler
+Record	Kaydet
+Record Buttons in the Player	Oynatıcıda kayıt düğmeleri
+Record Now	Şimdi kaydet
+Record Series: {1}	Diziyi kaydet: {1}
+Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	Canlı oynatıcıda Kaydet ve Kaydı durdur. Kapalı yalnızca düğmeleri gizler: rehberden kayıt ve catch-up indirmeleri çalışmaya devam eder.
+Record on {1}	{1} için kaydet
+Record {1}	Kaydet: {1}
+Record {1}?	{1} kaydedilsin mi?
+Recorded	Kaydedilen
+Recording	Kayıt
+Recording & Live Pause	Kayıt ve canlı duraklatma
+Recording needs your only connection, so watching will stop.	Kayıt tek bağlantınızı gerektiriyor, bu yüzden izleme duracak.
+Recording starts soon	Kayıt yakında başlıyor
+Recording {1}	{1} kaydediliyor
+Recording {1} is using your only connection	{1} kaydı tek bağlantınızı kullanıyor
+Recording {1} on {2} starts in 1 minute. Your login allows one stream, so watching will stop.	{2} kanalında {1} kaydı 1 dakika içinde başlıyor. Girişiniz tek yayına izin veriyor, bu yüzden izleme duracak.
+Recording {1} programme	{1} program kaydediliyor
+Recording {1} programmes	{1} program kaydediliyor
+Recording {1} — watching stopped	{1} kaydediliyor — izleme durdu
+Recording · ends {1}	Kaydediliyor · bitiş {1}
+Recording · {1}	Kayıt · {1}
+Recordings	Kayıtlar
+Records every new episode of a series, or every programme with your words in its title	Bir dizinin her yeni bölümünü veya başlığında kelimelerin geçen her programı kaydeder
+Red	Kırmızı
+Remind Me	Hatırlat
+Reminder	Hatırlatıcı
+Remove	Kaldır
+Remove Logo Pack	Logo paketini kaldır
+Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	Son izlenen kanalları ve İzlemeye devam et listesini, kaldığı yerler ve izlendi işaretleriyle birlikte, tüm listelerden kaldırır
+Remove Source	Kaynağı kaldır
+Remove Special Characters	Özel karakterleri kaldır
+Remove Title Prefixes	Başlık öneklerini kaldır
+Remove downloaded programmes and automatic channel links	İndirilen programları ve otomatik kanal bağlantılarını kaldır
+Remove from Continue Watching	İzlemeye devam et listesinden kaldır
+Remove from Favourites	Favorilerden kaldır
+Remove from Multi-Watch	Multi-Watch'tan kaldır
+Remove from {1}	{1} grubundan kaldır
+Remove or rename prefixes and suffixes in category names	Kategori adlarındaki ön ek ve son ekleri kaldırın veya yeniden adlandırın
+Remove or rename prefixes and suffixes such as “UK|”	“UK|” gibi ön ek ve son ekleri kaldırın veya yeniden adlandırın
+Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names	Kanal adlarından “ᴿᴬᵂ”, “ⓋⒾⓅ” ve “◉” gibi küçük ve daire içindeki harfleri ve sembolleri kaldırır
+Remove this media server from the app	Bu medya sunucusunu uygulamadan kaldır
+Remove this playlist from the app	Bu oynatma listesini uygulamadan kaldır
+Remove {1} from Favourites	Favorilerden çıkar: {1}
+Remove {1}?	{1} kaldırılsın mı?
+Rename	Yeniden adlandır
+Rename Channel	Kanalı yeniden adlandır
+Rename “{1}”	“{1}” yeniden adlandır
+Rename…	Yeniden adlandır…
+Reset	Sıfırla
+Reset Appearance	Görünümü sıfırla
+Reset Top Menu	Üst menüyü sıfırla
+Resolution	Çözünürlük
+Restore	Geri yükle
+Restore failed: {1}	Geri yükleme başarısız: {1}
+Restored {1} settings, skipped {2} that no longer exist	{1} ayar geri yüklendi, artık var olmayan {2} ayar atlandı
+Restored {1} settings, skipped {2} that no longer exist. Not restored: {3}	{1} ayar geri yüklendi, artık var olmayan {2} ayar atlandı. Geri yüklenmeyen: {3}
+Restoring {1}	{1} geri yükleniyor
+Restoring {1}…	{1} geri yükleniyor…
+Resume Download	İndirmeye devam et
+Rewind	Geri sar
+Right While Watching	İzlerken sağ
+Row {1} of {2} on Home	Ana sayfada {2} satırdan {1}.
+Rows and titles	Satırlar ve başlıklar
+Rugby League	Rugby ligi
+Rugby Union	Ragbi
+SEARCH	ARA
+SERIES	DİZİLER
+SETTINGS	AYARLAR
+SPORTS	SPOR
+Same Category	Aynı kategori
+Save	Kaydet
+Save Live Pause To	Canlı duraklatmanın kaydedileceği yer
+Save Recordings To	Kayıtların kaydedileceği yer
+Saved {1} to Downloads	{1} İndirilenler'e kaydedildi
+Saved {1} to the USB stick	{1} USB belleğe kaydedildi
+Saved {1} to {2}	{1}, {2} konumuna kaydedildi
+Saving from catch-up · {1}	Catch-up'tan kaydediliyor · {1}
+Saving {1} ({2} of {3})	{1} kaydediliyor ({2} / {3})
+Scan with your phone to fill in the form there.\nOr enter this address manually:\n{1}\nThe phone must be on the same network as the TV.	Formu telefonunuzda doldurmak için telefonunuzla tarayın.\nVeya bu adresi elle girin:\n{1}\nTelefon, TV ile aynı ağda olmalıdır.
+Scan with your phone, or visit\n{1}	Telefonunuzla tarayın veya şu adresi ziyaret edin\n{1}
+Scheduled	Planlanan
+Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.	Planlı kayıtlar iptal edilir ve devam eden kayıt durur. Kayıtlarınız saklanır.
+Scheduled {1}, {2} {3}	{1} planlandı, {2} {3}
+Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	{1} planlandı, {2} {3}. Listenin aynı anda izin verdiğinden fazla kayıtla çakışıyor.
+Score on Posters	Afişlerde puan
+Scores unavailable right now	Skorlar şu an kullanılamıyor
+Scotland	İskoçya
+Search	Ara
+Search {1}…	{1} içinde ara…
+Search: {1}	Arama: {1}
+Season {1}	Sezon {1}
+Second Half	İkinci yarı
+Second Priority	İkinci öncelik
+Selected	Seçildi
+Selected: {1}	Seçilen: {1}
+Series	Diziler
+Series and Keywords	Diziler ve anahtar kelimeler
+Series categories	Dizi kategorileri
+Server Address	Sunucu adresi
+Server added	Sunucu eklendi
+Servers	Sunucular
+Set Up a Follower	Takipçi kur
+Settings	Ayarlar
+Show	Göster
+Show All	Tümünü göster
+Show Channel Names	Kanal adlarını göster
+Show Movies & Series Tabs	Filmler ve Diziler sekmelerini göster
+Show Ping	Ping göster
+Show SportsHub	SportsHub'ı göster
+Show What's New	Yenilikleri göster
+Show in Top Menu	Üst menüde göster
+Show live channels' subtitles (in the subtitle language) when the stream has them	Yayında varsa canlı kanalların altyazılarını (altyazı dilinde) göster
+Show on Home	Ana sayfada göster
+Show only {1} categories and ones with no language; hide the rest	Yalnızca {1} kategorilerini ve dili olmayanları göster; kalanını gizle
+Show or hide every category of a language or country	Bir dilin veya ülkenin tüm kategorilerini göster ya da gizle
+Show the Add Tile	Ekleme kutusunu göster
+Show the Recently Watched category in the TV guide	Son izlenenler kategorisini TV rehberinde göster
+Show the number beside channel names	Numarayı kanal adının yanında göster
+Show the time in the top-right corner of full screen	Tam ekranda saati sağ üst köşede göster
+Show this media server's films and series	Bu medya sunucusunun film ve dizilerini göster
+Show, hide and reorder categories; languages; your own categories	Kategorileri göster, gizle ve yeniden sırala; diller; kendi kategorileriniz
+Shown	Gösteriliyor
+Shown as “{1}”; empty uses the address	“{1}” olarak gösterilir; boşsa adres kullanılır
+Shown on Home when it has something in it	İçinde bir şey olduğunda Ana Sayfa'da gösterilir
+Shows Continue Watching as landscape pictures instead of posters	İzlemeye devam et satırını afiş yerine yatay görsellerle gösterir
+Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	Her film ve dizinin TMDB puanını sayfasında gösterir. Kendi ücretsiz TMDB anahtarını gerektirir.
+Shows the list of changes once after an update	Güncellemeden sonra değişiklik listesini bir kez gösterir
+Shows the main actors and the title’s own logo on film and series pages.	Film ve dizi sayfalarında başlıca oyuncuları ve yapımın kendi logosunu gösterir.
+Shows what the programme is about in the live player	Canlı oynatıcıda programın konusunu gösterir
+Shows which episode is next and how many are left on each series	Her dizide sıradaki bölümü ve kaç bölüm kaldığını gösterir
+Shows which playlist the playing channel is from, above the channel name	Kanal adının üstünde oynatılan kanalın hangi listeden olduğunu gösterir
+Sign in	Oturum aç
+Sign in to {1}	{1} sunucusunda oturum aç
+Simple Mode	Basit mod
+Size of all text in the TV guide	Rehberdeki tüm metnin boyutu
+Size of channel names and programme titles	Kanal adlarının ve program başlıklarının boyutu
+Size of movie, series and episode titles	Film, dizi ve bölüm başlıklarının boyutu
+Skip Back	Geri atla
+Skip Forward	İleri atla
+Skip Intro	Girişi atla
+Skip Intros and Recaps	Jenerik ve özetleri atla
+Skip Recap	Özeti atla
+Skipped — you were watching	Atlandı — izliyordunuz
+Sleep Timer	Uyku zamanlayıcı
+Sleep Timer: {1}	Uyku zamanlayıcı: {1}
+Small	Küçük
+Sort By	Sırala
+Sort By…	Sırala…
+Sort manually?	Elle sıralansın mı?
+Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	Her kanalı adına ve rehberine göre spor, film, haber, çocuk ve daha fazlasına ayırır; sağlayıcının kategorilerinin üstünde durur
+Sorts movies and series into Horror, Action, Comedy and more, using TMDB	Filmleri ve dizileri TMDB ile Korku, Aksiyon, Komedi ve daha fazlasına ayırır
+Sound	Ses
+Source	Kaynak
+Sources	Kaynaklar
+Spoiler-Free	Spoiler yok
+Sport: {1} ▾	Spor: {1} ▾
+Sports	Sporlar
+Sprint Qualifying	Sprint sıralama
+Standings	Puan durumu
+Starring	Oyuncular
+Start 5 min Earlier	5 dk erken başla
+Start 5 min Later	5 dk geç başla
+Start Early	Erken başla
+Start Recording At	Kayıt başlangıcı
+Start on Boot	Açılışta başlat
+Start on First Favourite	İlk favoriyle başla
+Starts in {1}	{1} sonra başlıyor
+Stats / All Streams	İstatistikler / Tüm Yayınlar
+Stats for Geeks: Off	Meraklısı için istatistikler: Kapalı
+Stats for Geeks: On	Meraklısı için istatistikler: Açık
+Stop Downloading	İndirmeyi durdur
+Stop Recording	Kaydı durdur
+Stop Recording This	Artık kaydetme
+Stop following {1}	{1} kutusunu takip etmeyi bırak
+Stop recording?	Kayıt durdurulsun mu?
+Stopped	Durduruldu
+Storage	Depolama
+Stream Tags	Yayın etiketleri
+Stremio Add-ons	Stremio eklentileri
+Strong	Güçlü
+Style	Stil
+Subtitle Background	Altyazı arka planı
+Subtitle Track	Altyazı parçası
+Subtitle Track: {1}	Altyazı parçası: {1}
+Subtitles	Altyazılar
+Subtitles for movies and series that have them	Altyazısı olan film ve diziler için altyazılar
+Subtitles: Off	Altyazı: Kapalı
+Subtitles: On	Altyazı: Açık
+Support	Destek
+Support IMD TV	IMD TV'yi destekleyin
+Switch Channel on Reminders	Hatırlatıcıda kanal değiştir
+Switches to it at {1}	{1} itibarıyla geçilir
+Sync	Eşitleme
+Sync Now	Şimdi eşitle
+Sync failed ({1} answered {2})	Eşitleme başarısız ({1}, {2} yanıtı verdi)
+Sync failed: {1}	Eşitleme başarısız: {1}
+Sync media servers each time the app opens, for new titles and watched status	Uygulama her açıldığında medya sunucularını eşitle (yeni içerikler ve izlenme durumu)
+System Default	Sistem varsayılanı
+TMDB API Key	TMDB API anahtarı
+TMDB Ratings	TMDB puanları
+TV GUIDE	TV REHBERİ
+TV Guide	TV rehberi
+TV Guide (EPG)	TV rehberi (EPG)
+TV Language ({1})	TV dili ({1})
+Tabs & Layout	Sekmeler ve düzen
+Tabs, their order and names, and how the menu looks	Sekmeler, sıraları ve adları, menünün görünümü
+Teal	Petrol mavisi
+Tennis	Tenis
+Text	Metin
+Text Colour	Metin rengi
+Text Size	Metin boyutu
+Text Sizing	Metin boyutu
+That isn't a PNG, JPG or WEBP image	Bu bir PNG, JPG veya WEBP görseli değil
+The API key or the API read access token from themoviedb.org › Settings › API (free account).	themoviedb.org › Ayarlar › API adresindeki API anahtarı veya API okuma erişim belirteci (ücretsiz hesap).
+The File’s Own	Dosyanın kendi dili
+The SportsHub tab in the top menu. Scores are only fetched while it is open.	Üst menüdeki SportsHub sekmesi. Skorlar yalnızca sekme açıkken alınır.
+The TMDB score in the corner of each poster	Her afişin köşesinde TMDB puanı
+The Theme’s Own	Temanınki
+The add-on's link, ending in manifest.json	Eklentinin bağlantısı, manifest.json ile biter
+The add-ons on this Stremio account have no movie or series catalogs	Bu Stremio hesabındaki eklentilerin film veya dizi kataloğu yok
+The app is showing this media server	Uygulama bu medya sunucusunu gösteriyor
+The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	Kanallar yüklendi ama her şey yüklenemedi: {1}. Bir sonraki güncellemede yeniden denenir. Başarısız olmaya devam ederse Ayarlar'da listenin sayfasından Filmler veya Diziler'i kapatın.
+The clock and date at the top of the screen, and in the player	Ekranın üstündeki ve oynatıcıdaki saat ve tarih
+The dark box behind subtitles. Off shows white text with a black outline	Altyazıların arkasındaki koyu kutu. Kapalı: siyah kenarlıklı beyaz metin
+The date beside the clock	Saatin yanındaki tarih
+The genres gather titles from every playlist in use	Türler, kullanılan her listeden başlık toplar
+The lettering used across the app	Uygulamanın tamamındaki yazı
+The list only shows the leagues and teams you follow	Liste yalnızca takip ettiğiniz ligleri ve takımları gösterir
+The menu fades away and comes back when you move onto it, like an auto-hiding taskbar	Menü, üzerine gelindiğinde kaybolup geri gelir; tıpkı otomatik gizlenen bir görev çubuğu gibi
+The number of channels or titles beside each category name	Her kategori adının yanındaki kanal veya başlık sayısı
+The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	Oynatma listesinin kategorileri rehberde alfabetik sırada. Kendi kategorileriniz, Favoriler ve Son izlenenler yerinde kalır
+The recently watched channel cards in the info bar over full-screen live TV	Tam ekran canlı TV üzerindeki bilgi çubuğunda son izlenen kanalların kartları
+The red LIVE tag over the TV guide's preview picture	TV rehberindeki önizleme resminin üzerindeki kırmızı LIVE etiketi
+The time at the top of the screen	Ekranın üstündeki saat
+The update didn't install ({1}).	Güncelleme yüklenemedi ({1}).
+The usual order, names and look	Olağan sıra, adlar ve görünüm
+Theme	Tema
+Theme Colour	Tema rengi
+Theme Mode	Tema modu
+Theme, colours, date and time	Tema, renkler, tarih ve saat
+Theme, colours, guide layout and clock back to their defaults	Tema, renkler, rehber düzeni ve saat varsayılana döner
+They stay above the playlists in the category list, also when a playlist is closed	Kategori listesinde, bir oynatma listesi kapalıyken bile listelerin üstünde kalırlar
+Third Priority	Üçüncü öncelik
+This Channel Only	Yalnızca bu kanal
+This Plex account has no servers	Bu Plex hesabında hiç sunucu yok
+This backup was made by a newer version of the app	Bu yedek uygulamanın daha yeni bir sürümüyle alınmış
+This backup: {1} playlist(s) — {2} · settings (theme {3})	Bu yedek: {1} oynatma listesi — {2} · ayarlar (tema {3})
+This channel can't be recorded ({1})	Bu kanal kaydedilemez ({1})
+This channel uses DRM ({1}) and can't be recorded	Bu kanal DRM ({1}) kullanıyor ve kaydedilemez
+This rating and above needs the PIN	Bu ve üzeri derece PIN gerektirir
+This sport has no teams to follow.	Bu sporda takip edilecek takım yok.
+This week's most popular films and series on TMDB that your playlists have	Bu hafta TMDB'de en popüler olan ve listelerinde bulunan filmler ve diziler
+This zip could not be read	Bu zip okunamadı
+Tiles	Kutular
+Time Offset · {1}	Zaman kayması · {1}
+Timing	Zamanlama
+Today	Bugün
+Today's Results	Bugünün sonuçları
+Tomorrow	Yarın
+Tonight	Bu akşam
+Too many requests, try later	Çok fazla istek var, daha sonra deneyin
+Top Menu	Üst menü
+Top of the List	Listenin başı
+Trakt Watchlist	Trakt izleme listesi
+Trending	Trend olanlar
+Try Again	Yeniden dene
+Turn Off	Kapat
+Turn On	Aç
+Turn recording off?	Kayıt kapatılsın mı?
+Type this code on {1} to let it copy this box's playlists, logins and settings:	{1} kutusunun bu kutunun listelerini, giriş bilgilerini ve ayarlarını kopyalamasına izin vermek için bu kodu o kutuya yazın:
+Uncategorised	Kategorisiz
+Unlock	Kilidi aç
+Unlocks if you forget the PIN	PIN'i unutursanız kilidi açar
+Unmerge All	Tümünü ayır
+Unsupported DRM type “{1}”	Desteklenmeyen DRM türü “{1}”
+Until the App Closes	Uygulama kapanana kadar
+Unwatched Favourites	İzlenmemiş favoriler
+Up While Watching	İzlerken yukarı
+Up on the first channel goes to the last, and Down on the last goes to the first	İlk kanalda Yukarı sona, son kanalda Aşağı ilk kanala gider
+Up/Down to pick a channel · OK merges {1} into it · Back to cancel	Kanal seçmek için Yukarı/Aşağı · OK {1} kanalını onunla birleştirir · İptal için Geri
+Upcoming Days to Keep	Saklanacak gelecek günler
+Update Every	Güncelleme sıklığı
+Update Media Server Now	Medya sunucusunu şimdi güncelle
+Update Media Servers Every	Medya sunucularını şu sıklıkla güncelle
+Update Now	Şimdi güncelle
+Update Playlist Now	Oynatma listesini şimdi güncelle
+Update Playlists Every	Oynatma listelerini şu sıklıkla güncelle
+Update When the Playlist Changes	Oynatma listesi değişince güncelle
+Update failed: {1}	Güncelleme başarısız: {1}
+Update failed: {1}. Check your connection and try again.	Güncelleme başarısız: {1}. Bağlantınızı kontrol edip yeniden deneyin.
+Update from Trakt Now	Trakt’tan şimdi güncelle
+Update on App Start	Uygulama açılırken güncelle
+Updated {1}	Güncellendi: {1}
+Updates	Güncellemeler
+Updating {1}	{1} güncelleniyor
+Use Automatic Logo	Otomatik logo kullan
+Use Channel Name as Guide	Kanal adını rehber olarak kullan
+Use Email and Password	E-posta ve şifre kullan
+Use Guide From…	Rehberi şuradan kullan…
+Use Open-Source Logos	Açık kaynak logoları kullan
+Use This Login for {1}	Bu giriş bilgilerini {1} için kullan
+Use This Media Server	Bu medya sunucusunu kullan
+Use This Playlist	Bu oynatma listesini kullan
+Use Username and Password	Kullanıcı adı ve şifre kullan
+Use {1}	{1} kullan
+Used when the ones above have none	Yukarıdakilerde yoksa kullanılır
+Username	Kullanıcı adı
+Version	Sürüm
+Version {1} is available. Press OK to update	{1} sürümü mevcut. Güncellemek için OK'a basın
+View Merged Channels ({1})	Birleştirilen kanalları göster ({1})
+W	G
+Waiting to download	İndirilmeyi bekliyor
+Watch	İzle
+Watch Full Screen	Tam ekran izle
+Watch Live	Canlı izle
+Watch from the Start	Baştan izle
+Watch history cleared	İzleme geçmişi temizlendi
+Watch in Multi-Watch ({1})	Multi-Watch'ta izle ({1})
+Watch in UHD	UHD izle
+Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	Bunu sunan kanallarda geçmiş programları izleyin. Kapalıyken saat simgeleri, Baştan başlat ve geçmiş programlar gizlenir
+Watched up to Here	Buraya kadar izlendi
+Watching needs your only connection, so recording {1} will stop. Stop recording?	İzlemek tek bağlantınızı gerektiriyor, bu yüzden {1} kaydı duracak. Kayıt durdurulsun mu?
+Website	Web sitesi
+What the TV guide shows for each channel	TV rehberinin her kanal için neyi göstereceği
+What's Locked	Kilitli olanlar
+What's New in IMD TV {1}	IMD TV {1} sürümündeki yenilikler
+When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	Hatırlatıcı kurduğun program başladığında yanıt vermediysen kanalı kendiliğinden açılır. Yalnızca uygulama açıkken
+When an episode ends, the next one starts	Bir bölüm bitince sonraki başlar
+Where guides come from first	Rehberlerin önce nereden geleceği
+Where logos come from first	Logoların önce nereden geleceği
+Where logos come from, in order; your logo pack	Logoların kaynakları, sırayla; kendi logo paketiniz
+Where recordings are saved	Kayıtların saklandığı yer
+Where these two rows look for programmes	Bu iki satırın program aradığı yer
+Which playlists merge their channels	Hangi oynatma listelerinin kanallarını birleştireceği
+Which source a merged channel plays: the best resolution, or the one that answers quickest	Birleştirilmiş kanalın oynattığı kaynak: en iyi çözünürlük ya da en hızlı yanıt veren
+Wide Continue Watching Cards	Geniş İzlemeye devam et kartları
+With {1}	{1} ile
+Words in the programme's title	Program başlığındaki kelimeler
+Wrap Around the Channel List	Kanal listesi başa dönsün
+Wrestling	Güreş
+Wrong email or password	E-posta veya şifre yanlış
+Wrong username or password	Kullanıcı adı veya şifre yanlış
+X-Large	Çok büyük
+Xtream request failed: HTTP {1} {2}	Xtream isteği başarısız: HTTP {1} {2}
+Yesterday	Dün
+Your Categories	Kategorileriniz
+Your Categories in Every Playlist	Kategorileriniz her listede
+Your EPG Sources	EPG kaynaklarınız
+Your Emby movies and TV shows, next to your playlist's	Emby film ve dizileriniz, oynatma listenizdekilerin yanında
+Your Jellyfin movies and TV shows, next to your playlist's	Jellyfin film ve dizileriniz, oynatma listenizdekilerin yanında
+Your Playlists	Playlistleriniz
+Your Plex movies and TV shows, next to your playlist's	Plex film ve dizileriniz, oynatma listenizdekilerin yanında
+Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	Tüm listelerdeki kategorileriniz kullanılan listede görünür ve birden fazla listeden kanal içerebilir. Favoriler zaten böyledir
+error {1}	hata {1}
+live tv	canlı tv
+movies	filmler
+none	yok
+recordings	kayıtlar
+search	ara
+series	diziler
+settings	ayarlar
+sports	spor
+{1}\n\nScan with your phone on the same Wi-Fi, then email the file to {2}	{1}\n\nAynı Wi-Fi ağındaki telefonunuzla tarayın, sonra dosyayı {2} adresine e-postayla gönderin
+{1} Season	{1} Sezon
+{1} Seasons	{1} Sezon
+{1} channel hidden	{1} kanal gizli
+{1} channel merged	{1} kanal birleştirildi
+{1} channel shown	{1} kanal gösteriliyor
+{1} channel ticked	{1} kanal işaretli
+{1} channel · OK to show/hide · hold OK to move	{1} kanal · göster/gizle için OK · taşımak için OK'a basılı tutun
+{1} channels hidden	{1} kanal gizli
+{1} channels merged	{1} kanal birleştirildi
+{1} channels shown	{1} kanal gösteriliyor
+{1} channels ticked	{1} kanal işaretli
+{1} channels · OK to show/hide · hold OK to move	{1} kanal · göster/gizle için OK · taşımak için OK'a basılı tutun
+{1} countries	{1} ülke
+{1} country	{1} ülke
+{1} downloads after the one running now	{1} şu ankinden sonra indirilecek
+{1} h {2} min	{1} sa {2} dk
+{1} hidden, {2} shown	{1} gizli, {2} gösteriliyor
+{1} hour	{1} saat
+{1} hours	{1} saat
+{1} is blocked by the DNS on this network (an ad blocker or private DNS)	{1} bu ağın DNS'i tarafından engelleniyor (reklam engelleyici veya özel DNS)
+{1} is child-locked by parental controls.	{1}, ebeveyn denetimi tarafından kilitlendi.
+{1} isn't reachable: is it on with IMD TV open?	{1} kutusuna ulaşılamıyor: açık ve IMD TV çalışıyor mu?
+{1} left	{1} kaldı
+{1} logo in use	{1} logo kullanımda
+{1} logos in use	{1} logo kullanımda
+{1} min	{1} dk
+{1} min left	{1} dk kaldı
+{1} minutes	{1} dakika
+{1} movie · OK to show/hide · hold OK to move	{1} film · göster/gizle için OK · taşımak için OK'a basılı tutun
+{1} movies · OK to show/hide · hold OK to move	{1} film · göster/gizle için OK · taşımak için OK'a basılı tutun
+{1} no longer allows this box: choose it again to pair	{1} artık bu kutuya izin vermiyor: eşleştirmek için yeniden seçin
+{1} of {2} connections in use	{2} bağlantıdan {1} kullanımda
+{1} s	{1} sn
+{1} series · OK to show/hide · hold OK to move	{1} dizi · göster/gizle için OK · taşımak için OK'a basılı tutun
+{1} shown	{1} gösteriliyor
+{1} starts at {2}	{1} saat {2}'de başlıyor
+{1} starts at {2} on {3}	{1}, {3} kanalında {2} saatinde başlıyor
+{1} · Aired at {2}	{1} · Yayın saati {2}
+{1} · OK to show / hide · hold OK to move · double-tap OK to view channels merged with this one	{1} · göster / gizle için OK · taşımak için OK basılı tut · bununla birleştirilen kanalları görmek için iki kez OK
+{1} · Started at {2}	{1} · Başlangıç {2}
+{1} · Starts at {2}	{1} · Başlangıç {2}
+{1} · {2} · In use	{1} · {2} · Kullanımda
+{1}: OK to pick a channel up, Up/Down to move it, OK to drop it.	{1}: bir kanalı almak için OK, taşımak için Yukarı/Aşağı, bırakmak için OK.
+{1}: new episodes will be recorded. Scheduled now: {2}	{1}: yeni bölümler kaydedilecek. Şu an planlanan: {2}
+…and end this much later	…ve bu kadar geç biter
+↺  From Start	↺  Baştan
+▶  Play	▶  Oynat
+▶  Play S{1} · E{2}	▶  Oynat S{1} · B{2}
+▶  Resume S{1} · E{2}	▶  Devam et S{1} · B{2}
+▶  Resume from {1}	▶  {1} konumundan devam et
+★  Favourited	★  Favorilerde
+☆  Favourite	☆  Favori
+✓  Watched	✓  İzlendi
+🔍 Find Another Channel	🔍 Başka kanal bul

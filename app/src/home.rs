@@ -1,4 +1,5 @@
 //! Home, as 1.5's HomeScreen.kt has it: rows of what to watch under the guide's own preview.
+use crate::tr::tr;
 use crate::{Hit, HitKind, HitRow, Page, keys::Go, live::put, ui::{App, app, clock, day, item}, vod::model};
 use imd_core::{db::rows::ProgrammeRow, epg::guide::CatchUpLeft, home::{self, Card, Row}, lists::{self, ChannelItem}, model::Kind, now_ms, sports::Game};
 use slint::{ModelRc, Timer, TimerMode, VecModel};
@@ -85,13 +86,13 @@ impl Home {
                     channel(c, p, match p { Some(p) if later => format!("{} · {}", clock(p.start, &s), c.name), _ => c.name.clone() }, p.filter(|p| p.start <= now).map_or(-1.0, |p| part(p.start, p.stop, now)))
                 }
                 Card::CatchUp(c, e) => channel(c, Some(&programme(e)), format!("{} {} · {}", day(e.start), clock(e.start, &s), c.name), part(0, e.stop - e.start, e.position_ms)),
-                Card::Multi => Hit { title: "Create Your Own Multi-Watch".into(), ..Default::default() },
+                Card::Multi => Hit { title: tr("Create Your Own Multi-Watch").into(), ..Default::default() },
                 Card::Title(x, k) => { let p = a.vod.poster(a, x, *k, true, wide); Hit { title: p.title, line: p.label, picture: p.picture, has_picture: p.has_picture, done: p.done, score: p.score, ..Default::default() } }
             }).collect();
             let titles = matches!(r.cards.first(), Some(Card::Title(..)));
-            HitRow { kind: if titles { HitKind::Title } else if r.cards == [Card::Multi] { HitKind::Multi } else { HitKind::Now }, title: r.title.into(), tiles: model(tiles), at: at - h, h, size: if !titles { 0.0 } else if wide { 110.0 } else { 150.0 }, wide, ..Default::default() }
+            HitRow { kind: if titles { HitKind::Title } else if r.cards == [Card::Multi] { HitKind::Multi } else { HitKind::Now }, title: tr(r.title).into(), tiles: model(tiles), at: at - h, h, size: if !titles { 0.0 } else if wide { 110.0 } else { 150.0 }, wide, ..Default::default() }
         }).collect());
-        w.set_home_empty(if self.read.get() && self.rows.borrow().iter().all(|r| r.key == "multiview") { "Nothing here yet. Channels, movies and series you watch show up here." } else { "" }.into());
+        w.set_home_empty(tr(if self.read.get() && self.rows.borrow().iter().all(|r| r.key == "multiview") { "Nothing here yet. Channels, movies and series you watch show up here." } else { "" }).into());
         self.hero(a);
     }
     /// What the highlighted card is about, beside the preview.
@@ -113,7 +114,7 @@ impl Home {
             Some((_, Card::Title(x, k))) => { title = x.name.clone(); about = a.vod.plot(k, x.id); }
             Some((_, Card::Multi)) | None => {}
         }
-        w.set_home_line(line.into()); w.set_home_title(title.into()); w.set_home_note(note.into()); w.set_home_hint(hint.into()); w.set_home_about(about.into());
+        w.set_home_line(line.into()); w.set_home_title(title.into()); w.set_home_note(tr(&note).into()); w.set_home_hint(tr(hint).into()); w.set_home_about(about.into());
     }
     fn at(&self, a: &App) -> Option<(&'static str, Card)> { let w = a.win(); let l = self.rows.borrow(); let r = l.get(w.get_home_row() as usize)?; Some((r.key, r.cards.get(w.get_home_col() as usize)?.clone())) }
     fn here(&self, a: &App) -> Option<String> { let w = a.win(); self.rows.borrow().get(w.get_home_row() as usize).map(|r| key(r, w.get_home_col() as usize)) }

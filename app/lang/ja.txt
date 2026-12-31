@@ -1,0 +1,1057 @@
+  Guide update failed; trying again at {1}	  番組表の更新に失敗しました。{1}に再試行します
+1 row	1行
+12A and up	12A以上
+13:05 instead of 1.05pm	午後1:05ではなく13:05と表示します
+15 and up	15以上
+18 only	18のみ
+2 rows	2行
+24-Hour Clock	24時間表示
+A Box	ボックス
+A category of the newest movies and series (by the date the playlist gives) after Continue Watching	「続きを見る」の次に、プレイリストの日付をもとにした新しい映画とシリーズのカテゴリを表示します
+A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	番組表のないチャンネルは、同じ名前のチャンネルの番組表を使用します (例: Sport HEVCはSportを使用)
+A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart	チャンネルのロゴとプレイリスト名に色の点を付けて、見分けやすくします
+A hex colour such as #E5A00D. Leave it empty for the theme's own	#E5A00Dのような16進カラーを入力します。空欄ならテーマ標準の色を使用します
+A smaller header makes the guide taller, with more channels	ヘッダーを小さくすると番組表が縦に広がり、より多くのチャンネルを表示できます
+A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide	再生中のチャンネル名の前に▶を付けます。番組表をスクロールしても見つけやすくなります
+API Key	APIキー
+About	このアプリについて
+About {1} GB free ≈ {2} HD	空き約{1} GB ≈ HD画質で{2}
+Above Provider Categories	プロバイダーのカテゴリの上
+Above and Below	上下
+Accent Colour	アクセントカラー
+Accent Text Colour	アクセント上の文字色
+Account	アカウント
+Account {1}	アカウント{1}
+Across Categories	カテゴリをまたぐ
+Add & Update	追加と更新
+Add Add-Ons by URL	URLでアドオンを追加
+Add Another Add-On	ほかのアドオンを追加
+Add Category	カテゴリを追加
+Add Channel	チャンネルを追加
+Add Emby Server	Embyサーバーを追加
+Add Jellyfin Server	Jellyfinサーバーを追加
+Add Network Share	ネットワーク共有を追加
+Add Playlist	プレイリストを追加
+Add Plex Server	Plexサーバーを追加
+Add Server	サーバーを追加
+Add Source	ソースを追加
+Add Stremio Account	Stremioアカウントを追加
+Add a Channel	チャンネルを追加
+Add a Keyword	キーワードを追加
+Add another Xtream, M3U, Dispatcharr or Stalker playlist	Xtream、M3U、Dispatcharr、Stalkerのプレイリストを追加します
+Add to Category	カテゴリに追加
+Add to Favourites	お気に入りに追加
+Add to Multi-Watch	マルチ視聴に追加
+Add {1} to	{1}の追加先
+Add {1} to Favourites	{1}をお気に入りに追加
+Add, rename, time-shift or remove guide sources	番組表ソースの追加、名前の変更、時刻補正、削除
+Add, update and manage your playlists	プレイリストの追加、更新、管理
+Add-on Address	アドオンのアドレス
+Adding server…	サーバーを追加中…
+Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	「すべてのスポーツ」「すべてのニュース」「すべてのキッズ」などを一覧に追加します。それぞれ、プレイリスト内で名前にその語を含むカテゴリをまとめます
+Adds a category with every channel of the categories you show (up to 5,000)	表示中のカテゴリの全チャンネルをまとめたカテゴリを追加します（最大5,000）
+Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	まだ見終わっていないお気に入りのカテゴリを追加します。シリーズは新しいエピソードが出ると再び表示されます。
+Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	見終わった映画やエピソードをTraktの履歴に追加し、ほかで視聴したものに印を付け、Traktのウォッチリストを表示します
+Africa (Other Countries)	アフリカ (その他の国)
+All	すべて
+All Categories	すべてのカテゴリ
+All Channels	すべてのチャンネル
+All Countries	すべての国
+All Movies	すべての映画
+All Playlists	すべてのプレイリスト
+All Series	すべてのシリーズ
+All Sports	すべてのスポーツ
+All as One List	すべてを1つのリストにまとめる
+Allow {1}?	{1}を許可しますか?
+Alphabetical	名前順
+Always shown, so the menu can't lock you out	メニューを開けなくなるのを防ぐため、常に表示されます
+American Football	アメリカンフットボール
+Any Channel	すべてのチャンネル
+App	アプリ
+Appearance	外観
+Appearance settings reset to default	外観の設定を標準に戻しました
+As in Settings ({1})	設定に従う ({1})
+Asia	アジア
+Asia (Other Countries)	アジア (その他の国)
+Ask for a PIN before rated content or a locked category plays	年齢区分のあるコンテンツやロックしたカテゴリを再生する前にPINを求めます
+Ask for the PIN	PINの入力を求めるタイミング
+Ask to Watch from the Start	最初から見るか確認する
+Aspect Ratio: {1}	アスペクト比: {1}
+Audio	音声
+Audio Sync	音声の同期
+Audio Sync: {1}	音声の同期: {1}
+Audio: {1}	音声: {1}
+Australian Rules	オーストラリアンフットボール
+Auto	自動
+Auto-Play Next Episode	次のエピソードを自動再生
+Automatic	自動
+Automatic Guide	自動番組表
+Automatic Library	自動ライブラリ
+Autoplay While Scrolling	スクロール中に自動再生
+BACK	戻る
+Back	戻る
+Back Goes to Last Channel	戻るキーで前のチャンネルへ
+Back Through Watched Channels	視聴履歴をさかのぼる
+Back in TV Guide	番組表での戻るキー
+Background Colour	背景色
+Background colour of {1}	{1}の背景色
+Backup & Restore	バックアップと復元
+Backup & Sync	バックアップと同期
+Backup Word	バックアップ用ワード
+Backups and sync through your own Google Drive	自分の Google ドライブでバックアップと同期を行います
+Baseball	野球
+Basketball	バスケットボール
+Before You Record	録画する前に
+Before You Turn On Sync	同期をオンにする前に
+Below Provider Categories	プロバイダーのカテゴリの下
+Blend the preview into the background; off shows it as a framed box	プレビューを背景になじませます。オフにすると枠付きで表示します
+Borrow Guide from Similar Channels	似たチャンネルの番組表を利用
+Both	両方
+Boxing	ボクシング
+Browse Files…	ファイルを参照…
+Buffer Before Playing	再生前のバッファ
+CATEGORIES	カテゴリ
+Can't play {1}: {2}	{1}を再生できません: {2}
+Can't reach TMDB	TMDB に接続できません
+Can't reach {1} from this TV	このTVから{1}に接続できません
+Cancel	キャンセル
+Cancel Recording	録画をキャンセル
+Cancel Reminder	通知をキャンセル
+Capitalise Names	名前の大文字を整える
+Caribbean	カリブ海
+Cast & Title Logos	出演者とタイトルロゴ
+Cast: {1}	出演: {1}
+Catch-Up	見逃し配信
+Catch-Up Category	見逃し配信カテゴリ
+Catch-Up Time Offset	見逃し配信の時刻補正
+Catch-Up on {1}	{1}の見逃し配信
+Catch-up in the live category list (catch-up from the guide still works)	ライブのカテゴリ一覧に見逃し配信を表示します (番組表からの見逃し配信はそのまま使えます)
+Categories	カテゴリ
+Categories A–Z	カテゴリをA–Z順にする
+Categories Chosen: {1}	選択したカテゴリ: {1}
+Categories hidden by your settings: {1}	設定により非表示のカテゴリ: {1}
+Category	カテゴリ
+Category List	カテゴリ一覧
+Category Name	カテゴリ名
+Category Name Clean-Up	カテゴリ名の整理
+Change Channel Number	チャンネル番号を変更
+Change Logo	ロゴを変更
+Change PIN	PINを変更
+Channel Count in Categories	カテゴリのチャンネル数
+Channel Display	チャンネルの表示
+Channel List	チャンネル一覧
+Channel Logo Size	チャンネルロゴのサイズ
+Channel Logos	チャンネルロゴ
+Channel Name	チャンネル名
+Channel Name Clean-Up	チャンネル名の整理
+Channel Name Width	チャンネル名を広く表示
+Channel Names	チャンネル名
+Channel Number	チャンネル番号
+Channel Numbers	チャンネル番号
+Channel Tiles	チャンネルタイル
+Channel logos from the tv-logos collection. Each one is downloaded the first time it is shown	tv-logosコレクションのチャンネルロゴです。最初に表示されたときに1件ずつダウンロードされます
+Channel names written all in capitals show as “Sky Movies Action”; initials such as BBC, ITV and HD stay in capitals	すべて大文字のチャンネル名を「Sky Movies Action」のように表示します。BBC、ITV、HDなどの略称は大文字のままです
+Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	チャンネル{1}は{2}に割り当てられています。「確定」を押すと、{2}は{3}に移動します。
+Channels	チャンネル
+Channels & Categories	チャンネルとカテゴリ
+Channels in Guide	番組表のチャンネル数
+Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	カテゴリ内で、接頭辞・接尾辞だけが異なる、または「Channel 1」と「Channel One」のように表記が違うだけのチャンネルを、1つのチャンネルとして表示します。
+Check for Updates	アップデートを確認
+Checking your Plex account…	Plexアカウントを確認中…
+Checking…	確認中…
+Choose Channels	チャンネルを選ぶ
+Choose Source	ソースを選択
+Choose a Backup Word	バックアップ用ワードを設定してください
+Choose a Box	ボックスを選択
+Choose up to {1} channels	チャンネルを{1}個まで選択
+Clear Guide Data	番組表データを消去
+Clear Watch History	視聴履歴を消去
+ClearKey channel without keys	キーのないClearKeyチャンネルです
+ClearKey key set without “{1}”	ClearKeyのキーセットに「{1}」がありません
+ClearKey key “{1}” is neither hex nor base64	ClearKeyのキー「{1}」は16進数でもbase64でもありません
+ClearKey keys and key ids must be 16 bytes	ClearKeyのキーとキーIDは16バイトである必要があります
+Clock	時計
+Clock in Player	プレーヤーの時計
+Close	閉じる
+Close Multi-Watch	マルチ視聴を閉じる
+Code Shown on {1}	{1}に表示されたコード
+Code: {1}	コード: {1}
+Colon in Times	時刻のコロン
+Comma-separated find=replace, e.g. 3840P=4K, RAW=	カンマ区切りで「検索=置換後」 (例: 3840P=4K, RAW=)
+Comma-separated, e.g. UK|, US |, 4K:	カンマ区切り (例: UK|, US |, 4K:)
+Confirm	確定
+Connect	接続
+Connect Trakt	Traktに接続
+Connected	接続済み
+Connected as {1}	{1}として接続中
+Connected as {1}. Backups go to the IMD TV Backups folder. Disconnecting leaves them there	{1} として接続中。バックアップは「IMD TV Backups」フォルダに保存され、接続を解除しても残ります
+Connecting…	接続中…
+Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds	Cloudflare (1.1.1.1) への接続時間を、30秒ごとに確認して上部のバーに表示します
+Contact	お問い合わせ
+Continue	続ける
+Continue Watching First	「続きを見る」を先頭に
+Copy {1} to	{1}のコピー先
+Copying {1}	{1}をコピー中
+Couldn't add the server	サーバーを追加できませんでした
+Couldn't load the playlist: {1}	プレイリストを読み込めませんでした: {1}
+Couldn't reach the portal: {1}	ポータルに接続できませんでした: {1}
+Couldn't reach {1}	{1}に接続できませんでした
+Couldn't save the backup: {1}	バックアップを保存できませんでした: {1}
+Country	国
+Create Your Own Multi-Watch	マルチ視聴を作成
+Create a category of your own	独自のカテゴリを作成します
+Create, rename and delete your own categories	独自カテゴリの作成、名前の変更、削除
+Cricket	クリケット
+Custom	カスタム
+D	分
+DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	DRMエラー ({1}): ライセンスまたはキーが拒否されたか、この端末がこのDRMに対応していません
+Dark	ダーク
+Dark uses near-black versions of the theme colour	ダークはテーマカラーをほぼ黒に近づけます
+Darts	ダーツ
+Date	日付
+Date Format	日付の形式
+Date and Time	日付と時刻
+Days of past programmes stored at each update	更新のたびに保存する、過去の番組の日数
+Days of upcoming programmes stored at each update	更新のたびに保存する、今後の番組の日数
+Default	標準
+Delete	削除
+Delete Media Server	メディアサーバーを削除
+Delete Playlist	プレイリストを削除
+Delete {1}?	{1}を削除しますか?
+Delete {1}? Its channels, favourites, your categories and guide links are removed. OK to confirm.	{1}を削除しますか? チャンネル、お気に入り、独自カテゴリ、番組表のリンクも削除されます。OKで確定します。
+Delete {1}? Its films, series and watch progress are removed. OK to confirm.	{1}を削除しますか? 映画、シリーズ、視聴の進捗も削除されます。OKで確定します。
+Delete “{1}”? Its channels stay in their own categories	「{1}」を削除しますか? チャンネルは元のカテゴリに残ります
+Description Time to Scroll	説明文のスクロール待ち時間
+Dim Behind	背景を暗くする
+Director	監督
+Director & Producers	監督・プロデューサー
+Director: {1}	監督: {1}
+Disable Parental Lock	ペアレンタルロックを無効にする
+Disconnect Trakt	Traktの接続を解除
+Dismiss	閉じる
+Documentaries	ドキュメンタリー
+Done	完了
+Don’t Download	ダウンロードしない
+Down While Watching	視聴中の下キー
+Download	ダウンロード
+Download One at a Time	1つずつダウンロード
+Download every playlist each time the app opens	アプリを開くたびにすべてのプレイリストをダウンロードします
+Download of {1} was interrupted. Resume?	{1}のダウンロードが中断されました。再開しますか?
+Download the TV Guide Now	今すぐ番組表をダウンロード
+Download the guide after a playlist update	プレイリストの更新後に番組表をダウンロードします
+Download the guide each time the app opens	アプリを開くたびに番組表をダウンロードします
+Downloading {1}	{1}をダウンロード中
+Downloading {1} ({2} of {3})	{1}をダウンロード中 ({2}/{3})
+Downloading · {1}	ダウンロード中 · {1}
+Downloading… {1}%	ダウンロード中… {1}%
+EPG Logos	EPGのロゴ
+EPG Sources	EPGソース
+EPG Sources · {1}	EPGソース · {1}
+Edit {1}	{1}を編集
+Email	メールアドレス
+Emby Server Address	Embyサーバーのアドレス
+Emby request failed: HTTP {1}	Embyへのリクエストに失敗しました: HTTP {1}
+Enable Parental Lock	ペアレンタルロックを有効にする
+End 5 min Earlier	終了を5分早める
+End 5 min Later	終了を5分遅らせる
+End Late	遅めに終了
+Ends at {1}	{1}に終了
+England	イングランド
+Enter it below as you would in the Emby app, for example http://192.168.1.10:8096.	Embyアプリと同じ形式で下に入力してください (例: http://192.168.1.10:8096)。
+Enter it below as you would in the Jellyfin app, for example http://192.168.1.10:8096.	Jellyfinアプリと同じ形式で下に入力してください (例: http://192.168.1.10:8096)。
+Enter the share's username and password below. Leave both empty for a guest share.	共有のユーザー名とパスワードを下に入力してください。ゲスト共有の場合は両方とも空欄にします。
+Enter your Emby username and password below.	Embyのユーザー名とパスワードを下に入力してください。
+Enter your Jellyfin username and password below.	Jellyfinのユーザー名とパスワードを下に入力してください。
+Enter your Stremio email and password below.	Stremioのメールアドレスとパスワードを下に入力してください。
+Entertainment	エンタメ
+Entries that could not be read: {1}	読み取れなかった項目: {1}
+Episode on Continue Watching Cards	「続きを見る」に話数を表示
+Europe	ヨーロッパ
+Europe (Other Countries)	ヨーロッパ (その他の国)
+Even Logo Sizes	ロゴの大きさをそろえる
+Event Channels: Name as Guide	イベントチャンネル: 名前を番組表にする
+Every Time	毎回
+Every category detected as {1}	{1}と判定されたすべてのカテゴリ
+Every server on this Plex account is already added	このPlexアカウントのサーバーはすべて追加済みです
+Expires {1}	有効期限: {1}
+External Player	外部プレーヤー
+Fade the preview into the background, like the TV guide. Off: a framed box.	番組表のように、プレビューを背景になじませます。オフ: 枠付きの表示になります。
+Failed	失敗
+Failed — couldn't save to {1}: {2}	失敗 — {1}に保存できませんでした: {2}
+Failed — the channel didn't start (HTTP {1})	失敗 — チャンネルが開始しませんでした (HTTP {1})
+Failed: {1}	失敗: {1}
+Fast-forward	早送り
+Favourites	お気に入り
+Favourites and Recent Channels	お気に入りと最近のチャンネル
+Favourites and Your Categories First	お気に入りと独自カテゴリを先頭に表示
+Favourites per Playlist	プレイリストごとのお気に入り
+Favourites show only the favourites of the playlist in use, not those of every playlist	すべてのプレイリストではなく、使用中のプレイリストのお気に入りだけを表示します
+Fill	全画面
+Films and episodes you save wait for each other instead of all downloading at once	保存する映画やエピソードを同時にではなく順番にダウンロードします
+First Priority	優先度1
+Followed Games Only	フォロー中の試合のみ
+Followers	フォロワー
+Following {1}: changes made here are replaced at the next sync.	{1}に追従中: ここでの変更は次回の同期で上書きされます。
+Font	フォント
+Football	サッカー
+For Nuvio and other Stremio add-on users: no account needed	NuvioなどのStremioアドオンのユーザー向け: アカウントは不要です
+Forget Master	マスターを解除
+Formula 1	フォーミュラ1
+Forward Through Watched Channels	視聴履歴を進む
+Fourth Priority	優先度4
+Frame: Around the Picture	枠: 映像のまわり
+Frame: Around the Tile	枠: タイルのまわり
+Free Space	空き容量
+Free and open source. Buy me a coffee if you'd like	無料のオープンソースです。よろしければコーヒーをおごってください
+From {1}, Record For	{1}から録画する長さ
+Full Screen	全画面
+Full Screen After	全画面に切り替えるまでの時間
+Full Time	試合終了
+Full screen live TV: what this arrow does	全画面のライブTVで、この方向キーの動作
+GA	失点
+GD	得失
+GF	得点
+Gaelic Games	ゲーリックゲームズ
+Game Reminders	試合のリマインダー
+Games	ゲーム
+General	一般
+Genres	ジャンル
+Go to Full Screen	全画面に移動
+Go to Live	ライブに戻る
+Go to the Categories	カテゴリに移動
+Go to the Menu	メニューに移動
+Golf	ゴルフ
+Graphite	グラファイト
+Green	グリーン
+Guide Layout	番組表のレイアウト
+Guide Options	番組表のオプション
+Guide Options · {1}	番組表のオプション · {1}
+Guide Time Offset · {1}	番組表の時刻補正 · {1}
+Guide Time Offset: {1}	番組表の時刻補正: {1}
+Guide for {1}	{1}の番組表
+Guide rows, header and titles	番組表の行、ヘッダー、タイトル
+Guide times drift: scheduled recordings start this much earlier	番組表の時刻はずれることがあります。予約録画をこの分だけ早く開始します
+Half-time	ハーフタイム
+Handball	ハンドボール
+Header Size	ヘッダーのサイズ
+Hidden	非表示
+Hide	非表示
+Hide All	すべて非表示
+Hide Channel Names	チャンネル名を隠す
+Hide Header Channels	見出しチャンネルを非表示
+Hide divider rows such as “#### CHANNEL ####”	「#### CHANNEL ####」のような区切り行を非表示にします
+Hide or show the {1} ticked channel	選択した{1}チャンネルを表示/非表示
+Hide or show the {1} ticked channels	選択した{1}チャンネルを表示/非表示
+Hide scores, results, match events and recent form	スコア、結果、試合の出来事、直近の成績を非表示にします
+Hide the Add Tile	追加タイルを隠す
+Hide the Menu Until It's Used	使うまでメニューを隠す
+Hides every category that isn't {1} again, in every playlist	すべてのプレイリストで、{1}以外のカテゴリをもう一度非表示にします
+Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles	映画とシリーズのタイトル先頭の「TOP -」「NF -」「UK:」などのタグを隠します
+Hold {1} to return to full screen	{1}を長押しすると全画面に戻ります
+Home	ホーム
+Home Page	ホームページ
+How dates show next to the clock. Each choice shows today as an example	時計の横の日付の表示形式です。各選択肢には今日の日付が例として表示されます
+How each tab is drawn in the top menu	トップメニューの各タブの表示方法
+How long a long programme description waits before it scrolls	長い番組説明がスクロールを始めるまでの待ち時間
+How long an unlock lasts	ロック解除の有効期間
+How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	映画とシリーズのページに一度に表示するポスターの行数です。2行にするとポスターが小さくなります
+How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	再生前、および途切れた後に先読みするストリームの量です。多いほど途切れにくくなりますが、開始が遅くなります。次に再生を始めるチャンネルや作品から適用されます。
+How much the picture behind the top menu is darkened	トップメニューの後ろの映像を暗くする度合い
+How often every media server downloads its films and series again in the background	バックグラウンドで各メディアサーバーの映画とシリーズを再ダウンロードする頻度
+How often every playlist downloads again in the background	バックグラウンドで全プレイリストを再ダウンロードする頻度
+How often the guide downloads in the background	バックグラウンドで番組表をダウンロードする頻度
+How the whole app looks	アプリ全体の見た目
+IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TVはTraktを使用していますが、Traktによる推奨や認定を受けたものではありません。
+IMD TV {1} is available	IMD TV {1}が利用できます
+Ice Hockey	アイスホッケー
+Icon & Name	アイコンと名前
+Icon Only	アイコンのみ
+In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	プレイリストのシリーズで、無料のコミュニティリスト IntroDB を使います。再生する回が IntroDB に送られます。
+Info Bar Stays For	情報バーの表示時間
+Info Overlay	情報オーバーレイ
+International	国際
+Invalid username or password	ユーザー名またはパスワードが正しくありません
+Jellyfin Server Address	Jellyfinサーバーのアドレス
+Jellyfin request failed: HTTP {1}	Jellyfinへのリクエストに失敗しました: HTTP {1}
+Keep Categories on the Left	カテゴリを左に固定
+Keep It	そのままにする
+Keep Recording	録画を続ける
+Keep Watching	視聴を続ける
+Keep for Later	あとで見るために残す
+Key Invalid	無効なキー
+Key Status	キーの状態
+Kick-off	キックオフ
+Kick-off in {1}	キックオフまで{1}
+Kids	キッズ
+L	敗
+LIVE Tag on the Preview	プレビューのLIVEタグ
+Lacrosse	ラクロス
+Language	言語
+Languages & Countries	言語と国
+Large	大
+Last 5	直近5試合
+Last Channel on Start	起動時に前回のチャンネル
+Last synced {1}	最終同期: {1}
+Latency	遅延
+Later	あとで
+Latin America (Other Countries)	中南米 (その他の国)
+Layout	レイアウト
+Leave Multi-Watch?	マルチ視聴を終了しますか?
+Leave empty for the usual name	空欄にすると通常の名前になります
+Leave {1} Out of the Restore	{1}を復元に含めない
+Leaving out: {1}	除外: {1}
+Left While Watching	視聴中の左キー
+Left and Right Skip	左右キーでスキップ
+Libraries to Load from {1}	{1}から読み込むライブラリ
+Licence	ライセンス
+Light	ライト
+Lines channel logos up on the left instead of centring them.	チャンネルロゴを中央ではなく左にそろえます。
+Lineups announced	スタメン発表済み
+Lineups appear about an hour before kick-off.	スタメンはキックオフの約1時間前に表示されます。
+Lineups due any minute	まもなくスタメン発表
+Lineups in {1}	スタメン発表まで{1}
+Listed in Change sport	「競技を変更」に表示されます
+Live	ライブ
+Live Pause	ライブ一時停止
+Live Pause and Rewind	ライブの一時停止と巻き戻し
+Live TV	ライブTV
+Live TV categories	ライブTVのカテゴリ
+Load {1} from This Media Server	このメディアサーバーから{1}を読み込む
+Load {1} from This Playlist	このプレイリストから{1}を読み込む
+Loading episodes…	エピソードを読み込み中…
+Loads the libraries switched on above	上でオンにしたライブラリを読み込みます
+Lock Content Rated	ロックするレーティング
+Lock Content with No Rating	レーティングなしのコンテンツをロック
+Lock Settings	設定をロック
+Locked	ロック中
+Login failed: {1}	ログインに失敗しました: {1}
+Login for {1}	{1}のログイン情報
+Login rejected by server (HTTP {1})	サーバーにログインを拒否されました (HTTP {1})
+Logo Only	ロゴのみ
+Logo for {1}	{1}のロゴ
+Logos & Names	ロゴと名前
+Logos on the Left	ロゴを左寄せ
+Logos, name clean-up and header channels	ロゴ、名前の整理、見出しチャンネル
+Logos: {1}	ロゴ: {1}
+Look in These Categories	検索するカテゴリ
+Looking…	検索中…
+MAC Address	MACアドレス
+MOVIES	映画
+Make Main Picture	メイン画面にする
+Makes square logos smaller, so they look about as big as wide ones.	正方形のロゴを小さくして、横長のロゴと同じくらいの大きさに見せます。
+Manage	管理
+Manage Channels	チャンネルを管理
+Manage Provider Categories	プロバイダーのカテゴリを管理
+Mark E{1} Watched	E{1}を視聴済みにする
+Mark Season Watched	シーズンを視聴済みにする
+Mark Unwatched	未視聴にする
+Mark Watched	視聴済みにする
+Mark the Playing Channel	再生中のチャンネルに印を付ける
+Master	マスター
+Match Again Now	今すぐ再フィルター
+Match Details	試合の詳細
+Match TV Language	TVの言語に合わせる
+Matched {1} of {2} images	{2}枚中{1}枚の画像が一致しました
+Media Servers	メディアサーバー
+Medium	中
+Menu & Top Bar	メニューとトップバー
+Merge Across	統合の範囲
+Merge Channel	チャンネルを統合
+Merge Channels	チャンネルを統合
+Merge Options	統合のオプション
+Merge Options · {1}	統合のオプション · {1}
+Merge across, merge by and playlists	統合の範囲、基準、プレイリスト
+Merge by	統合の基準
+Merge only within each category, or also when the same channel is in different categories	各カテゴリ内のみで統合するか、同じチャンネルが別のカテゴリにある場合も統合するか
+Merge this playlist's duplicate channels	このプレイリストの重複チャンネルを統合します
+Merged into {1}	{1}に統合
+Merging	統合
+Middle East	中東
+Missing Guides	番組表がない場合
+More Like This	類似の作品
+Motorsport	モータースポーツ
+Move	移動
+Move to Another Category	別のカテゴリに移動
+Move {1} To	{1}の移動先
+Movie categories	映画のカテゴリ
+Movies	映画
+Movies & Series	映画とシリーズ
+Movies & Series Audio Language	映画とシリーズの音声言語
+Movies & Series Rows	映画とシリーズの行数
+Movies & series and live TV	映画・シリーズとライブTV
+Movies and Series show everything in one grid under All, in the Sort By order, instead of a row per category	映画とシリーズで、カテゴリごとの行ではなく、「すべて」の下に並べ替えの順序で1つのグリッドにまとめて表示します
+Movies and TV shows from a NAS or a computer's shared folder	NASやパソコンの共有フォルダにある映画とテレビ番組
+Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	映画とシリーズで、ご自身のAPIキーを使ってこのサイトからも字幕を探します。見つかった字幕はプレーヤーの字幕の選択肢に表示されます
+Movies and series from the add-ons on your Stremio account	Stremioアカウントのアドオンから映画とシリーズを表示します
+Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	チャンネルを移動すると、このカテゴリの並べ替えが「手動」になります。現在の表示順が起点になります。
+Multi-Line Names	複数行の名前
+Multi-Watch	マルチ視聴
+Music	音楽
+My Logo Pack	マイロゴパック
+My Pack	マイパック
+Name	名前
+Name + Logo	名前とロゴ
+Name Only	名前のみ
+Navigation Hints	操作のヒント
+Needs a TMDB key: Settings › Movies & Series › TMDB Ratings	TMDBキーが必要です: 設定 › 映画とシリーズ › TMDB評価
+Network Share Address	ネットワーク共有のアドレス
+New Category	新しいカテゴリ
+New number	新しい番号
+News	ニュース
+News and help	ニュースとヘルプ
+Next Channel	次のチャンネル
+Next Episode	次のエピソード
+Next: {1} {2}	次: {1} {2}
+No Stalker portal found at {1}	{1}にStalkerポータルが見つかりません
+No Stremio add-on answered at that address	そのアドレスにStremioアドオンの応答がありません
+No category names change	変更されるカテゴリ名はありません
+No channel names change	変更されるチャンネル名はありません
+No channel {1}	チャンネル{1}はありません
+No channels found	チャンネルが見つかりません
+No expiry date	有効期限なし
+No favourite teams yet: pick a league on the left, then a team.	お気に入りのチームはまだありません。左でリーグを選び、次にチームを選んでください。
+No free connection: {1} is recording	空き接続がありません: {1}を録画中です
+No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	この日は、お気に入りのチームや大会の試合がありません。「お気に入りのチーム」と「お気に入りの大会」で選択してください。
+No games on this day.	この日は試合がありません。
+No guide for this channel	このチャンネルには番組表がありません
+No guide information	番組表の情報がありません
+No images in this zip	このzipに画像がありません
+No matches	一致するものがありません
+No movies found	映画が見つかりません
+No programmes found	番組が見つかりません
+No series found	シリーズが見つかりません
+No stats for this game yet.	この試合の統計はまだありません。
+No tables for this sport	この競技の順位表はありません
+No video files found on the share	共有に動画ファイルが見つかりません
+None	なし
+None found	見つかりません
+None of the leagues or teams you follow play on this day	この日はフォロー中のリーグやチームの試合がありません
+None of these are in your playlists	あなたのプレイリストにはありません
+Not Now	今はしない
+Not Set	未設定
+Not a readable backup file	読み取れるバックアップファイルではありません
+Not copied: {1}	コピーされませんでした: {1}
+Not downloaded	未ダウンロード
+Not enough space to import this pack	このパックをインポートする空き容量が足りません
+Not loaded from this media server	このメディアサーバーからは読み込まれません
+Not on any of your channels right now	現在、あなたのチャンネルでは放送されていません
+Not synced yet	未同期
+Not updated yet	未更新
+Nothing	何もしない
+Nothing Here	何もありません
+Nothing here yet. Channels, movies and series you watch show up here.	まだ何もありません。視聴したチャンネル、映画、シリーズがここに表示されます。
+Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.	まだ表示するものがありません。プレイリストに映画やシリーズがある場合、設定でカテゴリーが非表示になっている可能性があります。
+Number from 1 in Each Category	カテゴリごとに1から番号を付ける
+Number {1} of {2} in the top menu	トップメニューの{2}個中{1}番目
+OK Opens Full Screen	OKで全画面表示
+OK for options · hold OK to move · {1}	OKでオプション · OK長押しで移動 · {1}
+OK · {1} · {2} programmes	OK · {1} · {2}件の番組
+Off	オフ
+Off hides both tabs, for live TV only. Playlists keep their movies and series	オフにすると両方のタブを非表示にし、ライブTVのみになります。プレイリストの映画とシリーズは保持されます
+Off keeps it in the list but never downloads or uses it	オフにすると、リストには残りますが、ダウンロードも使用もされません
+Off: no Home tab, and the app opens on Live TV.	オフ：ホームタブがなくなり、アプリはライブTVで開きます。
+On (Live TV Only)	オン (ライブTVのみ)
+On (Universal)	オン (すべての画面)
+On Now	放送中
+On a phone or computer signed in to Jellyfin, open Settings › Quick Connect and enter this code.	Jellyfinにサインインしたスマートフォンまたはパソコンで、設定 › クイック接続 を開き、このコードを入力してください。
+On a phone or computer, open {1} and enter this code	スマートフォンまたはパソコンで{1}を開き、このコードを入力してください
+On or off, and which countries they come from	オン/オフと、ロゴの取得元の国
+On your phone or computer, go to plex.tv/link and enter this code.	スマートフォンまたはパソコンでplex.tv/linkにアクセスし、このコードを入力してください。
+On {1} at {2}	{1}で{2}に放送
+On: 11:20pm. Off: 11.20pm	オン: 11:20pm。オフ: 11.20pm
+On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	オン: 使用中のすべてのプレイリストにオープンソースの番組表を取得するため、更新に時間がかかります。オフ: 現在のプレイリストのみ。
+One Large	1つを大きく
+Online Subtitles	オンライン字幕
+Only direct links play: titles whose add-ons offer only torrents can't play here.	直接リンクのみ再生できます。アドオンがトレントしか提供していない作品は、ここでは再生できません。
+Only this country's channels in the automatic guide	自動番組表にはこの国のチャンネルだけを表示します
+Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	視聴に必要なものだけ：SportsHub、録画、Multi-Watch、ほとんどの設定とメニューを隠し、更新のお知らせも出しません。オフにすると元に戻ります。
+Open Categories as You Move	移動と同時にカテゴリを開く
+Open Tabs on Highlight	選択だけでタブを開く
+Open-Source Guide	オープンソースの番組表
+Open-Source Guides for Every Playlist	すべてのプレイリストにオープンソースの番組表
+Open-Source Logos	オープンソースのロゴ
+Open-source	オープンソース
+Opening Settings needs the PIN, so nobody else can change them.	設定を開くときにPINが必要になり、他の人が設定を変更できなくなります。
+Opening a catch-up channel in full screen asks: live, or the programme from its start	見逃し視聴対応チャンネルを全画面で開くと、ライブか番組の最初からかを確認します
+Order of movies and series in every category	各カテゴリ内の映画とシリーズの並び順
+Other	その他
+Other Playlists in the Category List	カテゴリ一覧に他のプレイリストを表示
+P	試
+PG and Up	PG以上
+Paired with {1}	{1}とペアリングしました
+Parental Controls	ペアレンタルコントロール
+Partly	一部
+Password	パスワード
+Past Days to Keep	保持する過去の日数
+Pause	一時停止
+Per Programme	番組ごと
+Pick a Day · {1}	日付を選択 · {1}
+Pick a Server	サーバーを選択
+Picture	映像
+Picture & Sound	映像と音声
+Picture in Picture	ピクチャーインピクチャー
+Play	再生
+Play from Start	最初から再生
+Playback	再生
+Player Info	プレーヤー情報
+Playing	再生中
+Playlist	プレイリスト順
+Playlist Colours	プレイリストの色
+Playlist Name	プレイリスト名
+Playlist Name in the Guide	番組表にプレイリスト名を表示
+Playlist Name in the Player	プレーヤーにプレイリスト名を表示
+Playlist request failed: HTTP {1} {2}	プレイリストへのリクエストに失敗しました: HTTP {1} {2}
+Playlists	プレイリスト
+Playlists & Servers	プレイリストとサーバー
+Plays this language when the film or episode has it	映画やエピソードにこの言語があれば再生します
+Plex request failed: HTTP {1}	Plexへのリクエストに失敗しました: HTTP {1}
+Plex, Jellyfin, Emby, Stremio and network folders	Plex、Jellyfin、Emby、Stremio、ネットワークフォルダ
+Portal login failed: {1}	ポータルへのログインに失敗しました: {1}
+Portal: {1}	ポータル: {1}
+Portal: {1}\nIt may also need this box's serial number and device ID. Copy them from the app or box where the portal works.	ポータル: {1}\nこのボックスのシリアル番号とデバイスIDも必要な場合があります。ポータルが使えるアプリまたはボックスからコピーしてください。
+Position	位置
+Practice {1}	フリー走行{1}
+Prefixes or Suffixes to Remove	削除する接頭辞・接尾辞
+Prefixes or Suffixes to Rename	置換する接頭辞・接尾辞
+Press {1} on this channel for full screen	このチャンネルで{1}を押すと全画面になります
+Press {1} to exit application	{1}を押すとアプリを終了します
+Press {1} to return to full screen	{1}を押すと全画面に戻ります
+Preview	プレビュー
+Preview Fade	プレビューのフェード
+Preview on Focus	フォーカスでプレビュー
+Previous Channel	前のチャンネル
+Priority	優先度
+Programme Description	番組の説明
+Pts	勝点
+Purple	パープル
+Put Back in Its Own Category	元のカテゴリに戻す
+Puts the Continue Watching row above Favourites	「続きを見る」の行をお気に入りの上に表示します
+QR Code for {1}	{1}のQRコード
+Qualifying	予選
+Questions and feedback	質問とフィードバック
+RECORDINGS	録画
+Race	決勝
+Recent Channels in Info Bar	情報バーに最近のチャンネル
+Recently Added	追加順 (新しい順)
+Recently Added Category	「最近追加」カテゴリ
+Recently Watched	最近見たチャンネル
+Record	録画
+Record Buttons in the Player	プレーヤーの録画ボタン
+Record Now	今すぐ録画
+Record Series: {1}	シリーズを録画: {1}
+Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	ライブプレーヤーの「録画」と「録画停止」。オフにするとボタンだけが隠れます。番組表からの録画とキャッチアップのダウンロードはそのまま使えます。
+Record on {1}	{1}で録画
+Record {1}	{1}を録画
+Record {1}?	{1}を録画しますか?
+Recorded	録画済み
+Recording	録画
+Recording & Live Pause	録画とライブ一時停止
+Recording needs your only connection, so watching will stop.	録画には唯一の接続が必要なため、視聴は停止します。
+Recording starts soon	まもなく録画が始まります
+Recording {1}	{1}を録画中
+Recording {1} is using your only connection	{1}の録画が唯一の接続を使用しています
+Recording {1} on {2} starts in 1 minute. Your login allows one stream, so watching will stop.	{2}の{1}の録画が1分後に始まります。ログインで利用できるストリームは1つのため、視聴は停止します。
+Recording {1} programme	{1}件の番組を録画中
+Recording {1} programmes	{1}件の番組を録画中
+Recording {1} — watching stopped	{1}を録画中 — 視聴を停止しました
+Recording · ends {1}	録画中 · {1}に終了
+Recording · {1}	録画 · {1}
+Recordings	録画
+Records every new episode of a series, or every programme with your words in its title	シリーズの新しいエピソード、またはタイトルに指定した言葉を含む番組をすべて録画します
+Red	レッド
+Remind Me	通知する
+Reminder	リマインダー
+Remove	削除
+Remove Logo Pack	ロゴパックを削除
+Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	すべてのプレイリストの「最近見たチャンネル」と「続きを見る」を、再開位置や視聴済みの印も含めて削除します
+Remove Source	ソースを削除
+Remove Special Characters	特殊文字を削除
+Remove Title Prefixes	タイトルの接頭辞を削除
+Remove downloaded programmes and automatic channel links	ダウンロード済みの番組と、自動のチャンネルリンクを削除します
+Remove from Continue Watching	「続きを見る」から削除
+Remove from Favourites	お気に入りから削除
+Remove from Multi-Watch	マルチ視聴から削除
+Remove from {1}	{1}から削除
+Remove or rename prefixes and suffixes in category names	カテゴリ名の接頭辞・接尾辞を削除または置換
+Remove or rename prefixes and suffixes such as “UK|”	「UK|」などの接頭辞・接尾辞を削除または置換
+Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names	チャンネル名から「ᴿᴬᵂ」「ⓋⒾⓅ」「◉」などの小さな文字、丸囲み文字、記号を削除します
+Remove this media server from the app	このメディアサーバーをアプリから削除します
+Remove this playlist from the app	このプレイリストをアプリから削除します
+Remove {1} from Favourites	{1}をお気に入りから削除
+Remove {1}?	{1}を削除しますか?
+Rename	名前を変更
+Rename Channel	チャンネル名を変更
+Rename “{1}”	「{1}」の名前を変更
+Rename…	名前を変更…
+Reset	リセット
+Reset Appearance	外観をリセット
+Reset Top Menu	トップメニューをリセット
+Resolution	解像度
+Restore	復元
+Restore failed: {1}	復元に失敗しました: {1}
+Restored {1} settings, skipped {2} that no longer exist	{1}件の設定を復元しました。存在しない{2}件はスキップしました
+Restored {1} settings, skipped {2} that no longer exist. Not restored: {3}	{1}件の設定を復元しました。存在しない{2}件はスキップしました。復元されなかったもの: {3}
+Restoring {1}	{1}を復元中
+Restoring {1}…	{1}を復元中…
+Resume Download	ダウンロードを再開
+Rewind	巻き戻し
+Right While Watching	視聴中の右キー
+Row {1} of {2} on Home	ホームの{2}行中{1}行目
+Rows and titles	行とタイトル
+Rugby League	ラグビーリーグ
+Rugby Union	ラグビーユニオン
+SEARCH	検索
+SERIES	シリーズ
+SETTINGS	設定
+SPORTS	スポーツ
+Same Category	同じカテゴリ内
+Save	保存
+Save Live Pause To	ライブ一時停止の保存先
+Save Recordings To	録画の保存先
+Saved {1} to Downloads	{1}をダウンロードフォルダに保存しました
+Saved {1} to the USB stick	{1}をUSBメモリに保存しました
+Saved {1} to {2}	{1}を{2}に保存しました
+Saving from catch-up · {1}	見逃し配信から保存中 · {1}
+Saving {1} ({2} of {3})	{1}を保存中 ({2}/{3})
+Scan with your phone to fill in the form there.\nOr enter this address manually:\n{1}\nThe phone must be on the same network as the TV.	スマートフォンで読み取ると、そちらでフォームに入力できます。\nまたは、次のアドレスを手動で入力してください:\n{1}\nスマートフォンはTVと同じネットワークに接続されている必要があります。
+Scan with your phone, or visit\n{1}	スマートフォンで読み取るか、次のURLにアクセスしてください\n{1}
+Scheduled	予約済み
+Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.	予約済みの録画はキャンセルされ、録画中のものも停止します。保存済みの録画は残ります。
+Scheduled {1}, {2} {3}	{1}を予約しました ({2} {3})
+Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	予約しました: {1}、{2} {3}。プレイリストで同時に録画できる数を超えて重なっています。
+Score on Posters	ポスターに評価を表示
+Scores unavailable right now	現在スコアを取得できません
+Scotland	スコットランド
+Search	検索
+Search {1}…	{1}を検索…
+Search: {1}	検索: {1}
+Season {1}	シーズン{1}
+Second Half	後半
+Second Priority	優先度2
+Selected	選択済み
+Selected: {1}	選択中: {1}
+Series	シリーズ
+Series and Keywords	シリーズとキーワード
+Series categories	シリーズのカテゴリ
+Server Address	サーバーのアドレス
+Server added	サーバーを追加しました
+Servers	サーバー
+Set Up a Follower	フォロワーを設定
+Settings	設定
+Show	表示
+Show All	すべて表示
+Show Channel Names	チャンネル名を表示
+Show Movies & Series Tabs	映画とシリーズのタブを表示
+Show Ping	Pingを表示
+Show SportsHub	SportsHubを表示
+Show What's New	新機能を表示
+Show in Top Menu	トップメニューに表示
+Show live channels' subtitles (in the subtitle language) when the stream has them	ストリームに字幕がある場合、ライブチャンネルの字幕を (字幕の言語で) 表示します
+Show on Home	ホームに表示
+Show only {1} categories and ones with no language; hide the rest	{1}のカテゴリと言語不明のカテゴリのみ表示し、それ以外は非表示にします
+Show or hide every category of a language or country	言語または国ごとにすべてのカテゴリを表示/非表示
+Show the Add Tile	追加タイルを表示
+Show the Recently Watched category in the TV guide	番組表に「最近見たチャンネル」カテゴリを表示します
+Show the number beside channel names	チャンネル名の横に番号を表示します
+Show the time in the top-right corner of full screen	全画面表示の右上に時刻を表示します
+Show this media server's films and series	このメディアサーバーの映画とシリーズを表示します
+Show, hide and reorder categories; languages; your own categories	カテゴリの表示/非表示と並べ替え、言語、独自カテゴリ
+Shown	表示
+Shown as “{1}”; empty uses the address	「{1}」として表示されます。空欄ならアドレスを使用します
+Shown on Home when it has something in it	内容があるときにホームに表示されます
+Shows Continue Watching as landscape pictures instead of posters	「続きを見る」をポスターではなく横長の画像で表示します
+Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	各映画・各シリーズのページに TMDB のスコアを表示します。ご自身の無料の TMDB キーが必要です。
+Shows the list of changes once after an update	アップデート後に変更点の一覧を一度表示します
+Shows the main actors and the title’s own logo on film and series pages.	映画とシリーズのページに主な出演者とタイトルのロゴを表示します。
+Shows what the programme is about in the live player	ライブプレーヤーに番組の内容を表示します
+Shows which episode is next and how many are left on each series	各シリーズに次のエピソードと残りの話数を表示します
+Shows which playlist the playing channel is from, above the channel name	再生中のチャンネルがどのプレイリストのものかを、チャンネル名の上に表示します
+Sign in	サインイン
+Sign in to {1}	{1}にサインイン
+Simple Mode	かんたんモード
+Size of all text in the TV guide	番組表内のすべての文字の大きさ
+Size of channel names and programme titles	チャンネル名と番組名の大きさ
+Size of movie, series and episode titles	映画、シリーズ、エピソードのタイトルの大きさ
+Skip Back	巻き戻しの秒数
+Skip Forward	早送りの秒数
+Skip Intro	イントロをスキップ
+Skip Intros and Recaps	イントロとあらすじをスキップ
+Skip Recap	前回のあらすじをスキップ
+Skipped — you were watching	スキップ — 視聴中でした
+Sleep Timer	スリープタイマー
+Sleep Timer: {1}	スリープタイマー: {1}
+Small	小
+Snooker	スヌーカー
+Sort By	並べ替え
+Sort By…	並べ替え…
+Sort manually?	手動で並べ替えますか?
+Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	名前と番組表をもとに、すべてのチャンネルをスポーツ、映画、ニュース、キッズなどに分け、プロバイダーのカテゴリの上に表示します
+Sorts movies and series into Horror, Action, Comedy and more, using TMDB	TMDBを使って映画とシリーズをホラー、アクション、コメディなどに分類します
+Sound	音声
+Source	ソース
+Sources	ソース
+Spoiler-Free	ネタバレ防止
+Sport: {1} ▾	競技: {1} ▾
+Sports	スポーツ
+Sprint	スプリント
+Sprint Qualifying	スプリント予選
+Standings	順位表
+Starring	出演者
+Start 5 min Earlier	開始を5分早める
+Start 5 min Later	開始を5分遅らせる
+Start Early	早めに開始
+Start Recording At	録画の開始時刻
+Start on Boot	起動時に開始
+Start on First Favourite	最初のお気に入りで起動
+Starts in {1}	開始まで{1}
+Stats / All Streams	統計 / すべてのストリーム
+Stats for Geeks: Off	詳細情報: オフ
+Stats for Geeks: On	詳細情報: オン
+Stop Downloading	ダウンロードを停止
+Stop Recording	録画を停止
+Stop Recording This	この録画をやめる
+Stop following {1}	{1}への追従をやめます
+Stop recording?	録画を停止しますか?
+Stopped	停止
+Storage	ストレージ
+Stream Tags	ストリーム情報タグ
+Stremio Add-ons	Stremioアドオン
+Strong	強
+Style	スタイル
+Subtitle Background	字幕の背景
+Subtitle Track	字幕トラック
+Subtitle Track: {1}	字幕トラック: {1}
+Subtitles	字幕
+Subtitles for movies and series that have them	字幕のある映画とシリーズの字幕
+Subtitles: Off	字幕: オフ
+Subtitles: On	字幕: オン
+Support	サポート
+Support IMD TV	IMD TVを応援
+Switch Channel on Reminders	リマインダーでチャンネルを切り替え
+Switches to it at {1}	{1}に切り替わります
+Sync	同期
+Sync Now	今すぐ同期
+Sync failed ({1} answered {2})	同期に失敗しました ({1}が{2}を返しました)
+Sync failed: {1}	同期に失敗しました: {1}
+Sync media servers each time the app opens, for new titles and watched status	アプリを開くたびにメディアサーバーを同期し、新しい作品と視聴状況を取り込みます
+System Default	システム設定に従う
+TMDB API Key	TMDB APIキー
+TMDB Ratings	TMDB評価
+TV GUIDE	番組表
+TV Guide	番組表
+TV Guide (EPG)	番組表 (EPG)
+TV Language ({1})	TVの言語 ({1})
+Tabs & Layout	タブとレイアウト
+Tabs, their order and names, and how the menu looks	タブ、その順序と名前、メニューの見た目
+Teal	ティール
+Tennis	テニス
+Text	文字
+Text Colour	文字色
+Text Size	文字サイズ
+Text Sizing	文字サイズ
+That isn't a PNG, JPG or WEBP image	PNG、JPG、WEBPの画像ではありません
+The API key or the API read access token from themoviedb.org › Settings › API (free account).	themoviedb.org › 設定 › API にある APIキーまたは APIの読み取りアクセストークン（無料アカウント）。
+The File’s Own	ファイルの既定
+The SportsHub tab in the top menu. Scores are only fetched while it is open.	トップメニューのSportsHubタブです。スコアはタブを開いている間だけ取得されます。
+The TMDB score in the corner of each poster	各ポスターの隅にTMDBの評価を表示します
+The Theme’s Own	テーマのフォント
+The add-on's link, ending in manifest.json	manifest.jsonで終わるアドオンのリンク
+The add-ons on this Stremio account have no movie or series catalogs	このStremioアカウントのアドオンには、映画やシリーズのカタログがありません
+The app is showing this media server	アプリはこのメディアサーバーを表示しています
+The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	チャンネルは読み込みましたが、一部を読み込めませんでした: {1}。次のプレイリスト更新で再試行します。何度も失敗する場合は、設定のプレイリストのページで映画またはシリーズをオフにしてください。
+The clock and date at the top of the screen, and in the player	画面上部とプレーヤーに表示する時計と日付
+The dark box behind subtitles. Off shows white text with a black outline	字幕の後ろの暗い枠です。オフにすると、黒い縁取りの白い文字になります
+The date beside the clock	時計の横に表示する日付
+The genres gather titles from every playlist in use	使用中のすべてのプレイリストからジャンルにタイトルを集めます
+The lettering used across the app	アプリ全体で使う文字
+The list only shows the leagues and teams you follow	フォロー中のリーグとチームだけを一覧に表示します
+The menu fades away and comes back when you move onto it, like an auto-hiding taskbar	メニューは自動的に消え、カーソルを移すと再び表示されます。自動で隠れるタスクバーのような動作です
+The number of channels or titles beside each category name	各カテゴリ名の横にチャンネルや作品の数を表示します
+The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	番組表のプレイリストのカテゴリを五十音・アルファベット順に並べます。独自カテゴリ、お気に入り、最近見たチャンネルは今の位置のままです
+The recently watched channel cards in the info bar over full-screen live TV	全画面のライブTVの情報バーに、最近見たチャンネルのカードを表示します
+The red LIVE tag over the TV guide's preview picture	番組表のプレビュー画像に重なる赤いLIVEタグ
+The time at the top of the screen	画面上部に表示する時刻
+The update didn't install ({1}).	更新をインストールできませんでした ({1})。
+The usual order, names and look	通常の順序、名前、見た目に戻します
+Theme	テーマ
+Theme Colour	テーマカラー
+Theme Mode	テーマモード
+Theme, colours, date and time	テーマ、色、日付と時刻
+Theme, colours, guide layout and clock back to their defaults	テーマ、色、番組表のレイアウト、時計を標準に戻します
+They stay above the playlists in the category list, also when a playlist is closed	プレイリストを閉じていても、カテゴリ一覧でプレイリストより上に表示します
+Third Priority	優先度3
+This Channel Only	このチャンネルのみ
+This Plex account has no servers	このPlexアカウントにはサーバーがありません
+This backup was made by a newer version of the app	このバックアップは、より新しいバージョンのアプリで作成されました
+This backup: {1} playlist(s) — {2} · settings (theme {3})	このバックアップ: プレイリスト{1}件 — {2} · 設定 (テーマ: {3})
+This channel can't be recorded ({1})	このチャンネルは録画できません ({1})
+This channel uses DRM ({1}) and can't be recorded	このチャンネルはDRM ({1}) を使用しているため録画できません
+This rating and above needs the PIN	このレーティング以上はPINが必要です
+This sport has no teams to follow.	この競技にはフォローできるチームがありません。
+This week's most popular films and series on TMDB that your playlists have	今週TMDBで人気の映画とシリーズのうち、プレイリストにあるもの
+This zip could not be read	このzipを読み取れませんでした
+Tiles	タイル
+Time Offset · {1}	時刻補正 · {1}
+Timing	タイミング
+Today	今日
+Today's Results	今日の結果
+Tomorrow	明日
+Tonight	今夜
+Too many requests, try later	リクエストが多すぎます。後でもう一度お試しください
+Top Menu	トップメニュー
+Top of the List	リストの先頭
+Trakt Watchlist	Traktウォッチリスト
+Trending	トレンド
+Try Again	再試行
+Turn Off	オフにする
+Turn On	オンにする
+Turn recording off?	録画をオフにしますか?
+Type this code on {1} to let it copy this box's playlists, logins and settings:	このボックスのプレイリスト、ログイン情報、設定のコピーを許可するには、{1}で次のコードを入力してください:
+Uncategorised	未分類
+Unlock	ロック解除
+Unlocks if you forget the PIN	PINを忘れた場合のロック解除に使います
+Unmerge All	すべての統合を解除
+Unsupported DRM type “{1}”	未対応のDRM形式「{1}」
+Until the App Closes	アプリを閉じるまで
+Unwatched Favourites	未視聴のお気に入り
+Up While Watching	視聴中の上キー
+Up on the first channel goes to the last, and Down on the last goes to the first	最初のチャンネルで上を押すと最後へ、最後のチャンネルで下を押すと最初へ移動します
+Up/Down to pick a channel · OK merges {1} into it · Back to cancel	上下で統合先のチャンネルを選択 · OKで{1}を統合 · 戻るでキャンセル
+Upcoming Days to Keep	保持する今後の日数
+Update Every	更新間隔
+Update Media Server Now	今すぐメディアサーバーを更新
+Update Media Servers Every	メディアサーバーの更新間隔
+Update Now	今すぐ更新
+Update Playlist Now	今すぐプレイリストを更新
+Update Playlists Every	プレイリストの更新間隔
+Update When the Playlist Changes	プレイリスト変更時に更新
+Update failed: {1}	更新に失敗しました: {1}
+Update failed: {1}. Check your connection and try again.	更新に失敗しました: {1}。接続を確認して、もう一度お試しください。
+Update from Trakt Now	今すぐTraktから更新
+Update on App Start	アプリ起動時に更新
+Updated {1}	{1}に更新
+Updates	更新
+Updating {1}	{1}を更新中
+Use Automatic Logo	ロゴを自動にする
+Use Channel Name as Guide	チャンネル名を番組表として使用
+Use Email and Password	メールアドレスとパスワードを使用
+Use Guide From…	番組表の取得元…
+Use Open-Source Logos	オープンソースのロゴを使用
+Use This Login for {1}	このログイン情報を{1}に使用
+Use This Media Server	このメディアサーバーを使用
+Use This Playlist	このプレイリストを使用
+Use Username and Password	ユーザー名とパスワードを使用
+Use {1}	{1}を使用
+Used when the ones above have none	上位の取得元にない場合に使用
+Username	ユーザー名
+Version	バージョン
+Version {1} is available. Press OK to update	バージョン{1}が利用できます。OKで更新します
+View Merged Channels ({1})	統合したチャンネルを表示 ({1})
+W	勝
+Waiting to download	ダウンロード待ち
+Watch	視聴
+Watch Full Screen	全画面で視聴
+Watch Live	ライブで見る
+Watch from the Start	最初から視聴
+Watch history cleared	視聴履歴を消去しました
+Watch in Multi-Watch ({1})	マルチ視聴で見る ({1})
+Watch in UHD	UHDで見る
+Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	対応チャンネルで過去の番組を視聴できます。オフにすると、時計アイコン、最初から再生、過去の番組が非表示になります
+Watched up to Here	ここまで視聴済みにする
+Watching needs your only connection, so recording {1} will stop. Stop recording?	視聴には唯一の接続が必要なため、{1}の録画は停止します。録画を停止しますか?
+Website	ウェブサイト
+What the TV guide shows for each channel	番組表で各チャンネルに表示する内容
+What's Locked	ロック対象
+What's New in IMD TV {1}	IMD TV {1}の新機能
+When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	リマインダーを設定した番組が始まっても応答がない場合、そのチャンネルが自動で開きます。アプリを開いている間のみ
+When an episode ends, the next one starts	エピソードが終わると、次のエピソードが始まります
+Where guides come from first	最初に使う番組表の取得元
+Where logos come from first	最初に使うロゴの取得元
+Where logos come from, in order; your logo pack	ロゴの取得元 (優先順)、ロゴパック
+Where recordings are saved	録画の保存先
+Where these two rows look for programmes	この2つの列が番組を探す場所
+Which playlists merge their channels	チャンネルを統合するプレイリスト
+Which source a merged channel plays: the best resolution, or the one that answers quickest	統合したチャンネルで再生するソース: 最高の解像度、または最も応答が速いもの
+Wide Continue Watching Cards	「続きを見る」を横長カードに
+With {1}	{1} の出演作
+Words in the programme's title	番組タイトルに含まれる言葉
+Wrap Around the Channel List	チャンネル一覧をループ
+Wrestling	レスリング
+Wrong email or password	メールアドレスまたはパスワードが正しくありません
+Wrong username or password	ユーザー名またはパスワードが正しくありません
+X-Large	特大
+Xtream request failed: HTTP {1} {2}	Xtreamへのリクエストに失敗しました: HTTP {1} {2}
+Yesterday	昨日
+Your Categories	独自カテゴリ
+Your Categories in Every Playlist	すべてのプレイリストで独自カテゴリを使う
+Your EPG Sources	独自のEPGソース
+Your Emby movies and TV shows, next to your playlist's	プレイリストの内容と並べて、Embyの映画とテレビ番組を表示します
+Your Jellyfin movies and TV shows, next to your playlist's	プレイリストの内容と並べて、Jellyfinの映画とテレビ番組を表示します
+Your Playlists	プレイリスト
+Your Plex movies and TV shows, next to your playlist's	プレイリストの内容と並べて、Plexの映画とテレビ番組を表示します
+Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	すべてのプレイリストの独自カテゴリを、使用中のプレイリストに関係なく表示し、複数のプレイリストのチャンネルを入れられます。お気に入りはすでにこの動作です
+error {1}	エラー {1}
+live tv	ライブTV
+movies	映画
+none	なし
+recordings	録画
+search	検索
+series	シリーズ
+settings	設定
+sports	スポーツ
+{1}\n\nScan with your phone on the same Wi-Fi, then email the file to {2}	{1}\n\n同じWi-Fiに接続したスマートフォンで読み取り、ファイルを{2}宛にメールで送信してください
+{1} Season	{1}シーズン
+{1} Seasons	{1}シーズン
+{1} channel hidden	{1}チャンネルを非表示
+{1} channel merged	{1}チャンネルを統合
+{1} channel shown	{1}チャンネルを表示
+{1} channel ticked	{1}チャンネルを選択中
+{1} channel · OK to show/hide · hold OK to move	{1}チャンネル · OKで表示/非表示 · OK長押しで移動
+{1} channels hidden	{1}チャンネルを非表示
+{1} channels merged	{1}チャンネルを統合
+{1} channels shown	{1}チャンネルを表示
+{1} channels ticked	{1}チャンネルを選択中
+{1} channels · OK to show/hide · hold OK to move	{1}チャンネル · OKで表示/非表示 · OK長押しで移動
+{1} countries	{1}か国
+{1} country	{1}か国
+{1} downloads after the one running now	{1}は現在のダウンロードの後に開始します
+{1} h {2} min	{1}時間{2}分
+{1} hidden, {2} shown	非表示: {1}、表示: {2}
+{1} hour	{1}時間
+{1} hours	{1}時間
+{1} is blocked by the DNS on this network (an ad blocker or private DNS)	{1}はこのネットワークのDNS（広告ブロッカーまたはプライベートDNS）によってブロックされています
+{1} is child-locked by parental controls.	{1}はペアレンタルコントロールによりロックされています。
+{1} isn't reachable: is it on with IMD TV open?	{1}に接続できません。電源が入っていてIMD TVが開いていますか?
+{1} left	残り{1}
+{1} logo in use	{1}件のロゴを使用中
+{1} logos in use	{1}件のロゴを使用中
+{1} min	{1}分
+{1} min left	残り{1}分
+{1} minutes	{1}分
+{1} movie · OK to show/hide · hold OK to move	{1}本の映画 · OKで表示/非表示 · OK長押しで移動
+{1} movies · OK to show/hide · hold OK to move	{1}本の映画 · OKで表示/非表示 · OK長押しで移動
+{1} no longer allows this box: choose it again to pair	{1}はこのボックスを許可しなくなりました。ペアリングするには、もう一度選択してください
+{1} of {2} connections in use	接続数: {1}/{2}使用中
+{1} s	{1}秒
+{1} series · OK to show/hide · hold OK to move	{1}件のシリーズ · OKで表示/非表示 · OK長押しで移動
+{1} shown	{1}件表示
+{1} starts at {2}	{1}は{2}に始まります
+{1} starts at {2} on {3}	{1}は{3} {2}に始まります
+{1} · Aired at {2}	{1} · {2}に放送
+{1} · OK to show / hide · hold OK to move · double-tap OK to view channels merged with this one	{1} · OKで表示/非表示 · OK長押しで移動 · OKをダブルタップでこのチャンネルに統合されたチャンネルを表示
+{1} · Started at {2}	{1} · {2}に開始
+{1} · Starts at {2}	{1} · {2}に開始予定
+{1} · {2} · In use	{1} · {2} · 使用中
+{1}: OK to pick a channel up, Up/Down to move it, OK to drop it.	{1}: OKでチャンネルを選択、上下で移動、OKで確定します。
+{1}: new episodes will be recorded. Scheduled now: {2}	{1}: 新しいエピソードを録画します。現在の予約: {2}
+“{1}”	「{1}」
+…and end this much later	…そしてこの分だけ遅く終了します
+↺  From Start	↺  最初から
+▶  Play	▶  再生
+▶  Play S{1} · E{2}	▶  S{1} · E{2}を再生
+▶  Resume S{1} · E{2}	▶  S{1} · E{2}を再開
+▶  Resume from {1}	▶  {1}から再開
+★  Favourited	★  お気に入り登録済み
+☆  Favourite	☆  お気に入り
+✓  Watched	✓  視聴済み
+🔍 Find Another Channel	🔍 ほかのチャンネルを探す

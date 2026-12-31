@@ -1,0 +1,1041 @@
+  Guide update failed; trying again at {1}	  Përditësimi i udhëzuesit dështoi; provohet sërish në {1}
+1 row	1 rresht
+12A and up	12A e lart
+13:05 instead of 1.05pm	13:05 në vend të 1:05 pasdite
+15 and up	15 e lart
+18 only	Vetëm 18
+2 rows	2 rreshta
+24-Hour Clock	Ora 24-orëshe
+A Box	Një pajisje
+A category of the newest movies and series (by the date the playlist gives) after Continue Watching	Një kategori me filmat dhe serialet më të reja (sipas datës së listës) pas Vazhdo shikimin
+A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	Një kanal pa program përdor një me të njëjtin emër, p.sh. Sport HEVC përdor Sport
+A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart	Një pikë me ngjyrë te logoja e çdo kanali dhe pranë emrit të listës, për t'i dalluar
+A hex colour such as #E5A00D. Leave it empty for the theme's own	Një ngjyrë hex si #E5A00D. Lëre bosh për ngjyrën e temës
+A smaller header makes the guide taller, with more channels	Një krye më i vogël e bën programin më të gjatë, me më shumë kanale
+A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide	Një ▶ para emrit të kanalit që po luan, që ta gjeni sërish pasi të lëvizni në udhëzues
+API Key	Çelësi API
+About	Rreth
+About {1} GB free ≈ {2} HD	Rreth {1} GB të lira ≈ {2} HD
+Above Provider Categories	Mbi kategoritë e ofruesit
+Above and Below	Sipër dhe poshtë
+Accent Colour	Ngjyra e theksit
+Accent Text Colour	Ngjyra e tekstit të theksit
+Account	Llogaria
+Account {1}	Llogaria {1}
+Across Categories	Kategorive
+Add & Update	Shto & përditëso
+Add Add-Ons by URL	Shto shtesa me URL
+Add Another Add-On	Shto një shtesë tjetër
+Add Category	Shto kategori
+Add Channel	Shto kanal
+Add Emby Server	Shto server Emby
+Add Jellyfin Server	Shto server Jellyfin
+Add Network Share	Shto dosje të ndarë në rrjet
+Add Playlist	Shto listë
+Add Plex Server	Shto server Plex
+Add Server	Shto serverin
+Add Source	Shto burim
+Add Stremio Account	Shto llogari Stremio
+Add a Channel	Shto një kanal
+Add a Keyword	Shto fjalë kyçe
+Add another Xtream, M3U, Dispatcharr or Stalker playlist	Shtoni një listë tjetër Xtream, M3U, Dispatcharr ose Stalker
+Add to Category	Shto në kategori
+Add to Favourites	Shto te të preferuarat
+Add to Multi-Watch	Shto te Multi-Watch
+Add {1} to	Shto {1} te
+Add {1} to Favourites	Shto {1} te të preferuarat
+Add, rename, time-shift or remove guide sources	Shtoni, riemërtoni, zhvendosni orën ose hiqni burimet e programit
+Add, update and manage your playlists	Shto, përditëso dhe menaxho listat e tua
+Add-on Address	Adresa e shtesës
+Adding server…	Po shtohet serveri…
+Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	Shton Gjithë sportet, Gjithë lajmet, Gjithë për fëmijë e më shumë në listë, secili duke mbledhur kategoritë e listës me atë në emër
+Adds a category with every channel of the categories you show (up to 5,000)	Shton një kategori me çdo kanal të kategorive që shfaq (deri në 5.000)
+Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	Shton një kategori me të preferuarat që nuk i ke përfunduar. Një serial kthehet kur ka episode të reja.
+Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	Shton te historiku yt në Trakt filmat dhe episodet që përfundon, shënon ato që ke parë diku tjetër dhe shfaq listën tënde të Trakt
+Africa (Other Countries)	Afrikë (vende të tjera)
+All	Të gjitha
+All Categories	Të gjitha kategoritë
+All Channels	Të gjitha kanalet
+All Countries	Të gjitha vendet
+All Movies	Gjithë filmat
+All Playlists	Të gjitha listat
+All Series	Të gjitha serialet
+All Sports	Gjithë sportet
+All as One List	Të gjitha në një listë
+Allow {1}?	Të lejohet {1}?
+Alphabetical	Alfabetik
+Always shown, so the menu can't lock you out	Gjithmonë e shfaqur, që menuja të mos të të mbyllë jashtë
+American Football	Futboll amerikan
+Any Channel	Çdo kanal
+App	Aplikacioni
+Appearance	Pamja
+Appearance settings reset to default	Cilësimet e pamjes u rivendosën në parazgjedhje
+As in Settings ({1})	Si në Cilësime ({1})
+Asia	Azia
+Asia (Other Countries)	Azi (vende të tjera)
+Ask for a PIN before rated content or a locked category plays	Kërko PIN përpara se të luhet përmbajtje me klasifikim ose një kategori e kyçur
+Ask for the PIN	Kërko PIN-in
+Ask to Watch from the Start	Pyet për shikim nga fillimi
+Aspect Ratio: {1}	Raporti i pamjes: {1}
+Audio Sync	Sinkronizimi i audios
+Audio Sync: {1}	Sinkronizimi i audios: {1}
+Australian Rules	Futboll australian
+Auto-Play Next Episode	Luaj automatikisht episodin tjetër
+Automatic	Automatik
+Automatic Guide	Guidë automatike
+Automatic Library	Bibliotekë automatike
+Autoplay While Scrolling	Luajtje automatike gjatë lëvizjes
+BACK	PRAPA
+Back	Prapa
+Back Goes to Last Channel	Prapa shkon te kanali i fundit
+Back Through Watched Channels	Prapa nëpër kanalet e parë
+Back in TV Guide	Prapa në programin TV
+Background Colour	Ngjyra e sfondit
+Background colour of {1}	Ngjyra e sfondit të {1}
+Backup & Restore	Kopja rezervë & rikthimi
+Backup & Sync	Kopja rezervë & sinkronizimi
+Backup Word	Fjala rezervë
+Backups and sync through your own Google Drive	Kopje rezervë dhe sinkronizim përmes Google Drive-it tënd
+Baseball	Bejsboll
+Basketball	Basketboll
+Before You Record	Para se të regjistroni
+Before You Turn On Sync	Para se të aktivizoni sinkronizimin
+Below Provider Categories	Nën kategoritë e ofruesit
+Blend the preview into the background; off shows it as a framed box	E përzien pamjen paraprake me sfondin; joaktiv e shfaq në kuadër
+Borrow Guide from Similar Channels	Merr programin nga kanale të ngjashme
+Both	Të dyja
+Boxing	Boks
+Browse Files…	Shfleto skedarët…
+Buffer Before Playing	Buferi para luajtjes
+CATEGORIES	KATEGORITË
+Can't play {1}: {2}	Nuk luhet {1}: {2}
+Can't reach TMDB	Nuk mund të lidhet me TMDB
+Can't reach {1} from this TV	{1} nuk arrihet nga ky televizor
+Cancel	Anulo
+Cancel Recording	Anulo regjistrimin
+Cancel Reminder	Anulo kujtesën
+Capitalise Names	Emrat me shkronjë të madhe
+Caribbean	Karaibe
+Cast & Title Logos	Aktorët dhe logot e titujve
+Cast: {1}	Aktorë: {1}
+Catch-Up	Rishikim
+Catch-Up Category	Kategoria Catch-up
+Catch-Up Time Offset	Zhvendosja e orës për rishikimin
+Catch-Up on {1}	Rishikim më {1}
+Catch-up in the live category list (catch-up from the guide still works)	Catch-up në listën e kategorive të TV live (catch-up nga udhëzuesi vazhdon të funksionojë)
+Categories	Kategoritë
+Categories A–Z	Kategoritë A–Z
+Categories Chosen: {1}	Kategori të zgjedhura: {1}
+Categories hidden by your settings: {1}	Kategori të fshehura nga cilësimet tuaja: {1}
+Category	Kategoria
+Category List	Lista e kategorive
+Category Name	Emri i kategorisë
+Category Name Clean-Up	Pastrimi i emrave të kategorive
+Change Channel Number	Ndrysho numrin e kanalit
+Change Logo	Ndrysho logon
+Change PIN	Ndrysho PIN-in
+Channel Count in Categories	Numri i kanaleve në kategori
+Channel Display	Shfaqja e kanaleve
+Channel List	Lista e kanaleve
+Channel Logo Size	Madhësia e logos së kanalit
+Channel Logos	Logot e kanaleve
+Channel Name	Emri i kanalit
+Channel Name Clean-Up	Pastrimi i emrave të kanaleve
+Channel Name Width	Gjerësia e emrave të kanaleve
+Channel Names	Emrat e kanaleve
+Channel Number	Numri i kanalit
+Channel Numbers	Numrat e kanaleve
+Channel Tiles	Pllaka kanalesh
+Channel logos from the tv-logos collection. Each one is downloaded the first time it is shown	Logo kanalesh nga koleksioni tv-logos. Secila shkarkohet herën e parë që shfaqet
+Channel names written all in capitals show as “Sky Movies Action”; initials such as BBC, ITV and HD stay in capitals	Emrat e kanaleve të shkruar të gjithë me shkronja të mëdha shfaqen si “Sky Movies Action”; inicialet si BBC, ITV dhe HD mbeten të mëdha
+Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	Kanali {1} i është caktuar {2}. Nëse shtypni Konfirmo, {2} do të kalojë te {3}.
+Channels	Kanalet
+Channels & Categories	Kanalet & kategoritë
+Channels in Guide	Kanale në program
+Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	Kanalet në një kategori që ndryshojnë vetëm nga parashtesa / prapashtesa, ose Kanali 1 në vend të Kanali Një, e kështu me radhë, shfaqen si një kanal i vetëm.
+Check for Updates	Kontrollo për përditësime
+Checking your Plex account…	Po kontrollohet llogaria Plex…
+Checking…	Duke kontrolluar…
+Choose Channels	Zgjidh kanalet
+Choose Source	Zgjidh burimin
+Choose a Backup Word	Zgjidhni një fjalë rezervë
+Choose a Box	Zgjidhni një pajisje
+Choose up to {1} channels	Zgjidh deri në {1} kanale
+Clear Guide Data	Pastro të dhënat e programit
+Clear Watch History	Pastro historikun
+ClearKey channel without keys	Kanal ClearKey pa çelësa
+ClearKey key set without “{1}”	Set çelësash ClearKey pa “{1}”
+ClearKey key “{1}” is neither hex nor base64	Çelësi ClearKey “{1}” nuk është as hex as base64
+ClearKey keys and key ids must be 16 bytes	Çelësat ClearKey dhe ID-të e çelësave duhet të jenë 16 bajt
+Clock	Ora
+Clock in Player	Ora në luajtës
+Close	Mbyll
+Close Multi-Watch	Mbyll Multi-Watch
+Code Shown on {1}	Kodi shfaqet në {1}
+Code: {1}	Kodi: {1}
+Colon in Times	Dy pika te orët
+Comma-separated find=replace, e.g. 3840P=4K, RAW=	Të ndara me presje, gjej=zëvendëso, p.sh. 3840P=4K, RAW=
+Comma-separated, e.g. UK|, US |, 4K:	Të ndara me presje, p.sh. UK|, US |, 4K:
+Confirm	Konfirmo
+Connect	Lidhu
+Connect Trakt	Lidh Trakt
+Connected	I lidhur
+Connected as {1}	Lidhur si {1}
+Connected as {1}. Backups go to the IMD TV Backups folder. Disconnecting leaves them there	Lidhur si {1}. Kopjet shkojnë në dosjen IMD TV Backups dhe mbeten aty pas shkëputjes
+Connecting…	Po lidhet…
+Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds	Koha e lidhjes me Cloudflare (1.1.1.1) në shiritin e sipërm, kontrollohet çdo 30 sekonda
+Contact	Kontakti
+Continue	Vazhdo
+Continue Watching First	Vazhdo shikimin në fillim
+Copy {1} to	Kopjo {1} te
+Copying {1}	Po kopjohet {1}
+Couldn't add the server	Serveri nuk u shtua dot
+Couldn't load the playlist: {1}	Lista nuk u ngarkua: {1}
+Couldn't reach the portal: {1}	Portali nuk u arrit: {1}
+Couldn't reach {1}	Nuk u arrit {1}
+Couldn't save the backup: {1}	Kopja rezervë nuk u ruajt: {1}
+Country	Vendi
+Create Your Own Multi-Watch	Krijo Multi-Watch tënd
+Create a category of your own	Krijoni një kategori tuajën
+Create, rename and delete your own categories	Krijoni, riemërtoni dhe fshini kategoritë tuaja
+Cricket	Kriket
+Custom	Personalizuar
+D	B
+DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	Gabim DRM ({1}): licenca ose çelësat u refuzuan, ose kjo pajisje nuk e luan këtë DRM
+Dark	I errët
+Dark uses near-black versions of the theme colour	I errët përdor versione pothuajse të zeza të ngjyrës së temës
+Date	Data
+Date Format	Formati i datës
+Date and Time	Data dhe ora
+Days of past programmes stored at each update	Ditët e emisioneve të kaluara që ruhen në çdo përditësim
+Days of upcoming programmes stored at each update	Ditët e emisioneve të ardhshme që ruhen në çdo përditësim
+Default	Parazgjedhja
+Delete	Fshi
+Delete Media Server	Fshi serverin e mediave
+Delete Playlist	Fshi listën
+Delete {1}?	Të fshihet {1}?
+Delete {1}? Its channels, favourites, your categories and guide links are removed. OK to confirm.	Të fshihet {1}? Kanalet, të preferuarat, kategoritë tuaja dhe lidhjet e programit hiqen. OK për të konfirmuar.
+Delete {1}? Its films, series and watch progress are removed. OK to confirm.	Të fshihet {1}? Filmat, serialet dhe ecuria e shikimit hiqen. OK për të konfirmuar.
+Delete “{1}”? Its channels stay in their own categories	Të fshihet “{1}”? Kanalet e tij mbeten në kategoritë e tyre
+Description Time to Scroll	Pritja para lëvizjes
+Dim Behind	Errësimi i sfondit
+Director	Regjia
+Director & Producers	Regjia dhe produksioni
+Director: {1}	Regjisor: {1}
+Disable Parental Lock	Çaktivizo Kyçjen prindërore
+Disconnect Trakt	Shkëput Trakt
+Dismiss	Mbyll
+Documentaries	Dokumentarë
+Done	U krye
+Don’t Download	Mos e shkarko
+Down While Watching	Poshtë gjatë shikimit
+Download	Shkarko
+Download One at a Time	Shkarko një nga një
+Download every playlist each time the app opens	Shkarko të gjitha listat sa herë hapet aplikacioni
+Download of {1} was interrupted. Resume?	Shkarkimi i {1} u ndërpre. Të vazhdohet?
+Download the TV Guide Now	Shkarko programin TV tani
+Download the guide after a playlist update	Shkarko programin pas përditësimit të listës
+Download the guide each time the app opens	Shkarko programin sa herë hapet aplikacioni
+Downloading {1}	Po shkarkohet {1}
+Downloading {1} ({2} of {3})	Po shkarkohet {1} ({2} nga {3})
+Downloading · {1}	Po shkarkohet · {1}
+Downloading… {1}%	Po shkarkohet… {1}%
+EPG Logos	Logot EPG
+EPG Sources	Burimet EPG
+EPG Sources · {1}	Burimet EPG · {1}
+Edit {1}	Ndrysho {1}
+Emby Server Address	Adresa e serverit Emby
+Emby request failed: HTTP {1}	Kërkesa Emby dështoi: HTTP {1}
+Enable Parental Lock	Aktivizo Kyçjen prindërore
+End 5 min Earlier	Mbaro 5 min më herët
+End 5 min Later	Mbaro 5 min më vonë
+End Late	Mbaro më vonë
+Ends at {1}	Mbaron në {1}
+England	Anglia
+Enter it below as you would in the Emby app, for example http://192.168.1.10:8096.	Shkruaje më poshtë si në aplikacionin Emby, për shembull http://192.168.1.10:8096.
+Enter it below as you would in the Jellyfin app, for example http://192.168.1.10:8096.	Shkruaje më poshtë si në aplikacionin Jellyfin, për shembull http://192.168.1.10:8096.
+Enter the share's username and password below. Leave both empty for a guest share.	Shkruaj më poshtë emrin e përdoruesit dhe fjalëkalimin e dosjes. Lëri të dyja bosh për qasje si mysafir.
+Enter your Emby username and password below.	Shkruaj më poshtë emrin e përdoruesit dhe fjalëkalimin e Emby.
+Enter your Jellyfin username and password below.	Shkruaj më poshtë emrin e përdoruesit dhe fjalëkalimin e Jellyfin.
+Enter your Stremio email and password below.	Shkruaj më poshtë email-in dhe fjalëkalimin e Stremio.
+Entertainment	Argëtim
+Entries that could not be read: {1}	Zëra që nuk u lexuan dot: {1}
+Episode on Continue Watching Cards	Episodi te kartat Vazhdo shikimin
+Europe	Evropa
+Europe (Other Countries)	Evropë (vende të tjera)
+Even Logo Sizes	Logo me madhësi të njëjtë
+Event Channels: Name as Guide	Kanale ngjarjesh: emri si udhëzues
+Every Time	Çdo herë
+Every category detected as {1}	Çdo kategori e dalluar si {1}
+Every server on this Plex account is already added	Çdo server i kësaj llogarie Plex është shtuar tashmë
+Expires {1}	Skadon më {1}
+External Player	Luajtës i jashtëm
+Fade the preview into the background, like the TV guide. Off: a framed box.	Parapamja zbehet në sfond, si udhëzuesi TV. Joaktiv: një kuti me kornizë.
+Failed	Dështoi
+Failed — couldn't save to {1}: {2}	Dështoi — nuk u ruajt te {1}: {2}
+Failed — the channel didn't start (HTTP {1})	Dështoi — kanali nuk nisi (HTTP {1})
+Failed: {1}	Dështoi: {1}
+Fast-forward	Përpara shpejt
+Favourites	Të preferuarat
+Favourites and Recent Channels	Të preferuarat dhe kanalet e fundit
+Favourites and Your Categories First	Të preferuarat dhe kategoritë e tua të parat
+Favourites per Playlist	Të preferuarat për çdo listë
+Favourites show only the favourites of the playlist in use, not those of every playlist	Të preferuarat shfaqin vetëm ato të listës në përdorim, jo të të gjitha listave
+Fill	Mbushe
+Films and episodes you save wait for each other instead of all downloading at once	Filmat dhe episodet që ruan presin radhën në vend që të shkarkohen të gjitha njëherësh
+First Priority	Prioriteti i parë
+Followed Games Only	Vetëm ndeshjet që ndjek
+Followers	Ndjekësit
+Following {1}: changes made here are replaced at the next sync.	Ndjek {1}: ndryshimet e bëra këtu zëvendësohen në sinkronizimin e radhës.
+Font	Fonti
+Football	Futboll
+For Nuvio and other Stremio add-on users: no account needed	Për Nuvio dhe përdorues të tjerë të shtesave Stremio: pa llogari
+Forget Master	Harro kryesoren
+Forward Through Watched Channels	Përpara nëpër kanalet e parë
+Fourth Priority	Prioriteti i katërt
+Frame: Around the Picture	Korniza: rreth figurës
+Frame: Around the Tile	Korniza: rreth pllakës
+Free Space	Hapësira e lirë
+Free and open source. Buy me a coffee if you'd like	Falas dhe me burim të hapur. Më blini një kafe nëse doni
+From {1}, Record For	Nga {1}, regjistro për
+Full Screen	Ekran i plotë
+Full Screen After	Ekran i plotë pas
+Full Time	Fundi i ndeshjes
+Full screen live TV: what this arrow does	TV live në ekran të plotë: çfarë bën kjo shigjetë
+GD	DG
+Gaelic Games	Sporte galike
+Game Reminders	Kujtesa ndeshjesh
+Games	Lojërat
+General	Të përgjithshme
+Genres	Zhanret
+Go to Full Screen	Shko në ekran të plotë
+Go to Live	Shko te transmetimi live
+Go to the Categories	Shko te kategoritë
+Go to the Menu	Shko te menyja
+Graphite	Grafit
+Green	Jeshile
+Guide Layout	Pamja e udhëzuesit
+Guide Options	Opsionet e programit
+Guide Options · {1}	Opsionet e programit · {1}
+Guide Time Offset · {1}	Zhvendosja e orës së programit · {1}
+Guide Time Offset: {1}	Zhvendosja e orës së programit: {1}
+Guide for {1}	Programi për {1}
+Guide rows, header and titles	Rreshtat e programit, kreu dhe titujt
+Guide times drift: scheduled recordings start this much earlier	Orët e programit zhvendosen: regjistrimet e planifikuara fillojnë kaq më herët
+Half-time	Pushimi
+Handball	Hendboll
+Header Size	Madhësia e kreut
+Hidden	Të fshehura
+Hide	Fshih
+Hide All	Fshih të gjitha
+Hide Channel Names	Fshih emrat e kanaleve
+Hide Header Channels	Fshih kanalet titull
+Hide divider rows such as “#### CHANNEL ####”	Fshih rreshtat ndarës si “#### KANALI ####”
+Hide or show the {1} ticked channel	Fshih ose shfaq kanalin e shënuar ({1})
+Hide or show the {1} ticked channels	Fshih ose shfaq {1} kanalet e shënuara
+Hide scores, results, match events and recent form	Fshih rezultatet, ngjarjet e ndeshjes dhe formën e fundit
+Hide the Add Tile	Fshih kutinë e shtimit
+Hide the Menu Until It's Used	Fshih menynë deri sa të përdoret
+Hides every category that isn't {1} again, in every playlist	Fsheh përsëri në çdo listë çdo kategori që nuk është {1}
+Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles	Fsheh etiketa si “TOP -”, “NF -” ose “UK:” në fillim të titujve të filmave dhe serialeve
+Hold {1} to return to full screen	Mbani {1} për t’u kthyer në ekran të plotë
+Home	Kreu
+Home Page	Faqja kryesore
+How dates show next to the clock. Each choice shows today as an example	Si shfaqen datat pranë orës. Çdo zgjedhje tregon datën e sotme si shembull
+How each tab is drawn in the top menu	Si shfaqet çdo skedë në menunë lart
+How long a long programme description waits before it scrolls	Sa pret një përshkrim i gjatë i programit para se të lëvizë
+How long an unlock lasts	Sa zgjat një zhbllokim
+How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	Sa rreshta posterash shfaqin faqet e Filmave dhe Serialeve njëkohësisht; 2 rreshta përdorin poster më të vegjël
+How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	Sa nga transmetimi ngarkohet para se të luajë, dhe sërish pas një ndalese. Më shumë do të thotë më pak ndalesa, por nisje më e ngadaltë. Zbatohet nga kanali ose titulli i radhës që nis.
+How much the picture behind the top menu is darkened	Sa errësohet pamja pas menusë lart
+How often every media server downloads its films and series again in the background	Sa shpesh çdo server mediash shkarkon sërish filmat dhe serialet e tij në sfond
+How often every playlist downloads again in the background	Sa shpesh çdo listë shkarkohet sërish në sfond
+How often the guide downloads in the background	Sa shpesh shkarkohet programi në sfond
+How the whole app looks	Pamja e gjithë aplikacionit
+IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV përdor Trakt, por nuk është miratuar apo certifikuar nga Trakt.
+IMD TV {1} is available	IMD TV {1} është i disponueshëm
+Ice Hockey	Hokej mbi akull
+Icon & Name	Ikona & emri
+Icon Only	Vetëm ikona
+In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	Në serialet e listave, nga lista falas e komunitetit IntroDB. IntroDB mëson cilin episod po luan.
+Info Bar Stays For	Kohëzgjatja e shiritit të informacionit
+Info Overlay	Mbivendosja e informacionit
+International	Ndërkombëtare
+Invalid username or password	Përdorues ose fjalëkalim i pavlefshëm
+Jellyfin Server Address	Adresa e serverit Jellyfin
+Jellyfin request failed: HTTP {1}	Kërkesa Jellyfin dështoi: HTTP {1}
+Keep Categories on the Left	Kategoritë gjithmonë majtas
+Keep It	Mbaje
+Keep Recording	Vazhdo regjistrimin
+Keep Watching	Vazhdo shikimin
+Keep for Later	Ruaje për më vonë
+Key Invalid	Çelës i pavlefshëm
+Key Status	Gjendja e çelësit
+Kick-off	Fillimi
+Kick-off in {1}	Fillimi pas {1}
+Kids	Fëmijë
+L	H
+LIVE Tag on the Preview	Etiketa LIVE te pamja paraprake
+Lacrosse	Lakros
+Language	Gjuha
+Languages & Countries	Gjuhët & shtetet
+Large	E madhe
+Last 5	5 të fundit
+Last Channel on Start	Kanali i fundit në nisje
+Last synced {1}	Sinkronizuar së fundmi {1}
+Latency	Vonesës
+Later	Më vonë
+Latin America (Other Countries)	Amerika Latine (vende të tjera)
+Layout	Paraqitja
+Leave Multi-Watch?	Të dalësh nga Multi-Watch?
+Leave empty for the usual name	Lëre bosh për emrin e zakonshëm
+Leave {1} Out of the Restore	Lër {1} jashtë rikthimit
+Leaving out: {1}	Lihet jashtë: {1}
+Left While Watching	Majtas gjatë shikimit
+Left and Right Skip	Majtas dhe Djathtas kapërcejnë
+Libraries to Load from {1}	Bibliotekat për t'u ngarkuar nga {1}
+Licence	Licenca
+Light	I çelët
+Lines channel logos up on the left instead of centring them.	I rreshton logot e kanaleve majtas në vend të qendrës.
+Lineups announced	Formacionet janë publikuar
+Lineups appear about an hour before kick-off.	Formacionet shfaqen rreth një orë para fillimit.
+Lineups due any minute	Formacionet së shpejti
+Lineups in {1}	Formacionet pas {1}
+Listed in Change sport	Renditet te Ndrysho sportin
+Live Pause	Pauzë direkte
+Live Pause and Rewind	Pauzë dhe kthim në transmetim
+Live TV	TV Live
+Live TV categories	Kategoritë e TV Live
+Load {1} from This Media Server	Ngarko {1} nga ky server mediash
+Load {1} from This Playlist	Ngarko {1} nga kjo listë
+Loading episodes…	Po ngarkohen episodet…
+Loads the libraries switched on above	Ngarkon bibliotekat e aktivizuara më sipër
+Lock Content Rated	Kyç përmbajtjen e klasifikuar
+Lock Content with No Rating	Blloko përmbajtjen pa vlerësim
+Lock Settings	Blloko cilësimet
+Locked	I kyçur
+Login failed: {1}	Hyrja dështoi: {1}
+Login for {1}	Hyrja për {1}
+Login rejected by server (HTTP {1})	Hyrja u refuzua nga serveri (HTTP {1})
+Logo Only	Vetëm logo
+Logo for {1}	Logoja për {1}
+Logos & Names	Logot & emrat
+Logos on the Left	Logot majtas
+Logos, name clean-up and header channels	Logot, pastrimi i emrave dhe kanalet titull
+Logos: {1}	Logo: {1}
+Look in These Categories	Kërko në këto kategori
+Looking…	Po kërkohet…
+MAC Address	Adresa MAC
+MOVIES	FILMA
+Make Main Picture	Bëje pamjen kryesore
+Makes square logos smaller, so they look about as big as wide ones.	Zvogëlon logot katrore, që të duken pothuajse sa ato të gjerat.
+Manage	Menaxho
+Manage Channels	Menaxho kanalet
+Manage Provider Categories	Menaxho kategoritë e ofruesit
+Mark E{1} Watched	Shëno E{1} si parë
+Mark Season Watched	Shëno sezonin si të parë
+Mark Unwatched	Shëno si të paparë
+Mark Watched	Shëno si parë
+Mark the Playing Channel	Shëno kanalin që po luan
+Master	Kryesorja
+Match Again Now	Filtro përsëri tani
+Match Details	Detajet e ndeshjes
+Match TV Language	Përputh gjuhën e TV
+Matched {1} of {2} images	U përputhën {1} nga {2} imazhe
+Media Servers	Serverë mediash
+Medium	Mesatare
+Menu & Top Bar	Menyja & shiriti i sipërm
+Merge Across	Bashko përmes
+Merge Channel	Bashko kanalin
+Merge Channels	Bashko kanalet
+Merge Options	Opsionet e bashkimit
+Merge Options · {1}	Opsionet e bashkimit · {1}
+Merge across, merge by and playlists	Bashko përmes, bashko sipas dhe listat
+Merge by	Bashko sipas
+Merge only within each category, or also when the same channel is in different categories	Bashko vetëm brenda çdo kategorie, ose edhe kur i njëjti kanal është në kategori të ndryshme
+Merge this playlist's duplicate channels	Bashko kanalet e dyfishta të kësaj liste
+Merged into {1}	Bashkuar me {1}
+Merging	Bashkimi
+Middle East	Lindja e Mesme
+Missing Guides	Udhëzues që mungojnë
+More Like This	Të ngjashme
+Motorsport	Sporte motorike
+Move	Zhvendos
+Move to Another Category	Zhvendos në një kategori tjetër
+Move {1} To	Zhvendos {1} te
+Movie categories	Kategoritë e filmave
+Movies	Filma
+Movies & Series	Filma dhe Seriale
+Movies & Series Audio Language	Gjuha e audios për filma dhe seriale
+Movies & Series Rows	Rreshtat e Filmave & Serialeve
+Movies & series and live TV	Filma & seriale dhe TV live
+Movies and Series show everything in one grid under All, in the Sort By order, instead of a row per category	Filmat dhe Serialet shfaqin gjithçka në një rrjetë te Të gjitha, sipas renditjes, në vend të një rreshti për kategori
+Movies and TV shows from a NAS or a computer's shared folder	Filma dhe seriale nga një NAS ose nga dosja e ndarë e një kompjuteri
+Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	Filmat dhe serialet kërkojnë titra edhe në këtë faqe me çelësin tënd API; shfaqen te zgjedhjet e titrave të luajtësit
+Movies and series from the add-ons on your Stremio account	Filma dhe seriale nga shtesat e llogarisë tënde Stremio
+Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	Zhvendosja e një kanali e vendos renditjen e kësaj kategorie në Manual. Fillon nga renditja që shfaqet tani.
+Multi-Line Names	Emra në disa rreshta
+Music	Muzikë
+My Logo Pack	Paketa ime e logove
+My Pack	Paketa ime
+Name	Emri
+Name + Logo	Emri + logo
+Name Only	Vetëm emri
+Navigation Hints	Këshilla navigimi
+Needs a TMDB key: Settings › Movies & Series › TMDB Ratings	Kërkon një çelës TMDB: Cilësimet › Filma & seriale › Vlerësimet TMDB
+Network Share Address	Adresa e dosjes së ndarë
+New Category	Kategori e re
+New number	Numër i ri
+News	Lajme
+News and help	Lajme dhe ndihmë
+Next Channel	Kanali i radhës
+Next Episode	Episodi tjetër
+Next: {1} {2}	Pas: {1} {2}
+No Stalker portal found at {1}	Nuk u gjet portal Stalker te {1}
+No Stremio add-on answered at that address	Asnjë shtesë Stremio nuk u përgjigj në atë adresë
+No category names change	Asnjë emër kategorie nuk ndryshon
+No channel names change	Asnjë emër kanali nuk ndryshon
+No channel {1}	Nuk ka kanal {1}
+No channels found	Nuk u gjetën kanale
+No expiry date	Pa datë skadimi
+No favourite teams yet: pick a league on the left, then a team.	Ende nuk ka skuadra të preferuara: zgjidh një ligë majtas, pastaj një skuadër.
+No free connection: {1} is recording	Nuk ka lidhje të lirë: {1} po regjistrohet
+No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	Nuk ka ndeshje për skuadrat ose kompeticionet e tua këtë ditë. Zgjidhi te Skuadrat e preferuara dhe Kompeticionet e preferuara.
+No games on this day.	Nuk ka ndeshje këtë ditë.
+No guide for this channel	Ky kanal nuk ka program
+No guide information	Nuk ka informacion programi
+No images in this zip	Ky zip nuk ka imazhe
+No matches	Asnjë rezultat
+No movies found	Nuk u gjetën filma
+No programmes found	Nuk u gjetën programe
+No series found	Nuk u gjetën seriale
+No stats for this game yet.	Ende nuk ka statistika për këtë ndeshje.
+No tables for this sport	Nuk ka tabela për këtë sport
+No video files found on the share	Nuk u gjetën skedarë video në dosjen e ndarë
+None	Asnjë
+None found	Nuk u gjet asnjë
+None of the leagues or teams you follow play on this day	Asnjë ligë apo ekip që ndjek nuk luan këtë ditë
+None of these are in your playlists	Asnjë prej tyre nuk është në listat e tua
+Not Now	Jo tani
+Not Set	Nuk është caktuar
+Not a readable backup file	Nuk është skedar kopjeje rezervë i lexueshëm
+Not copied: {1}	Nuk u kopjua: {1}
+Not downloaded	Nuk është shkarkuar
+Not enough space to import this pack	Nuk ka hapësirë të mjaftueshme për ta importuar këtë paketë
+Not loaded from this media server	Nuk ngarkohet nga ky server mediash
+Not on any of your channels right now	Tani nuk është në asnjë nga kanalet e tua
+Not synced yet	Ende pa sinkronizuar
+Not updated yet	Ende pa përditësuar
+Nothing	Asgjë
+Nothing Here	Këtu nuk ka asgjë
+Nothing here yet. Channels, movies and series you watch show up here.	Ende asgjë këtu. Kanalet, filmat dhe serialet që shikoni shfaqen këtu.
+Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.	Ende s'ka asgjë këtu. Nëse lista jote ka filma ose seriale, kategoritë e tyre mund të jenë të fshehura te Cilësimet.
+Number from 1 in Each Category	Numëro nga 1 në çdo kategori
+Number {1} of {2} in the top menu	Numri {1} nga {2} në menunë e sipërme
+OK Opens Full Screen	OK hap ekranin e plotë
+OK for options · hold OK to move · {1}	OK për opsione · mbani OK për të zhvendosur · {1}
+OK · {1} · {2} programmes	OK · {1} · {2} emisione
+Off	Joaktiv
+Off hides both tabs, for live TV only. Playlists keep their movies and series	Fikur fsheh të dyja skedat, vetëm TV live. Listat i mbajnë filmat dhe serialet
+Off keeps it in the list but never downloads or uses it	Joaktiv e mban në listë, por nuk e shkarkon dhe nuk e përdor kurrë
+Off: no Home tab, and the app opens on Live TV.	Joaktiv: pa skedën Kreu, aplikacioni hapet te TV live.
+On (Live TV Only)	Aktiv (vetëm TV Live)
+On (Universal)	Aktiv (kudo)
+On Now	Tani në transmetim
+On a phone or computer signed in to Jellyfin, open Settings › Quick Connect and enter this code.	Në një telefon ose kompjuter të lidhur me Jellyfin, hap Cilësimet › Quick Connect dhe shkruaj këtë kod.
+On a phone or computer, open {1} and enter this code	Në telefon ose kompjuter, hap {1} dhe shkruaj këtë kod
+On or off, and which countries they come from	Aktive ose jo, dhe nga cilat vende vijnë
+On your phone or computer, go to plex.tv/link and enter this code.	Në telefon ose kompjuter, hap plex.tv/link dhe shkruaj këtë kod.
+On {1} at {2}	Në {1} në {2}
+On: 11:20pm. Off: 11.20pm	Aktiv: 11:20pm. Joaktiv: 11.20pm
+On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	Aktiv: çdo listë që përdor merr programe me burim të hapur, prandaj përditësimet zgjasin më shumë. Joaktiv: vetëm lista në përdorim.
+One Large	Një e madhe
+Online Subtitles	Titra në internet
+Only direct links play: titles whose add-ons offer only torrents can't play here.	Luhen vetëm lidhjet e drejtpërdrejta: titujt që shtesat e tyre ofrojnë vetëm torrente nuk mund të luhen këtu.
+Only this country's channels in the automatic guide	Vetëm kanalet e këtij vendi në guidën automatike
+Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	Vetëm ç'duhet për të parë: fsheh SportsHub, Regjistrimet, Multi-Watch dhe shumicën e cilësimeve e menuve, pa mesazhe përditësimi. Kur çaktivizohet, kthehet gjithçka.
+Open Categories as You Move	Hap kategoritë ndërsa lëviz
+Open Tabs on Highlight	Hap skedat kur theksohen
+Open-Source Guide	Program me burim të hapur
+Open-Source Guides for Every Playlist	Programe me burim të hapur për çdo listë
+Open-Source Logos	Logo me burim të hapur
+Open-source	Burim i hapur
+Opening Settings needs the PIN, so nobody else can change them.	Hapja e Cilësimeve kërkon PIN-in, që askush tjetër të mos i ndryshojë.
+Opening a catch-up channel in full screen asks: live, or the programme from its start	Kur hapet në ekran të plotë një kanal me catch-up, pyet: drejtpërdrejt apo programi nga fillimi
+Order of movies and series in every category	Renditja e filmave dhe serialeve në çdo kategori
+Other	Të tjera
+Other Playlists in the Category List	Lista të tjera në listën e kategorive
+P	L
+PG and Up	PG e lart
+Paired with {1}	Çiftuar me {1}
+Parental Controls	Kontrolli prindëror
+Partly	Pjesërisht
+Password	Fjalëkalimi
+Past Days to Keep	Ditë të kaluara për t'u ruajtur
+Pause	Pauzë
+Per Programme	Për çdo program
+Pick a Day · {1}	Zgjidhni një ditë · {1}
+Pick a Server	Zgjidh një server
+Picture	Imazhi
+Picture & Sound	Figura dhe zëri
+Picture in Picture	Figurë në figurë
+Play	Luaj
+Play from Start	Luaj nga fillimi
+Playback	Luajtja
+Player Info	Informacioni i lexuesit
+Playing	Duke u riprodhuar
+Playlist	Lista
+Playlist Colours	Ngjyrat e listave
+Playlist Name	Emri i listës
+Playlist Name in the Guide	Emri i listës në udhëzues
+Playlist Name in the Player	Emri i listës në luajtës
+Playlist request failed: HTTP {1} {2}	Kërkesa e listës dështoi: HTTP {1} {2}
+Playlists	Listat
+Playlists & Servers	Listat dhe serverët
+Plays this language when the film or episode has it	Luan këtë gjuhë kur filmi ose episodi e ka
+Plex request failed: HTTP {1}	Kërkesa Plex dështoi: HTTP {1}
+Plex, Jellyfin, Emby, Stremio and network folders	Plex, Jellyfin, Emby, Stremio dhe dosje rrjeti
+Portal login failed: {1}	Hyrja në portal dështoi: {1}
+Portal: {1}	Portali: {1}
+Portal: {1}\nIt may also need this box's serial number and device ID. Copy them from the app or box where the portal works.	Portali: {1}\nMund të duhen edhe numri serial dhe ID-ja e pajisjes. Kopjoji nga aplikacioni ose pajisja ku portali funksionon.
+Position	Pozicioni
+Practice {1}	Stërvitja {1}
+Prefixes or Suffixes to Remove	Parashtesa ose prapashtesa për t'u hequr
+Prefixes or Suffixes to Rename	Parashtesa ose prapashtesa për t'u riemërtuar
+Press {1} on this channel for full screen	Shtypni {1} te ky kanal për ekran të plotë
+Press {1} to exit application	Shtypni {1} për të dalë nga aplikacioni
+Press {1} to return to full screen	Shtypni {1} për t’u kthyer në ekran të plotë
+Preview	Pamje paraprake
+Preview Fade	Zbehja e pamjes paraprake
+Preview on Focus	Pamja paraprake në fokus
+Previous Channel	Kanali i mëparshëm
+Priority	Prioriteti
+Programme Description	Përshkrimi i programit
+Pts	Pt
+Purple	Vjollcë
+Put Back in Its Own Category	Ktheje në kategorinë e vet
+Puts the Continue Watching row above Favourites	Vendos rreshtin Vazhdo shikimin mbi të preferuarat
+QR Code for {1}	Kodi QR për {1}
+Qualifying	Kualifikimi
+Questions and feedback	Pyetje dhe komente
+RECORDINGS	REGJISTRIME
+Race	Gara
+Recent Channels in Info Bar	Kanalet e fundit në shiritin e informacionit
+Recently Added	Shtuar së fundmi
+Recently Added Category	Kategoria Shtuar së fundi
+Recently Watched	Shikuar së fundmi
+Record	Regjistro
+Record Buttons in the Player	Butonat e regjistrimit në luajtës
+Record Now	Regjistro tani
+Record Series: {1}	Regjistro serialin: {1}
+Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	Regjistro dhe Ndalo regjistrimin në luajtësin live. Joaktiv fsheh vetëm butonat: regjistrimi nga udhëzuesi dhe shkarkimet catch-up vazhdojnë të funksionojnë.
+Record on {1}	Regjistro më {1}
+Record {1}	Regjistro {1}
+Record {1}?	Të regjistrohet {1}?
+Recorded	Të regjistruara
+Recording	Regjistrim
+Recording & Live Pause	Regjistrimi dhe pauza në transmetim
+Recording needs your only connection, so watching will stop.	Regjistrimi përdor lidhjen tuaj të vetme, ndaj shikimi do të ndalojë.
+Recording starts soon	Regjistrimi fillon së shpejti
+Recording {1}	Po regjistrohet {1}
+Recording {1} is using your only connection	Regjistrimi i {1} po përdor lidhjen tuaj të vetme
+Recording {1} on {2} starts in 1 minute. Your login allows one stream, so watching will stop.	Regjistrimi i {1} në {2} fillon pas 1 minute. Llogaria juaj lejon një transmetim, ndaj shikimi do të ndalojë.
+Recording {1} programme	Po regjistrohet {1} emision
+Recording {1} programmes	Po regjistrohen {1} emisione
+Recording {1} — watching stopped	Po regjistrohet {1} — shikimi u ndal
+Recording · ends {1}	Po regjistrohet · mbaron {1}
+Recording · {1}	Regjistrim · {1}
+Recordings	Regjistrime
+Records every new episode of a series, or every programme with your words in its title	Regjistron çdo episod të ri të një seriali, ose çdo program me fjalët e tua në titull
+Red	E kuqe
+Remind Me	Më kujto
+Reminder	Kujtesë
+Remove	Hiq
+Remove Logo Pack	Hiq paketën e logove
+Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	Heq kanalet e para së fundi dhe «Vazhdo shikimin», me pikat e rifillimit dhe shenjat e parë, për të gjitha listat
+Remove Source	Hiq burimin
+Remove Special Characters	Hiq shenjat speciale
+Remove Title Prefixes	Hiq parashtesat e titujve
+Remove downloaded programmes and automatic channel links	Heq emisionet e shkarkuara dhe lidhjet automatike të kanaleve
+Remove from Continue Watching	Hiqe nga Vazhdo shikimin
+Remove from Favourites	Hiq nga të preferuarat
+Remove from Multi-Watch	Hiq nga Multi-Watch
+Remove from {1}	Hiq nga {1}
+Remove or rename prefixes and suffixes in category names	Hiqni ose riemërtoni parashtesat dhe prapashtesat në emrat e kategorive
+Remove or rename prefixes and suffixes such as “UK|”	Hiqni ose riemërtoni parashtesat dhe prapashtesat si “UK|”
+Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names	Hiq shkronjat e vogla dhe të rrethuara dhe simbolet si “ᴿᴬᵂ”, “ⓋⒾⓅ” dhe “◉” nga emrat e kanaleve
+Remove this media server from the app	Hiq këtë server mediash nga aplikacioni
+Remove this playlist from the app	Hiq këtë listë nga aplikacioni
+Remove {1} from Favourites	Hiq {1} nga të preferuarat
+Remove {1}?	Të hiqet {1}?
+Rename	Riemërto
+Rename Channel	Riemërto kanalin
+Rename “{1}”	Riemërto “{1}”
+Rename…	Riemërto…
+Reset	Rivendos
+Reset Appearance	Rivendos pamjen
+Reset Top Menu	Rivendos menunë lart
+Resolution	Rezolucionit
+Restore	Rikthe
+Restore failed: {1}	Rikthimi dështoi: {1}
+Restored {1} settings, skipped {2} that no longer exist	U rikthyen {1} cilësime, u anashkaluan {2} që nuk ekzistojnë më
+Restored {1} settings, skipped {2} that no longer exist. Not restored: {3}	U rikthyen {1} cilësime, u anashkaluan {2} që nuk ekzistojnë më. Nuk u rikthye: {3}
+Restoring {1}	Po rikthehet {1}
+Restoring {1}…	Po rikthehet {1}…
+Resume Download	Vazhdo shkarkimin
+Rewind	Kthe prapa
+Right While Watching	Djathtas gjatë shikimit
+Row {1} of {2} on Home	Rreshti {1} nga {2} në Kreu
+Rows and titles	Rreshtat dhe titujt
+Rugby League	Regbi ligë
+Rugby Union	Regbi union
+SEARCH	KËRKO
+SERIES	SERIALE
+SETTINGS	CILËSIMET
+SPORTS	SPORT
+Same Category	Së njëjtës kategori
+Save	Ruaj
+Save Live Pause To	Ruaj pauzën në transmetim në
+Save Recordings To	Ruaj regjistrimet në
+Saved {1} to Downloads	U ruajt {1} te Shkarkimet
+Saved {1} to the USB stick	U ruajt {1} në USB
+Saved {1} to {2}	U ruajt {1} te {2}
+Saving from catch-up · {1}	Po ruhet nga catch-up · {1}
+Saving {1} ({2} of {3})	Po ruhet {1} ({2} nga {3})
+Scan with your phone to fill in the form there.\nOr enter this address manually:\n{1}\nThe phone must be on the same network as the TV.	Skanoni me telefonin tuaj për ta plotësuar formularin aty.\nOse shkruajeni manualisht këtë adresë:\n{1}\nTelefoni duhet të jetë në të njëjtin rrjet me televizorin.
+Scan with your phone, or visit\n{1}	Skanojeni me telefon, ose vizitoni\n{1}
+Scheduled	Të planifikuara
+Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.	Regjistrimet e planifikuara anulohen dhe çdo regjistrim aktual ndalon. Regjistrimet tuaja ruhen.
+Scheduled {1}, {2} {3}	U planifikua {1}, {2} {3}
+Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	U planifikua {1}, {2} {3}. Përkon me më shumë regjistrime se sa lejon lista jote njëkohësisht.
+Score on Posters	Vlerësimi te posterat
+Scores unavailable right now	Rezultatet nuk janë të disponueshme tani
+Scotland	Skocia
+Search	Kërko
+Search {1}…	Kërko në {1}…
+Search: {1}	Kërkim: {1}
+Season {1}	Sezoni {1}
+Second Half	Pjesa e dytë
+Second Priority	Prioriteti i dytë
+Selected	Zgjedhur
+Selected: {1}	Të zgjedhura: {1}
+Series	Seriale
+Series and Keywords	Seriale dhe fjalë kyçe
+Series categories	Kategoritë e serialeve
+Server Address	Adresa e serverit
+Server added	Serveri u shtua
+Servers	Serverat
+Set Up a Follower	Konfiguro një ndjekës
+Settings	Cilësimet
+Show	Shfaq
+Show All	Shfaq të gjitha
+Show Channel Names	Shfaq emrat e kanaleve
+Show Movies & Series Tabs	Shfaq skedat Filma dhe Seriale
+Show Ping	Shfaq ping
+Show SportsHub	Shfaq SportsHub
+Show What's New	Shfaq të rejat
+Show in Top Menu	Shfaq në menunë lart
+Show live channels' subtitles (in the subtitle language) when the stream has them	Shfaq titrat e kanaleve live (në gjuhën e titrave) kur transmetimi i ka
+Show on Home	Shfaq në Kreu
+Show only {1} categories and ones with no language; hide the rest	Shfaq vetëm kategoritë {1} dhe ato pa gjuhë; fshih të tjerat
+Show or hide every category of a language or country	Shfaq ose fshih çdo kategori të një gjuhe ose shteti
+Show the Add Tile	Shfaq kutinë e shtimit
+Show the Recently Watched category in the TV guide	Shfaq kategorinë Shikuar së fundmi në programin TV
+Show the number beside channel names	Shfaq numrin pranë emrave të kanaleve
+Show the time in the top-right corner of full screen	Shfaq orën në këndin e sipërm djathtas në ekran të plotë
+Show this media server's films and series	Shfaq filmat dhe serialet e këtij serveri mediash
+Show, hide and reorder categories; languages; your own categories	Shfaq, fshih dhe rendit kategoritë; gjuhët; kategoritë tuaja
+Shown	Të shfaqura
+Shown as “{1}”; empty uses the address	Shfaqet si “{1}”; bosh përdor adresën
+Shown on Home when it has something in it	Shfaqet në Kreu kur ka përmbajtje
+Shows Continue Watching as landscape pictures instead of posters	Shfaq Vazhdo shikimin me pamje horizontale në vend të posterave
+Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	Shfaq vlerësimin TMDB të çdo filmi dhe serie në faqen e tyre. Kërkon çelësin tënd falas TMDB.
+Shows the list of changes once after an update	Shfaq një herë listën e ndryshimeve pas një përditësimi
+Shows the main actors and the title’s own logo on film and series pages.	Tregon aktorët kryesorë dhe logon e titullit në faqet e filmave dhe serialeve.
+Shows what the programme is about in the live player	Shfaq në lexuesin live se për çfarë është programi
+Shows which episode is next and how many are left on each series	Tregon në çdo serial cili episod vjen dhe sa kanë mbetur
+Shows which playlist the playing channel is from, above the channel name	Tregon mbi emrin e kanalit nga cila listë është kanali që po luhet
+Sign in	Hyr
+Sign in to {1}	Hyr në {1}
+Simple Mode	Mënyra e thjeshtë
+Size of all text in the TV guide	Madhësia e gjithë tekstit në program
+Size of channel names and programme titles	Madhësia e emrave të kanaleve dhe titujve të emisioneve
+Size of movie, series and episode titles	Madhësia e titujve të filmave, serialeve dhe episodeve
+Skip Back	Kapërce prapa
+Skip Forward	Kapërce përpara
+Skip Intro	Kapërce hyrjen
+Skip Intros and Recaps	Kapërce hyrjet dhe përmbledhjet
+Skip Recap	Kapërce përmbledhjen
+Skipped — you were watching	Anashkaluar — po shikonit
+Sleep Timer	Kohëmatësi i gjumit
+Sleep Timer: {1}	Kohëmatësi i gjumit: {1}
+Small	E vogël
+Sort By	Rendit sipas
+Sort By…	Rendit sipas…
+Sort manually?	Të renditet manualisht?
+Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	Rendit çdo kanal në sport, filma, lajme, fëmijë e më shumë sipas emrit dhe guidës, mbi kategoritë e ofruesit
+Sorts movies and series into Horror, Action, Comedy and more, using TMDB	Rendit filmat dhe serialet në Horror, Aksion, Komedi e më shumë, me TMDB
+Sound	Zëri
+Source	Burimi
+Sources	Burimet
+Spoiler-Free	Pa spoiler
+Sport: {1} ▾	Sporti: {1} ▾
+Sports	Sportet
+Sprint Qualifying	Kualifikimi sprint
+Standings	Klasifikimi
+Starring	Aktorët
+Start 5 min Earlier	Fillo 5 min më herët
+Start 5 min Later	Fillo 5 min më vonë
+Start Early	Fillo më herët
+Start Recording At	Fillo regjistrimin në
+Start on Boot	Nis me ndezjen
+Start on First Favourite	Nis me të preferuarin e parë
+Starts in {1}	Fillon pas {1}
+Stats / All Streams	Statistikat / Të gjitha transmetimet
+Stats for Geeks: Off	Statistika për geek: Joaktive
+Stats for Geeks: On	Statistika për geek: Aktive
+Stop Downloading	Ndalo shkarkimin
+Stop Recording	Ndalo regjistrimin
+Stop Recording This	Mos e regjistro më
+Stop following {1}	Ndalo ndjekjen e {1}
+Stop recording?	Të ndalet regjistrimi?
+Stopped	I ndalur
+Storage	Hapësira ruajtëse
+Stream Tags	Etiketat e transmetimit
+Stremio Add-ons	Shtesat Stremio
+Strong	I fortë
+Style	Stili
+Subtitle Background	Sfondi i titrave
+Subtitle Track	Pista e titrave
+Subtitle Track: {1}	Pista e titrave: {1}
+Subtitles	Titrat
+Subtitles for movies and series that have them	Titra për filmat dhe serialet që i kanë
+Subtitles: Off	Titrat: Joaktive
+Subtitles: On	Titrat: Aktive
+Support	Mbështetja
+Support IMD TV	Mbështet IMD TV
+Switch Channel on Reminders	Ndërro kanalin te kujtesat
+Switches to it at {1}	Kalon në {1}
+Sync	Sinkronizimi
+Sync Now	Sinkronizo tani
+Sync failed ({1} answered {2})	Sinkronizimi dështoi ({1} u përgjigj {2})
+Sync failed: {1}	Sinkronizimi dështoi: {1}
+Sync media servers each time the app opens, for new titles and watched status	Sinkronizo serverët e mediave sa herë hapet aplikacioni, për tituj të rinj dhe statusin e shikimit
+System Default	Parazgjedhja e sistemit
+TMDB API Key	Çelësi API i TMDB
+TMDB Ratings	Vlerësimet TMDB
+TV GUIDE	PROGRAMI TV
+TV Guide	Programi TV
+TV Guide (EPG)	Programi TV (EPG)
+TV Language ({1})	Gjuha e TV ({1})
+Tabs & Layout	Skedat dhe pamja
+Tabs, their order and names, and how the menu looks	Skedat, renditja dhe emrat e tyre, dhe pamja e menusë
+Teal	Gjelbër-blu
+Tennis	Tenis
+Text	Teksti
+Text Colour	Ngjyra e tekstit
+Text Size	Madhësia e tekstit
+Text Sizing	Madhësia e tekstit
+That isn't a PNG, JPG or WEBP image	Ky nuk është imazh PNG, JPG ose WEBP
+The API key or the API read access token from themoviedb.org › Settings › API (free account).	Çelësi API ose shenja e leximit të API nga themoviedb.org › Cilësimet › API (llogari falas).
+The File’s Own	E vetë skedarit
+The SportsHub tab in the top menu. Scores are only fetched while it is open.	Skeda SportsHub në menynë e sipërme. Rezultatet merren vetëm kur është e hapur.
+The TMDB score in the corner of each poster	Vlerësimi i TMDB në cepin e çdo posteri
+The Theme’s Own	I temës
+The add-on's link, ending in manifest.json	Lidhja e shtesës, mbaron me manifest.json
+The add-ons on this Stremio account have no movie or series catalogs	Shtesat e kësaj llogarie Stremio nuk kanë katalogë filmash ose serialesh
+The app is showing this media server	Aplikacioni po shfaq këtë server mediash
+The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	Kanalet u ngarkuan, por jo gjithçka: {1}. Do të provohet sërish në përditësimin tjetër. Nëse dështon përsëri, çaktivizo Filmat ose Serialet në faqen e listës te Cilësimet.
+The clock and date at the top of the screen, and in the player	Ora dhe data në krye të ekranit dhe në luajtës
+The dark box behind subtitles. Off shows white text with a black outline	Kutia e errët pas titrave. Joaktiv: tekst i bardhë me kontur të zi
+The date beside the clock	Data pranë orës
+The genres gather titles from every playlist in use	Zhanret mbledhin tituj nga çdo listë në përdorim
+The lettering used across the app	Shkronjat në të gjithë aplikacionin
+The list only shows the leagues and teams you follow	Lista shfaq vetëm ligat dhe ekipet që ndjek
+The menu fades away and comes back when you move onto it, like an auto-hiding taskbar	Menyja zbehet dhe kthehet kur lëviz mbi të, si një shirit detyrash që fshihet automatikisht
+The number of channels or titles beside each category name	Numri i kanaleve ose titujve pranë emrit të çdo kategorie
+The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	Kategoritë e listës në udhëzuesin TV sipas rendit alfabetik. Kategoritë e tua, Të preferuarat dhe Shikuar së fundmi mbeten ku janë
+The recently watched channel cards in the info bar over full-screen live TV	Kartat e kanaleve të parë së fundmi në shiritin e informacionit mbi TV live në ekran të plotë
+The red LIVE tag over the TV guide's preview picture	Etiketa e kuqe LIVE mbi figurën paraprake të programit TV
+The time at the top of the screen	Ora në krye të ekranit
+The update didn't install ({1}).	Përditësimi nuk u instalua ({1}).
+The usual order, names and look	Renditja, emrat dhe pamja e zakonshme
+Theme	Tema
+Theme Colour	Ngjyra e temës
+Theme Mode	Modaliteti i temës
+Theme, colours, date and time	Tema, ngjyrat, data dhe ora
+Theme, colours, guide layout and clock back to their defaults	Tema, ngjyrat, paraqitja e programit dhe ora kthehen në parazgjedhje
+They stay above the playlists in the category list, also when a playlist is closed	Qëndrojnë mbi listat në listën e kategorive, edhe kur një listë është e mbyllur
+Third Priority	Prioriteti i tretë
+This Channel Only	Vetëm ky kanal
+This Plex account has no servers	Kjo llogari Plex nuk ka serverë
+This backup was made by a newer version of the app	Kjo kopje është bërë nga një version më i ri i aplikacionit
+This backup: {1} playlist(s) — {2} · settings (theme {3})	Kjo kopje: {1} listë/lista — {2} · cilësime (tema {3})
+This channel can't be recorded ({1})	Ky kanal nuk mund të regjistrohet ({1})
+This channel uses DRM ({1}) and can't be recorded	Ky kanal përdor DRM ({1}) dhe nuk mund të regjistrohet
+This rating and above needs the PIN	Ky klasifikim e lart kërkon PIN-in
+This sport has no teams to follow.	Ky sport nuk ka skuadra për të ndjekur.
+This week's most popular films and series on TMDB that your playlists have	Filmat dhe serialet më të njohura të javës në TMDB që kanë listat e tua
+This zip could not be read	Ky zip nuk u lexua dot
+Tiles	Pllaka
+Time Offset · {1}	Zhvendosja e orës · {1}
+Timing	Kohëzimi
+Today	Sot
+Today's Results	Rezultatet e sotme
+Tomorrow	Nesër
+Tonight	Sonte
+Too many requests, try later	Shumë kërkesa, provo më vonë
+Top Menu	Menuja lart
+Top of the List	Në krye të listës
+Trakt Watchlist	Lista e Trakt për të parë
+Trending	Në trend
+Try Again	Provo përsëri
+Turn Off	Çaktivizo
+Turn On	Aktivizo
+Turn recording off?	Të çaktivizohet regjistrimi?
+Type this code on {1} to let it copy this box's playlists, logins and settings:	Shkruani këtë kod në {1} që të kopjojë listat, të dhënat e hyrjes dhe cilësimet e kësaj pajisjeje:
+Uncategorised	Pa kategori
+Unlock	Zhbllokoje
+Unlocks if you forget the PIN	Zhbllokon nëse harroni PIN-in
+Unmerge All	Ndaj të gjitha
+Unsupported DRM type “{1}”	Lloj DRM i pambështetur “{1}”
+Until the App Closes	Deri sa mbyllet aplikacioni
+Unwatched Favourites	Të preferuarat e papara
+Up While Watching	Lart gjatë shikimit
+Up on the first channel goes to the last, and Down on the last goes to the first	Lart te kanali i parë shkon te i fundit, dhe Poshtë te i fundit shkon te i pari
+Up/Down to pick a channel · OK merges {1} into it · Back to cancel	Lart/Poshtë për të zgjedhur kanalin · OK bashkon {1} me të · Prapa për të anuluar
+Upcoming Days to Keep	Ditët e ardhshme për t'u ruajtur
+Update Every	Përditëso çdo
+Update Media Server Now	Përditëso serverin e mediave tani
+Update Media Servers Every	Përditëso serverët e mediave çdo
+Update Now	Përditëso tani
+Update Playlist Now	Përditëso listën tani
+Update Playlists Every	Përditëso listat çdo
+Update When the Playlist Changes	Përditëso kur ndryshon lista
+Update failed: {1}	Përditësimi dështoi: {1}
+Update failed: {1}. Check your connection and try again.	Përditësimi dështoi: {1}. Kontrolloni lidhjen dhe provoni përsëri.
+Update from Trakt Now	Përditëso tani nga Trakt
+Update on App Start	Përditëso në nisje të aplikacionit
+Updated {1}	Përditësuar {1}
+Updates	Përditësimet
+Updating {1}	Po përditësohet {1}
+Use Automatic Logo	Përdor logon automatike
+Use Channel Name as Guide	Emri i kanalit si udhëzues
+Use Email and Password	Përdor email-in dhe fjalëkalimin
+Use Guide From…	Përdor programin nga…
+Use Open-Source Logos	Përdor logo me burim të hapur
+Use This Login for {1}	Përdor këtë hyrje për {1}
+Use This Media Server	Përdor këtë server mediash
+Use This Playlist	Përdor këtë listë
+Use Username and Password	Përdor emrin e përdoruesit dhe fjalëkalimin
+Use {1}	Përdor {1}
+Used when the ones above have none	Përdoret kur ato më sipër nuk kanë
+Username	Përdoruesi
+Version	Versioni
+Version {1} is available. Press OK to update	Versioni {1} është i disponueshëm. Shtypni OK për të përditësuar
+View Merged Channels ({1})	Shih kanalet e bashkuara ({1})
+W	F
+Waiting to download	Në pritje të shkarkimit
+Watch	Shiko
+Watch Full Screen	Shiko në ekran të plotë
+Watch Live	Shiko drejtpërdrejt
+Watch from the Start	Shiko nga fillimi
+Watch history cleared	Historiku u pastrua
+Watch in Multi-Watch ({1})	Shiko në Multi-Watch ({1})
+Watch in UHD	Shiko në UHD
+Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	Shikoni emisione të kaluara në kanalet që e ofrojnë. Joaktiv fsheh ikonat e orës, Nga fillimi dhe emisionet e kaluara
+Watched up to Here	Parë deri këtu
+Watching needs your only connection, so recording {1} will stop. Stop recording?	Shikimi përdor lidhjen tuaj të vetme, ndaj regjistrimi i {1} do të ndalojë. Të ndalet regjistrimi?
+Website	Faqja e internetit
+What the TV guide shows for each channel	Çfarë shfaq programi televiziv për çdo kanal
+What's Locked	Çfarë është e kyçur
+What's New in IMD TV {1}	Çfarë ka të re në IMD TV {1}
+When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	Kur fillon një program me kujtesë dhe s'je përgjigjur, kanali hapet vetë. Vetëm kur aplikacioni është i hapur
+When an episode ends, the next one starts	Kur mbaron një episod, fillon tjetri
+Where guides come from first	Nga vijnë programet fillimisht
+Where logos come from first	Nga vijnë logot fillimisht
+Where logos come from, in order; your logo pack	Nga vijnë logot, sipas radhës; paketa juaj e logove
+Where recordings are saved	Ku ruhen regjistrimet
+Where these two rows look for programmes	Ku kërkojnë programe këto dy rreshta
+Which playlists merge their channels	Cilat lista bashkojnë kanalet e tyre
+Which source a merged channel plays: the best resolution, or the one that answers quickest	Cilin burim luan një kanal i bashkuar: rezolucionin më të mirë, ose atë që përgjigjet më shpejt
+Wide Continue Watching Cards	Karta të gjera te Vazhdo shikimin
+With {1}	Me {1}
+Words in the programme's title	Fjalë në titullin e programit
+Wrap Around the Channel List	Lista e kanaleve rrethore
+Wrestling	Mundje
+Wrong email or password	Email ose fjalëkalim i gabuar
+Wrong username or password	Emër përdoruesi ose fjalëkalim i gabuar
+X-Large	Shumë e madhe
+Xtream request failed: HTTP {1} {2}	Kërkesa Xtream dështoi: HTTP {1} {2}
+Yesterday	Dje
+Your Categories	Kategoritë tuaja
+Your Categories in Every Playlist	Kategoritë e tua në çdo listë
+Your EPG Sources	Burimet tuaja EPG
+Your Emby movies and TV shows, next to your playlist's	Filmat dhe serialet e tua Emby, pranë atyre të listës sate
+Your Jellyfin movies and TV shows, next to your playlist's	Filmat dhe serialet e tua Jellyfin, pranë atyre të listës sate
+Your Playlists	Listat e tua
+Your Plex movies and TV shows, next to your playlist's	Filmat dhe serialet e tua Plex, pranë atyre të listës sate
+Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	Kategoritë e tua nga të gjitha listat shfaqen në listën që përdor dhe mund të mbajnë kanale nga disa lista. Të preferuarat e bëjnë tashmë
+error {1}	gabim {1}
+live tv	tv live
+movies	filma
+none	asnjë
+recordings	regjistrime
+search	kërko
+series	seriale
+settings	cilësimet
+sports	sport
+{1}\n\nScan with your phone on the same Wi-Fi, then email the file to {2}	{1}\n\nSkanojeni me telefon në të njëjtin Wi-Fi, pastaj dërgojeni skedarin me email te {2}
+{1} Season	{1} sezon
+{1} Seasons	{1} sezone
+{1} channel hidden	{1} kanal i fshehur
+{1} channel merged	{1} kanal i bashkuar
+{1} channel shown	{1} kanal i shfaqur
+{1} channel ticked	{1} kanal i shënuar
+{1} channel · OK to show/hide · hold OK to move	{1} kanal · OK për të shfaqur/fshehur · mbani OK për të zhvendosur
+{1} channels hidden	{1} kanale të fshehura
+{1} channels merged	{1} kanale të bashkuara
+{1} channels shown	{1} kanale të shfaqura
+{1} channels ticked	{1} kanale të shënuara
+{1} channels · OK to show/hide · hold OK to move	{1} kanale · OK për të shfaqur/fshehur · mbani OK për të zhvendosur
+{1} countries	{1} shtete
+{1} country	{1} shtet
+{1} downloads after the one running now	{1} shkarkohet pas atij që po shkarkohet tani
+{1} h {2} min	{1} orë {2} min
+{1} hidden, {2} shown	{1} të fshehura, {2} të shfaqura
+{1} hour	{1} orë
+{1} hours	{1} orë
+{1} is blocked by the DNS on this network (an ad blocker or private DNS)	{1} bllokohet nga DNS-ja e këtij rrjeti (një bllokues reklamash ose DNS privat)
+{1} is child-locked by parental controls.	{1} është i kyçur nga kontrolli prindëror.
+{1} isn't reachable: is it on with IMD TV open?	{1} nuk arrihet: a është i ndezur me IMD TV të hapur?
+{1} left	mbeten {1}
+{1} logo in use	{1} logo në përdorim
+{1} logos in use	{1} logo në përdorim
+{1} min left	edhe {1} min
+{1} minutes	{1} minuta
+{1} movie · OK to show/hide · hold OK to move	{1} film · OK për të shfaqur/fshehur · mbani OK për të zhvendosur
+{1} movies · OK to show/hide · hold OK to move	{1} filma · OK për të shfaqur/fshehur · mbani OK për të zhvendosur
+{1} no longer allows this box: choose it again to pair	{1} nuk e lejon më këtë pajisje: zgjidheni përsëri për të çiftuar
+{1} of {2} connections in use	{1} nga {2} lidhje në përdorim
+{1} series · OK to show/hide · hold OK to move	{1} seriale · OK për të shfaqur/fshehur · mbani OK për të zhvendosur
+{1} shown	{1} të shfaqura
+{1} starts at {2}	{1} fillon në {2}
+{1} starts at {2} on {3}	{1} fillon në {2} në {3}
+{1} · Aired at {2}	{1} · Transmetuar në {2}
+{1} · OK to show / hide · hold OK to move · double-tap OK to view channels merged with this one	{1} · OK për të shfaqur / fshehur · mbani OK për të zhvendosur · prekni dy herë OK për të parë kanalet e bashkuara me këtë
+{1} · Started at {2}	{1} · Filloi në {2}
+{1} · Starts at {2}	{1} · Fillon në {2}
+{1} · {2} · In use	{1} · {2} · Në përdorim
+{1}: OK to pick a channel up, Up/Down to move it, OK to drop it.	{1}: OK për të ngritur një kanal, Lart/Poshtë për ta zhvendosur, OK për ta lëshuar.
+{1}: new episodes will be recorded. Scheduled now: {2}	{1}: episodet e reja do të regjistrohen. Të planifikuara tani: {2}
+…and end this much later	…dhe mbarojnë kaq më vonë
+↺  From Start	↺  Nga fillimi
+▶  Play	▶  Luaj
+▶  Play S{1} · E{2}	▶  Luaj S{1} · E{2}
+▶  Resume S{1} · E{2}	▶  Vazhdo S{1} · E{2}
+▶  Resume from {1}	▶  Vazhdo nga {1}
+★  Favourited	★  Në të preferuarat
+☆  Favourite	☆  Shto te të preferuarat
+✓  Watched	✓  Parë
+🔍 Find Another Channel	🔍 Gjej një kanal tjetër

@@ -1,4 +1,5 @@
 //! What plays: live, catch-up, films and episodes; the controls over it, where it was left, and the PIN in front of it.
+use crate::tr::tr;
 use crate::{feed, Osd, OsdButton, OsdCard, Playing, guide::UpModel, keys::Go, live::put, ui::{App, button, clock, field, info, item, text}};
 use imd_core::{live::{Gone, shift::{self, Shift}}, db::rows::{ChannelRow, ProgrammeRow, RecordingRow}, epg::guide::{CatchUpLeft, window}, lists::{self, ChannelItem, VodItem}, merge, model::*, now_ms, parental::pin_matches, settings::{Settings, VideoAspect}, source::stream_headers::StreamRequest, tmdb::SkipPart};
 use imd_player::{Aspect, Media, Options, State, Status, Track, Why};
@@ -868,7 +869,7 @@ impl Play {
         if to == Osd::Guide { a.win().invoke_show_up(self.at.get()); }
         self.draw(a);
     }
-    fn button(&self, id: i32, name: &str, icon: &str) -> OsdButton { OsdButton { id, name: name.into(), icon: picture(icon), size: 46, ..Default::default() } }
+    fn button(&self, id: i32, name: &str, icon: &str) -> OsdButton { OsdButton { id, name: tr(name).into(), icon: picture(icon), size: 46, ..Default::default() } }
     fn sound(&self) -> OsdButton { let m = self.muted.get(); self.button(SOUND, if m { "Sound On" } else { "Sound Off" }, if m { "muted" } else { "sound" }) }
     fn buttons(&self, a: &Rc<App>) -> Vec<OsdButton> {
         if self.is_live() {
@@ -880,12 +881,12 @@ impl Play {
             }
             if let Some((behind, _)) = self.behind() {
                 let (paused, scan) = (self.status.borrow().paused, self.scan.get());
-                let turn = |id, name, icon, dir: i32| if scan * dir > 0 { OsdButton { id, name: SharedString::from(name), text: format!("{}x", scan.abs()).into(), size: 46, ..Default::default() } } else { self.button(id, name, icon) };
+                let turn = |id, name, icon, dir: i32| if scan * dir > 0 { OsdButton { id, name: SharedString::from(tr(name)), text: format!("{}x", scan.abs()).into(), size: 46, ..Default::default() } } else { self.button(id, name, icon) };
                 l.push(turn(REWIND, "Rewind", "rewind", -1));
                 l.push(OsdButton { size: 56, ..self.button(PAUSE, if paused { "Play" } else { "Pause" }, if paused { "play" } else { "pause" }) });
                 l.push(turn(FASTER, "Fast-forward", "forward", 1));
                 // Always there, greyed at live, so the row doesn't move under the keys.
-                l.push(OsdButton { id: TO_LIVE, name: "Go to Live".into(), text: "LIVE".into(), size: 46, off: !(paused || behind >= shift::AT_LIVE), ..Default::default() });
+                l.push(OsdButton { id: TO_LIVE, name: tr("Go to Live").into(), text: "LIVE".into(), size: 46, off: !(paused || behind >= shift::AT_LIVE), ..Default::default() });
             }
             l.push(self.button(MENU, "Settings", "settings"));
             if !a.settings().on("simpleMode") { l.push(self.button(MULTI, "Add to Multi-Watch", "multi")); }

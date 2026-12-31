@@ -1,4 +1,4 @@
-import { Theme, Look } from "theme.slint";
+import { Say, Theme, Look } from "theme.slint";
 import { Words, GlassPanel, BackButton, FormRow, RowKind } from "widgets.slint";
 import { RailRow } from "live.slint";
 import { ListView } from "std-widgets.slint";
@@ -30,7 +30,7 @@ component Card inherits Rectangle {
     value := Text {
         visible: press; opacity: what.off ? 0.45 : 1;
         x: parent.width - self.width - 18 * u; width: min(self.preferred-width, min(320 * u, parent.width * 0.45)); height: 100%; vertical-alignment: center; horizontal-alignment: right; overflow: elide;
-        text: what.off && what.value == "" ? "Not Here Yet" : what.value + (what.kind == RowKind.choice && !what.off ? "  ▾" : ""); color: ink; font-size: 15 * u; font-weight: 500; letter-spacing: 0.4 * u;
+        text: what.off && what.value == "" ? Say.of(Say.lang, "Not Here Yet") : what.value + (what.kind == RowKind.choice && !what.off ? "  ▾" : ""); color: ink; font-size: 15 * u; font-weight: 500; letter-spacing: 0.4 * u;
     }
     if what.kind == RowKind.switch && !what.off: Rectangle {
         x: parent.width - 62 * u; width: 44 * u; height: 24 * u; border-radius: 12 * u;
@@ -69,7 +69,7 @@ export component SettingsView inherits Rectangle {
         if (i * 40 * u + left.content-y < 0px) { left.content-y = -i * 40 * u; }
         else if ((i + 1) * 40 * u + left.content-y > left.height) { left.content-y = min(0px, left.height - (i + 1) * 40 * u); }
     }
-    if Theme.look != Look.xcube: Words { u: root.u; x: 48 * u; y: 70 * u; width: pane-x - self.x; height: 34 * u; text: "Settings"; size: 26; font-weight: 600; }
+    if Theme.look != Look.xcube: Words { u: root.u; x: 48 * u; y: 70 * u; width: pane-x - self.x; height: 34 * u; text: Say.of(Say.lang, "Settings"); size: 26; font-weight: 600; }
     HorizontalLayout {
         x: pane-x; y: 70 * u; width: min(self.preferred-width, parent.width - self.x - 24 * u); height: 34 * u; alignment: stretch;
         if path.length > 1: Rectangle { width: button.width + 14 * u; button := BackButton { u: root.u; x: 0; y: 2 * u; clicked => { root.back(); } } }

@@ -1,4 +1,4 @@
-import { Theme, Look, Grid } from "theme.slint";
+import { Say, Theme, Look, Grid } from "theme.slint";
 import { Label, Words, Logo, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuItem, GlassPanel, ScrollingText, NameCard } from "widgets.slint";
 import { Rail, RailRow, Guide, GuideRow, Cell, Hero } from "live.slint";
 import { VodHome, PosterRow, Poster, Fact, EpisodeCard, EpisodeRow, Details } from "vod.slint";
@@ -18,7 +18,7 @@ import "bedstead.otf";
 import { MultiView, MultiTile, MultiRow, MultiRowKind } from "multi.slint";
 import { Tiles, Controls, Playing, OsdButton, OsdCard, UpRow, Osd } from "player.slint";
 
-export { Theme, Look, Grid, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing, OsdButton, OsdCard, UpRow, Osd }
+export { Theme, Say, Look, Grid, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing, OsdButton, OsdCard, UpRow, Osd }
 export { SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine }
 export { HitRow, HitKind, Hit, RecLine, MultiTile, MultiRow, MultiRowKind }
 
@@ -27,7 +27,7 @@ export enum Zone { top, rail, main }
 struct Spot { x: length, y: length, w: length, h: length }
 
 export component MainWindow inherits Window {
-    title: "IMD TV";
+    title: Say.of(Say.lang, "IMD TV");
     icon: @image-url("icon.png");
     preferred-width: 1280px;
     preferred-height: 760px;
@@ -331,31 +331,31 @@ export component MainWindow inherits Window {
                 PageLine { u: root.u; x: 24 * u; y: 8 * u; width: parent.width - 48 * u; date: root.clock-date; time: root.clock-seconds; }
                 Rectangle {
                     x: 24 * u; y: 70 * u; width: parent.width - 48 * u; height: 40 * u; background: #0000AA;
-                    accessible-role: button; accessible-label: "Categories: " + category; accessible-action-default => { root.categories(); }
-                    Words { u: root.u; x: 12 * u; width: 40%; height: 100%; text: "LIVE"; size: 30; color: #FFFF00; }
+                    accessible-role: button; accessible-label: Say.of(Say.lang, "Categories: ") + category; accessible-action-default => { root.categories(); }
+                    Words { u: root.u; x: 12 * u; width: 40%; height: 100%; text: Say.of(Say.lang, "LIVE"); size: 30; color: #FFFF00; }
                     Words { u: root.u; x: parent.width - self.width - 12 * u; width: min(self.preferred-width, parent.width * 0.6); height: 100%; text: category.to-uppercase(); size: 16; color: band.has-hover ? #FFFF00 : white; }
                     band := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
                 }
                 TextHero { u: root.u; x: at-hero.x; y: at-hero.y; width: at-hero.w; height: at-hero.h; channel: hero-channel.to-uppercase(); title: hero-title; times: hero-times; note: hero-note; about: hero-about; on: chrome && on-live; }
-                Words { u: root.u; x: 24 * u; y: at-guide.y - 19 * u; width: parent.width - 48 * u; height: 16 * u; text: busy != "" ? busy : !nav-hints ? "" : "Left for categories  |  Right for later programmes"; size: 12; color: #00FFFF; }
+                Words { u: root.u; x: 24 * u; y: at-guide.y - 19 * u; width: parent.width - 48 * u; height: 16 * u; text: busy != "" ? busy : !nav-hints ? "" : Say.of(Say.lang, "Left for categories  |  Right for later programmes"); size: 12; color: #00FFFF; }
                 Fastext { u: root.u; x: 24 * u; y: parent.height - 36 * u; width: parent.width - 48 * u; pressed(i) => { root.text-pressed(i); } }
                 Timer { interval: 1s; running: chrome && on-live; triggered => { root.tick(); } }
             }
             if Theme.look == Look.plus: Rectangle {
                 property <float> bare: 1 - bar.seen;
                 opacity: self.bare;
-                Words { u: root.u; x: 40 * u; y: 16 * u; width: 200 * u; height: 22 * u; text: "TV Guide"; size: 17; }
+                Words { u: root.u; x: 40 * u; y: 16 * u; width: 200 * u; height: 22 * u; text: Say.of(Say.lang, "TV Guide"); size: 17; }
                 Brand { u: root.u; size: 20; x: round((parent.width - self.width) / 2 / 1px) * 1px; y: round(16 * u / 1px) * 1px; }
                 Words { u: root.u; x: parent.width - self.width - 40 * u; y: 18 * u; width: self.preferred-width; height: 17 * u; text: root.clock + (clock-note != "" ? "   " + clock-note : ""); size: 12; }
             }
             if Theme.look == Look.plus: Tabs { u: root.u; x: 0; y: tabs-y; width: parent.width; height: 26 * u; rows: rail-rows; current: rail-current; active: zone == Zone.rail && !dialog && !menu; chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); } }
-            if Theme.look == Look.plus: Words { u: root.u; x: 24 * u; y: parent.height - 30 * u; width: 300 * u; height: 16 * u; text: "Press Enter to view"; size: 12; font-weight: 600; }
+            if Theme.look == Look.plus: Words { u: root.u; x: 24 * u; y: parent.height - 30 * u; width: 300 * u; height: 16 * u; text: Say.of(Say.lang, "Press Enter to view"); size: 12; font-weight: 600; }
             said := Words { u: root.u; visible: friend; x: page-x; y: preview-h + 22 * u; width: self.preferred-width; height: 19 * u; text: root.clock-date + (root.clock-date != "" && root.clock-time != "" ? ", " : "") + root.clock-time; size: 15; font-weight: 500; overflow: clip; }
             chip := Rectangle {
                 x: friend ? said.x + said.width + 12 * u : guide.x - (Theme.look == Look.liquid ? 12 * u : 0px); y: friend ? said.y + 1 * u : Theme.look == Look.liquid ? head-h + 14 * u : head-h - 12 * u; width: min(chip-name.preferred-width + 14 * u, 300 * u); height: 17 * u; border-radius: 8.5 * u;
                 visible: category != "" && !column && Theme.look != Look.plus && Theme.look != Look.teletext && !retro && !xcube;
                 background: chip-touch.has-hover ? Theme.cell : Theme.cell-dim;
-                accessible-role: button; accessible-label: "Categories: " + category; accessible-action-default => { root.categories(); }
+                accessible-role: button; accessible-label: Say.of(Say.lang, "Categories: ") + category; accessible-action-default => { root.categories(); }
                 chip-name := Words { u: root.u; x: 7 * u; width: parent.width - 14 * u; height: 100%; text: "◀ " + category; size: 11; }
                 chip-touch := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
             }
@@ -363,7 +363,7 @@ export component MainWindow inherits Window {
             if column: Words { u: root.u; x: at-guide.x + 14 * u; y: at-guide.y - 18 * u; width: page-w - 28 * u; height: 16 * u; text: busy == "" ? category : busy; size: 11; color: Theme.muted; }
             if xcube: Rectangle {
                 x: at-guide.x; y: at-guide.y; width: min(names.preferred-width + 8 * u, 180 * u); height: 22 * u; border-radius: 4 * u; background: names-touch.has-hover ? #FFFFFF33 : transparent;
-                accessible-role: button; accessible-label: "Categories: " + category; accessible-action-default => { root.categories(); }
+                accessible-role: button; accessible-label: Say.of(Say.lang, "Categories: ") + category; accessible-action-default => { root.categories(); }
                 names := Words { u: root.u; x: 0; width: parent.width - 4 * u; height: 100%; text: "◀ " + category; size: 13; font-weight: 600; }
                 names-touch := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
             }
@@ -419,7 +419,7 @@ export component MainWindow inherits Window {
         if chrome && preview && video && !inset && !framed && (home || on-live) && now.live && !now.opening && Theme.live-tag: Rectangle {
             x: parent.width - self.width - 45 * u; y: 62 * u; width: 46 * u; height: 18 * u; border-radius: 9 * u; background: #00000059;
             Rectangle { x: 7 * u; width: 5 * u; height: 5 * u; border-radius: 2.5 * u; background: #FF3B3B; }
-            Words { u: root.u; x: 17 * u; width: parent.width - self.x; height: 100%; text: "LIVE"; size: 10; font-weight: 600; overflow: clip; }
+            Words { u: root.u; x: 17 * u; width: parent.width - self.x; height: 100%; text: Say.of(Say.lang, "LIVE"); size: 10; font-weight: 600; overflow: clip; }
         }
 
         home-view := HomeView {
@@ -451,12 +451,12 @@ export component MainWindow inherits Window {
 
         if chrome && bars: RetroMenu {
             u: root.u; width: 100%; height: 100%; tabs: root.tabs; page: root.page; tab: root.tab; on-tabs: zone == Zone.top && !dialog && !menu; on-bars: zone == Zone.rail && !dialog && !menu; rows: rail-rows; current: rail-current; clock: root.clock;
-            empty: "Every category is hidden. Settings brings them back."; chosen(p) => { root.go(p); } open(i) => { root.rail-chosen(i); } turn(i) => { rail-current = i; } menu(i, x, y) => { root.rail-menu(i, x, y); }
+            empty: Say.of(Say.lang, "Every category is hidden. Settings brings them back."); chosen(p) => { root.go(p); } open(i) => { root.rail-chosen(i); } turn(i) => { rail-current = i; } menu(i, x, y) => { root.rail-menu(i, x, y); }
         }
         if chrome && bladed: Blades { u: root.u; width: 100%; height: 100%; tabs: root.tabs; left: blades-left; right: blades-right; active: zone == Zone.top && !dialog && !menu; clock: (busy != "" ? busy + "   " : clock-note != "" ? clock-note + "   " : "") + root.clock; chosen(p) => { root.go(p); } }
         if chrome && game && cross: Cross {
-            u: root.u; width: 100%; height: 100%; tabs: root.tabs; page: cross-page; column: root.tab; clock: root.clock + (clock-note != "" ? "   " + clock-note : ""); empty: "Every category is hidden. Settings brings them back.";
-            rows: cross-page == Page.settings ? sections : cross-page == Page.sports ? [{ text: "Open SportsHub" }] : cross-page == Page.search ? [{ text: "Search everything" }] : cross-page == Page.recordings ? [{ text: "Open Recordings" }] : rail-rows;
+            u: root.u; width: 100%; height: 100%; tabs: root.tabs; page: cross-page; column: root.tab; clock: root.clock + (clock-note != "" ? "   " + clock-note : ""); empty: Say.of(Say.lang, "Every category is hidden. Settings brings them back.");
+            rows: cross-page == Page.settings ? sections : cross-page == Page.sports ? [{ text: Say.of(Say.lang, "Open SportsHub") }] : cross-page == Page.search ? [{ text: Say.of(Say.lang, "Search everything") }] : cross-page == Page.recordings ? [{ text: Say.of(Say.lang, "Open Recordings") }] : rail-rows;
             current: cross-page == Page.settings || cross-page == Page.sports || cross-page == Page.search || cross-page == Page.recordings ? cross-item : rail-current;
             to(p) => { root.cross-to(p); } open(i) => { root.cross-open(i); } step(by) => { root.cross-step(by); } menu(i, x, y) => { root.rail-menu(i, x, y); }
         }
@@ -473,7 +473,7 @@ export component MainWindow inherits Window {
 
         if chrome && column && !(sports && game-open): Column {
             u: root.u; x: 0; y: 0; height: 100%; tabs: root.tabs; page: root.page; tab: root.tab; active: zone == Zone.top && !dialog && !menu; clock: root.clock-time; date: root.clock-date; note: busy != "" && !on-live ? busy : clock-note;
-            channel: now.live && video ? now.title : ""; title: now.live && video ? now.line : ""; listed: root.listed; heading: on-live ? "TV Guide" : page == Page.movies ? "Movies" : "Series";
+            channel: now.live && video ? now.title : ""; title: now.live && video ? now.line : ""; listed: root.listed; heading: on-live ? Say.of(Say.lang, "TV Guide") : page == Page.movies ? Say.of(Say.lang, "Movies") : Say.of(Say.lang, "Series");
             chosen(p) => { if (p == root.page && (on-live || films)) { root.categories(); } else { root.go(p); } } close => { root.categories(); }
         }
         if chrome && preview && (inset || framed): VideoFrame {
@@ -522,7 +522,7 @@ export component MainWindow inherits Window {
             drop-shadow-blur: over && !plain && Theme.look != Look.liquid ? 30 * root.u : 0px; drop-shadow-color: #000000A0;
             rows: rail-rows; current <=> rail-current; active: zone == Zone.rail && !dialog && !menu;
             chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); }
-            if rail.over && !rail.plain: Words { u: root.u; x: 20 * root.u; y: 38 * root.u; height: 16 * root.u; text: "CATEGORIES"; size: 12; font-weight: 600; color: Theme.muted; letter-spacing: 2 * root.u; }
+            if rail.over && !rail.plain: Words { u: root.u; x: 20 * root.u; y: 38 * root.u; height: 16 * root.u; text: Say.of(Say.lang, "CATEGORIES"); size: 12; font-weight: 600; color: Theme.muted; letter-spacing: 2 * root.u; }
             if rail.over && !rail.plain: Brand { u: root.u; size: 22; x: round((parent.width - self.width - 20 * root.u) / 1px) * 1px; y: round(35 * root.u / 1px) * 1px; }
         }
 

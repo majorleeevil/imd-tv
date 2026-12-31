@@ -3,6 +3,12 @@ export enum Look { glass, stream, q, plus, retro, friend, teletext, liquid, xcub
 // `rules`: a line under each row; `sky`: Celestial Q's; `round`: cells with round corners and an edge. `lit`: the highlighted programme.
 export struct Grid { gap: float, name: float, minute: float, weight: int, boxed: bool, first: bool, arrows: bool, rules: bool, sky: bool, round: bool, lit: color, lit-ink: color, head: color, hour: color }
 
+// The app's texts in its language: `Say.of(Say.lang, "…")`, so they change when the language does. What Rust hands over is translated there (tr.rs).
+export global Say {
+    in property <int> lang;
+    pure callback of(int, string) -> string;
+}
+
 // Celestial Glass, from 1.5's Themes.kt; Appearance changes these (look.rs).
 export global Theme {
     in-out property <Look> look: glass;

@@ -1,0 +1,1047 @@
+  Guide update failed; trying again at {1}	  Η ενημέρωση οδηγού απέτυχε· νέα προσπάθεια στις {1}
+1 row	1 γραμμή
+12A and up	12A και άνω
+13:05 instead of 1.05pm	13:05 αντί για 1:05 μ.μ.
+15 and up	15 και άνω
+18 only	Μόνο 18
+2 rows	2 γραμμές
+24-Hour Clock	24ωρο ρολόι
+A Box	Μια συσκευή
+A category of the newest movies and series (by the date the playlist gives) after Continue Watching	Μια κατηγορία με τις νεότερες ταινίες και σειρές (κατά την ημερομηνία της λίστας) μετά τη Συνέχεια παρακολούθησης
+A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	Ένα κανάλι χωρίς οδηγό χρησιμοποιεί αυτόν ενός καναλιού με ίδιο όνομα, π.χ. το Sport HEVC χρησιμοποιεί το Sport
+A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart	Μια χρωματιστή κουκκίδα στο λογότυπο κάθε καναλιού και δίπλα στο όνομα της λίστας, για να τις ξεχωρίζεις
+A hex colour such as #E5A00D. Leave it empty for the theme's own	Ένα χρώμα hex όπως #E5A00D. Αφήστε κενό για το χρώμα του θέματος
+A smaller header makes the guide taller, with more channels	Μικρότερη επικεφαλίδα κάνει τον οδηγό ψηλότερο, με περισσότερα κανάλια
+A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide	Ένα ▶ πριν από το όνομα του καναλιού που παίζει, για να το βρίσκετε ξανά μετά την κύλιση του οδηγού
+API Key	Κλειδί API
+About	Σχετικά
+About {1} GB free ≈ {2} HD	Περίπου {1} GB ελεύθερα ≈ {2} HD
+Above Provider Categories	Πάνω από τις κατηγορίες παρόχου
+Above and Below	Πάνω και κάτω
+Accent Colour	Χρώμα έμφασης
+Accent Text Colour	Χρώμα κειμένου έμφασης
+Account	Λογαριασμός
+Account {1}	Λογαριασμός {1}
+Across Categories	Μεταξύ κατηγοριών
+Add & Update	Προσθήκη & ενημέρωση
+Add Add-Ons by URL	Προσθήκη πρόσθετων με URL
+Add Another Add-On	Προσθήκη άλλου πρόσθετου
+Add Category	Προσθήκη κατηγορίας
+Add Channel	Προσθήκη καναλιού
+Add Emby Server	Προσθήκη διακομιστή Emby
+Add Jellyfin Server	Προσθήκη διακομιστή Jellyfin
+Add Network Share	Προσθήκη κοινόχρηστου φακέλου δικτύου
+Add Playlist	Προσθήκη λίστας
+Add Plex Server	Προσθήκη διακομιστή Plex
+Add Server	Προσθήκη διακομιστή
+Add Source	Προσθήκη πηγής
+Add Stremio Account	Προσθήκη λογαριασμού Stremio
+Add a Channel	Προσθήκη καναλιού
+Add a Keyword	Προσθήκη λέξης-κλειδιού
+Add another Xtream, M3U, Dispatcharr or Stalker playlist	Προσθήκη άλλης λίστας Xtream, M3U, Dispatcharr ή Stalker
+Add to Category	Προσθήκη σε κατηγορία
+Add to Favourites	Προσθήκη στα Αγαπημένα
+Add to Multi-Watch	Προσθήκη στο Multi-Watch
+Add {1} to	Προσθήκη του {1} σε
+Add {1} to Favourites	Προσθήκη {1} στα αγαπημένα
+Add, rename, time-shift or remove guide sources	Προσθήκη, μετονομασία, μετατόπιση ώρας ή αφαίρεση πηγών οδηγού
+Add, update and manage your playlists	Προσθήκη, ενημέρωση και διαχείριση των playlist
+Add-on Address	Διεύθυνση πρόσθετου
+Adding server…	Προσθήκη διακομιστή…
+Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	Προσθέτει στη λίστα Όλα τα αθλητικά, Όλες οι ειδήσεις, Όλα τα παιδικά και άλλα, καθένα με τις κατηγορίες της λίστας που το έχουν στο όνομα
+Adds a category with every channel of the categories you show (up to 5,000)	Προσθέτει μια κατηγορία με όλα τα κανάλια των κατηγοριών που εμφανίζετε (έως 5.000)
+Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	Προσθέτει μια κατηγορία με τα αγαπημένα που δεν έχετε ολοκληρώσει. Μια σειρά επιστρέφει όταν βγουν νέα επεισόδια.
+Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	Προσθέτει τις ταινίες και τα επεισόδια που ολοκληρώνετε στο ιστορικό σας στο Trakt, επισημαίνει όσα είδατε αλλού και δείχνει τη λίστα παρακολούθησης του Trakt
+Africa (Other Countries)	Αφρική (άλλες χώρες)
+All	Όλα
+All Categories	Όλες οι κατηγορίες
+All Channels	Όλα τα κανάλια
+All Countries	Όλες οι χώρες
+All Movies	Όλες οι ταινίες
+All Playlists	Όλες οι λίστες
+All Series	Όλες οι σειρές
+All Sports	Όλα τα αθλητικά
+All as One List	Όλα σε μία λίστα
+Allow {1}?	Να επιτραπεί το {1};
+Alphabetical	Αλφαβητικά
+Always shown, so the menu can't lock you out	Πάντα ορατό, ώστε το μενού να μη σας κλειδώσει απ' έξω
+American Football	Αμερικανικό ποδόσφαιρο
+Any Channel	Οποιοδήποτε κανάλι
+App	Εφαρμογή
+Appearance	Εμφάνιση
+Appearance settings reset to default	Οι ρυθμίσεις εμφάνισης επανήλθαν στις προεπιλογές
+As in Settings ({1})	Όπως στις Ρυθμίσεις ({1})
+Asia	Ασία
+Asia (Other Countries)	Ασία (άλλες χώρες)
+Ask for a PIN before rated content or a locked category plays	Ζήτηση PIN πριν την αναπαραγωγή περιεχομένου με βαθμολόγηση ή κλειδωμένης κατηγορίας
+Ask for the PIN	Ζήτηση του PIN
+Ask to Watch from the Start	Ερώτηση για προβολή από την αρχή
+Aspect Ratio: {1}	Αναλογία εικόνας: {1}
+Audio	Ήχος
+Audio Sync	Συγχρονισμός ήχου
+Audio Sync: {1}	Συγχρονισμός ήχου: {1}
+Audio: {1}	Ήχος: {1}
+Australian Rules	Αυστραλιανό ποδόσφαιρο
+Auto	Αυτόματο
+Auto-Play Next Episode	Αυτόματη αναπαραγωγή επόμενου επεισοδίου
+Automatic	Αυτόματο
+Automatic Guide	Αυτόματος οδηγός
+Automatic Library	Αυτόματη βιβλιοθήκη
+Autoplay While Scrolling	Αυτόματη αναπαραγωγή κατά την κύλιση
+BACK	ΠΙΣΩ
+Back	Πίσω
+Back Goes to Last Channel	Το Πίσω πάει στο τελευταίο κανάλι
+Back Through Watched Channels	Πίσω στα κανάλια που παρακολουθήσατε
+Back in TV Guide	Πίσω στον οδηγό TV
+Background Colour	Χρώμα φόντου
+Background colour of {1}	Χρώμα φόντου του {1}
+Backup & Restore	Αντίγραφα & επαναφορά
+Backup & Sync	Αντίγραφα & συγχρονισμός
+Backup Word	Εφεδρική λέξη
+Backups and sync through your own Google Drive	Αντίγραφα και συγχρονισμός μέσω του δικού σου Google Drive
+Baseball	Μπέιζμπολ
+Basketball	Μπάσκετ
+Before You Record	Πριν την εγγραφή
+Before You Turn On Sync	Πριν ενεργοποιήσετε τον συγχρονισμό
+Below Provider Categories	Κάτω από τις κατηγορίες παρόχου
+Blend the preview into the background; off shows it as a framed box	Ενώνει την προεπισκόπηση με το φόντο· όταν είναι ανενεργό εμφανίζεται σε πλαίσιο
+Borrow Guide from Similar Channels	Δανεισμός οδηγού από παρόμοια κανάλια
+Both	Και τα δύο
+Boxing	Πυγμαχία
+Browse Files…	Αναζήτηση αρχείων…
+Buffer Before Playing	Προσωρινή αποθήκευση πριν την αναπαραγωγή
+CATEGORIES	ΚΑΤΗΓΟΡΙΕΣ
+Can't play {1}: {2}	Αδυναμία αναπαραγωγής {1}: {2}
+Can't reach TMDB	Δεν είναι δυνατή η σύνδεση με το TMDB
+Can't reach {1} from this TV	Δεν είναι δυνατή η πρόσβαση στον {1} από αυτήν την τηλεόραση
+Cancel	Άκυρο
+Cancel Recording	Ακύρωση εγγραφής
+Cancel Reminder	Ακύρωση υπενθύμισης
+Capitalise Names	Κεφαλαίο πρώτο γράμμα
+Caribbean	Καραϊβική
+Cast & Title Logos	Ηθοποιοί και λογότυπα τίτλων
+Cast: {1}	Παίζουν: {1}
+Catch-Up	Catch-up
+Catch-Up Category	Κατηγορία Catch-up
+Catch-Up Time Offset	Χρονική μετατόπιση catch-up
+Catch-Up on {1}	Catch-up στο {1}
+Catch-up in the live category list (catch-up from the guide still works)	Το Catch-up στη λίστα κατηγοριών της ζωντανής τηλεόρασης (το catch-up από τον οδηγό εξακολουθεί να λειτουργεί)
+Categories	Κατηγορίες
+Categories A–Z	Κατηγορίες Α–Ω
+Categories Chosen: {1}	Επιλεγμένες κατηγορίες: {1}
+Categories hidden by your settings: {1}	Κατηγορίες που κρύβουν οι ρυθμίσεις σας: {1}
+Category	Κατηγορία
+Category List	Λίστα κατηγοριών
+Category Name	Όνομα κατηγορίας
+Category Name Clean-Up	Καθαρισμός ονομάτων κατηγοριών
+Change Channel Number	Αλλαγή αριθμού καναλιού
+Change Logo	Αλλαγή λογοτύπου
+Change PIN	Αλλαγή PIN
+Channel Count in Categories	Αριθμός καναλιών στις κατηγορίες
+Channel Display	Εμφάνιση καναλιών
+Channel List	Λίστα καναλιών
+Channel Logo Size	Μέγεθος λογότυπου καναλιού
+Channel Logos	Λογότυπα καναλιών
+Channel Name	Όνομα καναλιού
+Channel Name Clean-Up	Καθαρισμός ονομάτων καναλιών
+Channel Name Width	Πλάτος ονομάτων καναλιών
+Channel Names	Ονόματα καναλιών
+Channel Number	Αριθμός καναλιού
+Channel Numbers	Αριθμοί καναλιών
+Channel Tiles	Πλακίδια καναλιών
+Channel logos from the tv-logos collection. Each one is downloaded the first time it is shown	Λογότυπα καναλιών από τη συλλογή tv-logos. Καθένα λαμβάνεται την πρώτη φορά που εμφανίζεται
+Channel names written all in capitals show as “Sky Movies Action”; initials such as BBC, ITV and HD stay in capitals	Ονόματα καναλιών γραμμένα όλα με κεφαλαία εμφανίζονται ως «Sky Movies Action»· αρκτικόλεξα όπως BBC, ITV και HD μένουν κεφαλαία
+Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	Το κανάλι {1} έχει ανατεθεί στο {2}. Αν πατήσετε Επιβεβαίωση, το {2} θα μετακινηθεί στο {3}.
+Channels	Κανάλια
+Channels & Categories	Κανάλια & κατηγορίες
+Channels in Guide	Κανάλια στον οδηγό
+Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	Τα κανάλια μιας κατηγορίας που διαφέρουν μόνο σε πρόθεμα / επίθημα, ή Channel 1 αντί για Channel One κ.λπ., εμφανίζονται ως ένα κανάλι.
+Check for Updates	Έλεγχος για ενημερώσεις
+Checking your Plex account…	Έλεγχος του λογαριασμού Plex…
+Checking…	Έλεγχος…
+Choose Channels	Επιλογή καναλιών
+Choose Source	Επιλογή πηγής
+Choose a Backup Word	Επιλέξτε μια εφεδρική λέξη
+Choose a Box	Επιλογή συσκευής
+Choose up to {1} channels	Επιλέξτε έως {1} κανάλια
+Clear Guide Data	Εκκαθάριση δεδομένων οδηγού
+Clear Watch History	Διαγραφή ιστορικού
+ClearKey channel without keys	Κανάλι ClearKey χωρίς κλειδιά
+ClearKey key set without “{1}”	Σύνολο κλειδιών ClearKey χωρίς “{1}”
+ClearKey key “{1}” is neither hex nor base64	Το κλειδί ClearKey “{1}” δεν είναι ούτε hex ούτε base64
+ClearKey keys and key ids must be 16 bytes	Τα κλειδιά και τα ids κλειδιών ClearKey πρέπει να είναι 16 byte
+Clock	Ρολόι
+Clock in Player	Ρολόι στην αναπαραγωγή
+Close	Κλείσιμο
+Close Multi-Watch	Κλείσιμο Multi-Watch
+Code Shown on {1}	Κωδικός στο {1}
+Code: {1}	Κωδικός: {1}
+Colon in Times	Άνω τελεία στις ώρες
+Comma-separated find=replace, e.g. 3840P=4K, RAW=	Ζεύγη εύρεση=αντικατάσταση χωρισμένα με κόμμα, π.χ. 3840P=4K, RAW=
+Comma-separated, e.g. UK|, US |, 4K:	Χωρισμένα με κόμμα, π.χ. UK|, US |, 4K:
+Confirm	Επιβεβαίωση
+Connect	Σύνδεση
+Connect Trakt	Σύνδεση με το Trakt
+Connected	Συνδέθηκε
+Connected as {1}	Συνδεδεμένος λογαριασμός: {1}
+Connected as {1}. Backups go to the IMD TV Backups folder. Disconnecting leaves them there	Συνδεδεμένο ως {1}. Τα αντίγραφα αποθηκεύονται στον φάκελο IMD TV Backups και μένουν εκεί μετά την αποσύνδεση
+Connecting…	Σύνδεση…
+Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds	Χρόνος σύνδεσης με το Cloudflare (1.1.1.1) στην επάνω γραμμή, έλεγχος ανά 30 δευτερόλεπτα
+Contact	Επικοινωνία
+Continue	Συνέχεια
+Continue Watching First	Πρώτα η Συνέχεια προβολής
+Copy {1} to	Αντιγραφή {1} σε
+Copying {1}	Αντιγραφή: {1}
+Couldn't add the server	Δεν ήταν δυνατή η προσθήκη του διακομιστή
+Couldn't load the playlist: {1}	Αδυναμία φόρτωσης της λίστας: {1}
+Couldn't reach the portal: {1}	Αδυναμία σύνδεσης με την πύλη: {1}
+Couldn't reach {1}	Αδυναμία σύνδεσης με το {1}
+Couldn't save the backup: {1}	Αδυναμία αποθήκευσης του αντιγράφου: {1}
+Country	Χώρα
+Create Your Own Multi-Watch	Δημιουργήστε το δικό σας Multi-Watch
+Create a category of your own	Δημιουργία δικής σας κατηγορίας
+Create, rename and delete your own categories	Δημιουργία, μετονομασία και διαγραφή δικών σας κατηγοριών
+Cricket	Κρίκετ
+Custom	Προσαρμοσμένο
+D	Ι
+DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	Σφάλμα DRM ({1}): η άδεια ή τα κλειδιά απορρίφθηκαν ή η συσκευή δεν υποστηρίζει αυτό το DRM
+Dark	Σκούρο
+Dark uses near-black versions of the theme colour	Το σκούρο χρησιμοποιεί σχεδόν μαύρες αποχρώσεις του χρώματος του θέματος
+Darts	Βελάκια
+Date	Ημερομηνία
+Date Format	Μορφή ημερομηνίας
+Date and Time	Ημερομηνία και ώρα
+Days of past programmes stored at each update	Ημέρες παλαιότερων εκπομπών που αποθηκεύονται σε κάθε ενημέρωση
+Days of upcoming programmes stored at each update	Ημέρες επερχόμενων εκπομπών που αποθηκεύονται σε κάθε ενημέρωση
+Default	Προεπιλογή
+Delete	Διαγραφή
+Delete Media Server	Διαγραφή διακομιστή πολυμέσων
+Delete Playlist	Διαγραφή λίστας
+Delete {1}?	Διαγραφή του {1};
+Delete {1}? Its channels, favourites, your categories and guide links are removed. OK to confirm.	Διαγραφή του {1}; Αφαιρούνται τα κανάλια, τα αγαπημένα, οι κατηγορίες σας και οι σύνδεσμοι οδηγού. OK για επιβεβαίωση.
+Delete {1}? Its films, series and watch progress are removed. OK to confirm.	Διαγραφή του {1}; Αφαιρούνται οι ταινίες, οι σειρές και η πρόοδος προβολής του. OK για επιβεβαίωση.
+Delete “{1}”? Its channels stay in their own categories	Διαγραφή του “{1}”; Τα κανάλια του μένουν στις δικές τους κατηγορίες
+Description Time to Scroll	Αναμονή πριν την κύλιση
+Dim Behind	Σκίαση φόντου
+Director	Σκηνοθεσία
+Director & Producers	Σκηνοθεσία και παραγωγή
+Director: {1}	Σκηνοθεσία: {1}
+Disable Parental Lock	Απενεργοποίηση γονικού ελέγχου
+Disconnect Trakt	Αποσύνδεση από το Trakt
+Dismiss	Παράβλεψη
+Documentaries	Ντοκιμαντέρ
+Done	Τέλος
+Don’t Download	Να μη γίνει λήψη
+Down While Watching	Κάτω κατά την προβολή
+Download	Λήψη
+Download One at a Time	Λήψη ένα τη φορά
+Download every playlist each time the app opens	Λήψη όλων των λιστών κάθε φορά που ανοίγει η εφαρμογή
+Download of {1} was interrupted. Resume?	Η λήψη του {1} διακόπηκε. Συνέχεια;
+Download the TV Guide Now	Λήψη οδηγού TV τώρα
+Download the guide after a playlist update	Λήψη του οδηγού μετά από ενημέρωση λίστας
+Download the guide each time the app opens	Λήψη του οδηγού κάθε φορά που ανοίγει η εφαρμογή
+Downloading {1}	Λήψη: {1}
+Downloading {1} ({2} of {3})	Λήψη {1} ({2} από {3})
+Downloading · {1}	Λήψη · {1}
+Downloading… {1}%	Λήψη… {1}%
+EPG Logos	Λογότυπα EPG
+EPG Sources	Πηγές EPG
+EPG Sources · {1}	Πηγές EPG · {1}
+Edit {1}	Επεξεργασία του {1}
+Emby Server Address	Διεύθυνση διακομιστή Emby
+Emby request failed: HTTP {1}	Το αίτημα Emby απέτυχε: HTTP {1}
+Enable Parental Lock	Ενεργοποίηση γονικού ελέγχου
+End 5 min Earlier	Λήξη 5 λεπτά νωρίτερα
+End 5 min Later	Λήξη 5 λεπτά αργότερα
+End Late	Αργότερη λήξη
+Ends at {1}	Λήγει στις {1}
+England	Αγγλία
+Enter it below as you would in the Emby app, for example http://192.168.1.10:8096.	Εισαγάγετέ την παρακάτω όπως στην εφαρμογή Emby, για παράδειγμα http://192.168.1.10:8096.
+Enter it below as you would in the Jellyfin app, for example http://192.168.1.10:8096.	Εισαγάγετέ την παρακάτω όπως στην εφαρμογή Jellyfin, για παράδειγμα http://192.168.1.10:8096.
+Enter the share's username and password below. Leave both empty for a guest share.	Εισαγάγετε παρακάτω το όνομα χρήστη και τον κωδικό του κοινόχρηστου φακέλου. Αφήστε τα κενά για πρόσβαση επισκέπτη.
+Enter your Emby username and password below.	Εισαγάγετε παρακάτω το όνομα χρήστη και τον κωδικό σας στο Emby.
+Enter your Jellyfin username and password below.	Εισαγάγετε παρακάτω το όνομα χρήστη και τον κωδικό σας στο Jellyfin.
+Enter your Stremio email and password below.	Εισαγάγετε παρακάτω το email και τον κωδικό σας στο Stremio.
+Entertainment	Ψυχαγωγία
+Entries that could not be read: {1}	Εγγραφές που δεν διαβάστηκαν: {1}
+Episode on Continue Watching Cards	Επεισόδιο στις κάρτες Συνέχειας προβολής
+Europe	Ευρώπη
+Europe (Other Countries)	Ευρώπη (άλλες χώρες)
+Even Logo Sizes	Ομοιόμορφο μέγεθος λογότυπων
+Event Channels: Name as Guide	Κανάλια εκδηλώσεων: όνομα ως πρόγραμμα
+Every Time	Κάθε φορά
+Every category detected as {1}	Κάθε κατηγορία που εντοπίστηκε ως {1}
+Every server on this Plex account is already added	Όλοι οι διακομιστές αυτού του λογαριασμού Plex έχουν ήδη προστεθεί
+Expires {1}	Λήγει {1}
+External Player	Εξωτερικό πρόγραμμα αναπαραγωγής
+Fade the preview into the background, like the TV guide. Off: a framed box.	Η προεπισκόπηση σβήνει στο φόντο, όπως ο οδηγός TV. Ανενεργό: πλαίσιο.
+Failed	Απέτυχε
+Failed — couldn't save to {1}: {2}	Απέτυχε — αδυναμία αποθήκευσης σε {1}: {2}
+Failed — the channel didn't start (HTTP {1})	Απέτυχε — το κανάλι δεν ξεκίνησε (HTTP {1})
+Failed: {1}	Απέτυχε: {1}
+Fast-forward	Γρήγορη προώθηση
+Favourites	Αγαπημένα
+Favourites and Recent Channels	Αγαπημένα και πρόσφατα κανάλια
+Favourites and Your Categories First	Πρώτα τα Αγαπημένα και οι κατηγορίες σας
+Favourites per Playlist	Αγαπημένα ανά λίστα
+Favourites show only the favourites of the playlist in use, not those of every playlist	Τα Αγαπημένα δείχνουν μόνο της λίστας σε χρήση, όχι όλων των λιστών
+Fill	Γέμισμα
+Films and episodes you save wait for each other instead of all downloading at once	Οι ταινίες και τα επεισόδια που αποθηκεύετε περιμένουν το ένα το άλλο αντί να κατεβαίνουν όλα μαζί
+First Priority	Πρώτη προτεραιότητα
+Followed Games Only	Μόνο αγώνες που ακολουθείτε
+Followers	Δευτερεύουσες
+Following {1}: changes made here are replaced at the next sync.	Ακολουθείτε το {1}: οι αλλαγές εδώ αντικαθίστανται στον επόμενο συγχρονισμό.
+Font	Γραμματοσειρά
+Football	Ποδόσφαιρο
+For Nuvio and other Stremio add-on users: no account needed	Για Nuvio και άλλους χρήστες πρόσθετων Stremio: χωρίς λογαριασμό
+Forget Master	Αγνόηση κύριας
+Forward Through Watched Channels	Εμπρός στα κανάλια που παρακολουθήσατε
+Fourth Priority	Τέταρτη προτεραιότητα
+Frame: Around the Picture	Πλαίσιο: γύρω από την εικόνα
+Frame: Around the Tile	Πλαίσιο: γύρω από το πλακίδιο
+Free Space	Ελεύθερος χώρος
+Free and open source. Buy me a coffee if you'd like	Δωρεάν και ανοιχτού κώδικα. Κεράστε μου έναν καφέ αν θέλετε
+From {1}, Record For	Από τις {1}, διάρκεια εγγραφής
+Full Screen	Πλήρης οθόνη
+Full Screen After	Πλήρης οθόνη μετά από
+Full Time	Τέλος αγώνα
+Full screen live TV: what this arrow does	Ζωντανή TV σε πλήρη οθόνη: τι κάνει αυτό το βέλος
+GD	ΔΤ
+Gaelic Games	Γαελικά αθλήματα
+Game Reminders	Υπενθυμίσεις αγώνων
+Games	Παιχνίδια
+General	Γενικά
+Genres	Είδη
+Go to Full Screen	Μετάβαση σε πλήρη οθόνη
+Go to Live	Μετάβαση στη ζωντανή μετάδοση
+Go to the Categories	Μετάβαση στις κατηγορίες
+Go to the Menu	Μετάβαση στο μενού
+Golf	Γκολφ
+Graphite	Γραφίτης
+Green	Πράσινο
+Guide Layout	Διάταξη οδηγού
+Guide Options	Επιλογές οδηγού
+Guide Options · {1}	Επιλογές οδηγού · {1}
+Guide Time Offset · {1}	Μετατόπιση ώρας οδηγού · {1}
+Guide Time Offset: {1}	Μετατόπιση ώρας οδηγού: {1}
+Guide for {1}	Οδηγός για {1}
+Guide rows, header and titles	Γραμμές οδηγού, επικεφαλίδα και τίτλοι
+Guide times drift: scheduled recordings start this much earlier	Οι ώρες του οδηγού αποκλίνουν: οι προγραμματισμένες εγγραφές ξεκινούν τόσο νωρίτερα
+Half-time	Ημίχρονο
+Handball	Χάντμπολ
+Header Size	Μέγεθος επικεφαλίδας
+Hidden	Κρυφό
+Hide	Απόκρυψη
+Hide All	Απόκρυψη όλων
+Hide Channel Names	Απόκρυψη ονομάτων καναλιών
+Hide Header Channels	Απόκρυψη καναλιών-επικεφαλίδων
+Hide divider rows such as “#### CHANNEL ####”	Απόκρυψη γραμμών διαχωρισμού όπως “#### ΚΑΝΑΛΙ ####”
+Hide or show the {1} ticked channel	Απόκρυψη ή εμφάνιση του {1} επιλεγμένου καναλιού
+Hide or show the {1} ticked channels	Απόκρυψη ή εμφάνιση των {1} επιλεγμένων καναλιών
+Hide scores, results, match events and recent form	Απόκρυψη σκορ, αποτελεσμάτων, γεγονότων αγώνα και πρόσφατης φόρμας
+Hide the Add Tile	Απόκρυψη πλακιδίου προσθήκης
+Hide the Menu Until It's Used	Απόκρυψη μενού μέχρι τη χρήση
+Hides every category that isn't {1} again, in every playlist	Κρύβει ξανά, σε κάθε λίστα, όλες τις κατηγορίες που δεν είναι {1}
+Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles	Κρύβει ετικέτες όπως «TOP -», «NF -» ή «UK:» στην αρχή των τίτλων ταινιών και σειρών
+Hold {1} to return to full screen	Κρατήστε πατημένο το {1} για πλήρη οθόνη
+Home	Αρχική
+Home Page	Αρχική σελίδα
+How dates show next to the clock. Each choice shows today as an example	Πώς εμφανίζονται οι ημερομηνίες δίπλα στο ρολόι. Κάθε επιλογή δείχνει τη σημερινή ημερομηνία ως παράδειγμα
+How each tab is drawn in the top menu	Πώς εμφανίζεται κάθε καρτέλα στο επάνω μενού
+How long a long programme description waits before it scrolls	Πόση ώρα περιμένει μια μεγάλη περιγραφή προγράμματος πριν αρχίσει να κυλά
+How long an unlock lasts	Πόσο διαρκεί ένα ξεκλείδωμα
+How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	Πόσες γραμμές αφισών δείχνουν ταυτόχρονα οι σελίδες Ταινιών και Σειρών· με 2 γραμμές οι αφίσες είναι μικρότερες
+How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	Πόσο από τη ροή φορτώνεται πριν ξεκινήσει η αναπαραγωγή, και ξανά μετά από διακοπή. Περισσότερο σημαίνει λιγότερες διακοπές αλλά πιο αργή εκκίνηση. Ισχύει από το επόμενο κανάλι ή τίτλο που θα ξεκινήσετε.
+How much the picture behind the top menu is darkened	Πόσο σκουραίνει η εικόνα πίσω από το επάνω μενού
+How often every media server downloads its films and series again in the background	Πόσο συχνά κάθε διακομιστής πολυμέσων κατεβάζει ξανά τις ταινίες και τις σειρές του στο παρασκήνιο
+How often every playlist downloads again in the background	Πόσο συχνά κάθε λίστα κατεβάζει ξανά τα δεδομένα της στο παρασκήνιο
+How often the guide downloads in the background	Πόσο συχνά κατεβαίνει ο οδηγός στο παρασκήνιο
+How the whole app looks	Η εμφάνιση ολόκληρης της εφαρμογής
+IMD TV uses Trakt but is not endorsed or certified by Trakt.	Το IMD TV χρησιμοποιεί το Trakt, αλλά δεν υποστηρίζεται ούτε είναι πιστοποιημένο από το Trakt.
+IMD TV {1} is available	Διαθέσιμο το IMD TV {1}
+Ice Hockey	Χόκεϊ επί πάγου
+Icon & Name	Εικονίδιο & όνομα
+Icon Only	Μόνο εικονίδιο
+In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	Σε σειρές από λίστες, από τη δωρεάν λίστα κοινότητας IntroDB. Το IntroDB μαθαίνει ποιο επεισόδιο παίζεις.
+Info Bar Stays For	Διάρκεια γραμμής πληροφοριών
+Info Overlay	Επικάλυψη πληροφοριών
+International	Διεθνή
+Invalid username or password	Μη έγκυρο όνομα χρήστη ή κωδικός
+Jellyfin Server Address	Διεύθυνση διακομιστή Jellyfin
+Jellyfin request failed: HTTP {1}	Το αίτημα Jellyfin απέτυχε: HTTP {1}
+Keep Categories on the Left	Κατηγορίες πάντα αριστερά
+Keep It	Διατήρηση
+Keep Recording	Συνέχιση εγγραφής
+Keep Watching	Συνέχεια προβολής
+Keep for Later	Κράτησέ το για αργότερα
+Key Invalid	Μη έγκυρο κλειδί
+Key Status	Κατάσταση κλειδιού
+Kick-off	Έναρξη
+Kick-off in {1}	Σέντρα σε {1}
+Kids	Παιδικά
+L	Η
+LIVE Tag on the Preview	Ετικέτα LIVE στην προεπισκόπηση
+Lacrosse	Λακρός
+Language	Γλώσσα
+Languages & Countries	Γλώσσες & χώρες
+Large	Μεγάλο
+Last 5	Τελευταία 5
+Last Channel on Start	Τελευταίο κανάλι στην εκκίνηση
+Last synced {1}	Τελευταίος συγχρονισμός {1}
+Latency	Καθυστέρηση
+Later	Αργότερα
+Latin America (Other Countries)	Λατινική Αμερική (άλλες χώρες)
+Layout	Διάταξη
+Leave Multi-Watch?	Έξοδος από το Multi-Watch;
+Leave empty for the usual name	Αφήστε κενό για το συνηθισμένο όνομα
+Leave {1} Out of the Restore	Εξαίρεση του {1} από την επαναφορά
+Leaving out: {1}	Εξαιρούνται: {1}
+Left While Watching	Αριστερά κατά την προβολή
+Left and Right Skip	Αριστερά και Δεξιά για μετακίνηση
+Libraries to Load from {1}	Βιβλιοθήκες για φόρτωση από τον {1}
+Licence	Άδεια
+Light	Φωτεινό
+Lines channel logos up on the left instead of centring them.	Στοιχίζει τα λογότυπα καναλιών αριστερά αντί στο κέντρο.
+Lineups announced	Οι ενδεκάδες βγήκαν
+Lineups appear about an hour before kick-off.	Οι συνθέσεις εμφανίζονται περίπου μία ώρα πριν από την σέντρα.
+Lineups due any minute	Οι ενδεκάδες βγαίνουν από λεπτό σε λεπτό
+Lineups in {1}	Ενδεκάδες σε {1}
+Listed in Change sport	Εμφανίζεται στην Αλλαγή αθλήματος
+Live Pause	Παύση ζωντανής μετάδοσης
+Live Pause and Rewind	Παύση και επιστροφή ζωντανά
+Live TV categories	Κατηγορίες Live TV
+Load {1} from This Media Server	Φόρτωση {1} από αυτόν τον διακομιστή πολυμέσων
+Load {1} from This Playlist	Φόρτωση {1} από αυτή τη λίστα
+Loading episodes…	Φόρτωση επεισοδίων…
+Loads the libraries switched on above	Φορτώνει τις βιβλιοθήκες που είναι ενεργές παραπάνω
+Lock Content Rated	Κλείδωμα περιεχομένου με βαθμολόγηση
+Lock Content with No Rating	Κλείδωμα περιεχομένου χωρίς βαθμολογία
+Lock Settings	Κλείδωμα ρυθμίσεων
+Locked	Κλειδωμένο
+Login failed: {1}	Η σύνδεση απέτυχε: {1}
+Login for {1}	Σύνδεση για {1}
+Login rejected by server (HTTP {1})	Η σύνδεση απορρίφθηκε από τον διακομιστή (HTTP {1})
+Logo Only	Μόνο λογότυπο
+Logo for {1}	Λογότυπο για {1}
+Logos & Names	Λογότυπα & ονόματα
+Logos on the Left	Λογότυπα αριστερά
+Logos, name clean-up and header channels	Λογότυπα, καθαρισμός ονομάτων και κανάλια-επικεφαλίδες
+Logos: {1}	Λογότυπα: {1}
+Look in These Categories	Αναζήτηση σε αυτές τις κατηγορίες
+Looking…	Αναζήτηση…
+MAC Address	Διεύθυνση MAC
+MOVIES	ΤΑΙΝΙΕΣ
+Make Main Picture	Ορισμός ως κύρια εικόνα
+Makes square logos smaller, so they look about as big as wide ones.	Μικραίνει τα τετράγωνα λογότυπα ώστε να φαίνονται περίπου όσο τα φαρδιά.
+Manage	Διαχείριση
+Manage Channels	Διαχείριση καναλιών
+Manage Provider Categories	Διαχείριση κατηγοριών παρόχου
+Mark E{1} Watched	Σήμανση E{1} ως προβλήθηκε
+Mark Season Watched	Σήμανση κύκλου ως προβεβλημένου
+Mark Unwatched	Σήμανση ως μη προβλήθηκε
+Mark Watched	Σήμανση ως προβλήθηκε
+Mark the Playing Channel	Σήμανση του καναλιού που παίζει
+Master	Κύρια
+Match Again Now	Νέο φιλτράρισμα τώρα
+Match Details	Λεπτομέρειες αγώνα
+Match TV Language	Γλώσσα όπως της τηλεόρασης
+Matched {1} of {2} images	Αντιστοιχίστηκαν {1} από {2} εικόνες
+Media Servers	Διακομιστές πολυμέσων
+Medium	Μεσαίο
+Menu & Top Bar	Μενού & επάνω μπάρα
+Merge Across	Συγχώνευση μεταξύ
+Merge Channel	Συγχώνευση καναλιού
+Merge Channels	Συγχώνευση καναλιών
+Merge Options	Επιλογές συγχώνευσης
+Merge Options · {1}	Επιλογές συγχώνευσης · {1}
+Merge across, merge by and playlists	Συγχώνευση μεταξύ, συγχώνευση κατά και λίστες
+Merge by	Συγχώνευση κατά
+Merge only within each category, or also when the same channel is in different categories	Συγχώνευση μόνο μέσα σε κάθε κατηγορία ή και όταν το ίδιο κανάλι είναι σε διαφορετικές κατηγορίες
+Merge this playlist's duplicate channels	Συγχώνευση των διπλών καναλιών αυτής της λίστας
+Merged into {1}	Συγχωνευμένα στο {1}
+Merging	Συγχώνευση
+Middle East	Μέση Ανατολή
+Missing Guides	Ελλιπείς οδηγοί
+More Like This	Παρόμοια
+Motorsport	Μηχανοκίνητος αθλητισμός
+Move	Μετακίνηση
+Move to Another Category	Μετακίνηση σε άλλη κατηγορία
+Move {1} To	Μετακίνηση του {1} σε
+Movie categories	Κατηγορίες ταινιών
+Movies	Ταινίες
+Movies & Series	Ταινίες και Σειρές
+Movies & Series Audio Language	Γλώσσα ήχου για ταινίες και σειρές
+Movies & Series Rows	Γραμμές Ταινιών & Σειρών
+Movies & series and live TV	Ταινίες & σειρές και live TV
+Movies and Series show everything in one grid under All, in the Sort By order, instead of a row per category	Οι Ταινίες και οι Σειρές δείχνουν τα πάντα σε ένα πλέγμα στο Όλα, με τη σειρά ταξινόμησης, αντί για μία σειρά ανά κατηγορία
+Movies and TV shows from a NAS or a computer's shared folder	Ταινίες και σειρές από NAS ή κοινόχρηστο φάκελο υπολογιστή
+Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	Οι ταινίες και οι σειρές ψάχνουν υπότιτλους και σε αυτόν τον ιστότοπο με το δικό σας κλειδί API· εμφανίζονται στις επιλογές υποτίτλων του προγράμματος αναπαραγωγής
+Movies and series from the add-ons on your Stremio account	Ταινίες και σειρές από τα πρόσθετα του λογαριασμού σας Stremio
+Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	Η μετακίνηση ενός καναλιού ορίζει την ταξινόμηση αυτής της κατηγορίας σε Χειροκίνητη. Ξεκινά από την τρέχουσα σειρά.
+Multi-Line Names	Ονόματα σε πολλές γραμμές
+Music	Μουσική
+My Logo Pack	Το πακέτο λογοτύπων μου
+My Pack	Το πακέτο μου
+Name	Όνομα
+Name + Logo	Όνομα + λογότυπο
+Name Only	Μόνο όνομα
+Navigation Hints	Υποδείξεις πλοήγησης
+Needs a TMDB key: Settings › Movies & Series › TMDB Ratings	Χρειάζεται κλειδί TMDB: Ρυθμίσεις › Ταινίες & σειρές › Βαθμολογίες TMDB
+Network Share Address	Διεύθυνση κοινόχρηστου φακέλου
+New Category	Νέα κατηγορία
+New number	Νέος αριθμός
+News	Ειδήσεις
+News and help	Νέα και βοήθεια
+Next Channel	Επόμενο κανάλι
+Next Episode	Επόμενο επεισόδιο
+Next: {1} {2}	Επόμενο: {1} {2}
+No Stalker portal found at {1}	Δεν βρέθηκε πύλη Stalker στο {1}
+No Stremio add-on answered at that address	Κανένα πρόσθετο Stremio δεν απάντησε σε αυτή τη διεύθυνση
+No category names change	Κανένα όνομα κατηγορίας δεν αλλάζει
+No channel names change	Κανένα όνομα καναλιού δεν αλλάζει
+No channel {1}	Κανένα κανάλι {1}
+No channels found	Δεν βρέθηκαν κανάλια
+No expiry date	Χωρίς ημερομηνία λήξης
+No favourite teams yet: pick a league on the left, then a team.	Δεν υπάρχουν ακόμη αγαπημένες ομάδες: επιλέξτε πρωτάθλημα αριστερά και μετά ομάδα.
+No free connection: {1} is recording	Καμία ελεύθερη σύνδεση: γίνεται εγγραφή του {1}
+No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	Δεν υπάρχουν αγώνες για τις ομάδες ή τις διοργανώσεις σας αυτή την ημέρα. Επιλέξτε τις στις Αγαπημένες ομάδες και στις Αγαπημένες διοργανώσεις.
+No games on this day.	Δεν υπάρχουν αγώνες αυτή την ημέρα.
+No guide for this channel	Δεν υπάρχει οδηγός για αυτό το κανάλι
+No guide information	Χωρίς πληροφορίες οδηγού
+No images in this zip	Δεν υπάρχουν εικόνες σε αυτό το zip
+No matches	Κανένα αποτέλεσμα
+No movies found	Δεν βρέθηκαν ταινίες
+No programmes found	Δεν βρέθηκαν προγράμματα
+No series found	Δεν βρέθηκαν σειρές
+No stats for this game yet.	Δεν υπάρχουν ακόμη στατιστικά για αυτόν τον αγώνα.
+No tables for this sport	Δεν υπάρχουν πίνακες για αυτό το άθλημα
+No video files found on the share	Δεν βρέθηκαν αρχεία βίντεο στον κοινόχρηστο φάκελο
+None	Κανένα
+None found	Δεν βρέθηκε τίποτα
+None of the leagues or teams you follow play on this day	Καμία διοργάνωση ή ομάδα που ακολουθείτε δεν παίζει αυτή τη μέρα
+None of these are in your playlists	Κανένα από αυτά δεν υπάρχει στις λίστες σου
+Not Now	Όχι τώρα
+Not Set	Δεν έχει οριστεί
+Not a readable backup file	Μη αναγνώσιμο αρχείο αντιγράφου
+Not copied: {1}	Δεν αντιγράφηκε: {1}
+Not downloaded	Δεν έχει ληφθεί
+Not enough space to import this pack	Δεν υπάρχει αρκετός χώρος για εισαγωγή αυτού του πακέτου
+Not loaded from this media server	Δεν φορτώνεται από αυτόν τον διακομιστή πολυμέσων
+Not on any of your channels right now	Δεν προβάλλεται σε κανένα από τα κανάλια σας αυτή τη στιγμή
+Not synced yet	Δεν έχει συγχρονιστεί ακόμη
+Not updated yet	Δεν έχει ενημερωθεί ακόμη
+Nothing	Τίποτα
+Nothing Here	Τίποτα εδώ
+Nothing here yet. Channels, movies and series you watch show up here.	Δεν υπάρχει τίποτα ακόμα. Τα κανάλια, οι ταινίες και οι σειρές που βλέπετε εμφανίζονται εδώ.
+Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.	Δεν υπάρχει τίποτα εδώ ακόμη. Αν η λίστα σου έχει ταινίες ή σειρές, οι κατηγορίες τους ίσως είναι κρυφές στις Ρυθμίσεις.
+Number from 1 in Each Category	Αρίθμηση από το 1 σε κάθε κατηγορία
+Number {1} of {2} in the top menu	Αριθμός {1} από {2} στο επάνω μενού
+OK Opens Full Screen	Το OK ανοίγει πλήρη οθόνη
+OK for options · hold OK to move · {1}	OK για επιλογές · κρατήστε OK για μετακίνηση · {1}
+OK · {1} · {2} programmes	OK · {1} · {2} εκπομπές
+Off	Ανενεργός
+Off hides both tabs, for live TV only. Playlists keep their movies and series	Ανενεργό κρύβει και τις δύο καρτέλες, μόνο ζωντανή TV. Οι λίστες κρατούν ταινίες και σειρές
+Off keeps it in the list but never downloads or uses it	Αν είναι ανενεργό, μένει στη λίστα αλλά δεν λαμβάνεται ούτε χρησιμοποιείται
+Off: no Home tab, and the app opens on Live TV.	Ανενεργό: χωρίς καρτέλα Αρχική, η εφαρμογή ανοίγει στη Ζωντανή TV.
+On (Live TV Only)	Ενεργό (μόνο Live TV)
+On (Universal)	Ενεργό (παντού)
+On Now	Παίζει τώρα
+On a phone or computer signed in to Jellyfin, open Settings › Quick Connect and enter this code.	Σε ένα κινητό ή υπολογιστή συνδεδεμένο στο Jellyfin, ανοίξτε Ρυθμίσεις › Quick Connect και εισαγάγετε αυτόν τον κωδικό.
+On a phone or computer, open {1} and enter this code	Σε κινητό ή υπολογιστή, ανοίξτε το {1} και πληκτρολογήστε αυτόν τον κωδικό
+On or off, and which countries they come from	Ενεργά ή όχι, και από ποιες χώρες προέρχονται
+On your phone or computer, go to plex.tv/link and enter this code.	Στο κινητό ή τον υπολογιστή σας, μεταβείτε στο plex.tv/link και εισαγάγετε αυτόν τον κωδικό.
+On {1} at {2}	Στο {1} στις {2}
+On: 11:20pm. Off: 11.20pm	Ενεργό: 11:20pm. Ανενεργό: 11.20pm
+On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	Ενεργό: κάθε λίστα που χρησιμοποιείτε παίρνει οδηγούς ανοιχτού κώδικα, οπότε οι ενημερώσεις αργούν περισσότερο. Ανενεργό: μόνο η λίστα σε χρήση.
+One Large	Μία μεγάλη
+Online Subtitles	Διαδικτυακοί υπότιτλοι
+Only direct links play: titles whose add-ons offer only torrents can't play here.	Παίζουν μόνο άμεσοι σύνδεσμοι: οι τίτλοι των οποίων τα πρόσθετα προσφέρουν μόνο torrent δεν μπορούν να παιχθούν εδώ.
+Only this country's channels in the automatic guide	Μόνο τα κανάλια αυτής της χώρας στον αυτόματο οδηγό
+Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	Μόνο ό,τι χρειάζεται για προβολή: κρύβει SportsHub, Εγγραφές, Multi-Watch και τις περισσότερες ρυθμίσεις και μενού, χωρίς μηνύματα ενημέρωσης. Αν το κλείσεις, επανέρχονται όλα.
+Open Categories as You Move	Άνοιγμα κατηγοριών καθώς μετακινείσαι
+Open Tabs on Highlight	Άνοιγμα καρτελών με επισήμανση
+Open-Source Guide	Οδηγός ανοιχτού κώδικα
+Open-Source Guides for Every Playlist	Οδηγοί ανοιχτού κώδικα για κάθε λίστα
+Open-Source Logos	Λογότυπα ανοιχτού κώδικα
+Open-source	Ανοιχτός κώδ.
+Opening Settings needs the PIN, so nobody else can change them.	Για το άνοιγμα των Ρυθμίσεων απαιτείται το PIN, ώστε να μην τις αλλάζει κανείς άλλος.
+Opening a catch-up channel in full screen asks: live, or the programme from its start	Όταν ανοίγει κανάλι με catch-up σε πλήρη οθόνη, ρωτά: ζωντανά ή το πρόγραμμα από την αρχή
+Order of movies and series in every category	Σειρά ταινιών και σειρών σε κάθε κατηγορία
+Other	Άλλα
+Other Playlists in the Category List	Άλλες λίστες στη λίστα κατηγοριών
+P	Αγ
+PG and Up	PG και άνω
+Paired with {1}	Συζεύχθηκε με το {1}
+Parental Controls	Γονικός έλεγχος
+Partly	Μερικώς
+Password	Κωδικός
+Past Days to Keep	Παρελθούσες ημέρες διατήρησης
+Pause	Παύση
+Per Programme	Ανά πρόγραμμα
+Pick a Day · {1}	Επιλογή ημέρας · {1}
+Pick a Server	Επιλέξτε διακομιστή
+Picture	Εικόνα
+Picture & Sound	Εικόνα και ήχος
+Picture in Picture	Εικόνα μέσα σε εικόνα
+Play	Αναπαραγωγή
+Play from Start	Αναπαραγωγή από την αρχή
+Playback	Αναπαραγωγή
+Player Info	Πληροφορίες αναπαραγωγής
+Playing	Κατά την αναπαραγωγή
+Playlist	Λίστα
+Playlist Colours	Χρώματα λιστών
+Playlist Name	Όνομα λίστας
+Playlist Name in the Guide	Όνομα λίστας στον οδηγό
+Playlist Name in the Player	Όνομα λίστας στο πρόγραμμα αναπαραγωγής
+Playlist request failed: HTTP {1} {2}	Το αίτημα λίστας απέτυχε: HTTP {1} {2}
+Playlists	Λίστες
+Playlists & Servers	Λίστες και διακομιστές
+Plays this language when the film or episode has it	Παίζει αυτή τη γλώσσα όταν υπάρχει στην ταινία ή το επεισόδιο
+Plex request failed: HTTP {1}	Το αίτημα Plex απέτυχε: HTTP {1}
+Plex, Jellyfin, Emby, Stremio and network folders	Plex, Jellyfin, Emby, Stremio και φάκελοι δικτύου
+Portal login failed: {1}	Η σύνδεση στην πύλη απέτυχε: {1}
+Portal: {1}	Πύλη: {1}
+Portal: {1}\nIt may also need this box's serial number and device ID. Copy them from the app or box where the portal works.	Πύλη: {1}\nΊσως χρειάζεται και σειριακό αριθμό και αναγνωριστικό συσκευής. Αντίγραψέ τα από την εφαρμογή ή τη συσκευή όπου λειτουργεί η πύλη.
+Position	Θέση
+Practice {1}	Ελεύθερες δοκιμές {1}
+Prefixes or Suffixes to Remove	Πρόθεμα ή επίθεμα προς αφαίρεση
+Prefixes or Suffixes to Rename	Πρόθεμα ή επίθεμα προς μετονομασία
+Press {1} on this channel for full screen	Πατήστε {1} σε αυτό το κανάλι για πλήρη οθόνη
+Press {1} to exit application	Πατήστε {1} για έξοδο από την εφαρμογή
+Press {1} to return to full screen	Πατήστε {1} για πλήρη οθόνη
+Preview	Προεπισκόπηση
+Preview Fade	Εξασθένιση προεπισκόπησης
+Preview on Focus	Προεπισκόπηση με εστίαση
+Previous Channel	Προηγούμενο κανάλι
+Priority	Προτεραιότητα
+Programme Description	Περιγραφή προγράμματος
+Pts	Βθ
+Purple	Μωβ
+Put Back in Its Own Category	Επαναφορά στη δική του κατηγορία
+Puts the Continue Watching row above Favourites	Βάζει τη σειρά Συνέχεια προβολής πάνω από τα αγαπημένα
+QR Code for {1}	Κωδικός QR για {1}
+Qualifying	Κατατακτήριες
+Questions and feedback	Ερωτήσεις και σχόλια
+RECORDINGS	ΕΓΓΡΑΦΕΣ
+Race	Αγώνας
+Recent Channels in Info Bar	Πρόσφατα κανάλια στη γραμμή πληροφοριών
+Recently Added	Προστέθηκαν πρόσφατα
+Recently Added Category	Κατηγορία «Προστέθηκαν πρόσφατα»
+Recently Watched	Είδατε πρόσφατα
+Record	Εγγραφή
+Record Buttons in the Player	Κουμπιά εγγραφής στο πρόγραμμα αναπαραγωγής
+Record Now	Εγγραφή τώρα
+Record Series: {1}	Εγγραφή σειράς: {1}
+Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	Εγγραφή και Διακοπή εγγραφής στο ζωντανό πρόγραμμα αναπαραγωγής. Όταν είναι ανενεργό κρύβονται μόνο τα κουμπιά: η εγγραφή από τον οδηγό και οι λήψεις catch-up λειτουργούν κανονικά.
+Record on {1}	Εγγραφή στο {1}
+Record {1}	Εγγραφή: {1}
+Record {1}?	Εγγραφή του {1};
+Recorded	Εγγεγραμμένες
+Recording	Εγγραφή
+Recording & Live Pause	Εγγραφή και παύση ζωντανά
+Recording needs your only connection, so watching will stop.	Η εγγραφή χρειάζεται τη μοναδική σας σύνδεση, οπότε η προβολή θα διακοπεί.
+Recording starts soon	Η εγγραφή ξεκινά σύντομα
+Recording {1}	Εγγραφή του {1}
+Recording {1} is using your only connection	Η εγγραφή του {1} χρησιμοποιεί τη μοναδική σας σύνδεση
+Recording {1} on {2} starts in 1 minute. Your login allows one stream, so watching will stop.	Η εγγραφή του {1} στο {2} ξεκινά σε 1 λεπτό. Η σύνδεσή σας επιτρέπει μία ροή, οπότε η προβολή θα διακοπεί.
+Recording {1} programme	Εγγραφή {1} εκπομπής
+Recording {1} programmes	Εγγραφή {1} εκπομπών
+Recording {1} — watching stopped	Εγγραφή του {1} — η προβολή διακόπηκε
+Recording · ends {1}	Εγγραφή · λήγει {1}
+Recording · {1}	Εγγραφή · {1}
+Recordings	Εγγραφές
+Records every new episode of a series, or every programme with your words in its title	Γράφει κάθε νέο επεισόδιο μιας σειράς ή κάθε πρόγραμμα με τις λέξεις σου στον τίτλο
+Red	Κόκκινο
+Remind Me	Υπενθύμιση
+Reminder	Υπενθύμιση
+Remove	Αφαίρεση
+Remove Logo Pack	Αφαίρεση πακέτου λογοτύπων
+Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	Αφαίρεση των πρόσφατων καναλιών και του «Συνέχεια παρακολούθησης», με σημεία συνέχισης και σημάδια προβολής, για όλες τις λίστες
+Remove Source	Αφαίρεση πηγής
+Remove Special Characters	Αφαίρεση ειδικών χαρακτήρων
+Remove Title Prefixes	Αφαίρεση προθεμάτων τίτλων
+Remove downloaded programmes and automatic channel links	Αφαίρεση ληφθέντων εκπομπών και αυτόματων συνδέσμων καναλιών
+Remove from Continue Watching	Αφαίρεση από τη Συνέχεια προβολής
+Remove from Favourites	Αφαίρεση από τα Αγαπημένα
+Remove from Multi-Watch	Αφαίρεση από το Multi-Watch
+Remove from {1}	Αφαίρεση από {1}
+Remove or rename prefixes and suffixes in category names	Αφαίρεση ή μετονομασία προθεμάτων και επιθεμάτων στα ονόματα κατηγοριών
+Remove or rename prefixes and suffixes such as “UK|”	Αφαίρεση ή μετονομασία προθεμάτων και επιθεμάτων όπως “UK|”
+Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names	Αφαίρεση μικρών και κυκλωμένων γραμμάτων και συμβόλων όπως «ᴿᴬᵂ», «ⓋⒾⓅ» και «◉» από τα ονόματα καναλιών
+Remove this media server from the app	Αφαίρεση αυτού του διακομιστή πολυμέσων από την εφαρμογή
+Remove this playlist from the app	Αφαίρεση αυτής της λίστας από την εφαρμογή
+Remove {1} from Favourites	Αφαίρεση {1} από τα αγαπημένα
+Remove {1}?	Αφαίρεση του {1};
+Rename	Μετονομασία
+Rename Channel	Μετονομασία καναλιού
+Rename “{1}”	Μετονομασία του “{1}”
+Rename…	Μετονομασία…
+Reset	Επαναφορά
+Reset Appearance	Επαναφορά εμφάνισης
+Reset Top Menu	Επαναφορά επάνω μενού
+Resolution	Ανάλυση
+Restore	Επαναφορά
+Restore failed: {1}	Η επαναφορά απέτυχε: {1}
+Restored {1} settings, skipped {2} that no longer exist	Επαναφέρθηκαν {1} ρυθμίσεις, παραλείφθηκαν {2} που δεν υπάρχουν πια
+Restored {1} settings, skipped {2} that no longer exist. Not restored: {3}	Επαναφέρθηκαν {1} ρυθμίσεις, παραλείφθηκαν {2} που δεν υπάρχουν πια. Δεν επαναφέρθηκαν: {3}
+Restoring {1}	Επαναφορά: {1}
+Restoring {1}…	Επαναφορά {1}…
+Resume Download	Συνέχεια λήψης
+Rewind	Επαναφορά προς τα πίσω
+Right While Watching	Δεξιά κατά την προβολή
+Row {1} of {2} on Home	Σειρά {1} από {2} στην Αρχική
+Rows and titles	Γραμμές και τίτλοι
+Rugby League	Ράγκμπι λιγκ
+Rugby Union	Ράγκμπι
+SEARCH	ΑΝΑΖΗΤΗΣΗ
+SERIES	ΣΕΙΡΕΣ
+SETTINGS	ΡΥΘΜΙΣΕΙΣ
+SPORTS	ΑΘΛΗΤΙΚΑ
+Same Category	Ίδια κατηγορία
+Save	Αποθήκευση
+Save Live Pause To	Αποθήκευση παύσης ζωντανά σε
+Save Recordings To	Αποθήκευση εγγραφών σε
+Saved {1} to Downloads	Αποθηκεύτηκε το {1} στις Λήψεις
+Saved {1} to the USB stick	Αποθηκεύτηκε το {1} στο USB
+Saved {1} to {2}	Αποθηκεύτηκε το {1} στο {2}
+Saving from catch-up · {1}	Αποθήκευση από catch-up · {1}
+Saving {1} ({2} of {3})	Αποθήκευση {1} ({2} από {3})
+Scan with your phone to fill in the form there.\nOr enter this address manually:\n{1}\nThe phone must be on the same network as the TV.	Σαρώστε με το τηλέφωνό σας για να συμπληρώσετε εκεί τη φόρμα.\nΉ εισαγάγετε χειροκίνητα αυτή τη διεύθυνση:\n{1}\nΤο τηλέφωνο πρέπει να είναι στο ίδιο δίκτυο με την τηλεόραση.
+Scan with your phone, or visit\n{1}	Σαρώστε με το κινητό ή επισκεφθείτε\n{1}
+Scheduled	Προγραμματισμένες
+Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.	Οι προγραμματισμένες εγγραφές ακυρώνονται και κάθε τρέχουσα εγγραφή διακόπτεται. Οι εγγραφές σας διατηρούνται.
+Scheduled {1}, {2} {3}	Προγραμματίστηκε {1}, {2} {3}
+Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	Προγραμματίστηκε: {1}, {2} {3}. Συμπίπτει με περισσότερες εγγραφές από όσες επιτρέπει η λίστα σου ταυτόχρονα.
+Score on Posters	Βαθμολογία στις αφίσες
+Scores unavailable right now	Τα σκορ δεν είναι διαθέσιμα αυτή τη στιγμή
+Scotland	Σκωτία
+Search	Αναζήτηση
+Search {1}…	Αναζήτηση σε {1}…
+Search: {1}	Αναζήτηση: {1}
+Season {1}	Κύκλος {1}
+Second Half	Δεύτερο ημίχρονο
+Second Priority	Δεύτερη προτεραιότητα
+Selected	Επιλεγμένο
+Selected: {1}	Επιλεγμένα: {1}
+Series	Σειρές
+Series and Keywords	Σειρές και λέξεις-κλειδιά
+Series categories	Κατηγορίες σειρών
+Server Address	Διεύθυνση διακομιστή
+Server added	Ο διακομιστής προστέθηκε
+Servers	Διακομιστές
+Set Up a Follower	Ρύθμιση δευτερεύουσας
+Settings	Ρυθμίσεις
+Show	Εμφάνιση
+Show All	Εμφάνιση όλων
+Show Channel Names	Εμφάνιση ονομάτων καναλιών
+Show Movies & Series Tabs	Εμφάνιση καρτελών Ταινίες & Σειρές
+Show Ping	Εμφάνιση ping
+Show SportsHub	Εμφάνιση SportsHub
+Show What's New	Εμφάνιση νέων λειτουργιών
+Show in Top Menu	Εμφάνιση στο επάνω μενού
+Show live channels' subtitles (in the subtitle language) when the stream has them	Εμφάνιση υποτίτλων των live καναλιών (στη γλώσσα υποτίτλων) όταν η ροή τους έχει
+Show on Home	Εμφάνιση στην Αρχική
+Show only {1} categories and ones with no language; hide the rest	Εμφάνιση μόνο κατηγοριών {1} και όσων δεν έχουν γλώσσα· απόκρυψη των υπολοίπων
+Show or hide every category of a language or country	Εμφάνιση ή απόκρυψη όλων των κατηγοριών μιας γλώσσας ή χώρας
+Show the Add Tile	Εμφάνιση πλακιδίου προσθήκης
+Show the Recently Watched category in the TV guide	Εμφάνιση της κατηγορίας Πρόσφατες προβολές στον οδηγό TV
+Show the number beside channel names	Εμφάνιση του αριθμού δίπλα στα ονόματα καναλιών
+Show the time in the top-right corner of full screen	Εμφάνιση της ώρας πάνω δεξιά σε πλήρη οθόνη
+Show this media server's films and series	Εμφάνιση των ταινιών και σειρών αυτού του διακομιστή πολυμέσων
+Show, hide and reorder categories; languages; your own categories	Εμφάνιση, απόκρυψη και αναδιάταξη κατηγοριών· γλώσσες· δικές σας κατηγορίες
+Shown	Ορατό
+Shown as “{1}”; empty uses the address	Εμφανίζεται ως “{1}”· κενό χρησιμοποιεί τη διεύθυνση
+Shown on Home when it has something in it	Εμφανίζεται στην Αρχική όταν έχει περιεχόμενο
+Shows Continue Watching as landscape pictures instead of posters	Εμφανίζει τη Συνέχεια προβολής με οριζόντιες εικόνες αντί για αφίσες
+Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	Εμφανίζει τη βαθμολογία TMDB κάθε ταινίας και σειράς στη σελίδα της. Χρειάζεται ένα δικό σας δωρεάν κλειδί TMDB.
+Shows the list of changes once after an update	Εμφανίζει μία φορά τη λίστα αλλαγών μετά από ενημέρωση
+Shows the main actors and the title’s own logo on film and series pages.	Δείχνει τους βασικούς ηθοποιούς και το λογότυπο του τίτλου στις σελίδες ταινιών και σειρών.
+Shows what the programme is about in the live player	Εμφανίζει στη ζωντανή αναπαραγωγή το θέμα του προγράμματος
+Shows which episode is next and how many are left on each series	Δείχνει σε κάθε σειρά ποιο επεισόδιο ακολουθεί και πόσα απομένουν
+Shows which playlist the playing channel is from, above the channel name	Δείχνει πάνω από το όνομα του καναλιού από ποια λίστα είναι το κανάλι που παίζει
+Sign in	Σύνδεση
+Sign in to {1}	Σύνδεση στον {1}
+Simple Mode	Απλή λειτουργία
+Size of all text in the TV guide	Μέγεθος όλου του κειμένου στον οδηγό
+Size of channel names and programme titles	Μέγεθος ονομάτων καναλιών και τίτλων εκπομπών
+Size of movie, series and episode titles	Μέγεθος τίτλων ταινιών, σειρών και επεισοδίων
+Skip Back	Μεταπήδηση πίσω
+Skip Forward	Μεταπήδηση εμπρός
+Skip Intro	Παράλειψη εισαγωγής
+Skip Intros and Recaps	Παράλειψη εισαγωγών και ανακεφαλαιώσεων
+Skip Recap	Παράλειψη ανακεφαλαίωσης
+Skipped — you were watching	Παραλείφθηκε — βλέπατε κάτι
+Sleep Timer	Χρονοδιακόπτης ύπνου
+Sleep Timer: {1}	Χρονοδιακόπτης ύπνου: {1}
+Small	Μικρό
+Snooker	Σνούκερ
+Sort By	Ταξινόμηση κατά
+Sort By…	Ταξινόμηση κατά…
+Sort manually?	Χειροκίνητη ταξινόμηση;
+Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	Ταξινομεί κάθε κανάλι σε αθλητικά, ταινίες, ειδήσεις, παιδικά και άλλα με βάση το όνομα και τον οδηγό του, πάνω από τις κατηγορίες του παρόχου
+Sorts movies and series into Horror, Action, Comedy and more, using TMDB	Ταξινομεί ταινίες και σειρές σε Τρόμου, Δράσης, Κωμωδία και άλλα, με το TMDB
+Sound	Ήχος
+Source	Πηγή
+Sources	Πηγές
+Spoiler-Free	Χωρίς spoiler
+Sport: {1} ▾	Άθλημα: {1} ▾
+Sports	Αθλήματα
+Sprint Qualifying	Κατατακτήριες Sprint
+Standings	Βαθμολογία
+Starring	Πρωταγωνιστούν
+Start 5 min Earlier	Έναρξη 5 λεπτά νωρίτερα
+Start 5 min Later	Έναρξη 5 λεπτά αργότερα
+Start Early	Νωρίτερη έναρξη
+Start Recording At	Έναρξη εγγραφής στις
+Start on Boot	Εκκίνηση με την εκκίνηση συσκευής
+Start on First Favourite	Έναρξη από το πρώτο αγαπημένο
+Starts in {1}	Ξεκινά σε {1}
+Stats / All Streams	Στατιστικά / Όλες οι ροές
+Stats for Geeks: Off	Στατιστικά για σπασίκλες: Ανενεργά
+Stats for Geeks: On	Στατιστικά για σπασίκλες: Ενεργά
+Stop Downloading	Διακοπή λήψης
+Stop Recording	Διακοπή εγγραφής
+Stop Recording This	Διακοπή αυτών των εγγραφών
+Stop following {1}	Διακοπή ακολούθησης του {1}
+Stop recording?	Διακοπή εγγραφής;
+Stopped	Διακόπηκε
+Storage	Αποθηκευτικός χώρος
+Stream Tags	Ετικέτες ροής
+Stremio Add-ons	Πρόσθετα Stremio
+Strong	Έντονο
+Style	Στυλ
+Subtitle Background	Φόντο υποτίτλων
+Subtitle Track	Κομμάτι υποτίτλων
+Subtitle Track: {1}	Κομμάτι υποτίτλων: {1}
+Subtitles	Υπότιτλοι
+Subtitles for movies and series that have them	Υπότιτλοι για ταινίες και σειρές που έχουν
+Subtitles: Off	Υπότιτλοι: Ανενεργοί
+Subtitles: On	Υπότιτλοι: Ενεργοί
+Support	Υποστήριξη
+Support IMD TV	Υποστήριξη του IMD TV
+Switch Channel on Reminders	Αλλαγή καναλιού στις υπενθυμίσεις
+Switches to it at {1}	Αλλαγή σε αυτό στις {1}
+Sync	Συγχρονισμός
+Sync Now	Συγχρονισμός τώρα
+Sync failed ({1} answered {2})	Ο συγχρονισμός απέτυχε (το {1} απάντησε {2})
+Sync failed: {1}	Ο συγχρονισμός απέτυχε: {1}
+Sync media servers each time the app opens, for new titles and watched status	Συγχρονισμός των διακομιστών πολυμέσων κάθε φορά που ανοίγει η εφαρμογή, για νέους τίτλους και κατάσταση προβολής
+System Default	Προεπιλογή συστήματος
+TMDB API Key	Κλειδί API TMDB
+TMDB Ratings	Βαθμολογίες TMDB
+TV GUIDE	ΟΔΗΓΟΣ TV
+TV Guide	Οδηγός TV
+TV Guide (EPG)	Οδηγός TV (EPG)
+TV Language ({1})	Γλώσσα τηλεόρασης ({1})
+Tabs & Layout	Καρτέλες & διάταξη
+Tabs, their order and names, and how the menu looks	Καρτέλες, σειρά και ονόματά τους, και η εμφάνιση του μενού
+Teal	Τιρκουάζ
+Tennis	Τένις
+Text	Κείμενο
+Text Colour	Χρώμα κειμένου
+Text Size	Μέγεθος κειμένου
+Text Sizing	Μέγεθος κειμένου
+That isn't a PNG, JPG or WEBP image	Δεν είναι εικόνα PNG, JPG ή WEBP
+The API key or the API read access token from themoviedb.org › Settings › API (free account).	Το κλειδί API ή το διακριτικό ανάγνωσης API από το themoviedb.org › Ρυθμίσεις › API (δωρεάν λογαριασμός).
+The File’s Own	Του αρχείου
+The SportsHub tab in the top menu. Scores are only fetched while it is open.	Η καρτέλα SportsHub στο επάνω μενού. Τα σκορ φορτώνονται μόνο όσο είναι ανοιχτή.
+The TMDB score in the corner of each poster	Η βαθμολογία TMDB στη γωνία κάθε αφίσας
+The Theme’s Own	Του θέματος
+The add-on's link, ending in manifest.json	Ο σύνδεσμος του πρόσθετου, τελειώνει σε manifest.json
+The add-ons on this Stremio account have no movie or series catalogs	Τα πρόσθετα αυτού του λογαριασμού Stremio δεν έχουν καταλόγους ταινιών ή σειρών
+The app is showing this media server	Η εφαρμογή εμφανίζει αυτόν τον διακομιστή πολυμέσων
+The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	Τα κανάλια φορτώθηκαν, αλλά όχι όλα: {1}. Θα γίνει νέα προσπάθεια στην επόμενη ενημέρωση. Αν συνεχίσει να αποτυγχάνει, απενεργοποίησε τις Ταινίες ή τις Σειρές στη σελίδα της λίστας στις Ρυθμίσεις.
+The clock and date at the top of the screen, and in the player	Το ρολόι και η ημερομηνία πάνω στην οθόνη και στο πρόγραμμα αναπαραγωγής
+The dark box behind subtitles. Off shows white text with a black outline	Το σκούρο πλαίσιο πίσω από τους υπότιτλους. Ανενεργό: λευκό κείμενο με μαύρο περίγραμμα
+The date beside the clock	Η ημερομηνία δίπλα στο ρολόι
+The genres gather titles from every playlist in use	Τα είδη συγκεντρώνουν τίτλους από κάθε λίστα σε χρήση
+The lettering used across the app	Η γραφή σε όλη την εφαρμογή
+The list only shows the leagues and teams you follow	Η λίστα δείχνει μόνο τις διοργανώσεις και τις ομάδες που ακολουθείτε
+The menu fades away and comes back when you move onto it, like an auto-hiding taskbar	Το μενού εξαφανίζεται και επανέρχεται όταν μετακινηθείς πάνω του, όπως μια γραμμή εργασιών που κρύβεται αυτόματα
+The number of channels or titles beside each category name	Ο αριθμός καναλιών ή τίτλων δίπλα στο όνομα κάθε κατηγορίας
+The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	Οι κατηγορίες της λίστας στον οδηγό σε αλφαβητική σειρά. Οι δικές σας κατηγορίες, τα Αγαπημένα και οι Πρόσφατες προβολές μένουν στη θέση τους
+The recently watched channel cards in the info bar over full-screen live TV	Οι κάρτες των καναλιών που είδατε πρόσφατα στη γραμμή πληροφοριών πάνω από τη ζωντανή τηλεόραση πλήρους οθόνης
+The red LIVE tag over the TV guide's preview picture	Η κόκκινη ετικέτα LIVE πάνω από την εικόνα προεπισκόπησης του οδηγού TV
+The time at the top of the screen	Η ώρα πάνω στην οθόνη
+The update didn't install ({1}).	Η ενημέρωση δεν εγκαταστάθηκε ({1}).
+The usual order, names and look	Η συνηθισμένη σειρά, ονόματα και εμφάνιση
+Theme	Θέμα
+Theme Colour	Χρώμα θέματος
+Theme Mode	Λειτουργία θέματος
+Theme, colours, date and time	Θέμα, χρώματα, ημερομηνία και ώρα
+Theme, colours, guide layout and clock back to their defaults	Θέμα, χρώματα, διάταξη οδηγού και ρολόι στις προεπιλογές
+They stay above the playlists in the category list, also when a playlist is closed	Μένουν πάνω από τις λίστες στη λίστα κατηγοριών, ακόμη και όταν μια λίστα είναι κλειστή
+Third Priority	Τρίτη προτεραιότητα
+This Channel Only	Μόνο αυτό το κανάλι
+This Plex account has no servers	Αυτός ο λογαριασμός Plex δεν έχει διακομιστές
+This backup was made by a newer version of the app	Αυτό το αντίγραφο δημιουργήθηκε από νεότερη έκδοση της εφαρμογής
+This backup: {1} playlist(s) — {2} · settings (theme {3})	Αυτό το αντίγραφο: {1} λίστα(ες) — {2} · ρυθμίσεις (θέμα {3})
+This channel can't be recorded ({1})	Αυτό το κανάλι δεν μπορεί να εγγραφεί ({1})
+This channel uses DRM ({1}) and can't be recorded	Αυτό το κανάλι χρησιμοποιεί DRM ({1}) και δεν μπορεί να εγγραφεί
+This rating and above needs the PIN	Αυτή η βαθμολόγηση και άνω απαιτεί το PIN
+This sport has no teams to follow.	Αυτό το άθλημα δεν έχει ομάδες για παρακολούθηση.
+This week's most popular films and series on TMDB that your playlists have	Οι πιο δημοφιλείς ταινίες και σειρές της εβδομάδας στο TMDB που έχουν οι λίστες σου
+This zip could not be read	Δεν ήταν δυνατή η ανάγνωση αυτού του zip
+Tiles	Πλακίδια
+Time Offset · {1}	Μετατόπιση ώρας · {1}
+Timing	Χρονισμός
+Today	Σήμερα
+Today's Results	Σημερινά αποτελέσματα
+Tomorrow	Αύριο
+Tonight	Απόψε
+Too many requests, try later	Πολλά αιτήματα, δοκιμάστε αργότερα
+Top Menu	Επάνω μενού
+Top of the List	Κορυφή της λίστας
+Trakt Watchlist	Λίστα παρακολούθησης Trakt
+Trending	Δημοφιλή τώρα
+Try Again	Δοκιμή ξανά
+Turn Off	Απενεργοποίηση
+Turn On	Ενεργοποίηση
+Turn recording off?	Απενεργοποίηση εγγραφής;
+Type this code on {1} to let it copy this box's playlists, logins and settings:	Πληκτρολογήστε αυτόν τον κωδικό στο {1} για να αντιγράψει τις λίστες, τα στοιχεία σύνδεσης και τις ρυθμίσεις αυτής της συσκευής:
+Uncategorised	Χωρίς κατηγορία
+Unlock	Ξεκλείδωμα
+Unlocks if you forget the PIN	Ξεκλειδώνει αν ξεχάσετε το PIN
+Unmerge All	Διαχωρισμός όλων
+Unsupported DRM type “{1}”	Μη υποστηριζόμενος τύπος DRM “{1}”
+Until the App Closes	Μέχρι να κλείσει η εφαρμογή
+Unwatched Favourites	Αγαπημένα που δεν είδατε
+Up While Watching	Πάνω κατά την προβολή
+Up on the first channel goes to the last, and Down on the last goes to the first	Πάνω στο πρώτο κανάλι πάει στο τελευταίο και Κάτω στο τελευταίο πάει στο πρώτο
+Up/Down to pick a channel · OK merges {1} into it · Back to cancel	Πάνω/Κάτω για επιλογή καναλιού · OK για συγχώνευση του {1} · Πίσω για ακύρωση
+Upcoming Days to Keep	Επόμενες ημέρες προς διατήρηση
+Update Every	Ενημέρωση κάθε
+Update Media Server Now	Ενημέρωση διακομιστή πολυμέσων τώρα
+Update Media Servers Every	Ενημέρωση διακομιστών πολυμέσων κάθε
+Update Now	Ενημέρωση τώρα
+Update Playlist Now	Ενημέρωση λίστας τώρα
+Update Playlists Every	Ενημέρωση λιστών κάθε
+Update When the Playlist Changes	Ενημέρωση όταν αλλάζει η λίστα
+Update failed: {1}	Η ενημέρωση απέτυχε: {1}
+Update failed: {1}. Check your connection and try again.	Η ενημέρωση απέτυχε: {1}. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.
+Update from Trakt Now	Ενημέρωση από το Trakt τώρα
+Update on App Start	Ενημέρωση στην εκκίνηση
+Updated {1}	Ενημερώθηκε {1}
+Updates	Ενημερώσεις
+Updating {1}	Ενημέρωση: {1}
+Use Automatic Logo	Αυτόματο λογότυπο
+Use Channel Name as Guide	Όνομα καναλιού ως πρόγραμμα
+Use Email and Password	Χρήση email και κωδικού
+Use Guide From…	Χρήση οδηγού από…
+Use Open-Source Logos	Χρήση λογοτύπων ανοιχτού κώδικα
+Use This Login for {1}	Χρήση αυτής της σύνδεσης για {1}
+Use This Media Server	Χρήση αυτού του διακομιστή πολυμέσων
+Use This Playlist	Χρήση αυτής της λίστας
+Use Username and Password	Χρήση ονόματος χρήστη και κωδικού
+Use {1}	Χρήση του {1}
+Used when the ones above have none	Χρησιμοποιείται όταν τα παραπάνω δεν έχουν
+Username	Όνομα χρήστη
+Version	Έκδοση
+Version {1} is available. Press OK to update	Διαθέσιμη η έκδοση {1}. Πατήστε OK για ενημέρωση
+View Merged Channels ({1})	Προβολή συγχωνευμένων καναλιών ({1})
+W	Ν
+Waiting to download	Αναμονή για λήψη
+Watch	Προβολή
+Watch Full Screen	Παρακολούθηση σε πλήρη οθόνη
+Watch Live	Ζωντανή προβολή
+Watch from the Start	Παρακολούθηση από την αρχή
+Watch history cleared	Το ιστορικό διαγράφηκε
+Watch in Multi-Watch ({1})	Προβολή σε Multi-Watch ({1})
+Watch in UHD	Προβολή σε UHD
+Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	Δείτε προηγούμενες εκπομπές στα κανάλια που το προσφέρουν. Όταν είναι ανενεργό, κρύβει τα εικονίδια ρολογιού, το «Από την αρχή» και τις προηγούμενες εκπομπές
+Watched up to Here	Προβλήθηκαν έως εδώ
+Watching needs your only connection, so recording {1} will stop. Stop recording?	Η προβολή χρειάζεται τη μοναδική σας σύνδεση, οπότε η εγγραφή του {1} θα διακοπεί. Διακοπή εγγραφής;
+Website	Ιστότοπος
+What the TV guide shows for each channel	Τι εμφανίζει ο οδηγός TV για κάθε κανάλι
+What's Locked	Τι είναι κλειδωμένο
+What's New in IMD TV {1}	Τι νέο υπάρχει στο IMD TV {1}
+When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	Όταν ξεκινά πρόγραμμα με υπενθύμιση και δεν έχεις απαντήσει, το κανάλι του ανοίγει μόνο του. Μόνο όσο η εφαρμογή είναι ανοιχτή
+When an episode ends, the next one starts	Όταν τελειώνει ένα επεισόδιο, ξεκινά το επόμενο
+Where guides come from first	Από πού προέρχονται πρώτα οι οδηγοί
+Where logos come from first	Από πού προέρχονται πρώτα τα λογότυπα
+Where logos come from, in order; your logo pack	Από πού προέρχονται τα λογότυπα, με σειρά· το πακέτο λογοτύπων σας
+Where recordings are saved	Πού αποθηκεύονται οι εγγραφές
+Where these two rows look for programmes	Πού ψάχνουν προγράμματα αυτές οι δύο σειρές
+Which playlists merge their channels	Ποιες λίστες συγχωνεύουν τα κανάλια τους
+Which source a merged channel plays: the best resolution, or the one that answers quickest	Ποια πηγή παίζει ένα συγχωνευμένο κανάλι: την καλύτερη ανάλυση ή αυτή που απαντά πιο γρήγορα
+Wide Continue Watching Cards	Πλατιές κάρτες στη Συνέχεια προβολής
+With {1}	Με {1}
+Words in the programme's title	Λέξεις στον τίτλο του προγράμματος
+Wrap Around the Channel List	Κυκλική λίστα καναλιών
+Wrestling	Πάλη
+Wrong email or password	Λάθος email ή κωδικός
+Wrong username or password	Λάθος όνομα χρήστη ή κωδικός
+X-Large	Πολύ μεγάλο
+Xtream request failed: HTTP {1} {2}	Το αίτημα Xtream απέτυχε: HTTP {1} {2}
+Yesterday	Χθες
+Your Categories	Οι κατηγορίες σας
+Your Categories in Every Playlist	Οι κατηγορίες σας σε κάθε λίστα
+Your EPG Sources	Οι πηγές EPG σας
+Your Emby movies and TV shows, next to your playlist's	Οι ταινίες και οι σειρές σας από το Emby, δίπλα σε αυτές της λίστας σας
+Your Jellyfin movies and TV shows, next to your playlist's	Οι ταινίες και οι σειρές σας από το Jellyfin, δίπλα σε αυτές της λίστας σας
+Your Playlists	Οι λίστες σας
+Your Plex movies and TV shows, next to your playlist's	Οι ταινίες και οι σειρές σας από το Plex, δίπλα σε αυτές της λίστας σας
+Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	Οι κατηγορίες σας από όλες τις λίστες εμφανίζονται σε όποια λίστα χρησιμοποιείται και μπορούν να περιέχουν κανάλια από πολλές λίστες. Τα Αγαπημένα ήδη το κάνουν
+error {1}	σφάλμα {1}
+movies	ταινίες
+none	κανένα
+recordings	εγγραφές
+search	αναζήτηση
+series	σειρές
+settings	ρυθμίσεις
+sports	αθλητικά
+{1}\n\nScan with your phone on the same Wi-Fi, then email the file to {2}	{1}\n\nΣαρώστε με το κινητό στο ίδιο Wi-Fi και στείλτε το αρχείο με email στο {2}
+{1} Season	{1} κύκλος
+{1} Seasons	{1} κύκλοι
+{1} channel hidden	{1} κανάλι κρυμμένο
+{1} channel merged	{1} κανάλι συγχωνεύτηκε
+{1} channel shown	{1} κανάλι ορατό
+{1} channel ticked	{1} κανάλι επιλεγμένο
+{1} channel · OK to show/hide · hold OK to move	{1} κανάλι · OK για εμφάνιση/απόκρυψη · κρατήστε OK για μετακίνηση
+{1} channels hidden	{1} κανάλια κρυμμένα
+{1} channels merged	{1} κανάλια συγχωνεύτηκαν
+{1} channels shown	{1} κανάλια ορατά
+{1} channels ticked	{1} κανάλια επιλεγμένα
+{1} channels · OK to show/hide · hold OK to move	{1} κανάλια · OK για εμφάνιση/απόκρυψη · κρατήστε OK για μετακίνηση
+{1} countries	{1} χώρες
+{1} country	{1} χώρα
+{1} downloads after the one running now	Η λήψη του {1} θα γίνει μετά την τρέχουσα
+{1} h {2} min	{1} ω. {2} λ.
+{1} hidden, {2} shown	{1} κρυφά, {2} ορατά
+{1} hour	{1} ώρα
+{1} hours	{1} ώρες
+{1} is blocked by the DNS on this network (an ad blocker or private DNS)	Το {1} αποκλείεται από το DNS αυτού του δικτύου (πρόγραμμα αποκλεισμού διαφημίσεων ή ιδιωτικό DNS)
+{1} is child-locked by parental controls.	Το {1} είναι κλειδωμένο από τον γονικό έλεγχο.
+{1} isn't reachable: is it on with IMD TV open?	Το {1} δεν είναι προσβάσιμο: είναι ανοιχτό με το IMD TV ανοιχτό;
+{1} left	απομένουν {1}
+{1} logo in use	{1} λογότυπο σε χρήση
+{1} logos in use	{1} λογότυπα σε χρήση
+{1} min	{1} λ.
+{1} min left	{1} λ. ακόμη
+{1} minutes	{1} λεπτά
+{1} movie · OK to show/hide · hold OK to move	{1} ταινία · OK για εμφάνιση/απόκρυψη · κρατήστε OK για μετακίνηση
+{1} movies · OK to show/hide · hold OK to move	{1} ταινίες · OK για εμφάνιση/απόκρυψη · κρατήστε OK για μετακίνηση
+{1} no longer allows this box: choose it again to pair	Το {1} δεν επιτρέπει πια αυτή τη συσκευή: επιλέξτε το ξανά για σύζευξη
+{1} of {2} connections in use	{1} από {2} συνδέσεις σε χρήση
+{1} s	{1} δ.
+{1} series · OK to show/hide · hold OK to move	{1} σειρές · OK για εμφάνιση/απόκρυψη · κρατήστε OK για μετακίνηση
+{1} shown	{1} ορατά
+{1} starts at {2}	Το {1} ξεκινά στις {2}
+{1} starts at {2} on {3}	Το {1} ξεκινά στις {2} στο {3}
+{1} · Aired at {2}	{1} · Προβλήθηκε στις {2}
+{1} · OK to show / hide · hold OK to move · double-tap OK to view channels merged with this one	{1} · OK για εμφάνιση / απόκρυψη · κρατήστε OK για μετακίνηση · διπλό OK για τα κανάλια που συγχωνεύτηκαν με αυτό
+{1} · Started at {2}	{1} · Ξεκίνησε στις {2}
+{1} · Starts at {2}	{1} · Ξεκινά στις {2}
+{1} · {2} · In use	{1} · {2} · Σε χρήση
+{1}: OK to pick a channel up, Up/Down to move it, OK to drop it.	{1}: OK για να σηκώσετε ένα κανάλι, Πάνω/Κάτω για μετακίνηση, OK για απόθεση.
+{1}: new episodes will be recorded. Scheduled now: {2}	{1}: τα νέα επεισόδια θα γράφονται. Προγραμματισμένα τώρα: {2}
+…and end this much later	…και τελειώνουν τόσο αργότερα
+↺  From Start	↺  Από την αρχή
+▶  Play	▶  Αναπαραγωγή
+▶  Play S{1} · E{2}	▶  Αναπαραγωγή S{1} · E{2}
+▶  Resume S{1} · E{2}	▶  Συνέχεια S{1} · E{2}
+▶  Resume from {1}	▶  Συνέχεια από {1}
+★  Favourited	★  Στα αγαπημένα
+☆  Favourite	☆  Αγαπημένο
+✓  Watched	✓  Προβλήθηκε
+🔍 Find Another Channel	🔍 Βρες άλλο κανάλι

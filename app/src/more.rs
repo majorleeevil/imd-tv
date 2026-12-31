@@ -22,7 +22,7 @@ pub struct More {
 }
 pub fn points(s: f64) -> String { format!("{s:.1}") }
 /// "2022-02-18" as people write it; none when it isn't a date.
-pub fn aired(iso: &str) -> Option<String> { Some(chrono::NaiveDate::parse_from_str(iso, "%Y-%m-%d").ok()?.format("%-d %b %Y").to_string()) }
+pub fn aired(iso: &str) -> Option<String> { Some(crate::tr::just_date(&chrono::NaiveDate::parse_from_str(iso, "%Y-%m-%d").ok()?, "%-d %b %Y")) }
 
 impl More {
     pub fn on(&self, a: &App) -> bool { a.settings().on("tmdbOn") && a.e.tmdb.has_key() }

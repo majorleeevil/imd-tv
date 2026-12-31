@@ -1,5 +1,6 @@
 //! Recordings on the screen (1.5's RecordingsScreen, RecordingPrompts and Reminders): the tab, what can be recorded from the guide, the
 //! questions about a login's one connection, and the reminders.
+use crate::tr::tr;
 use crate::{RecLine, engine::Engine, keys::Go, live::put, ui::{App, Do, button, clock, day, info, item}};
 use imd_core::{Error, Result, db::{all, rows::*}, epg::guide::window, lists::{self, ChannelItem, VodItem}, logos, model::{Episode, Kind}, now_ms, record::{self, Channel, Choices, Prompt, Status, from_past, playable, rules::{self, Hit}}, search, source::stream_headers::StreamRequest};
 use slint::{ModelRc, SharedString, Timer, VecModel};
@@ -152,7 +153,7 @@ impl Rec {
         let (s, rows, over) = (a.settings(), self.rows.borrow(), self.over.borrow());
         let waits = |r: &RecordingRow| matches!(r.status, Status::Scheduled | Status::Recording);
         let waiting = rows.iter().filter(|r| waits(r)).count();
-        let mut l = vec![RecLine { title: "Series and Keywords".into(), plain: true, ..Default::default() }];
+        let mut l = vec![RecLine { title: tr("Series and Keywords").into(), plain: true, ..Default::default() }];
         l.extend(rows.iter().enumerate().map(|(i, r)| RecLine {
             heading: if i == 0 && waiting > 0 { "Scheduled" } else if i == waiting { "Recorded" } else { "" }.into(),
             title: r.title.as_str().into(), line: format!("{} · {}", r.channel_name, when(r, &s)).into(),
@@ -161,7 +162,7 @@ impl Rec {
             logo: r.channel_logo.clone().and_then(|l| a.images.get(vec![l], (160, 100))).unwrap_or_default(), short: r.channel_name.chars().take(3).collect::<String>().into(), plain: false,
         }));
         put(&self.shown, l);
-        a.win().set_recordings_empty(if self.read.get() && rows.is_empty() { "No recordings yet. Right-click a channel in the guide to record it." } else { "" }.into());
+        a.win().set_recordings_empty(tr(if self.read.get() && rows.is_empty() { "No recordings yet. Right-click a channel in the guide to record it." } else { "" }).into());
     }
     fn go_to(&self, a: &Rc<App>, i: i32) {
         let i = i.clamp(0, self.rows.borrow().len() as i32);

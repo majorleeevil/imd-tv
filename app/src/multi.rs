@@ -1,5 +1,6 @@
 //! Multi-Watch, as 1.5's MultiWatchScreen.kt and MultiPicker.kt have it: up to four channels, films or episodes at once, each in
 //! its own player. Only the one the keys are on has sound.
+use crate::tr::tr;
 use crate::{MultiRow, MultiRowKind, MultiTile, feed, keys::Go, live::{Entry, put}, play::{What, numbered, player_options, trouble}, ui::{App, app, button, item, post}};
 use imd_core::{db::rows::ProgrammeRow, epg::guide::window, lists::{self, ChannelItem}, now_ms};
 use imd_player::{Media, Player, State, Status};
@@ -450,7 +451,7 @@ impl Multi {
         let mut rows = vec![];
         if !l.is_empty() {
             rows.push(MultiRow { kind: MultiRowKind::Watch, title: format!("Watch in Multi-Watch ({})", l.len()).into(), ..Default::default() });
-            rows.push(MultiRow { kind: MultiRowKind::Heading, title: "Selected".into(), ..Default::default() });
+            rows.push(MultiRow { kind: MultiRowKind::Heading, title: tr("Selected").into(), ..Default::default() });
             rows.extend(l.iter().map(|t| {
                 let name = match &t.what { What::Live(c) => numbered(c, &s), _ => Self::title(a, t) };
                 MultiRow { kind: MultiRowKind::Channel, title: t.on.as_ref().map_or(name.as_str(), |p| &p.title).into(), name: name.into(), left: left(t.on.as_ref()).into(), chosen: true, off: false }

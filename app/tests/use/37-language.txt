@@ -1,0 +1,67 @@
+# The app in other languages, changed while it is open
+size 1280 760
+wait 1500
+key Ctrl+,
+wait 300
+section App
+wait 500
+expect Language=System Default
+pick Language
+wait 200
+pick Deutsch
+wait 900
+say
+expect tabs=[Live|Filme|Serien|SportsHub|Suche|Einstellungen]
+expect Sprache=Deutsch
+shot de-app.png
+section Appearance
+wait 500
+shot de-look.png
+key Ctrl+1
+wait 900
+say
+shot de-live.png
+key Menu
+wait 300
+shot de-menu.png
+key Esc
+key Ctrl+2
+wait 1500
+shot de-movies.png
+key Ctrl+4
+wait 1500
+shot de-sports.png
+key Ctrl+1
+wait 500
+key Enter
+wait 2500
+key Down
+wait 300
+shot de-play.png
+key s
+wait 500
+key Ctrl+,
+wait 300
+section App
+wait 400
+pick Sprache
+wait 200
+pick 日本語
+wait 900
+shot ja-app.png
+key Ctrl+1
+wait 900
+shot ja-live.png
+key Ctrl+,
+wait 300
+section App
+wait 400
+key Right
+say
+pick 言語
+wait 200
+pick English
+wait 700
+expect Language=English
+expect App: General
+quit

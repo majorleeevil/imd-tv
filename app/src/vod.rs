@@ -1,5 +1,6 @@
 //! Films and series, as 1.5's VodScreens.kt has them: a row of posters for each category, one category as a grid, and a title's own page.
-use crate::{Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{Entry, Folds, Part, category_items, put}, play::{What, episode_name}, ui::{App, Do, app, item}};
+use crate::tr::tr;
+use crate::{Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{Entry, Folds, Part, category_items, shown_title, put}, play::{What, episode_name}, ui::{App, Do, app, item}};
 use imd_core::{db::rows::ProgressRow, lists::{self, RailItem, Selection, VodItem}, model::*, names::search_match::query_words, search, settings::Settings};
 use slint::{Image, Model, ModelNotify, ModelRc, ModelTracker, Timer, TimerMode, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
@@ -204,7 +205,7 @@ impl Vod {
         }
         self.shut(a);
         a.fill_library(false);
-        w.set_vod_category(self.grid.borrow().as_ref().map_or(self.all_title().into(), |g| g.title.as_str().into()));
+        w.set_vod_category(self.grid.borrow().as_ref().map_or(tr(self.all_title()).into(), |g| shown_title(g.sel, &g.title).into()));
         w.set_rail_rows(ModelRc::from(self.rail.clone()));
         self.reload(a);
     }
@@ -287,7 +288,7 @@ impl Vod {
     fn show_list(&self, a: &Rc<App>, new: bool) {
         let (w, k, s, q) = (a.win(), self.kind.get(), a.settings(), self.query(a));
         let grid = self.grid.borrow().clone();
-        w.set_vod_category(grid.as_ref().map_or(self.all_title().into(), |g| g.title.as_str().into()));
+        w.set_vod_category(grid.as_ref().map_or(tr(self.all_title()).into(), |g| shown_title(g.sel, &g.title).into()));
         if a.win().get_zone() != Zone::Rail { w.set_rail_current(self.entry_at(grid.as_ref())); }
         let searching = !query_words(&q).is_empty();
         w.set_vod_back_on(grid.is_some());
@@ -297,10 +298,10 @@ impl Vod {
             w.set_poster_grid(false);
             w.set_vod_heading(Default::default());
             if was || new { self.lines.notify.reset(); self.select(a, 0, 0, true); }
-            if self.shelves.borrow().is_empty() { w.set_poster_empty("Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.".into()); }
+            if self.shelves.borrow().is_empty() { w.set_poster_empty(tr("Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.").into()); }
             return;
         }
-        let heading = if searching { String::new() } else { grid.as_ref().map_or(self.all_title().into(), |g| g.title.clone()) };
+        let heading = if searching { String::new() } else { grid.as_ref().map_or(tr(self.all_title()).into(), |g| shown_title(g.sel, &g.title)) };
         let playlists: Vec<i64> = { let mut l: Vec<i64> = vec![]; for e in self.shelves.borrow().iter().map(|s| s.entry.provider) { if !l.contains(&e) { l.push(e); } } l };
         let first = playlists.first().copied().unwrap_or(0);
         let asked = self.asked.get() + 1;
@@ -325,7 +326,7 @@ impl Vod {
             let new = new || v.flat.borrow().is_none();
             let ((r, c), n) = (v.at(a), v.cols.get().max(1));
             let was = v.flat.borrow().as_ref().and_then(|l| l.get(r * n + c).map(|x| x.id)).filter(|_| !new);
-            w.set_poster_empty(if l.is_empty() { if searching { "No matches" } else { "Nothing here" } } else { "" }.into());
+            w.set_poster_empty(tr(if l.is_empty() { if searching { "No matches" } else { "Nothing here" } } else { "" }).into());
             w.set_poster_grid(true);
             w.set_vod_heading(heading.into());
             let last = l.len().saturating_sub(1);
@@ -576,7 +577,7 @@ impl Vod {
         if d.as_ref().is_some_and(|d| d.choose) { let x = x.clone(); l.push(("Choose Source".into(), Rc::new(move |a| a.vod.choose_source(a, x.clone(), k, None)))); }
         if k == Kind::Movie && !a.settings().on("simpleMode") && d.as_ref().is_some_and(|d| d.apart) { let what = What::Title { item: x.clone(), kind: k, episode: None, episodes: Default::default() }; l.push(("Add to Multi-Watch".into(), Rc::new(move |a| a.multi.add(a, what.clone())))); }
         if k == Kind::Movie && a.rec.on(a) { let x = x.clone(); l.push(("Download".into(), Rc::new(move |a| a.rec.download(a, x.clone(), k, None)))); }
-        w.set_details_buttons(model(l.iter().map(|b| b.0.as_str().into()).collect()));
+        w.set_details_buttons(model(l.iter().map(|b| tr(&b.0).into()).collect()));
         if w.get_details_row() == 0 { w.set_details_col(w.get_details_col().min(l.len() as i32 - 1)); }
         *self.buttons.borrow_mut() = l.into_iter().map(|b| b.1).collect();
         w.set_details_series(k == Kind::Series);
@@ -588,7 +589,7 @@ impl Vod {
         put(&self.people, told.filter(|t| t.cast.len() + t.crew.len() > 0).map_or(vec![], |t| {
             let n = if shown.is_some() { t.cast.len().min(4) } else { 0 };
             let rest = t.cast.len() + t.crew.len() - n;
-            t.cast[..n].iter().map(|p| a.more.person(a, p)).chain([crate::Person { name: "Starring".into(), initial: if rest > 0 { format!("+{rest}") } else { "›".into() }.into(), ..Default::default() }]).collect()
+            t.cast[..n].iter().map(|p| a.more.person(a, p)).chain([crate::Person { name: tr("Starring").into(), initial: if rest > 0 { format!("+{rest}") } else { "›".into() }.into(), ..Default::default() }]).collect()
         }));
         w.set_details_credits(d.as_ref().map_or(Default::default(), |d| d.credits.as_str().into()));
         w.set_details_note(match &d { None if k == Kind::Series => "Loading episodes…".into(), Some(d) if !d.trouble.is_empty() => d.trouble.as_str().into(), Some(d) if k == Kind::Series && d.episodes.is_empty() => "No episodes".into(), _ => Default::default() });
@@ -597,7 +598,7 @@ impl Vod {
         w.set_details_more(PosterRow { items: model(more[..n].iter().map(|m| self.poster(a, m, k, false, false)).collect()), more: see, ..Default::default() });
         let (seasons, season) = (self.seasons(), self.season());
         w.set_details_season(seasons.iter().position(|s| Some(*s) == season).map_or(-1, |i| i as i32));
-        w.set_details_seasons(model(seasons.iter().map(|s| if *s == 0 { "Specials".into() } else { format!("Season {s}").into() }).collect()));
+        w.set_details_seasons(model(seasons.iter().map(|s| if *s == 0 { tr("Specials").into() } else { tr(&format!("Season {s}")).into() }).collect()));
         self.cards.notify.reset();
     }
     /// Back: out of what is over the page, then to the page it was opened from, then to the posters.
@@ -640,7 +641,7 @@ impl Vod {
         let (lines, title) = (self.over_lines(a, &o), self.open.borrow().as_ref().map(|o| o.item.name.clone()).unwrap_or_default());
         w.set_person_pitch((self.across.get() - 42.0) / self.persons() as f32);
         w.set_over_title(match &o { Over::People { .. } => title, Over::Titles { name, .. } => name.clone() }.into());
-        w.set_over_note(match &o { Over::Titles { items: None, .. } => "Looking…", Over::Titles { items: Some(l), .. } if l.is_empty() => "None of these are in your playlists", _ => "" }.into());
+        w.set_over_note(tr(match &o { Over::Titles { items: None, .. } => "Looking…", Over::Titles { items: Some(l), .. } if l.is_empty() => "None of these are in your playlists", _ => "" }).into());
         let all = if matches!(o, Over::People { .. }) { self.everyone(a) } else { vec![] };
         put(&self.over, lines.iter().map(|l| match &o {
             _ if !l.heading.is_empty() => more::heading_row(l),

@@ -1,4 +1,5 @@
 //! Appearance: 1.5's themes and choices, turned into what the screens draw with.
+use crate::tr::tr;
 use crate::{Grid, Look, Page, TabLook, Theme, live::put, ui::App};
 use imd_core::settings::Settings;
 use slint::{Color, ComponentHandle, ModelRc, VecModel};
@@ -258,7 +259,7 @@ pub fn apply(a: &Rc<App>) {
     w.set_nav_hints(s.on("showNavHints"));
     w.set_menu_hides(s.on("autoHideMenu"));
     let style = s.word("topMenuStyle");
-    let l: Vec<TabLook> = tabs(&s).into_iter().map(|(i, page)| TabLook { page, name: tab_name(&s, i).into(), icon: style != "NAME", named: style != "ICON" && (style == "NAME" || !matches!(page, Page::Search | Page::Settings)) }).collect();
+    let l: Vec<TabLook> = tabs(&s).into_iter().map(|(i, page)| TabLook { page, name: tr(&tab_name(&s, i)).into(), icon: style != "NAME", named: style != "ICON" && (style == "NAME" || !matches!(page, Page::Search | Page::Settings)) }).collect();
     thread_local! { static SHOWN: Rc<VecModel<TabLook>> = Default::default(); }
     SHOWN.with(|m| { put(m, l); w.set_tabs(ModelRc::from(m.clone())); });
     crate::page(&w);
@@ -268,7 +269,7 @@ pub fn apply(a: &Rc<App>) {
 /// The date beside the clock.
 pub fn date(t: chrono::DateTime<chrono::Local>, format: &str) -> String {
     let f = match format { "MD" => "%a %-m/%-d", "DMY" => "%a %d/%m/%y", "MDY" => "%a %m/%d/%y", "D_MON" => "%a %-d %b", "MON_D" => "%a %b %-d", "D_MON_Y" => "%a %-d %b %Y", "ISO" => "%a %Y-%m-%d", "FULL" => "%A %-d %B %Y", _ => "%a %-d/%-m" };
-    t.format(f).to_string()
+    crate::tr::date(&t, f)
 }
 
 #[cfg(test)]

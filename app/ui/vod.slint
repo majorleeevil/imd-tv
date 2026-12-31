@@ -1,4 +1,4 @@
-import { Theme, Look } from "theme.slint";
+import { Say, Theme, Look } from "theme.slint";
 import { Words, BackButton, ScrollingText, NameCard } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 import { PersonCard, Person } from "person.slint";
@@ -62,7 +62,7 @@ export component PosterCard inherits Rectangle {
     property <length> w: (wide ? size * 16 / 9 : size * 2 / 3) * u;
     property <length> h: size * u;
     width: w + 6 * u; height: h + 6 * u;
-    accessible-role: list-item; accessible-label: more ? "See more" : p.title; accessible-item-selected: here;
+    accessible-role: list-item; accessible-label: more ? Say.of(Say.lang, "See more") : p.title; accessible-item-selected: here;
     accessible-action-default => { root.open(); }
     frame := Rectangle {
         property <float> grown: here ? 1.06 : 1;
@@ -77,13 +77,13 @@ export component PosterCard inherits Rectangle {
             if !more && p.score != "": Rectangle {
                 x: parent.width - self.width; y: 0; width: star.width + points.width + 12 * u; height: 14 * u; border-bottom-left-radius: 6 * u; background: #000000CC;
                 star := Words { u: root.u; x: 5 * u; width: self.preferred-width; height: 100%; text: "★"; size: 9; font-weight: 600; color: #FFC107; overflow: clip; }
-                points := Words { u: root.u; x: star.x + star.width + 2 * u; width: self.preferred-width; height: 100%; text: "TMDB " + p.score; size: 9; font-weight: 600; overflow: clip; }
+                points := Words { u: root.u; x: star.x + star.width + 2 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "TMDB ") + p.score; size: 9; font-weight: 600; overflow: clip; }
             }
             if !more && p.done >= 0: Rectangle { y: parent.height - self.height; height: 3 * u; background: #FFFFFF66; Rectangle { x: 0; width: parent.width * min(1, p.done); background: Theme.accent; } }
             if more: VerticalLayout {
                 alignment: center;
                 Words { u: root.u; text: "→"; size: 30; horizontal-alignment: center; }
-                Words { u: root.u; text: "See More"; size: 13; font-weight: 600; horizontal-alignment: center; overflow: clip; }
+                Words { u: root.u; text: Say.of(Say.lang, "See More"); size: 13; font-weight: 600; horizontal-alignment: center; overflow: clip; }
             }
         }
     }
@@ -123,7 +123,7 @@ export component SearchLine inherits Rectangle {
         }
     }
     if input.text != "": Rectangle {
-        x: parent.width - 26 * u; width: 22 * u; accessible-role: button; accessible-label: "Clear"; accessible-action-default => { root.text = ""; root.edited(""); }
+        x: parent.width - 26 * u; width: 22 * u; accessible-role: button; accessible-label: Say.of(Say.lang, "Clear"); accessible-action-default => { root.text = ""; root.edited(""); }
         Words { u: root.u; width: 100%; height: 100%; text: "✕"; size: 11; horizontal-alignment: center; color: clear.has-hover ? Theme.text : Theme.muted; overflow: clip; }
         clear := TouchArea { mouse-cursor: pointer; clicked => { root.text = ""; root.edited(""); } }
     }
@@ -174,14 +174,14 @@ export component VodHome inherits Rectangle {
     if blade: Rectangle { x: 408 * u; y: 58 * u; width: parent.width - self.x - 30 * u; height: 118 * u; border-radius: 8 * u; clip: true; background: #00000033; if root.picture.width > 0: Image { width: 100%; height: 100%; source: root.picture; image-fit: cover; } }
     if blade: ScrollingText { u: root.u; x: 408 * u; y: 182 * u; width: parent.width - self.x - 30 * u; room: 54 * u; text: about; size: 12; on: root.visible; }
     out := BackButton { u: root.u; visible: back-on && !blade; x: 50 * u; y: 59.5 * u; clicked => { root.back(); } }
-    line := SearchLine { u: root.u; x: blade ? 30 * u : 50 * u + (back-on ? out.width + 10 * u : 0px); y: blade ? 58 * u : 62 * u; width: blade ? 360 * u : min(410 * u, parent.width - self.x - 50 * u); text <=> query; hint: "Search " + category + "…"; edited(t) => { root.searched(t); } leave(by) => { root.leave-search(by); } }
+    line := SearchLine { u: root.u; x: blade ? 30 * u : 50 * u + (back-on ? out.width + 10 * u : 0px); y: blade ? 58 * u : 62 * u; width: blade ? 360 * u : min(410 * u, parent.width - self.x - 50 * u); text <=> query; hint: Say.of(Say.lang, "Search " + category + "…"); edited(t) => { root.searched(t); } leave(by) => { root.leave-search(by); } }
     HorizontalLayout {
         x: parent.width - self.width - 50 * u; y: 66 * u; width: self.preferred-width; height: 18 * u; spacing: 4 * u;
         visible: !blade && self.x > line.x + line.width + 8 * u;
-        Words { u: root.u; text: "Category"; size: 11; color: Theme.muted; }
+        Words { u: root.u; text: Say.of(Say.lang, "Category"); size: 11; color: Theme.muted; }
         Rectangle {
             width: min(pill.preferred-width + 16 * u, 240 * u); border-radius: 9 * u; background: pill-touch.has-hover ? #FFFFFF38 : #FFFFFF1A;
-            accessible-role: button; accessible-label: "Categories: " + category; accessible-action-default => { root.categories(); }
+            accessible-role: button; accessible-label: Say.of(Say.lang, "Categories: ") + category; accessible-action-default => { root.categories(); }
             pill := Words { u: root.u; x: 8 * u; width: parent.width - 16 * u; height: 100%; text: "◀ " + category; size: 11; font-weight: 500; }
             pill-touch := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
         }
@@ -312,7 +312,7 @@ export component Details inherits Rectangle {
     }
     if !series && more.items.length > 0: Rectangle {
         x: 42 * u; y: parent.height - self.height - 20 * u; width: parent.width - self.x; height: 203 * u;
-        Words { u: root.u; x: 8 * u; y: 0; width: parent.width - 58 * u; height: 18 * u; text: "More Like This"; size: 14; font-weight: 600; }
+        Words { u: root.u; x: 8 * u; y: 0; width: parent.width - 58 * u; height: 18 * u; text: Say.of(Say.lang, "More Like This"); size: 14; font-weight: 600; }
         for p[c] in more.items: PosterCard { u: root.u; x: (8 + c * 127) * u; y: 26 * u; p: p; here: active && at-row == 1 && c == at-col; open => { root.more-open(c); } menu(x, y) => { root.more-menu(c, x, y); } }
         if more.more: PosterCard { u: root.u; x: (8 + more.items.length * 127) * u; y: 26 * u; more: true; here: active && at-row == 1 && more.items.length == at-col; open => { root.more-open(more.items.length); } }
     }

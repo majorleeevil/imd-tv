@@ -1,4 +1,5 @@
 //! SportsHub, as 1.5's SportsScreen.kt, MatchScreen.kt and SportsViewModel.kt have it: the day's games with a preview, favourites, tables, and a game's own page.
+use crate::tr::tr;
 use crate::{CompLine, CompPick, EventLine, EventMark, FormLine, GameCard, GamePane, GameRow, HeroGame, MatchPage, MatchTeam, OrderLine, Page, PitchPlayer, SportsPart, StatLine, SubPlayer, TableKind, TableLine, TeamLine, TeamPick, WatchChip, WatchRow, Zone,
     keys::{self, Go}, live::put, ui::{App, Do, Form, Row, app, button, clock, field, info, item, switch, text}, vod::{Lines, model}};
 use chrono::{Days, Local, NaiveDate, TimeZone, Timelike};
@@ -82,7 +83,7 @@ fn day_leagues(sports: &[Sport], s: &Settings) -> Vec<&'static League> { LEAGUES
 pub fn saved_today(e: &crate::engine::Engine, s: &Settings) -> Vec<Game> { if !s.sports_tab { return vec![]; } e.sports.day(&day_leagues(Sport::ALL, s), Local::now().date_naive(), true, &HashSet::new()).map_or(vec![], |f| f.value) }
 
 /// "Thu 31/12"
-fn day_date(ms: i64) -> String { Local.timestamp_millis_opt(ms).single().map_or(String::new(), |t| t.format("%a %-d/%-m").to_string()) }
+fn day_date(ms: i64) -> String { Local.timestamp_millis_opt(ms).single().map_or(String::new(), |t| crate::tr::date(&t, "%a %-d/%-m")) }
 fn start_time(g: &Game, s: &Settings) -> String { if g.timed { clock(g.start, s) } else { day_date(g.start) } }
 /// What a card says beside the teams: the time, "63'" or "FT". `day`: the day shown, for a game that is on another here.
 fn status(g: &Game, day: NaiveDate, s: &Settings) -> String {
@@ -177,7 +178,7 @@ impl Sports {
         if p != SportsPart::Games && a.play.anything() { a.play.stop(a); }
         self.given.set(None);
         let s = a.settings();
-        w.set_sports_sport(if p == SportsPart::Games && s.sports_sport == ALL { "All Sports" } else { sport(&s).name() }.into());
+        w.set_sports_sport(tr(if p == SportsPart::Games && s.sports_sport == ALL { "All Sports" } else { sport(&s).name() }).into());
         match p {
             SportsPart::Games => { self.due.set(0); self.late_due.set(0); self.tick(a); }
             SportsPart::Teams => self.show_teams(a),
@@ -193,7 +194,7 @@ impl Sports {
         self.remind_due.set(0);
         if w.get_page() != Page::Sports { return; }
         if !s.sports_tab { return a.go(a.base()); }
-        w.set_sports_sport(if self.part.get() == SportsPart::Games && s.sports_sport == ALL { "All Sports" } else { sport(&s).name() }.into());
+        w.set_sports_sport(tr(if self.part.get() == SportsPart::Games && s.sports_sport == ALL { "All Sports" } else { sport(&s).name() }).into());
         if self.open.borrow().is_some() { return self.draw_game(a); }
         match self.part.get() {
             // A league just followed may not have been asked for yet.
@@ -379,17 +380,17 @@ impl Sports {
         let (w, s) = (a.win(), a.settings());
         let all: Vec<Game> = self.games.borrow().as_ref().map_or(vec![], |f| f.value.iter().map(|g| self.clean(g, &s)).collect());
         let now = now_ms();
-        let mut days: Vec<slint::SharedString> = (0..5).map(|d| match d { 0 => "Today".into(), 1 => "Tomorrow".into(), _ => day_date(now + d * 86_400_000).into() }).collect();
+        let mut days: Vec<slint::SharedString> = (0..5).map(|d| match d { 0 => tr("Today").into(), 1 => tr("Tomorrow").into(), _ => day_date(now + d * 86_400_000).into() }).collect();
         // Kept while it is the day shown: its last game may end meanwhile.
-        if self.has_late(&s) { days.insert(0, "Yesterday".into()); }
+        if self.has_late(&s) { days.insert(0, tr("Yesterday").into()); }
         w.set_sports_day((self.offset.get() + self.has_late(&s) as i64) as i32);
         w.set_sports_days(model(days));
         let (none, loaded) = (all.is_empty(), self.games.borrow().is_some());
-        w.set_sports_stale(self.games.borrow().as_ref().filter(|f| f.stale).map_or(String::new(), |f| format!("Updated {}", clock(f.at, &s))).into());
+        w.set_sports_stale(tr(&self.games.borrow().as_ref().filter(|f| f.stale).map_or(String::new(), |f| format!("Updated {}", clock(f.at, &s)))).into());
         let shown = if s.sports_followed_only { followed(&all, &s.sports_teams, &s.sports_leagues, true) } else { all.clone() };
         *self.sections.borrow_mut() = sections(shown, &s.sports_leagues);
         self.rows.notify.reset();
-        w.set_sports_empty(if self.failed.get() || !loaded { "" } else if none { "No games on this day." } else { "None of the leagues or teams you follow play on this day" }.into());
+        w.set_sports_empty(tr(if self.failed.get() || !loaded { "" } else if none { "No games on this day." } else { "None of the leagues or teams you follow play on this day" }).into());
 
         // The box: favourite teams' games, or with none the game looked at below, one on now, or the first.
         let pane = self.pane.borrow().as_ref().map(|p| self.clean(&p.game, &s));
@@ -400,7 +401,7 @@ impl Sports {
         let was = self.boxed.borrow().get(w.get_sports_hero().max(0) as usize).map(|g| g.id.clone());
         let want = pane.as_ref().filter(|_| self.picked.get()).map(|g| g.id.clone()).or(was);
         w.set_sports_hero(l.iter().position(|g| Some(&g.id) == want.as_ref()).unwrap_or(0) as i32);
-        w.set_sports_hero_empty(if self.failed.get() { "Scores unavailable right now" } else if !loaded { "Loading…" } else { "No games for your teams or competitions on this day. Pick them in Favourite Teams and Favourite Competitions." }.into());
+        w.set_sports_hero_empty(tr(if self.failed.get() { "Scores unavailable right now" } else if !loaded { "Loading…" } else { "No games for your teams or competitions on this day. Pick them in Favourite Teams and Favourite Competitions." }).into());
         *self.boxed.borrow_mut() = l;
         self.draw_heroes(a);
         self.draw_pane(a);
@@ -810,8 +811,8 @@ impl Sports {
         let (w, s) = (a.win(), a.settings());
         let has = self.league.borrow().is_none_or(|l| l.has_teams());
         w.set_sports_mine(model(self.mine(&s).iter().map(|t| favourite_name(t).into()).collect()));
-        w.set_sports_teams_note(if has { "No favourite teams yet: pick a league on the left, then a team." } else { "" }.into());
-        w.set_sports_teams_empty(match &*self.teams.borrow() { None => "Loading…", Some(t) if !t.is_empty() => "", _ if has => "Scores unavailable right now", _ => "This sport has no teams to follow." }.into());
+        w.set_sports_teams_note(tr(if has { "No favourite teams yet: pick a league on the left, then a team." } else { "" }).into());
+        w.set_sports_teams_empty(tr(match &*self.teams.borrow() { None => "Loading…", Some(t) if !t.is_empty() => "", _ if has => "Scores unavailable right now", _ => "This sport has no teams to follow." }).into());
         self.team_rows.notify.reset();
     }
     fn team_row(&self, a: &Rc<App>, r: usize) -> Option<TeamLine> {
@@ -905,7 +906,7 @@ impl Sports {
         let cols = columns(l.sport);
         w.set_sports_bold(cols.iter().position(|c| matches!(*c, "points" | "championshipPts" | "winPercent")).map_or(-1, |i| i as i32));
         let t = self.tables.borrow();
-        w.set_sports_table_empty(if t.is_none() { "Loading…" } else { "No tables for this sport" }.into());
+        w.set_sports_table_empty(tr(if t.is_none() { "Loading…" } else { "No tables for this sport" }).into());
         let mut out = vec![];
         if let Some(t) = t.as_ref() {
             if t.stale { out.push(TableLine { kind: TableKind::Note, name: format!("Updated {}", clock(t.at, &s)).into(), ..Default::default() }); }

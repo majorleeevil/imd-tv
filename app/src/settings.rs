@@ -1,4 +1,5 @@
 //! The settings pages: 1.5's groups, pages, names and words, for what this app can do so far. What it can't yet is listed too, greyed.
+use crate::tr::tr;
 use crate::{Page, RailRow, engine::{Typed, playlist_of}, look, ui::{App, Do, Form, Row, Text, button, choice, day, field, header, info, later, switch, text}};
 use imd_core::{backup::file::Backup, db::rows::{CategoryRow, CustomGroupRow, EpgSourceRow, ProviderRow}, edit, epg::{matcher, status}, follow::{client, discover::{self, FoundBox}, master::{self, Master}}, lists, logos::LogoPacks, model::*, names::{countries, display_name::{category_name, display_name, parse_strip_list}, logo_key::{LOGO_FOLDERS, LOGO_REGIONS}}, parental::pin_hash, secrets::Login, settings::*, source::xtream::Account};
 use slint::{ModelRc, VecModel};
@@ -28,6 +29,8 @@ pub struct Pages { path: RefCell<String>, was: RefCell<Vec<i32>>, known: RefCell
 
 const KINDS: [(Kind, &str); 3] = [(Kind::Live, "Live"), (Kind::Movie, "Movies"), (Kind::Series, "Series")];
 
+fn names(path: &str) -> ModelRc<slint::SharedString> { ModelRc::from(Rc::new(VecModel::from(path.split('/').map(|p| tr(&p.replace('\u{2215}', "/")).into()).collect::<Vec<slint::SharedString>>()))) }
+
 impl Pages {
     pub fn begin(&self, a: &Rc<App>) {
         self.list(a);
@@ -37,9 +40,11 @@ impl Pages {
     /// The sections; those of Simple Mode are few.
     fn list(&self, a: &Rc<App>) {
         let l = sections(&a.settings());
-        a.win().set_sections(ModelRc::from(Rc::new(VecModel::from(l.iter().map(|s| RailRow { text: (*s).into(), ..Default::default() }).collect::<Vec<_>>()))));
+        a.win().set_sections(ModelRc::from(Rc::new(VecModel::from(l.iter().map(|s| RailRow { text: tr(s).into(), ..Default::default() }).collect::<Vec<_>>()))));
         a.win().set_section(l.iter().position(|s| *s == self.path.borrow().split('/').next().unwrap_or("")).unwrap_or(0) as i32);
     }
+    /// The names of the sections and of the page open, in another language.
+    pub fn reread(&self, a: &Rc<App>) { self.list(a); a.win().set_section_path(names(&self.path.borrow())); }
     pub fn pick(&self, a: &Rc<App>, i: i32) { let l = sections(&a.settings()); self.show(a, l[i.clamp(0, l.len() as i32 - 1) as usize]); }
     /// Opens a page by its path. False: its first part is no section.
     pub fn show(&self, a: &Rc<App>, path: &str) -> bool {
@@ -54,7 +59,7 @@ impl Pages {
         let w = a.win();
         w.set_section(section);
         w.invoke_show_section(section);
-        w.set_section_path(ModelRc::from(Rc::new(VecModel::from(path.split('/').map(|p| p.replace('\u{2215}', "/").into()).collect::<Vec<slint::SharedString>>()))));
+        w.set_section_path(names(path));
         w.set_settings_current(-1);
         w.set_settings(self.form.show(vec![]));
         w.invoke_top_settings();
@@ -166,10 +171,10 @@ impl Pages {
                     Ok(()) => { if let Err(e) = a.e.db.set_state("startOnBoot", on.then_some("on")) { a.say(e.to_string()); } a.pages.refresh(a); }
                     Err(e) => { log::warn!("start on boot: {e}"); a.say("The computer didn't allow that"); }
                 }),
-                later("Language", "The app's language", "English"), on(&s, "Show What's New", "Shows the list of changes once after an update", "whatsNewOn"), later("Check for Updates", "Looks for a new version when the app opens", ""),
+                app_language(a), on(&s, "Show What's New", "Shows the list of changes once after an update", "whatsNewOn"), later("Check for Updates", "Looks for a new version when the app opens", ""),
                 button("Clear Watch History", "Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist", "", |a| a.confirm("Clear watch history?", "Recently watched channels, and where every film and episode was left.", "Clear", |a| { a.alter(|x| x.clear_history()); a.say("Watch history cleared"); })),
             ];
-                if s.on("simpleMode") { l.truncate(2); l.push(later("Language", "The app's language", "English")); }
+                if s.on("simpleMode") { l.truncate(2); l.push(app_language(a)); }
                 l
             }
             ("Backup & Sync", _) => boxes(&s, &k),
@@ -766,7 +771,7 @@ fn ask_account(a: &Rc<App>, p: ProviderRow, order: Vec<i64>) {
 fn account_text(user: Option<&str>, a: Option<Account>) -> String {
     let Some(a) = a else { return "The provider didn't answer. Enter tries again.".into() };
     let ends = a.exp_date.and_then(|t| t.parse::<i64>().ok()).filter(|t| *t > 0).and_then(|t| chrono::TimeZone::timestamp_opt(&chrono::Local, t, 0).single());
-    [user.map(String::from), a.status, Some(ends.map_or("No expiry date".into(), |t| format!("Expires {}", t.format("%-d %b %Y")))),
+    [user.map(String::from), a.status, Some(ends.map_or("No expiry date".into(), |t| format!("Expires {}", crate::tr::date(&t, "%-d %b %Y")))),
         a.max_connections.filter(|n| *n > 0).map(|n| format!("{} of {n} connections in use", a.active_connections.unwrap_or(0)))].into_iter().flatten().collect::<Vec<_>>().join("  ·  ")
 }
 fn playlist_rows(a: &Rc<App>, p: &ProviderRow, order: &[i64], account: &str) -> Vec<Row> {
@@ -1006,6 +1011,19 @@ fn guide_name(g: &EpgSourceRow) -> String { g.name.clone().or_else(|| url::Url::
 fn language(title: &str, note: &str, none: String, now: &Option<String>, f: fn(&mut Settings, Option<String>)) -> Row {
     let at = now.as_ref().and_then(|n| LANGUAGES.iter().position(|l| l.0 == n)).map_or(0, |i| i + 1);
     choice(title, note, std::iter::once(none).chain(LANGUAGES.iter().map(|l| l.2.to_string())).collect(), at, move |a, i| { let v = i.checked_sub(1).map(|i| LANGUAGES[i].0.to_string()); a.change(|s| f(s, v)); })
+}
+/// The words of the app: each computer's own, so it isn't among the settings that sync.
+fn app_language(a: &Rc<App>) -> Row {
+    let now = a.e.db.state("language").ok().flatten().and_then(|c| crate::tr::LANGS.iter().position(|l| l.0 == c)).map_or(0, |i| i + 1);
+    choice("Language", "The app's language; System Default follows the computer. Texts without a translation stay in English.", std::iter::once("System Default".into()).chain(crate::tr::LANGS.iter().map(|l| l.1.to_string())).collect(), now, |a, i| {
+        if let Err(e) = a.e.db.set_state("language", i.checked_sub(1).map(|i| crate::tr::LANGS[i].0)) { return a.say(e.to_string()); }
+        a.speak();
+        a.minute();
+        a.pages.reread(a);
+        a.play.options(a);
+        a.play.draw(a);
+        a.data_changed();
+    })
 }
 fn playback(_: &Rc<App>, s: &Settings) -> Vec<Row> {
     let seconds = |l: &[i64]| l.iter().map(|&n| (n, if n == 0 { "Default".into() } else { format!("{n} s") })).collect::<Vec<_>>();

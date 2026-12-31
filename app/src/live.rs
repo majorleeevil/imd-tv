@@ -1,4 +1,5 @@
 //! Live TV: the category list, the guide and what can be done to a channel.
+use crate::tr::tr;
 use crate::{RailRow, guide::{self, GuideModel, MINUTE, STEP}, ui::{App, Do, Row, button, choice, clock, day, header, info, item}};
 use imd_core::{db::rows::ProgrammeRow, edit, epg::{guide as programmes, matcher, status}, lists::{self, ChannelItem, RailItem, Selection}, merge, model::*, now_ms};
 use slint::{Model, ModelRc, Timer, VecModel};
@@ -82,8 +83,10 @@ pub fn put<T: Clone + PartialEq + 'static>(m: &VecModel<T>, new: Vec<T>) {
     for (i, r) in new.into_iter().enumerate() { match m.row_data(i) { None => m.push(r), Some(old) if old != r => m.set_row_data(i, r), _ => {} } }
 }
 
+/// The app's own categories in its language, the playlist's by their names.
+pub fn shown_title(s: Selection, title: &str) -> String { if matches!(s, Selection::Category(_) | Selection::Group(_)) { title.into() } else { tr(title) } }
 pub fn rail_rows(items: &[RailItem], counts: bool, parental: bool) -> Vec<RailRow> {
-    items.iter().map(|i| RailRow { text: i.title.as_str().into(), count: if counts { i.count.to_string().into() } else { Default::default() }, header: false, locked: i.locked && parental, fold: Default::default(), deep: false }).collect()
+    items.iter().map(|i| RailRow { text: shown_title(i.selection, &i.title).into(), count: if counts { i.count.to_string().into() } else { Default::default() }, header: false, locked: i.locked && parental, fold: Default::default(), deep: false }).collect()
 }
 
 impl Live {
@@ -246,12 +249,12 @@ impl Live {
         self.forget_guide();
         self.model.notify.reset();
         a.play.up.notify.reset();
-        w.set_category(self.entry.borrow().as_ref().map_or("", |e| &e.title).into());
+        w.set_category(self.entry.borrow().as_ref().map_or(String::new(), |e| shown_title(e.sel, &e.title)).into());
         a.told();
         if new { self.focus.set(None); }
         w.set_guide_current(at as i32);
         w.invoke_show_guide(at as i32);
-        w.set_guide_empty(if !empty { "" } else if a.active.get().is_none() { "Add a playlist to start: Settings › Playlists & Servers" } else { "No channels here" }.into());
+        w.set_guide_empty(tr(if !empty { "" } else if a.active.get().is_none() { "Add a playlist to start: Settings › Playlists & Servers" } else { "No channels here" }).into());
         self.mark_playing(a);
         self.head(a);
         self.hero(a);
@@ -339,7 +342,7 @@ impl Live {
         w.set_hero_channel(match c.number.filter(|_| s.show_channel_numbers) { Some(n) => format!("{n}  {}", c.name), None => c.name.clone() }.into());
         w.set_hero_logo(a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (240, 172)).unwrap_or_default());
         match p {
-            None => { w.set_hero_title(c.name.as_str().into()); w.set_hero_line(c.name.as_str().into()); w.set_hero_note("No guide information".into()); w.set_hero_about("".into()); w.set_hero_done(-1.0); }
+            None => { w.set_hero_title(c.name.as_str().into()); w.set_hero_line(c.name.as_str().into()); w.set_hero_note(tr("No guide information").into()); w.set_hero_about("".into()); w.set_hero_done(-1.0); }
             Some(p) => {
                 w.set_hero_title(p.title.as_str().into());
                 w.set_hero_line(headline(&p, now, &s).into());
@@ -554,7 +557,7 @@ impl Live {
         w.set_zone(crate::Zone::Main);
         w.set_guide_current(from);
         w.set_guide_carried(from);
-        w.set_hint(if merge { format!("↑ ↓ to pick a channel  ·  Enter or a click merges {} into it  ·  Esc to cancel", c.name) } else { "↑ ↓ to move  ·  → for the top  ·  Enter to drop, or click its new place  ·  Esc to cancel".into() }.into());
+        w.set_hint(tr(&if merge { format!("↑ ↓ to pick a channel  ·  Enter or a click merges {} into it  ·  Esc to cancel", c.name) } else { "↑ ↓ to move  ·  → for the top  ·  Enter to drop, or click its new place  ·  Esc to cancel".into() }).into());
     }
     pub fn let_go(&self, a: &Rc<App>) { if self.carried.borrow_mut().take().is_some() { a.win().set_hint("".into()); a.win().set_guide_carried(-1); } }
     /// The keys while one is carried; `to`: where the list's highlight would go.
@@ -747,7 +750,7 @@ pub fn headline(p: &ProgrammeRow, now: i64, s: &imd_core::settings::Settings) ->
     let m = (p.stop - p.start) / MINUTE;
     let long = if m >= 60 { format!("{}h {}m", m / 60, m % 60) } else { format!("{m}m") };
     let (when, on) = (if p.start > now { "Starts" } else if p.stop <= now { "Aired" } else { "Started" }, day(p.start));
-    format!("{long} · {when} at {}{}", clock(p.start, s), if p.stop <= now && on != day(now) { format!(" · {on}") } else { String::new() })
+    tr(&format!("{long} · {when} at {}{}", clock(p.start, s), if p.stop <= now && on != day(now) { format!(" · {on}") } else { String::new() }))
 }
 /// What is known of the picture, as 1.5 words it.
 pub fn badges(height: i64, fps: f64) -> Vec<String> {
