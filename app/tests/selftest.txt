@@ -18,7 +18,9 @@ key Esc
 expect full=false
 key 5
 expect now=[5 
-click 100 109
+click 100 395
+expect zone=Rail
+click 100 166
 expect rail=1/
 key Menu
 expect menu=[Test channel
