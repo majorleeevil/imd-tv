@@ -236,6 +236,7 @@ fn run() -> Result<ExitCode, String> {
     // Left by a run that was cut short.
     let _ = std::fs::remove_dir_all(feed::folder(&a.settings()));
     a.rec.begin(&a);
+    settings::serve(&a);
     w.window().on_close_requested(|| if app().is_none_or(|a| a.rec.may_close(&a)) { slint::CloseRequestResponse::HideWindow } else { slint::CloseRequestResponse::KeepWindowShown });
     a.minute();
     a.data_changed();

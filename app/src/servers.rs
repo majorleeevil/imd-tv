@@ -268,7 +268,7 @@ fn show(a: &Rc<App>, f: &Rc<Flow>, step: Step) {
     let with = |g: &Rc<Flow>, h: fn(&Rc<App>, &Rc<Flow>)| { let g = g.clone(); move |a: &Rc<App>| h(a, &g) };
     let rows = match step {
         Step::Code { code, about, link } => {
-            let mut l = vec![header(format!("Code: {code}")), info(about)];
+            let mut l = vec![crate::ui::code(format!("Code: {code}")), info(about)];
             if let Some(u) = link { l.push(button("Open the Page", u.trim_start_matches("https://").to_string(), "", move |a| open(a, &u))); }
             if f.t != ProviderType::Plex { l.push(button(if f.t == ProviderType::Stremio { "Use Email and Password" } else { "Use Username and Password" }, "", "", with(f, |a, f| { f.stop.borrow().store(true, Relaxed); show(a, f, Step::SignIn { wrong: None }); }))); }
             l.push(cancel());
@@ -358,7 +358,7 @@ fn trakt_connect(a: &Rc<App>) {
     a.job(move |e| {
         let c = e.trakt.code()?;
         let (code, url) = (c.code.clone(), c.url.clone());
-        post(move |a| { a.tell_in(id, vec![header(format!("Code: {code}")), info(format!("On a phone or computer, open {} and enter this code", url.trim_start_matches("https://"))), button("Open the Page", url.trim_start_matches("https://").to_string(), "", move |a| open(a, &url)), cancel()]); });
+        post(move |a| { a.tell_in(id, vec![crate::ui::code(format!("Code: {code}")), info(format!("On a phone or computer, open {} and enter this code", url.trim_start_matches("https://"))), button("Open the Page", url.trim_start_matches("https://").to_string(), "", move |a| open(a, &url)), cancel()]); });
         e.trakt.connect(&c, &|d| { let end = std::time::Instant::now() + d; while std::time::Instant::now() < end { if stop.load(Relaxed) { return false; } std::thread::sleep(Duration::from_millis(100)); } !stop.load(Relaxed) })
     }, move |a, r: Result<bool>| {
         if matches!(r, Ok(true)) { a.close_one(id); trakt_update(a); return a.pages.refresh(a); }

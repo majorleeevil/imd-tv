@@ -93,7 +93,7 @@ fn guide_inputs(db: &Db, s: &Settings) -> Result<impl PartialEq + use<>> {
     Ok((s.guide_kinds.clone(), s.borrow_sibling_guide, s.guides_off.clone(), sources))
 }
 
-fn login_of(p: &ProviderRow) -> Option<String> { if p.r#type == ProviderType::M3u { m3u_login(&p.url).map(|l| l.username) } else { p.username.clone() } }
+pub(crate) fn login_of(p: &ProviderRow) -> Option<String> { if p.r#type == ProviderType::M3u { m3u_login(&p.url).map(|l| l.username) } else { p.username.clone() } }
 
 /// The playlist here that `b` is. One server can hold several logins: given one, only that login's playlist is the same; else the same name, else the first.
 fn existing(db: &Db, b: &BPlaylist, username: Option<&str>) -> Result<Option<ProviderRow>> {
@@ -330,7 +330,7 @@ fn finish(providers: &Providers, backup: &Backup, settings: &serde_json::Map<Str
 }
 
 /// How a playlist is known to the other box.
-fn address(p: &ProviderRow) -> String { if p.r#type == ProviderType::M3u { m3u_backup_url(&p.url) } else { p.url.clone() } }
+pub(crate) fn address(p: &ProviderRow) -> String { if p.r#type == ProviderType::M3u { m3u_backup_url(&p.url) } else { p.url.clone() } }
 
 /// What was watched here after `since` (0 = all).
 pub(crate) fn history(db: &Db, since: i64) -> Result<Vec<SHistory>> {
@@ -420,7 +420,7 @@ pub(crate) mod tests {
         p
     }
     /// A playlist with everything set: News hidden and after Sport, a group, a favourite, guides, watch positions.
-    fn full() -> Value {
+    pub(crate) fn full() -> Value {
         playlist(json!({"categoryStrip": "UK|",
             "epgSources": [{"url": null, "name": null, "priority": 0, "offsetMinutes": 60}, {"url": "http://guide/uk.xml", "name": "UK guide", "priority": 1, "offsetMinutes": 0}],
             "categories": [{"kind": "LIVE", "remoteId": "5", "hidden": true, "sortOrder": 2, "pinned": false}, {"kind": "LIVE", "remoteId": "6", "hidden": false, "sortOrder": 1, "pinned": true}],

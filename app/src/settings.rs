@@ -1,6 +1,6 @@
 //! The settings pages: 1.5's groups, pages, names and words, for what this app can do so far. What it can't yet is listed too, greyed.
 use crate::{Page, RailRow, engine::{Typed, playlist_of}, look, ui::{App, Do, Form, Row, Text, button, choice, day, field, header, info, later, switch, text}};
-use imd_core::{backup::file::Backup, db::rows::{CategoryRow, CustomGroupRow, EpgSourceRow, ProviderRow}, edit, epg::{matcher, status}, follow::{client, discover::{self, FoundBox}}, lists, logos::LogoPacks, model::*, names::{countries, display_name::{category_name, display_name, parse_strip_list}, logo_key::{LOGO_FOLDERS, LOGO_REGIONS}}, parental::pin_hash, secrets::Login, settings::*, source::xtream::Account};
+use imd_core::{backup::file::Backup, db::rows::{CategoryRow, CustomGroupRow, EpgSourceRow, ProviderRow}, edit, epg::{matcher, status}, follow::{client, discover::{self, FoundBox}, master::{self, Master}}, lists, logos::LogoPacks, model::*, names::{countries, display_name::{category_name, display_name, parse_strip_list}, logo_key::{LOGO_FOLDERS, LOGO_REGIONS}}, parental::pin_hash, secrets::Login, settings::*, source::xtream::Account};
 use slint::{ModelRc, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
 
@@ -16,7 +16,7 @@ pub const LANGUAGES: &[(&str, &str, &str)] = &[("ar", "ara", "Arabic"), ("bg", "
 /// What a page needs from the database, read before it is shown.
 #[derive(Default)]
 struct Known {
-    playlists: Vec<ProviderRow>, servers: Vec<ProviderRow>, counts: HashMap<i64, i64>, categories: Vec<(CategoryRow, i64)>, countries: Vec<edit::CountryCount>, sources: Vec<(i64, EpgSourceRow)>, follows: Option<client::Following>,
+    playlists: Vec<ProviderRow>, servers: Vec<ProviderRow>, counts: HashMap<i64, i64>, categories: Vec<(CategoryRow, i64)>, countries: Vec<edit::CountryCount>, sources: Vec<(i64, EpgSourceRow)>, follows: Option<client::Following>, followers: Option<Vec<master::Follower>>,
     groups: Vec<CustomGroupRow>, folders: Vec<&'static str>, logos: HashMap<String, usize>, packed: i64, names: Vec<String>,
 }
 impl Known { fn active(&self, a: &App) -> Option<&ProviderRow> { self.playlists.iter().find(|p| Some(p.id) == a.active.get()) } }
@@ -90,7 +90,7 @@ impl Pages {
         let path = self.path.borrow().clone();
         a.job(move |e| -> imd_core::Result<Known> {
             let (servers, playlists) = e.providers.in_order()?.into_iter().partition(|p| p.r#type.media_server());
-            let mut k = Known { playlists, servers, follows: client::follow_state(&e.db)?, ..Default::default() };
+            let mut k = Known { playlists, servers, follows: client::follow_state(&e.db)?, followers: master::followers(&e.db)?, ..Default::default() };
             let Some(p) = e.providers.active()? else { return Ok(k) };
             let of = |k: &mut Known, kind: Kind| -> imd_core::Result<()> {
                 let table = match kind { Kind::Live => "channel", Kind::Movie => "movie", Kind::Series => "series" };
@@ -1069,12 +1069,70 @@ fn boxes(s: &Settings, k: &Known) -> Vec<Row> {
             l.push(button("Sync Now", "Copy the box's playlists and settings now", "", |a| copy(a, true)));
             l.push(button("Forget Master", "Stop following this box", "", |a| a.confirm("Stop following?", "What was copied stays, and playlists can be changed here again.", "Stop following", |a| a.alter(|e| client::forget(&e.db)))));
         }
+        None if k.followers.is_some() => {
+            let list = k.followers.as_deref().unwrap_or_default();
+            let some = !list.is_empty();
+            l.push(switch("Master", "Other boxes copy this computer", true, move |a, _| if some { a.confirm("Stop being the master?", "Its followers keep what they copied, and have to be paired again to follow it later.", "Stop", |a| be_master(a, false)) } else { be_master(a, false) }));
+            l.push(header("Followers"));
+            for f in list {
+                let (id, name) = (f.id.clone(), f.name.clone());
+                let when = f.last_synced.map_or("Not synced yet".into(), |t| format!("Last synced {} {}", day(t).to_lowercase(), crate::ui::clock(t, s)));
+                l.push(button(name.clone(), when, "Remove", move |a| { let id = id.clone(); a.confirm(&format!("Remove {name}?"), "It keeps what it copied, but no longer follows this computer.", "Remove", move |a| { let id = id.clone(); a.alter(move |e| master::remove(&e.db, &id)) }) }));
+            }
+            if !some { l.push(info("No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.")); }
+            l.push(button("Set Up a Follower", "What to do on the other box", "", follower_steps));
+        }
         None => {
+            l.push(switch("Master", "TV boxes, iPhones and iPads on this network can copy this computer", false, |a, _| {
+                a.ask("Before You Turn On Sync", vec![
+                    info("• A follower becomes a copy of this computer: it takes its playlists, favourites, categories and settings. Playlists that aren't here are removed from it."),
+                    info("• This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours."),
+                    info("• Changes made on a follower are replaced at its next sync. What you watch is shared both ways."),
+                    info("• Logins are sent only to boxes you pair, on this network."),
+                    button("Turn On", "", "", |a| { a.close_dialog(); be_master(a, true); }), button("Cancel", "", "", |a| a.cancel_dialog()),
+                ]);
+            }));
             l.push(info("Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master."));
             l.push(button("Choose a Box", "Looks for masters on this network", "", find_boxes));
         }
     }
     l
+}
+fn follower_steps(a: &Rc<App>) {
+    let port = a.master.borrow().as_ref().map_or(String::new(), |m| format!(" (port {})", m.port));
+    a.ask("Set Up a Follower", vec![
+        info("1. On the other box, open IMD TV › Settings › Backup & Sync › Sync."), info("2. Set Role to Follower, then choose Turn On and OK."), info("3. Still on the other box, choose Master, then pick this computer from the list."),
+        info("4. A six-digit code appears here. Type it on the other box and choose Pair."), info(format!("This computer isn't in the list? Its firewall may be in the way: let IMD TV{port} through on your home network.")),
+        button("OK", "", "", |a| a.close_dialog()),
+    ]);
+}
+fn be_master(a: &Rc<App>, on: bool) { a.job(move |e| master::switch(&e.db, on), move |a, r| { if let Err(e) = r { return a.say(e.to_string()); } serve(a); a.pages.refresh(a); if on { follower_steps(a); } }); }
+/// Starts or stops answering followers, as the settings have it.
+pub fn serve(a: &Rc<App>) {
+    let on = matches!(master::followers(&a.e.db), Ok(Some(_)));
+    if !on { *a.master.borrow_mut() = None; return; }
+    if a.master.borrow().is_some() { return; }
+    let e = Arc::downgrade(&a.e);
+    let copy = move |progress| { let e = e.upgrade().ok_or(imd_core::Error::Cancelled)?; imd_core::backup::export::snapshot(&e.providers, &e.settings(), progress) };
+    let test = std::env::args().any(|a| a == "--test-secrets");
+    match Master::start(a.e.db.clone(), copy, (!test).then(my_name).as_deref(), |e| crate::ui::post(move |a| told(a, e))) { Ok(m) => *a.master.borrow_mut() = Some(m), Err(e) => a.say(format!("Other boxes can't follow this computer: {e}")) }
+}
+/// The code on screen, over everything, until it is used, cancelled or expires.
+fn told(a: &Rc<App>, e: master::Event) {
+    thread_local! { static ASKED: Cell<Option<u64>> = const { Cell::new(None) }; }
+    let close = |a: &Rc<App>| if let Some(id) = ASKED.take() { a.close_one(id); };
+    match e {
+        master::Event::Asked { name, code } => {
+            close(a);
+            let spaced = code.chars().map(String::from).collect::<Vec<_>>().join(" ");
+            let no: Do = Rc::new(|a| { ASKED.set(None); if let Some(m) = &*a.master.borrow() { m.refuse(); } });
+            let id = a.ask_with(&format!("Allow {name}?"), vec![info(format!("Type this code on {name} to let it copy this computer's playlists, logins and settings:")), crate::ui::code(spaced), button("Cancel", "", "", |a| a.cancel_dialog())], None, None, Some(no));
+            ASKED.set(Some(id));
+            slint::Timer::single_shot(master::CODE_FOR, move || if ASKED.get() == Some(id) && let Some(a) = crate::ui::app() { ASKED.set(None); a.close_one(id); });
+        }
+        master::Event::Answered { paired } => { close(a); a.say(if paired { "Paired" } else { "The wrong code was typed too often" }); a.pages.refresh(a); }
+        master::Event::Synced { watched } => { if watched { a.data_changed(); } a.pages.refresh(a); }
+    }
 }
 /// At the start, over the form for a first playlist.
 pub fn damaged(a: &Rc<App>) {

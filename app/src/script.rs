@@ -103,6 +103,24 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
             // A reminder for the guide's channel, SECONDS from now.
             "due" => if let Some(a) = crate::ui::app() && let Some(c) = a.live.at(a.win().get_guide_current()) { crate::record::due(&a, c.id, rest.parse().unwrap_or(0)); },
             "say" => tell(state(&w)),
+            // A box that wants to follow this computer: asks, or with the code on screen pairs and copies.
+            "follow" => if let Some(a) = crate::ui::app() && let Some(port) = a.master.borrow().as_ref().map(|m| m.port) {
+                use imd_core::follow::protocol::{self as p, Request};
+                let code: String = w.get_dialog_rows().iter().map(|r| r.title.replace(' ', "")).find(|t| t.len() == 6 && t.bytes().all(|b| b.is_ascii_digit())).unwrap_or_default();
+                let name = rest.to_string();
+                a.job(move |e| {
+                    let ask = |r: Request| -> imd_core::Result<(u16, Vec<u8>)> {
+                        let h: Vec<_> = r.headers.iter().map(|(k, v)| (*k, v.as_str())).collect();
+                        let a = e.http.send(&format!("http://127.0.0.1:{port}{}", r.path.path()), &imd_core::http::Req { headers: &h, post: (r.path.method() == "POST").then_some(("application/octet-stream", &r.body[..])), ..Default::default() })?;
+                        Ok((a.status(), a.bytes(64 << 20)?))
+                    };
+                    if code.is_empty() { return ask(p::hello(&name)).map(|a| format!("asked {}", a.0)); }
+                    let Some(paired) = ask(p::pair(&name, &code)).ok().and_then(|(s, b)| p::read_pair(s, &b)) else { return Ok("not paired".into()) };
+                    let (s, b) = ask(p::snapshot(&paired.follower_id, None, false))?;
+                    let p::SnapshotAnswer::New { snapshot, .. } = p::read_snapshot(&paired.key, s, None, None, &b)? else { return Ok(format!("no copy: {s}")) };
+                    Ok(format!("copied {} playlists, {} settings", snapshot.backup.playlists.len(), snapshot.backup.settings.len()))
+                }, |_, r| tell(format!("follow: {}", r.unwrap_or_else(|e| e.to_string()))));
+            },
             // The video's own pixels (in Multi-Watch those of the tile in place 1 to 4), twice: not all one colour, and not the same.
             "picture" => {
                 if trying.replace(Instant::now()).is_some() { looks.push(imd_player::looked()); }

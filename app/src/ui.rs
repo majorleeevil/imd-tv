@@ -12,6 +12,8 @@ pub struct App {
     pub images: Images,
     pub home: crate::home::Home,
     pub multi: crate::multi::Multi,
+    /// While other boxes can follow this computer.
+    pub master: RefCell<Option<imd_core::follow::master::Master>>,
     pub live: Live,
     pub vod: Vod,
     pub more: crate::more::More,
@@ -56,6 +58,8 @@ fn row(kind: RowKind, title: impl Into<String>, note: impl Into<String>, value: 
     Row { row: FormRow { kind, title: title.into().into(), note: note.into().into(), value: value.into().into(), ..Default::default() }, act: None, edit: None, logo: vec![] }
 }
 pub fn header(title: impl Into<String>) -> Row { row(RowKind::Header, title, "", "") }
+/// A code to type elsewhere: large.
+pub fn code(title: impl Into<String>) -> Row { row(RowKind::Header, title, "", "large") }
 pub fn info(title: impl Into<String>) -> Row { row(RowKind::Info, title, "", "") }
 pub fn button(title: impl Into<String>, note: impl Into<String>, value: impl Into<String>, f: impl Fn(&Rc<App>) + 'static) -> Row {
     Row { act: Some(Rc::new(move |a, by| if by == 0 { f(a) })), ..row(RowKind::Button, title, note, value) }
@@ -149,7 +153,7 @@ impl App {
     pub fn new(win: &MainWindow, e: Arc<Engine>, player: Player, images: Images) -> Rc<App> {
         let settings = RefCell::new(Rc::new(e.settings()));
         let active = Cell::new(e.providers.active().ok().flatten());
-        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), multi: Default::default(), rec: Default::default(), live: Live::default(), vod: Vod::default(), more: Default::default(), filled: Default::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
+        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), master: Default::default(), multi: Default::default(), rec: Default::default(), live: Live::default(), vod: Vod::default(), more: Default::default(), filled: Default::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
     }
     /// Only called while the window is there: the app is taken away before it goes.
     pub fn win(&self) -> MainWindow { self.win.unwrap() }
