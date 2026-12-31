@@ -115,7 +115,7 @@ key End Up Enter
 expect dialog=[Remove 
 key Down Enter
 wait 800
-key Down Enter
+key Home Down Enter
 expect Remove…
 key End Up Enter
 expect dialog=[Remove 
