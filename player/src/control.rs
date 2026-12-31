@@ -251,7 +251,7 @@ impl Control {
             if s.state != State::Stopped { *s = Status { play: s.play, ..Default::default() }; drop(s); (self.on_change)(); }
             return;
         };
-        if n.stuck { return; }
+        if n.stuck || !self.ready { return; }
         if let Some(at) = n.again {
             if t >= at { self.open(); }
         } else {
