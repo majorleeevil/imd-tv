@@ -62,7 +62,7 @@ fn connect(w: &MainWindow) {
     w.on_key(|t, ctrl, shift| app().is_some_and(|a| keys::key(&a, &t, ctrl, shift)));
     on!(on_go, |a, p| a.go(p));
     on!(on_rail_chosen, |a, i| { if a.win().get_page() == Page::Live { a.live.open(a, i) } else { a.vod.pick(a, i) } a.win().set_zone(Zone::Main); });
-    on!(on_categories, |a| { let w = a.win(); w.set_zone(if w.get_zone() == Zone::Rail { Zone::Main } else { Zone::Rail }); });
+    on!(on_categories, |a| { let w = a.win(); if w.get_zone() != Zone::Rail { keys::categories(a) } else if w.global::<Theme>().get_look() == Look::Q { keys::to_top(a) } else { w.set_zone(Zone::Main) } });
     on!(on_rail_menu, |a, i, x, y| if a.win().get_page() == Page::Live { a.live.rail_menu(a, i, (x, y)) } else { a.vod.rail_menu(a, i, (x, y)) });
     on!(on_guide_play, |a, i, twice| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.set_focus(a, None); if !twice { a.live.enter(a, i, None) } else if let Some(c) = a.live.at(i) { a.play.live(a, c, true) } });
     on!(on_guide_open, |a, i, t| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.enter(a, i, Some(t as i64)) });
@@ -143,15 +143,32 @@ fn connect(w: &MainWindow) {
     on!(on_full_wanted, |a, on| a.play.full(a, on));
     on!(on_wheel, |a, by| a.play.louder(a, by as i64 * 5));
     on!(on_player_menu, |a, x, y| a.play.menu(a, (x, y)));
+    on!(on_cross_to, |a, p| keys::cross_to(a, p));
+    on!(on_cross_open, |a, i| keys::cross_open(a, i));
+    on!(on_cross_step, |a, by| { keys::key(a, &char::from(if by < 0 { slint::platform::Key::UpArrow } else { slint::platform::Key::DownArrow }).to_string(), false, false); });
+    on!(on_tick, |a| a.seconds());
+    on!(on_text_pressed, |a, i| match i { 0 => keys::categories(a), 1 => a.live.enter(a, a.win().get_guide_current(), a.live.focus()), 2 => a.live.channel_menu(a, a.win().get_guide_current(), a.live.focus(), (200.0, 200.0)), _ => keys::to_top(a) });
     on!(on_resized, |a| { a.live.sized(a); page(&a.win()); });
 }
 
 fn page(w: &MainWindow) {
     let s = w.window().size().to_logical(w.window().scale_factor());
-    w.set_page_picture(slint::Image::from_rgba8_premultiplied(page::pixels((s.width, s.height), app().map_or_else(|| look::page(&Default::default()), |a| look::page(&a.settings())), w.get_hole().then(|| {
+    let (size, now) = ((s.width, s.height), app().map(|a| a.settings()).unwrap_or_default());
+    let (l, mut c) = (look::look(&now), look::colours(&now));
+    if l == Look::Retro && w.get_page() == Page::Sports { c.bg = c.dark_page(); }
+    let tabs = look::tabs(&now);
+    let at = tabs.iter().position(|t| t.1 == w.get_page()).unwrap_or(0);
+    w.set_blades_left(at as i32);
+    w.set_blades_right((tabs.len() - 1).saturating_sub(at) as i32);
+    let ground = page::Ground { look: l, bg: &c.bg, dark: now.on("themeDark"), sports: w.get_page() == Page::Sports, u: w.get_u(), blades: w.get_bladed().then(|| (w.get_blades_left() as usize, w.get_blades_right() as usize)) };
+    w.set_page_picture(slint::Image::from_rgba8_premultiplied(page::pixels(size, &ground, w.get_hole().then(|| {
         let at = (w.get_preview_x(), w.get_preview_y(), w.get_preview_w(), w.get_preview_h());
-        if w.get_page() == Page::Sports { page::Hole::boxed(at, !w.get_sports_pane().framed) } else if w.get_preview_fade() || w.get_page() == Page::Home { page::Hole::corner(at.0, at.2, at.3) } else { page::Hole::framed(at) }
+        if w.get_filmed() { page::Hole::film(at.0, at.2, at.3) } else if w.get_page() == Page::Sports { page::Hole::boxed(at, !w.get_sports_pane().framed) } else if w.get_framed() { page::Hole::framed(at, 16.0 * w.get_u()) } else { let h = w.get_fade_h(); page::Hole::corner(s.width - h * 16.0 / 9.0, h * 16.0 / 9.0, h) }
     }))));
+    let t = w.global::<Theme>();
+    t.set_win_w(s.width);
+    t.set_win_h(s.height);
+    if l == Look::Liquid { w.global::<Theme>().set_soft(slint::Image::from_rgba8_premultiplied(page::soft(size, &ground))); }
 }
 
 fn run() -> Result<ExitCode, String> {
@@ -185,8 +202,8 @@ fn run() -> Result<ExitCode, String> {
         if !w.get_video() { return None; }
         let s = w.window().size();
         let hole = if w.get_full() { None } else if w.get_preview() { Some((w.get_preview_x(), w.get_preview_y(), w.get_preview_w(), w.get_preview_h())) } else { return None };
-        video_rect((s.width, s.height), hole, w.window().scale_factor())
-    }, move |e| { *b.borrow_mut() = Some(e); let _ = slint::quit_event_loop(); }).map_err(no_opengl)?;
+        Some((video_rect((s.width, s.height), hole, w.window().scale_factor())?, !w.get_full() && w.get_inset()))
+    }, |w, p| w.set_video_picture(p), move |e| { *b.borrow_mut() = Some(e); let _ = slint::quit_event_loop(); }).map_err(no_opengl)?;
 
     let (width, height) = (e.number("window-w", 1280.0) as f32, e.number("window-h", 760.0) as f32);
     w.window().set_size(slint::LogicalSize::new(width.clamp(640.0, 7680.0), height.clamp(420.0, 4320.0)));
@@ -200,7 +217,7 @@ fn run() -> Result<ExitCode, String> {
     a.minute();
     a.data_changed();
     let first = a.active.get().is_none();
-    if first { a.go(Page::Settings); a.pages.show(&a, "Playlists & Servers/Playlists"); settings::form(&a, None); } else if a.base() == Page::Home { a.go(Page::Home); }
+    if first { a.go(Page::Settings); a.pages.show(&a, "Playlists & Servers/Playlists"); settings::form(&a, None); } else if a.base() == Page::Home { a.go(Page::Home); } else if a.look() == Look::Game && !a.settings().last_channel_on_start { keys::cross(&a); }
     if e.damaged { settings::damaged(&a); }
     if !first && a.settings().last_channel_on_start {
         a.job(|e| { let id = e.number("channel", 0.0) as i64; imd_core::lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), &[id], &e.settings()) }, |a, r| if let Some(c) = r.ok().and_then(|l| l.into_iter().next()) && !a.play.anything() { a.play.live(a, c, false) });
@@ -241,7 +258,7 @@ impl App {
         thread_local! { static SOON: Timer = Timer::default(); }
         // Many come at once while scrolling.
         SOON.with(|t| if !t.running() { t.start(TimerMode::SingleShot, Duration::from_millis(60), || if let Some(a) = app() {
-            if a.win().get_page() == Page::Live { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Home { a.home.draw(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else if a.win().get_page() == Page::Search { a.search.arrived(&a); } else { a.vod.arrived(&a); }
+            if a.win().get_page() == Page::Live && !a.win().get_cross() { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Home { a.home.draw(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else if a.win().get_page() == Page::Search { a.search.arrived(&a); } else { a.vod.arrived(&a); }
         }) });
     }
 }

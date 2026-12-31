@@ -1,5 +1,5 @@
 //! What every screen uses: the app itself, work in the background, forms, questions, menus and messages.
-use crate::{FormRow, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, images::Images, live::Live, play::Play, search::Search, settings::Pages, sports::Sports, vod::Vod};
+use crate::{FormRow, Look, MainWindow, MenuItem, Page, RowKind, Zone, engine::Engine, images::Images, live::Live, play::Play, search::Search, settings::Pages, sports::Sports, vod::Vod};
 use imd_core::{merge::MergeOptions, settings::Settings};
 use imd_player::Player;
 use slint::{ComponentHandle, Model, ModelRc, Timer, VecModel};
@@ -203,11 +203,19 @@ impl App {
         self.ping.borrow_mut().0 = Some(Instant::now());
         self.job(|_| { let t = Instant::now(); std::net::TcpStream::connect_timeout(&([1, 1, 1, 1], 443).into(), Duration::from_secs(5)).ok().map(|_| t.elapsed().as_millis()) }, |a, ms| { a.ping.borrow_mut().1 = ms.map_or("No connection".into(), |n| format!("{n} ms")); a.told(); });
     }
+    /// Teletext's clock.
+    pub fn seconds(&self) {
+        let (s, now) = (self.settings(), imd_core::now_ms());
+        self.win().set_clock_seconds(if s.clock_24h { format!("{}:{:02}", clock(now, &s), now / 1000 % 60) } else { clock(now, &s) }.into());
+    }
     /// Once a minute: the clock and what is on now.
     pub fn minute(self: &Rc<Self>) {
         let (s, now) = (self.settings(), imd_core::now_ms());
         let c = if !s.show_date_time { String::new() } else if s.show_date { format!("{} {}", clock(now, &s), crate::look::date(chrono::Local::now(), s.word("dateFormat"))) } else { clock(now, &s) };
         self.win().set_clock(c.into());
+        self.win().set_clock_time(if s.show_date_time { clock(now, &s) } else { String::new() }.into());
+        self.win().set_clock_date(if s.show_date { crate::look::date(chrono::Local::now(), s.word("dateFormat")) } else { String::new() }.into());
+        self.seconds();
         self.home.reload(self);
         self.live.minute(self);
         self.play.minute(self);
@@ -226,6 +234,7 @@ impl App {
     }
 
     /// The page the app opens on, and goes back to.
+    pub fn look(&self) -> crate::Look { crate::look::look(&self.settings()) }
     pub fn base(&self) -> Page { if crate::look::tabs(&self.settings()).iter().any(|t| t.1 == Page::Home) { Page::Home } else { Page::Live } }
     pub fn go(self: &Rc<Self>, p: Page) {
         let w = self.win();
@@ -241,13 +250,15 @@ impl App {
         w.set_full(false);
         w.set_guide_over(false);
         w.set_page(p);
+        w.set_cross(false);
         w.set_zone(Zone::Main);
         w.set_details(false);
         self.vod.from.set(None);
         w.invoke_take_keys();
         self.told();
         // Films and series play on their own screen; live carries on in the corner when the guide is back.
-        if !matches!(p, Page::Live | Page::Home) { self.play.left(self); }
+        // Celestial Q keeps it in its column.
+        if !matches!(p, Page::Live | Page::Home) && !(self.look() == Look::Q && !matches!(p, Page::Sports | Page::Search) && self.play.is_live()) { self.play.left(self); }
         match p {
             Page::Home => self.home.open(self),
             Page::Live => self.live.shown(self),
@@ -257,6 +268,8 @@ impl App {
             Page::Search => { w.set_hit_row(-1); w.invoke_type_search(); }
             Page::Settings => { w.set_zone(Zone::Rail); self.pages.open(self); }
         }
+        // Celestial Retro: the numbered categories first.
+        if crate::keys::bars(self) { crate::keys::categories(self); }
     }
 
     // --- Questions ---

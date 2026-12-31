@@ -263,6 +263,7 @@ impl Live {
         };
         let at = self.focus.get().map_or(now, |m| m * MINUTE + MINUTE / 2);
         let p = self.programme(c.id, at);
+        let (mut start, mut long, mut picture) = (String::new(), String::new(), None);
         w.set_hero_channel(match c.number.filter(|_| s.show_channel_numbers) { Some(n) => format!("{n}  {}", c.name), None => c.name.clone() }.into());
         w.set_hero_logo(a.images.get(imd_core::logos::shown_all(&c.logos, &s.logo_order), (240, 172)).unwrap_or_default());
         match p {
@@ -270,13 +271,30 @@ impl Live {
             Some(p) => {
                 w.set_hero_title(p.title.as_str().into());
                 w.set_hero_line(headline(&p, now, &s).into());
+                if p.id != 0 { start = if day(p.start) == day(now) { clock(p.start, &s) } else { format!("{} {}", day(p.start), clock(p.start, &s)) }; long = times(&p, &s); }
+                picture = p.icon.clone();
                 w.set_hero_note("".into());
                 w.set_hero_about(p.desc.clone().unwrap_or_default().into());
                 w.set_hero_done(if p.id != 0 && p.start <= now && now < p.stop { (now - p.start) as f32 / (p.stop - p.start).max(1) as f32 } else { -1.0 });
             }
         }
+        w.set_hero_start(start.into());
+        w.set_hero_times(long.into());
+        self.picture(a, picture);
         let known = if a.play.channel() == Some(c.id) { a.play.badges() } else { vec![] };
         w.set_hero_badges(ModelRc::from(Rc::new(VecModel::from(known.into_iter().map(Into::into).collect::<Vec<slint::SharedString>>()))));
+    }
+
+    /// Celestial Stream's picture of the programme, once the highlight rests: going down the guide doesn't fetch one for every row.
+    fn picture(&self, a: &Rc<App>, from: Option<String>) {
+        thread_local! { static REST: Timer = Timer::default(); static AT: RefCell<Option<String>> = const { RefCell::new(None) }; }
+        let from = from.filter(|_| a.look() == crate::Look::Stream);
+        let get = |a: &App| if let Some(p) = AT.with_borrow(|p| p.clone()) && let Some(i) = a.images.get(vec![p], (1060, 600)) { a.win().set_hero_picture(i); };
+        // The same one still: it may be here by now.
+        if AT.with_borrow(|p| *p == from) { return if !REST.with(|t| t.running()) { get(a) }; }
+        AT.set(from.clone());
+        a.win().set_hero_picture(Default::default());
+        if from.is_some() { REST.with(|t| t.start(slint::TimerMode::SingleShot, Duration::from_millis(250), move || if let Some(a) = crate::ui::app() { get(&a); })); } else { REST.with(|t| t.stop()); }
     }
 
     pub fn select(&self, a: &Rc<App>, i: i32) {
@@ -287,12 +305,12 @@ impl Live {
         w.set_guide_current(i);
         w.invoke_show_guide(i);
         self.hero(a);
-        if a.settings().on("autoplayOnScroll") && w.get_page() == crate::Page::Live && !w.get_full() {
+        if a.settings().on("autoplayOnScroll") && a.look() != crate::Look::Retro && w.get_page() == crate::Page::Live && !w.get_full() {
             // Once the highlight rests.
             thread_local! { static REST: Timer = Timer::default(); }
             REST.with(|t| t.start(slint::TimerMode::SingleShot, Duration::from_millis(600), || if let Some(a) = crate::ui::app() {
                 let w = a.win();
-                if w.get_page() != crate::Page::Live || w.get_full() || w.get_dialog() || w.get_menu() { return; }
+                if w.get_page() != crate::Page::Live || w.get_cross() || w.get_full() || w.get_dialog() || w.get_menu() { return; }
                 if let Some(c) = a.live.at(w.get_guide_current()) && a.play.aimed() != Some(c.id) { a.play.preview(&a, c); }
             }));
         }
@@ -305,7 +323,7 @@ impl Live {
         match p {
             Some(p) if p.stop <= now && p.id != 0 && c.archive_days.is_some_and(|d| a.settings().catch_up_on && now - p.start < d * 86_400_000) => a.play.catch_up(a, c, p, 0),
             Some(p) if p.start > now || p.stop <= now => self.about(a, &c, &p),
-            _ => { let s = a.settings(); a.play.live(a, c, s.on("okFullScreen") || s.on("autoplayOnScroll")) }
+            _ => { let s = a.settings(); a.play.live(a, c, a.look() == crate::Look::Retro || s.on("okFullScreen") || s.on("autoplayOnScroll")) }
         }
     }
     pub fn about(&self, a: &Rc<App>, c: &ChannelItem, p: &ProgrammeRow) {

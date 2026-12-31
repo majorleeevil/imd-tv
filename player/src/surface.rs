@@ -1,5 +1,5 @@
 //! mpv, drawn under a Slint window. mpv fills whatever it draws into, so it draws into a texture of the video's size, which is then
-//! copied to its place in the window before Slint draws on top. All of this runs on the screen thread.
+//! copied to its place in the window before Slint draws on top, or given to Slint as a picture to draw where it likes. All of this runs on the screen thread.
 use crate::{Player, layout::Rect};
 use glow::HasContext;
 use libmpv2::render::{OpenGLInitParams, RenderContext, RenderParam, RenderParamApiType, mpv_render_update};
@@ -12,6 +12,8 @@ struct Surface {
     fbo: glow::Framebuffer,
     texture: glow::Texture,
     size: (i32, i32),
+    /// Slint has the texture, at this size.
+    given: Option<(i32, i32)>,
 }
 
 thread_local! {
@@ -91,7 +93,7 @@ impl Surface {
             let gl = glow::Context::from_loader_function_cstr(|name| get_proc_address(name));
             let fbo = gl.create_framebuffer()?;
             let texture = gl.create_texture()?;
-            Ok(Surface { gl, mpv, fbo, texture, size: (0, 0) })
+            Ok(Surface { gl, mpv, fbo, texture, size: (0, 0), given: None })
         }
     }
 
@@ -108,7 +110,8 @@ impl Surface {
         self.size = size;
     }
 
-    fn draw(&mut self, rect: Rect, new_picture: bool) {
+    /// `inset`: only into the texture; the window's own pixels stay black.
+    fn draw(&mut self, rect: Rect, inset: bool, new_picture: bool) {
         let gl = &self.gl;
         unsafe {
             let target = gl.get_parameter_framebuffer(glow::DRAW_FRAMEBUFFER_BINDING);
@@ -140,12 +143,12 @@ impl Surface {
             gl.clear_color(0.0, 0.0, 0.0, 1.0);
             gl.clear(glow::COLOR_BUFFER_BIT);
             gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(self.fbo));
-            gl.blit_framebuffer(0, 0, rect.w, rect.h, rect.x, rect.y, rect.x + rect.w, rect.y + rect.h, glow::COLOR_BUFFER_BIT, glow::NEAREST);
+            if !inset { gl.blit_framebuffer(0, 0, rect.w, rect.h, rect.x, rect.y, rect.x + rect.w, rect.y + rect.h, glow::COLOR_BUFFER_BIT, glow::NEAREST); }
             LOOK.with_borrow_mut(|line| {
                 if let Some(line) = line.as_mut().filter(|l| l.is_empty()) {
                     line.resize((rect.w * rect.h) as usize * 4, 0);
-                    gl.bind_framebuffer(glow::READ_FRAMEBUFFER, target);
-                    gl.read_pixels(rect.x, rect.y, rect.w, rect.h, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(line)));
+                    gl.bind_framebuffer(glow::READ_FRAMEBUFFER, if inset { Some(self.fbo) } else { target });
+                    gl.read_pixels(if inset { 0 } else { rect.x }, if inset { 0 } else { rect.y }, rect.w, rect.h, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(line)));
                 }
             });
             let error = gl.get_error();
@@ -164,11 +167,18 @@ impl Surface {
             }
         }
     }
+    /// The texture as a picture, when Slint hasn't got this one yet.
+    fn picture(&mut self) -> Option<slint::Image> {
+        if self.given.replace(self.size) == Some(self.size) { return None; }
+        // SAFETY: the texture lives as long as the window's OpenGL context, and is only drawn into before Slint draws.
+        Some(unsafe { slint::BorrowedOpenGLTextureBuilder::new_gl_2d_rgba_texture(self.texture.0, (self.size.0 as u32, self.size.1 as u32).into()) }.origin(slint::BorrowedOpenGLTextureOrigin::BottomLeft).build())
+    }
 }
 
-/// Draws `player` under `component` from now on, at the place `place` gives; none = there is no video to see now. A stream asked for
+/// Draws `player` under `component` from now on, at the place `place` gives; none = there is no video to see now. With `true` it isn't drawn there, but
+/// given to `picture`, for the window to show. A stream asked for
 /// before the window has drawn waits for it. Problems found once drawing starts go to `on_error`.
-pub fn attach<C: ComponentHandle + 'static>(component: &C, player: &Player, place: impl Fn(&C) -> Option<Rect> + 'static, mut on_error: impl FnMut(String) + 'static) -> Result<(), String> {
+pub fn attach<C: ComponentHandle + 'static>(component: &C, player: &Player, place: impl Fn(&C) -> Option<(Rect, bool)> + 'static, picture: impl Fn(&C, slint::Image) + 'static, mut on_error: impl FnMut(String) + 'static) -> Result<(), String> {
     let (weak, player) = (component.as_weak(), player.clone());
     let mut broken = false;
     let again = weak.clone();
@@ -193,7 +203,7 @@ pub fn attach<C: ComponentHandle + 'static>(component: &C, player: &Player, plac
                     let made = match api { GraphicsAPI::NativeOpenGL { get_proc_address } => Surface::new(&c, &player, get_proc_address), _ => Err("the window isn't drawn with OpenGL".into()) };
                     match made { Ok(s) => { SURFACE.set(Some(s)); player.surface(true); } Err(e) => { broken = true; return on_error(e); } }
                 }
-                SURFACE.with_borrow_mut(|s| { if let (Some(s), Some(rect)) = (s.as_mut(), place(&c)) { s.draw(rect, NEW_PICTURE.take()); } });
+                SURFACE.with_borrow_mut(|s| { if let (Some(s), Some((rect, inset))) = (s.as_mut(), place(&c)) { s.draw(rect, inset, NEW_PICTURE.take()); if inset && let Some(p) = s.picture() { picture(&c, p); } } });
             }
             RenderingState::AfterRendering => SURFACE.with_borrow(|s| if let Some(s) = s { s.mpv.report_swap(); }),
             _ => {}

@@ -29,6 +29,7 @@ fn state(w: &MainWindow) -> String {
         w.get_page(), w.get_zone(), w.get_full(), w.get_guide_over(), w.get_video(), w.get_rail_current(), w.get_rail_rows().row_count(), w.get_guide_current(), g.row_count(), row.map_or(String::new(), |r| r.name.into()), w.get_guide_focus(), w.get_guide_day(),
         w.get_hero_channel(), w.get_hero_title(), w.get_hero_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "), w.get_guide_playing(), 
         n.title, n.line, n.stream, n.at, n.length, n.can_seek, n.paused, n.opening, w.get_toast(), w.get_busy(), w.get_number());
+    if w.get_cross() { s += &format!(" cross={:?}/{}", w.get_cross_page(), w.get_cross_item()); }
     if w.get_full() {
         let names = |m: slint::ModelRc<crate::OsdButton>| m.iter().map(|b| b.name.to_string()).collect::<Vec<_>>().join("|");
         s += &format!(" osd={:?}/{} controls={} banner={} buttons=[{}] tools=[{}] cards=[{}] up={} skipped=[{}] trouble=[{}] stats=[{}] offer={} part=[{}] info=[{}] badges=[{}]", w.get_osd(), w.get_osd_at(), w.get_controls(), w.get_banner(), names(w.get_osd_buttons()), names(w.get_osd_tools()),
@@ -90,6 +91,8 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
             "shot" => shot(&w, rest),
             // A settings page by its path ("Appearance/App"), once settings are open.
             "section" => { w.set_zone(crate::Zone::Main); if !crate::ui::app().is_some_and(|a| a.pages.show(&a, rest)) { tell(format!("FAIL no such page: {rest}")); failed.set(true); } }
+            // As picked in Settings: "TELETEXT".
+            "theme" => if let Some(a) = crate::ui::app() { a.change(|s| crate::look::set_theme(s, rest)); },
             "say" => tell(state(&w)),
             // The video's own pixels, twice: not all one colour, and not the same.
             "picture" => {

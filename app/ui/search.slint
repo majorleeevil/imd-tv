@@ -129,7 +129,7 @@ export component SearchView inherits Rectangle {
     public function take() { input.focus(); input.set-selection-offsets(1000000, 1000000); }
     public function show(from: float, to: float) { if (from * u + list.content-y < 0px) { list.content-y = -from * u; } else if (to * u + list.content-y > list.visible-height) { list.content-y = max(-from * u, list.visible-height - to * u); } }
     public function top() { list.content-y = 0px; }
-    background: Theme.film;
+    background: Theme.ground;
     clip: true;
     Rectangle {
         x: 24 * u; y: 70 * u; width: parent.width - 48 * u; height: 44 * u; border-radius: 22 * u; background: #FFFFFF1F; border-width: input.has-focus ? 2 * u : 0px; border-color: Theme.mark;

@@ -1,5 +1,17 @@
+export enum Look { glass, stream, q, plus, retro, friend, teletext, liquid, xcube, game }
+// How the guide's rows are drawn, in 1.5's units. `boxed`: separate boxes; `first`: the number before the name; `arrows`: where a programme runs past an edge;
+// `rules`: a line under each row; `sky`: Celestial Q's; `round`: cells with round corners and an edge. `lit`: the highlighted programme.
+export struct Grid { gap: float, name: float, minute: float, weight: int, boxed: bool, first: bool, arrows: bool, rules: bool, sky: bool, round: bool, lit: color, lit-ink: color, head: color, hour: color }
+
 // Celestial Glass, from 1.5's Themes.kt; Appearance changes these (look.rs).
 export global Theme {
+    in-out property <Look> look: glass;
+    in-out property <string> font: "Inter";
+    in-out property <Grid> grid: { gap: 4, name: 195, minute: 5.9, weight: 500, round: true, lit: #7891AA8C, lit-ink: white, head: white, hour: #FFFFFF9E };
+    in-out property <bool> dark-logo;
+    in-out property <image> soft; // Liquid Glass: the page out of focus, under its panels, and how big the window is
+    in-out property <length> win-w; in-out property <length> win-h;
+    in-out property <color> ground: #0A1440; // under films, series, Search and Settings; clear where the page's own picture shows
     in-out property <color> deep: #0A1753;
     in-out property <color> light: #3459CA;
     in-out property <color> panel: #071040F0;

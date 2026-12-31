@@ -16,7 +16,7 @@ if [ ! -x "$tools/linuxdeploy" ]; then
 fi
 rm -rf "$app"
 mkdir -p "$app/usr/share/doc/imd-tv"
-cp LICENSE app/ui/inter-OFL.txt "$app/usr/share/doc/imd-tv/"
+cp LICENSE app/ui/*-OFL.txt "$app/usr/share/doc/imd-tv/"
 # Its own strip is too old for libraries from newer systems.
 export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1 LDAI_OUTPUT=dist/IMD-TV-x86_64.AppImage
 "$tools/linuxdeploy" --appdir "$app" --executable target/release/imd-tv \

@@ -1,5 +1,5 @@
 //! Films and series, as 1.5's VodScreens.kt has them: a row of posters for each category, one category as a grid, and a title's own page.
-use crate::{EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{category_items, put, rail_rows}, play::episode_name, ui::{App, Do, app, item}};
+use crate::{Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{category_items, put, rail_rows}, play::episode_name, ui::{App, Do, app, item}};
 use imd_core::{db::rows::ProgressRow, lists::{self, Selection, VodItem}, model::*, names::search_match::query_words, search, settings::Settings};
 use slint::{Image, Model, ModelNotify, ModelRc, ModelTracker, Timer, TimerMode, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
@@ -42,6 +42,9 @@ pub struct Vod {
     details: RefCell<HashMap<(Kind, i64), Option<Rc<Detail>>>>,
     /// The room for posters, in 1.5's units.
     across: Cell<f32>,
+    size: Cell<f32>,
+    /// Posters in a row of a grid.
+    cols: Cell<usize>,
     asked: Cell<u64>,
     lines: Rc<Lines<PosterRow>>,
     cards: Rc<Lines<EpisodeRow>>,
@@ -115,28 +118,33 @@ impl Vod {
 
     pub fn sized(&self, a: &Rc<App>) {
         let across = a.win().get_poster_across();
-        if self.across.replace(across) == across { return; }
-        a.win().set_poster_pitch((across - 42.0) / columns(across) as f32);
+        // Xcube 360's grid has a part of its page only; Gamestation's is a list of names.
+        let (l, grid) = (a.look(), a.win().get_grid_across());
+        let cols = match l { Look::Game => 1, Look::Xcube => ((grid / 122.0) as usize).max(3), _ => columns(across) };
+        let same = self.cols.replace(cols) == cols;
+        if l == Look::Xcube { a.win().set_poster_size(((grid - 12.0) / cols as f32 - 14.0) * 1.5); } else if self.size.get() > 0.0 { a.win().set_poster_size(self.size.get()); }
+        a.win().set_poster_pitch(if l == Look::Xcube { (grid - 12.0) / cols as f32 } else { (across - 42.0) / columns(across) as f32 });
+        if self.across.replace(across) == across && same { return; }
         let (r, c) = self.at(a);
         let id = self.flat.borrow().as_ref().and_then(|l| l.get(r * self.wide_was(a) + c).map(|x| x.id));
-        a.win().set_poster_columns(columns(across) as i32);
+        a.win().set_poster_columns(cols as i32);
         self.lines.notify.reset();
         match id.and_then(|id| self.find(id)) { Some((r, c)) => self.select(a, r, c, true), None => self.select(a, r, c, true) }
         self.cards.notify.reset();
         if self.open.borrow().is_some() { self.page(a); }
     }
     fn wide_was(&self, a: &Rc<App>) -> usize { a.win().get_poster_columns().max(1) as usize }
-    fn find(&self, id: i64) -> Option<(usize, usize)> { let (l, n) = (self.flat.borrow(), columns(self.across.get())); l.as_ref()?.iter().position(|x| x.id == id).map(|i| (i / n, i % n)) }
+    fn find(&self, id: i64) -> Option<(usize, usize)> { let (l, n) = (self.flat.borrow(), self.cols.get().max(1)); l.as_ref()?.iter().position(|x| x.id == id).map(|i| (i / n, i % n)) }
     fn at(&self, a: &Rc<App>) -> (usize, usize) { let w = a.win(); (w.get_poster_row().max(0) as usize, w.get_poster_col().max(0) as usize) }
-    fn line_count(&self, _: &Settings) -> usize { match &*self.flat.borrow() { Some(l) => l.len().div_ceil(columns(self.across.get())), None => self.shelves.borrow().len() } }
+    fn line_count(&self, _: &Settings) -> usize { match &*self.flat.borrow() { Some(l) => l.len().div_ceil(self.cols.get().max(1)), None => self.shelves.borrow().len() } }
     /// How many can be chosen in row `r`.
     fn line_len(&self, a: &Rc<App>, r: usize) -> usize {
-        if let Some(l) = &*self.flat.borrow() { let n = columns(self.across.get()); return l.len().saturating_sub(r * n).min(n); }
+        if let Some(l) = &*self.flat.borrow() { let n = self.cols.get().max(1); return l.len().saturating_sub(r * n).min(n); }
         self.shelves.borrow().get(r).map_or(0, |s| { let (n, more) = self.shown(a, s); n + more as usize })
     }
     fn shown(&self, a: &Rc<App>, s: &Shelf) -> (usize, bool) { let o = a.settings(); fits(self.across.get(), s.entry.sel == Selection::Continue && o.continue_wide, o.vod_two_rows, s.items.len()) }
     fn title_at(&self, a: &Rc<App>, r: usize, c: usize) -> Option<VodItem> {
-        if let Some(l) = &*self.flat.borrow() { return l.get(r * columns(self.across.get()) + c).cloned(); }
+        if let Some(l) = &*self.flat.borrow() { return l.get(r * self.cols.get().max(1) + c).cloned(); }
         let l = self.shelves.borrow();
         let s = l.get(r)?;
         (c < self.shown(a, s).0).then(|| s.items[c].clone())
@@ -157,7 +165,7 @@ impl Vod {
     }
     fn line(&self, a: &Rc<App>, r: usize) -> Option<PosterRow> {
         if let Some(l) = &*self.flat.borrow() {
-            let (n, cont) = (columns(self.across.get()), self.query(a).is_empty() && self.grid.borrow().as_ref().is_some_and(|g| g.sel == Selection::Continue));
+            let (n, cont) = (self.cols.get().max(1), self.query(a).is_empty() && self.grid.borrow().as_ref().is_some_and(|g| g.sel == Selection::Continue));
             return Some(PosterRow { items: model(l.get(r * n..l.len().min((r + 1) * n))?.iter().map(|x| self.poster(a, x, self.kind.get(), cont, false)).collect()), ..Default::default() });
         }
         self.read_shelf(a, r);
@@ -246,7 +254,8 @@ impl Vod {
             let (was, (r, c)) = (v.shelves.borrow().get(v.at(a).0).map(|s| s.entry.clone()), v.at(a));
             for s in &mut shelves { if let Some(o) = v.shelves.borrow_mut().iter_mut().find(|o| o.read && o.entry.is(&s.entry)) { (s.items, s.read) = (std::mem::take(&mut o.items), true); } }
             *v.shelves.borrow_mut() = shelves;
-            a.win().set_poster_size(if s.vod_two_rows { 90.0 } else { 165.0 });
+            v.size.set(if s.vod_two_rows { 90.0 } else { 165.0 });
+            v.sized(a);
             if v.flat.borrow().is_none() {
                 v.lines.notify.reset();
                 // The row stays the one it was, but the top stays the top: Continue Watching appears there.
@@ -266,7 +275,7 @@ impl Vod {
         let searching = !query_words(&q).is_empty();
         w.set_vod_back_on(grid.is_some());
         w.set_poster_empty(Default::default());
-        if !searching && grid.is_none() && !s.vod_all_one_list {
+        if !searching && grid.is_none() && !s.vod_all_one_list && !matches!(a.look(), Look::Xcube | Look::Game) {
             let was = self.flat.borrow_mut().take().is_some();
             w.set_poster_grid(false);
             w.set_vod_heading(Default::default());
@@ -297,7 +306,7 @@ impl Vod {
             let w = a.win();
             let l = match r { Ok(l) => l, Err(e) => return a.say(e.to_string()) };
             let new = new || v.flat.borrow().is_none();
-            let ((r, c), n) = (v.at(a), columns(v.across.get()));
+            let ((r, c), n) = (v.at(a), v.cols.get().max(1));
             let was = v.flat.borrow().as_ref().and_then(|l| l.get(r * n + c).map(|x| x.id)).filter(|_| !new);
             w.set_poster_empty(if l.is_empty() { if searching { "No matches" } else { "Nothing here" } } else { "" }.into());
             w.set_poster_grid(true);
@@ -724,14 +733,17 @@ impl Vod {
         let w = a.win();
         let ((r, col), n) = (self.at(a), self.line_count(&a.settings()));
         let to = match g {
+            // Gamestation has names in one column: nothing beside them.
+            Go::Right if a.look() == Look::Game => return true,
+            Go::Left if col == 0 && a.look() == Look::Game => { crate::keys::to_top(a); return true; }
             Go::Up if r == 0 => { w.invoke_type_vod(); return true; }
-            Go::Left if col == 0 => { w.set_zone(Zone::Rail); w.invoke_show_rail(w.get_rail_current()); return true; }
+            Go::Left if col == 0 => { crate::keys::categories(a); return true; }
             Go::Up => (r - 1, col), Go::Down => (r + 1, col), Go::Left => (r, col - 1), Go::Right => (r, col + 1),
             Go::PageUp => (r.saturating_sub(3), col), Go::PageDown => (r + 3, col), Go::Home => (0, 0), Go::End => (n, usize::MAX),
             Go::Enter | Go::Other(' ') => { self.enter(a, r as i32, col as i32); return true; }
             Go::Menu => { self.poster_menu(a, r as i32, col as i32, (300.0, 260.0)); return true; }
             // Out of the search, then out of the category, then to the category list.
-            Go::Back => { if !self.query(a).is_empty() { self.leave_search(a, 0) } else if self.grid.borrow().is_some() { self.pick_entry(a, None) } else { w.set_zone(Zone::Rail) } return true; }
+            Go::Back => { if !self.query(a).is_empty() { self.leave_search(a, 0) } else if self.grid.borrow().is_some() && !matches!(a.look(), Look::Xcube | Look::Game | Look::Retro) { self.pick_entry(a, None) } else { crate::keys::categories(a) } return true; }
             _ if c == '/' => { w.invoke_type_vod(); return true; }
             _ => return false,
         };

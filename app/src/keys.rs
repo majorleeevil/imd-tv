@@ -1,5 +1,5 @@
 //! The keyboard. Slint gives every key that no text field took; which part of the screen it means is decided here.
-use crate::{Page, RowKind, Zone, ui::{App, Form}};
+use crate::{Look, Page, RowKind, Zone, ui::{App, Form}};
 use slint::platform::Key;
 use std::rc::Rc;
 
@@ -83,22 +83,45 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
         if c == 's' { a.play.stop(a); return true; }
         if c == 'g' && w.get_full() && a.play.is_live() && w.get_page() == Page::Live { w.set_guide_over(!w.get_guide_over()); w.set_zone(Zone::Main); return true; }
     }
-    if c.is_ascii_digit() && (w.get_page() == Page::Live && (!w.get_full() || a.play.is_live()) || w.get_page() != Page::Live && w.get_full() && a.play.is_live()) { a.play.digit(a, c); return true; }
+    if c.is_ascii_digit() && !(bars(a) && w.get_zone() == Zone::Rail) && (w.get_page() == Page::Live && (!w.get_full() || a.play.is_live()) || w.get_page() != Page::Live && w.get_full() && a.play.is_live()) { a.play.digit(a, c); return true; }
     if g == Go::Back && a.play.undial(a) || g == Go::Enter && a.play.dial(a) { return true; }
     if w.get_full() && !w.get_guide_over() { return full(a, g, c); }
     if g == Go::Back && w.get_guide_over() { w.set_guide_over(false); return true; }
+    if w.get_cross() { return crossed(a, g); }
     match w.get_zone() {
-        Zone::Top => {
+        // Xcube 360's blades: the next one opens at once.
+        Zone::Top if a.look() == Look::Xcube => {
+            let l = tabs(a);
             match g {
+                Go::Left | Go::Right => if let Some(p) = l.iter().position(|p| *p == w.get_page()).and_then(|i| l.get(i.checked_add_signed(if g == Go::Left { -1 } else { 1 })?)) { a.go(*p); if w.get_page() == *p { w.invoke_take_keys(); to_top(a); } },
+                Go::Enter | Go::Other(' ') if matches!(w.get_page(), Page::Live | Page::Movies | Page::Series) => { w.set_zone(Zone::Main); return main(a, g, c); }
+                Go::Down | Go::Enter | Go::Back | Go::Other(' ') => w.set_zone(if w.get_page() == Page::Settings { Zone::Rail } else { Zone::Main }),
+                _ => return false,
+            }
+            true
+        }
+        Zone::Top => {
+            // A menu down the side: up and down go along it, right goes into the page.
+            let side = beside(a);
+            match g {
+                Go::Up if side => tab(a, -1),
+                Go::Down if side => tab(a, 1),
+                Go::Right if side => if w.get_page() == Page::Live && w.get_rail_docked() && a.look() == Look::Friend { categories(a) } else { w.set_zone(Zone::Main) },
+                Go::Left if side => {}
                 Go::Left => tab(a, -1),
                 Go::Right => tab(a, 1),
+                // The page's own word in Celestial Q's menu: its categories, there.
+                Go::Enter | Go::Other(' ') if a.look() == Look::Q && matches!(w.get_page(), Page::Live | Page::Movies | Page::Series) && !w.get_details() && tabs(a).get(w.get_tab() as usize) == Some(&w.get_page()) => categories(a),
                 Go::Enter | Go::Other(' ') => if let Some(p) = tabs(a).get(w.get_tab() as usize) { a.go(*p) },
+                // Celestial Retro's menu page: its bars are under the tabs.
+                Go::Down if bars(a) => categories(a),
+                Go::Back if bars(a) => {}
                 Go::Down | Go::Back => w.set_zone(Zone::Main),
                 _ => return false,
             }
             true
         }
-        Zone::Rail => rail(a, g),
+        Zone::Rail => rail(a, g, c),
         Zone::Main => main(a, g, c),
     }
 }
@@ -141,29 +164,110 @@ fn arrow(a: &Rc<App>, key: &str) {
     }
 }
 
-/// Up from the first row.
-pub fn to_top(a: &Rc<App>) { let w = a.win(); w.set_tab(tabs(a).iter().position(|p| *p == w.get_page()).unwrap_or(0) as i32); w.set_zone(Zone::Top); }
+/// Themes with their menu down the left side.
+fn beside(a: &App) -> bool { matches!(a.look(), Look::Friend | Look::Q) }
+pub fn categories(a: &Rc<App>) { if a.look() == Look::Game { return cross(a); } let w = a.win(); w.set_zone(Zone::Rail); w.invoke_show_rail(w.get_rail_current()); }
 
-fn rail(a: &Rc<App>, g: Go) -> bool {
+/// Up from the first row.
+pub fn to_top(a: &Rc<App>) { if a.look() == Look::Game { return cross(a); } let w = a.win(); w.set_tab(tabs(a).iter().position(|p| *p == w.get_page()).unwrap_or(0) as i32); w.set_zone(Zone::Top); }
+
+/// Celestial Retro: Live, Movies and Series are a page of numbered categories and the page of the one opened.
+pub fn bars(a: &App) -> bool { let w = a.win(); a.look() == Look::Retro && (w.get_page() == Page::Live || matches!(w.get_page(), Page::Movies | Page::Series) && !w.get_details()) }
+
+/// Gamestation's cross (XmbScreen.kt): the pages across, what each holds down. Nothing plays behind it.
+pub fn cross(a: &Rc<App>) {
+    let w = a.win();
+    w.invoke_take_keys();
+    w.set_cross_page(w.get_page());
+    w.set_tab(tabs(a).iter().position(|p| *p == w.get_page()).unwrap_or(0) as i32);
+    w.set_cross_item(if w.get_page() == Page::Settings { w.get_section() } else { 0 });
+    if a.play.is_live() { a.play.stop(a); }
+    w.set_details(false);
+    w.set_cross(true);
+}
+/// To the column of `p`.
+pub fn cross_to(a: &Rc<App>, p: Page) {
+    let w = a.win();
+    if matches!(p, Page::Live | Page::Movies | Page::Series) && w.get_page() != p { a.go(p); }
+    w.set_cross(true);
+    w.set_cross_page(p);
+    w.set_tab(tabs(a).iter().position(|x| *x == p).unwrap_or(0) as i32);
+    w.set_cross_item(0);
+}
+pub fn cross_open(a: &Rc<App>, i: i32) {
+    let w = a.win();
+    let p = w.get_cross_page();
+    match p {
+        Page::Live | Page::Movies | Page::Series => { w.set_cross(false); if p == Page::Live { a.live.open(a, i) } else { a.vod.pick(a, i) } w.set_zone(Zone::Main); }
+        Page::Settings => { a.pages.pick(a, i); a.go(p); }
+        _ => a.go(p),
+    }
+}
+fn crossed(a: &Rc<App>, g: Go) -> bool {
+    let w = a.win();
+    let (p, l) = (w.get_cross_page(), tabs(a));
+    let list = matches!(p, Page::Live | Page::Movies | Page::Series);
+    let rows = w.get_rail_rows();
+    use slint::Model;
+    let (at, len) = if list { (w.get_rail_current(), rows.row_count() as i32) } else { (w.get_cross_item(), if p == Page::Settings { crate::settings::SECTIONS.len() as i32 } else { 1 }) };
+    if let Some(i) = moved(g, at, len, 8) {
+        if !list { w.set_cross_item(i); return true; }
+        let heading = |i: i32| rows.row_data(i as usize).is_some_and(|r| r.header);
+        let (mut i, by) = (i, if i < at { -1 } else { 1 });
+        while heading(i) && (0..len).contains(&(i + by)) { i += by; }
+        if !heading(i) { w.set_rail_current(i); }
+        return true;
+    }
+    match g {
+        Go::Left | Go::Right => if let Some(p) = l.iter().position(|x| *x == p).and_then(|i| l.get(i.checked_add_signed(if g == Go::Left { -1 } else { 1 })?)) { cross_to(a, *p) },
+        Go::Enter | Go::Other(' ') => if at < len { cross_open(a, at) },
+        Go::Menu if p == Page::Live => a.live.rail_menu(a, at, (300.0, 300.0)),
+        Go::Menu if list => a.vod.rail_menu(a, at, (300.0, 300.0)),
+        Go::Back => {}
+        _ => return false,
+    }
+    true
+}
+
+fn rail(a: &Rc<App>, g: Go, c: char) -> bool {
     let w = a.win();
     if w.get_page() == Page::Settings {
         let at = w.get_section();
         if g == Go::Up && at == 0 { to_top(a); return true; }
         if let Some(i) = moved(g, at, crate::settings::SECTIONS.len() as i32, 5) { a.pages.pick(a, i); w.invoke_show_section(i); return true; }
-        return match g { Go::Right | Go::Enter => { w.set_zone(Zone::Main); if a.pages.form.kind(w.get_settings_current()).is_none() { w.set_settings_current(a.pages.form.first()); } true } Go::Back => { a.go(a.base()); true } _ => false };
+        return match g { Go::Back if matches!(a.look(), Look::Game | Look::Xcube) => { to_top(a); true } Go::Right | Go::Enter => { w.set_zone(Zone::Main); if a.pages.form.kind(w.get_settings_current()).is_none() { w.set_settings_current(a.pages.form.first()); } true } Go::Back => { a.go(a.base()); true } _ => false };
     }
     let (at, rows) = (w.get_rail_current(), w.get_rail_rows());
     use slint::Model;
     let len = rows.row_count() as i32;
     let heading = |i: i32| rows.row_data(i as usize).is_some_and(|r| r.header);
-    if g == Go::Up && (at..len).len() as i32 == len { to_top(a); return true; }
-    if let Some(mut i) = moved(g, at, len, 10) {
-        let by = if i < at { -1 } else { 1 };
-        while heading(i) && (0..len).contains(&(i + by)) { i += by; }
-        if !heading(i) { w.set_rail_current(i); w.invoke_show_rail(i); if w.get_page() == Page::Live && a.settings().on("railOpenOnFocus") { a.live.open(a, i); } }
+    let live = w.get_page() == Page::Live;
+    // Celestial +'s tabs lie over the guide; the one the highlight comes to is opened.
+    if live && a.look() == Look::Plus {
+        let by = match g { Go::Left => -1, Go::Right => 1, Go::Up => { to_top(a); return true; } Go::Back => { to_top(a); return true; } Go::Down | Go::Enter | Go::Other(' ') => { w.set_zone(Zone::Main); return true; } Go::Menu => { a.live.rail_menu(a, at, (120.0, 140.0)); return true; } _ => return false };
+        let mut i = at + by;
+        while heading(i) { i += by; }
+        if (0..len).contains(&i) { a.live.open(a, i); }
         return true;
     }
-    let live = w.get_page() == Page::Live;
+    if bars(a) {
+        // The number on a bar opens it, 0 shows the next nine.
+        if let Some(n) = c.to_digit(10) {
+            let to = if n == 0 { at / 9 * 9 + 9 } else { at / 9 * 9 + n as i32 - 1 };
+            if to < len && !heading(to) { if n == 0 { w.set_rail_current(to) } else { if live { a.live.open(a, to) } else { a.vod.pick(a, to) } w.set_zone(Zone::Main); } }
+            return true;
+        }
+        if g == Go::Back || g == Go::Up && at == 0 { to_top(a); return true; }
+        if g == Go::Left || g == Go::Right { return true; }
+    }
+    if g == Go::Up && (at..len).len() as i32 == len { to_top(a); return true; }
+    if g == Go::Left && beside(a) { to_top(a); return true; }
+    if let Some(mut i) = moved(g, at, len, if bars(a) { 9 } else { 10 }) {
+        let by = if i < at { -1 } else { 1 };
+        while heading(i) && (0..len).contains(&(i + by)) { i += by; }
+        if !heading(i) { w.set_rail_current(i); w.invoke_show_rail(i); if w.get_page() == Page::Live && a.settings().on("railOpenOnFocus") { a.live.open(a, i); } if !live && a.look() == Look::Xcube { a.vod.pick(a, i); w.set_zone(Zone::Rail); } }
+        return true;
+    }
     match g {
         Go::Enter | Go::Right | Go::Other(' ') => { if live { a.live.open(a, at) } else { a.vod.pick(a, at) } w.set_zone(Zone::Main); }
         Go::Menu => if live { a.live.rail_menu(a, at, (120.0, 140.0)) } else { a.vod.rail_menu(a, at, (120.0, 140.0)) },
@@ -181,16 +285,18 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
             let at = w.get_guide_current();
             let last = a.live.channels.borrow().len() as i32 - 1;
             if last > 0 && a.settings().on("wrapChannelList") && (g == Go::Up && at == 0 || g == Go::Down && at == last) { a.live.select(a, if at == 0 { last } else { 0 }); return true; }
-            if g == Go::Up && at == 0 { to_top(a); return true; }
+            if g == Go::Up && at == 0 { if a.look() == Look::Plus { categories(a) } else { to_top(a) } return true; }
             if let Some(i) = moved(g, at, a.live.channels.borrow().len() as i32, w.invoke_guide_page()) { a.live.select(a, i); return true; }
             match g {
-                Go::Left => if !a.live.step(a, -1) { w.set_zone(Zone::Rail); w.invoke_show_rail(w.get_rail_current()); },
+                Go::Left if a.look() == Look::Game => cross(a),
+                Go::Right if a.look() == Look::Game => {}
+                Go::Left => if !a.live.step(a, -1) { if a.look() == Look::Q { to_top(a) } else { categories(a) } },
                 Go::Right => { a.live.step(a, 1); }
                 Go::Enter | Go::Other(' ') => a.live.enter(a, at, a.live.focus()),
                 Go::Menu => a.live.channel_menu(a, at, a.live.focus(), (w.get_preview_x() + 40.0, w.get_preview_y() + w.get_preview_h())),
                 Go::Back => {
                     let (s, on) = (a.settings(), a.play.is_live());
-                    if a.live.focus().is_some() { a.live.set_focus(a, None) } else if on && s.on("backToFullScreen") { a.play.enlarge(a) } else if on && s.on("backToCategories") { w.set_zone(Zone::Rail); w.invoke_show_rail(w.get_rail_current()) } else { to_top(a) }
+                    if a.live.focus().is_some() { a.live.set_focus(a, None) } else if on && s.on("backToFullScreen") { a.play.enlarge(a) } else if a.look() == Look::Retro || on && (s.on("backToCategories") || a.look() == Look::Plus) { categories(a) } else { to_top(a) }
                 }
                 _ if c == '/' => a.go(Page::Search),
                 _ => return false,

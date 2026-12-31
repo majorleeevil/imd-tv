@@ -26,7 +26,7 @@ expect page=Settings
 section Movies & Series
 key Enter
 expect Tabs[on]
-expect Trending[off]
+expect External Player[off]
 # A greyed one says so
 section Recording & Live Pause
 expect Recording[off]

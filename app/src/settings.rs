@@ -311,16 +311,18 @@ fn tmdb(a: &Rc<App>, s: &Settings) -> Vec<Row> {
 // --- Appearance ---
 
 /// 1.5's list for Reset Appearance.
-const LOOKS: [&str; 24] = ["theme", "appFont", "themeColour", "themeDark", "guideRows", "headerSize", "previewFade", "multiLineGuide", "channelWidth", "markPlaying", "playlistInPlayer", "playlistInGuide", "autoHideMenu", "playerClockMode", "epgTextSize", "logoSize", "customColours", "dateFormat",
+const LOOKS: [&str; 25] = ["theme", "themeLooks", "appFont", "themeColour", "themeDark", "guideRows", "headerSize", "previewFade", "multiLineGuide", "channelWidth", "markPlaying", "playlistInPlayer", "playlistInGuide", "autoHideMenu", "playerClockMode", "epgTextSize", "logoSize", "customColours", "dateFormat",
     "topMenuOrder", "topMenuNames", "topMenuHidden", "topMenuStyle", "topMenuDim", "topMenuOpenOnHighlight"];
 
 fn appearance(s: &Settings) -> Vec<Row> {
     let colours = look::COLOURS.map(|c| (c.0, c.1));
+    let look_now = look::look(s);
     let mut l = vec![
-        header("Theme"), later("Theme", "How the whole app looks", "Celestial Glass"),
-        one(s, "Theme Colour", "Background colour of Celestial Glass", "themeColour", &colours),
+        header("Theme"),
+        choice("Theme", "How the whole app looks", look::THEMES.iter().map(|t| t.1.to_string()).collect(), look::THEMES.iter().position(|t| t.2 == look_now).unwrap_or(0), |a, i| a.change(|s| look::set_theme(s, look::THEMES[i].0))),
     ];
-    if s.word("themeColour") == "CUSTOM" {
+    if look::colourable(look_now) { l.push(one(s, "Theme Colour", &format!("Background colour of {}", look::theme_name(s)), "themeColour", &colours)); }
+    if look::colourable(look_now) && s.word("themeColour") == "CUSTOM" {
         let now = look::custom(s);
         for (i, t) in ["Accent Colour", "Background Colour", "Text Colour", "Accent Text Colour"].into_iter().enumerate() {
             let shown = now[i].map(|c| format!("#{c:06X}"));
@@ -332,9 +334,9 @@ fn appearance(s: &Settings) -> Vec<Row> {
             })));
         }
     }
+    if look::colourable(look_now) || look_now == crate::Look::Q { l.push(choice("Theme Mode", "Dark uses near-black versions of the theme colour", vec!["Light".into(), "Dark".into()], s.on("themeDark") as usize, |a, i| a.change(|s| s.set("themeDark", i == 1)))); }
+    if look_now != crate::Look::Teletext { l.push(one(s, "Font", "The lettering used across the app", "appFont", &[("", "The Theme’s Own"), ("DOSIS", "Dosis")])); }
     l.extend([
-        choice("Theme Mode", "Dark uses near-black versions of the theme colour", vec!["Light".into(), "Dark".into()], s.on("themeDark") as usize, |a, i| a.change(|s| s.set("themeDark", i == 1))),
-        later("Font", "The lettering used across the app", "The Theme’s Own"),
         header("Menu & Top Bar"),
         on(s, "Hide the Menu Until It's Used", "The menu fades away and comes back when you move onto it, like an auto-hiding taskbar", "autoHideMenu"),
         sub("Date and Time", "The clock and date at the top of the screen, and in the player", ""), sub("Top Menu", "Tabs, their order and names, and how the menu looks", ""),
@@ -350,7 +352,8 @@ fn appearance(s: &Settings) -> Vec<Row> {
     l
 }
 fn appearance_live(s: &Settings) -> Vec<Row> {
-    let offered = look::rows_offered(s.word("headerSize"));
+    let l = look::look(s);
+    let offered = look::rows_offered(l, s.word("headerSize"));
     let sizes = SIZES.map(|x| x.0);
     vec![
         header("Guide Layout"),

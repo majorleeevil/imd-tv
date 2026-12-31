@@ -1,10 +1,11 @@
-import { Theme } from "theme.slint";
+import { Theme, Grid, Look } from "theme.slint";
 import { Label, Words, ScrollingText, Logo } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
 export struct RailRow { text: string, count: string, header: bool, locked: bool }
 // `when`: 0 still to come, 1 on now, 2 over, 3 over and can be watched. `start` and `end` are minutes from the guide's first day.
-export struct Cell { title: string, x: float, w: float, start: int, end: int, when: int }
+// `before`, `after`: it runs on past the shown time.
+export struct Cell { title: string, x: float, w: float, start: int, end: int, when: int, before: bool, after: bool }
 // `named`: its name shows, not only its logo. `dot`: its playlist's colour.
 export struct GuideRow { number: string, name: string, named: bool, dot: color, logo: image, marks: string, aired: bool, cells: [Cell], wait: bool }
 
@@ -46,7 +47,8 @@ export component Rail inherits Rectangle {
     }
 }
 
-// 1.5's guide for Celestial Glass (GuideGrid.kt, GLASS_GRID).
+// 1.5's guide (GuideGrid.kt), as Theme.grid says.
+component Arrow inherits Path { in property <bool> left; viewbox-width: 1; viewbox-height: 2; commands: left ? "M 1 0 L 0 1 L 1 2 Z" : "M 0 0 L 1 1 L 0 2 Z"; }
 export component Guide inherits Rectangle {
     in property <length> u;
     in property <[GuideRow]> rows;
@@ -60,21 +62,29 @@ export component Guide inherits Rectangle {
     in property <int> playing: -1;
     in property <bool> active;
     in property <string> empty;
-    out property <int> page: max(1, Math.floor((list.visible-height + 4 * u) / row-h));
+    out property <int> page: max(1, Math.floor((list.visible-height + gap) / row-h));
     // How much time fits.
-    out property <float> minutes: max(30, (root.width - name-w) / (5.9 * u));
+    // The round ones' last half hour runs off the right edge; the others end at a whole one.
+    property <length> space: root.width - name-w;
+    property <int> halves: max(1, Math.floor(space / (30 * g.minute * u) + 0.02));
+    out property <float> minutes: g.round ? max(30, space / (g.minute * u)) : halves * 30;
+    property <Grid> g: Theme.grid;
+    property <length> gap: g.gap * u;
+    property <length> corner: g.boxed ? 2 * u : 5 * u;
+    property <length> cell-corner: g.boxed ? 2 * u : g.round ? 4 * u : 0px;
+    property <length> apart: g.boxed ? 3 * u : g.round ? 2 * u : 0px;
     callback play(int, bool); // row, and whether it was a double click
     callback open(int, int); // row, the programme's start
     callback menu(int, int, length, length);
     callback move-time(int);
     property <length> row-h: Theme.row * u;
-    property <length> cell-h: (Theme.row - 4) * u;
-    property <length> name-w: min(root.width * 0.55, clamp(root.width * 0.2, 195 * u, 290 * u) * Theme.name-k); // 1.5's, wider where there is room
+    property <length> cell-h: (Theme.row - g.gap) * u;
+    property <length> name-w: min(root.width * 0.55, clamp(root.width * 0.2, g.name * u, g.name * 1.5 * u) * Theme.name-k); // 1.5's, wider where there is room
     // Rows too low for the picked size get smaller text; two lines need high ones.
-    property <float> k: min(Theme.guide-k, max(0.65, (Theme.row - 4) / 17.5));
-    property <TextWrap> lines: Theme.wrapped && (Theme.row - 6) / 33.6 >= 0.7 ? TextWrap.word-wrap : TextWrap.no-wrap;
-    property <float> k2: lines == TextWrap.word-wrap ? min(k, (Theme.row - 6) / 33.6) : k;
-    property <length> grid-w: times.length * 30 * 5.9 * u; // the last half hour runs off the right edge
+    property <float> k: min(Theme.guide-k, max(0.65, (Theme.row - g.gap - 4) / 17.5)) * (g.sky ? 1.2 : 1);
+    property <TextWrap> lines: Theme.wrapped && (Theme.row - g.gap - 2) / 33.6 >= 0.7 ? TextWrap.word-wrap : TextWrap.no-wrap;
+    property <float> k2: lines == TextWrap.word-wrap ? min(k, (Theme.row - g.gap - 2) / 33.6) : k;
+    property <length> grid-w: g.round ? times.length * 30 * g.minute * u : space;
     clip: true;
     public function show(i: int) {
         if (i * row-h + list.content-y < 0px) { list.content-y = -i * row-h; }
@@ -84,34 +94,37 @@ export component Guide inherits Rectangle {
         if (shift || abs(dx / 1px) > abs(dy / 1px)) { move-time((dx + dy) > 0px ? -30 : 30); return true; }
         return false;
     }
-    Words { u: root.u; x: 0; y: 0; height: 23 * u; width: name-w; text: day; size: 13; font-weight: 600; }
-    for t[i] in times: Words { u: root.u; x: name-w + grid-w * i / times.length; y: 0; height: 24 * u; width: grid-w / times.length; text: t; size: 11; color: Theme.muted; }
+    Words { u: root.u; x: 0; y: 0; height: 23 * u; width: name-w; text: day; size: 13; font-weight: 600; color: g.head; }
+    for t[i] in times: Words { u: root.u; x: name-w + grid-w * i / times.length; y: 0; height: 24 * u; width: grid-w / times.length; text: t; size: 11; color: g.hour; font-weight: g.hour == g.head ? 700 : 400; }
     Rectangle { y: 24 * u; height: 1px; background: #FFFFFF33; }
     list := ListView {
         y: 25 * u; height: max(0px, parent.height - 25 * u);
         for row[i] in rows: Rectangle {
             height: row-h;
             property <bool> here: active && i == current;
+            if g.rules: Rectangle { y: parent.height - 1px; height: 1px; background: #FFFFFF40; }
             Rectangle {
                 property <bool> pictured: row.logo.width > 0;
-                property <bool> filled: here && !pictured;
-                x: 0; y: 0; width: name-w - 5 * u; height: cell-h; border-radius: 5 * u;
-                background: filled ? Theme.focus : Theme.cell;
-                border-width: here && pictured ? 1.5 * u : 0px; border-color: Theme.focus;
+                property <bool> filled: here && !pictured && !g.sky;
+                x: 0; y: 0; width: name-w - (g.sky ? 0px : 5 * u); height: cell-h; border-radius: corner;
+                background: filled ? Theme.focus : here && g.sky ? #FFFFFF40 : Theme.cell;
+                border-width: here && pictured && !g.sky ? 1.5 * u : 0px; border-color: Theme.focus;
                 property <color> ink: filled ? Theme.on-focus : Theme.text;
                 accessible-role: list-item; accessible-label: row.number + " " + row.name; accessible-item-selected: here; accessible-item-index: i;
                 accessible-action-default => { root.play(i, false); }
-                if (name-touch.has-hover || i == playing) && !here: Rectangle { border-radius: 5 * u; background: #FFFFFF1A; }
+                if (name-touch.has-hover || i == playing) && !here: Rectangle { border-radius: corner; background: #FFFFFF1A; }
                 property <bool> named: row.named || !pictured;
                 property <string> mark: i == playing && Theme.mark-playing ? "▶ " : "";
-                if pictured: Logo { x: 11 * u; y: 3 * u; width: (named ? 48 * u : 110 * u) * min(1, Theme.logo-k); height: parent.height - 6 * u; source: row.logo; }
+                property <length> left: 11 * u + (first.visible ? first.width + 9 * u : 0px);
+                first := Words { u: root.u; visible: g.first && row.number != ""; x: 11 * u; width: self.preferred-width; height: 100%; text: row.number; color: ink; size: 14 * k2; font-weight: g.weight; overflow: clip; }
+                if pictured: Logo { x: left; y: 3 * u; width: min((named ? 48 : 110) * u, parent.width - left - 30 * u) * min(1, Theme.logo-k); height: parent.height - 6 * u; source: row.logo; }
                 if row.dot.alpha > 0: Rectangle { x: 3 * u; y: 3 * u; width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: row.dot; }
-                Words { u: root.u; x: pictured ? (named ? 65 * u : 128 * u) : 11 * u; width: ends.x - self.x - 4 * u; height: 100%; text: named ? mark + row.name : mark; color: ink; size: 14 * k2; font-weight: 500; wrap: lines; }
+                Words { u: root.u; x: left + (pictured ? (named ? 54 * u : 117 * u) : 0px); width: ends.x - self.x - 4 * u; height: 100%; text: named ? mark + row.name : mark; color: ink; size: 14 * k2; font-weight: g.weight; wrap: lines; }
                 ends := HorizontalLayout {
                     x: parent.width - self.preferred-width - 10 * u; width: self.preferred-width; height: 100%; spacing: 5 * u;
                     if row.marks != "": Words { u: root.u; text: row.marks; size: 11; color: ink; overflow: clip; }
                     if row.aired: VerticalLayout { alignment: center; Image { width: 11 * u; height: 11 * u; source: @image-url("icons/clock.svg"); colorize: ink; } }
-                    if row.number != "": Words { u: root.u; text: row.number; size: 12 * min(1, k); color: ink.with-alpha(0.85); overflow: clip; }
+                    if row.number != "" && !g.first: Words { u: root.u; text: row.number; size: 12 * min(1, k); color: ink.with-alpha(0.85); overflow: clip; }
                 }
                 name-touch := TouchArea {
                     mouse-cursor: pointer;
@@ -122,7 +135,7 @@ export component Guide inherits Rectangle {
                 }
             }
             if row.cells.length == 0: Rectangle {
-                x: name-w; y: 0; width: grid-w - 2 * u; height: cell-h; border-radius: 4 * u; background: Theme.cell-dim;
+                x: name-w; y: 0; width: grid-w - apart; height: cell-h; border-radius: cell-corner; background: Theme.cell-dim;
                 Words { u: root.u; x: 10 * u; height: 100%; text: row.wait ? "" : "No guide information"; color: Theme.muted; size: 12; }
                 TouchArea { clicked => { root.play(i, false); } double-clicked => { root.play(i, true); } scroll-event(e) => { return wheel(e.delta-x, e.delta-y, e.modifiers.shift) ? accept : reject; }
                     pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, -1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
@@ -131,13 +144,16 @@ export component Guide inherits Rectangle {
                 property <bool> lit: here && (focus-time < 0 ? cell.when == 1 : focus-time >= cell.start && focus-time < cell.end);
                 property <bool> over: cell.when >= 2;
                 x: name-w + grid-w * cell.x; y: 0;
-                width: max(1px, grid-w * cell.w - 2 * u); height: cell-h;
-                border-radius: 4 * u; clip: true;
-                background: lit ? #7891AA8C : cell-touch.has-hover ? Theme.cell : over ? #365ABD30 : Theme.cell-dim;
-                border-width: 1 * u; border-color: lit ? #FFFFFFCC : over ? #FFFFFF14 : #FFFFFF29;
+                width: max(1px, grid-w * cell.w - apart); height: cell-h;
+                border-radius: cell-corner; clip: true;
+                background: lit ? g.lit : g.boxed ? (cell-touch.has-hover ? Theme.cell-dim.brighter(0.2) : Theme.cell) : Theme.cell-dim.with-alpha(cell-touch.has-hover ? 0.6 : over ? 0.19 : 0.35);
+                border-width: g.round || (lit && !g.boxed) ? 1 * u : 0px; border-color: lit ? #FFFFFFCC : over ? #FFFFFF14 : #FFFFFF29;
+                if !g.round && !g.boxed: Rectangle { x: g.sky ? 0px : parent.width - 1px; width: 1px; background: #FFFFFF40; }
+                if g.arrows && cell.before: Arrow { left: true; x: 1px; y: (parent.height - self.height) / 2; width: 4 * u; height: 8 * u; fill: lit ? g.lit-ink : white; }
+                if g.arrows && cell.after: Arrow { x: parent.width - self.width - 1px; y: (parent.height - self.height) / 2; width: 4 * u; height: 8 * u; fill: lit ? g.lit-ink : white; }
                 accessible-role: button; accessible-label: cell.title; accessible-item-selected: lit;
                 accessible-action-default => { root.open(i, cell.start); }
-                Words { u: root.u; x: 10 * u; width: max(0px, min(parent.width - 14 * u, root.width - parent.x - 14 * u)); height: 100%; text: cell.title; size: 12.5 * k2; wrap: lines; font-weight: lit ? 600 : 400; color: over && !lit ? #FFFFFF8C : Theme.text; }
+                Words { u: root.u; x: 10 * u; width: max(0px, min(parent.width - 14 * u, root.width - parent.x - 14 * u)); height: 100%; text: cell.title; size: 12.5 * k2; wrap: lines; font-weight: lit ? 600 : 400; color: lit ? g.lit-ink : over ? Theme.text.with-alpha(0.55) : Theme.text; }
                 cell-touch := TouchArea {
                     mouse-cursor: pointer;
                     clicked => { root.open(i, cell.start); }
@@ -147,7 +163,7 @@ export component Guide inherits Rectangle {
             }
         }
     }
-    if now-x >= 0 && now-x < 1 && rows.length > 0: Rectangle { x: name-w + grid-w * now-x; y: 25 * u; width: 1 * u; height: parent.height - 25 * u; background: #FFFFFFB3; }
+    if now-x >= 0 && now-x < 1 && rows.length > 0 && !g.sky: Rectangle { x: name-w + grid-w * now-x; y: 25 * u; width: 1 * u; height: parent.height - 25 * u; background: #FFFFFFB3; }
     if rows.length == 0: Words { u: root.u; y: 60 * u; width: 100%; horizontal-alignment: center; text: empty; size: 14; wrap: word-wrap; }
 }
 

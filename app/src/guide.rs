@@ -19,6 +19,7 @@ pub fn cells(programmes: &[ProgrammeRow], from: i64, span: i64, now_ms: i64, arc
         let (x, y) = (a.max(from), b.min(to));
         (x < y).then(|| Cell {
             title: p.title.as_str().into(), x: (x - from) as f32 / span as f32, w: (y - x) as f32 / span as f32, start: a as i32, end: b as i32,
+            before: a < from, after: b > to,
             when: if p.start > now_ms { 0 } else if p.stop > now_ms { 1 } else if archive_days.is_some_and(|d| now_ms - p.start < d * 86_400_000) { 3 } else { 2 },
         })
     }).collect()

@@ -233,7 +233,7 @@ export component SportsHub inherits Rectangle {
     clip: true;
     pills := HorizontalLayout {
         x: 24 * u; y: 62 * u; width: self.preferred-width; height: 27 * u; spacing: 8 * u;
-        for t[i] in ["Sport: " + sport + " ▾", "Games", "Favourite Teams", "Favourite Competitions", "Standings", "SportsHub Settings"]: Pill {
+        for t[i] in root.width < 850 * u ? [sport + " ▾", "Games", "Teams", "Competitions", "Standings", "Settings"] : ["Sport: " + sport + " ▾", "Games", "Favourite Teams", "Favourite Competitions", "Standings", "SportsHub Settings"]: Pill {
             u: root.u; text: t; here: active && at-row == 0 && at-col == i;
             chosen: i == (part == SportsPart.games ? 1 : part == SportsPart.teams ? 2 : part == SportsPart.competitions ? 3 : part == SportsPart.standings ? 4 : 5);
             clicked => { root.open-part(i); }

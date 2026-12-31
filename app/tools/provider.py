@@ -65,7 +65,8 @@ def guide():
         while t < start + args.days * 86400 + 86400:
             length = (30, 60, 45, 90)[n % 4] * 60
             rating = '<rating><value>18</value></rating>' if n % 40 == 0 else ""
-            out.append(f'<programme start="{stamp(t)}" stop="{stamp(t + length)}" channel="ch{i}"><title>{NAMES[n % 10]}</title><desc>Number {n} on this channel.{more * (8 if i == 21 else 1)}</desc>{rating}</programme>')
+            icon = f'<icon src="{base()}/img/poster/{n}.png"/>' if i % 3 == 0 else ""
+            out.append(f'<programme start="{stamp(t)}" stop="{stamp(t + length)}" channel="ch{i}"><title>{NAMES[n % 10]}</title><desc>Number {n} on this channel.{more * (8 if i == 21 else 1)}</desc>{icon}{rating}</programme>')
             t, n = t + length, n + 1
     # Channel 5 has the game on now, on top of its own programme; 6 has it under another name.
     a, b = scores.names(); now = int(time.time())

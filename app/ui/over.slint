@@ -1,4 +1,4 @@
-import { Theme } from "theme.slint";
+import { Theme, Look } from "theme.slint";
 import { Words, BackButton } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 import { Poster, PosterCard } from "vod.slint";
@@ -22,7 +22,7 @@ export component Over inherits Rectangle {
     callback back;
     public function show(from: float, to: float) { if (from * u + list.content-y < 0px) { list.content-y = -from * u; } else if (to * u + list.content-y > list.visible-height) { list.content-y = max(-from * u, list.visible-height - to * u); } }
     public function top() { list.content-y = 0px; }
-    background: Theme.film;
+    background: Theme.look == Look.xcube ? Theme.film : Theme.ground;
     clip: true;
     TouchArea { scroll-event(e) => { return accept; } }
     out := BackButton { u: root.u; x: 50 * u; y: 18 * u; clicked => { root.back(); } }
