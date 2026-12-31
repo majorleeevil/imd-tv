@@ -642,10 +642,10 @@ class PlayerManager(private val context: Context) {
             else -> afterLast(http)
         }
         // #50: a live .ts whose PMT declares no captions (IPTV restreams drop it) got no caption track; HLS already gets CC1.
-        // Regular VOD (vod && clipMs == 0) stays on DefaultExtractorsFactory; catch-up passes vod = true with clipMs > 0.
-        val factory = if (vod && clipMs == 0L) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
+        // Regular VOD (vod && clipMs == 0) stays on DefaultExtractorsFactory; catch-up TS gets non-IDR/guards without synthetic captions.
+        val factory = if (!shouldUseGuardedExtractors(vod, clipMs)) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
             else DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter),
-                GuardedExtractors(LIVE_CAPTIONS))
+                GuardedExtractors(if (vod) emptyList() else LIVE_CAPTIONS))
         spec?.let { factory.setDrmSessionManagerProvider(drmSessions(it, http)) }
         // Its own retry only reads the ended buffer's error again (3 s lost on each refused channel): scheduleRetry() opens a new one.
         if (shift is Timeshift) factory.setLoadErrorHandlingPolicy(object : androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy() {
@@ -661,10 +661,10 @@ class PlayerManager(private val context: Context) {
                 .setManifestParser(ClearKeyManifest(spec.keysJson)).setDrmSessionManagerProvider(drmSessions(spec, http))
                 .apply { @Suppress("DEPRECATION") experimentalParseSubtitlesDuringExtraction(true) } // as DefaultMediaSourceFactory does: without it subtitles fail
                 .createMediaSource(item)
-            else if (hls && (!vod || clipMs > 0)) {
+            else if (shouldUseNonIdrHls(hls, vod, clipMs, item.localConfiguration!!.subtitleConfigurations.isNotEmpty())) {
                 // European/DVB-derived IPTV HLS streams commonly use Open-GOP non-IDR I-frames (nal_type=1, zero IDR nal_type=5).
                 // Without FLAG_ALLOW_NON_IDR_KEYFRAMES, SampleQueue never sees a sync frame and MediaCodecVideoRenderer gets 0 frames forever.
-                // Regular VOD (vod && clipMs == 0) stays on DefaultMediaSourceFactory; catch-up HLS passes vod = true with clipMs > 0.
+                // Regular VOD (vod && clipMs == 0) and items with external subtitle files stay on DefaultMediaSourceFactory.
                 val hlsSource = androidx.media3.exoplayer.hls.HlsMediaSource.Factory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
                     .setExtractorFactory(
                         androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory(
@@ -1127,6 +1127,11 @@ fun playErrorText(context: Context, e: PlaybackException): String = (e.cause as?
 /** An Xtream live link's HLS form: "…/123.ts" → "…/123.m3u8", keeping a query or "|headers". */
 internal fun m3u8Link(link: String) = link.replace(Regex("""\.ts(?=$|[?|])""", RegexOption.IGNORE_CASE), ".m3u8")
 
+internal fun shouldUseGuardedExtractors(vod: Boolean, clipMs: Long): Boolean = !vod || clipMs > 0L
+
+internal fun shouldUseNonIdrHls(isHls: Boolean, vod: Boolean, clipMs: Long, hasSideSubtitles: Boolean): Boolean =
+    isHls && (!vod || clipMs > 0L) && !hasSideSubtitles
+
 internal fun isAmlogicCodec2(name: String?): Boolean = name?.startsWith("c2.amlogic", ignoreCase = true) == true
 
 internal fun sameInitData(a: List<ByteArray>, b: List<ByteArray>): Boolean =
@@ -1141,7 +1146,7 @@ internal fun shouldBypassCodecReuse(codecName: String, oldFormat: Format, newFor
             oldFormat.width != newFormat.width || oldFormat.height != newFormat.height ||
                 oldFormat.sampleMimeType != newFormat.sampleMimeType ||
                 !sameInitData(oldFormat.initializationData, newFormat.initializationData) ||
-                (oldFormat.initializationData.isEmpty() && oldFormat.codecs != newFormat.codecs)
+                (oldFormat.initializationData.isEmpty() && !oldFormat.codecs.equals(newFormat.codecs, ignoreCase = true))
         )
 
 /**

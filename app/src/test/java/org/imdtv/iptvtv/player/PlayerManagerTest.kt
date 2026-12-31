@@ -396,10 +396,41 @@ class PlayerManagerTest {
     }
 
     @Test
+    fun sourceRoutingMatchesLiveCatchUpVodAndSideSubtitlesRules() {
+        assertTrue(shouldUseGuardedExtractors(vod = false, clipMs = 0))
+        assertTrue(shouldUseGuardedExtractors(vod = true, clipMs = 1_800_000))
+        assertFalse(shouldUseGuardedExtractors(vod = true, clipMs = 0))
+
+        assertTrue(shouldUseNonIdrHls(isHls = true, vod = false, clipMs = 0, hasSideSubtitles = false))
+        assertTrue(shouldUseNonIdrHls(isHls = true, vod = true, clipMs = 1_800_000, hasSideSubtitles = false))
+        assertFalse(shouldUseNonIdrHls(isHls = true, vod = true, clipMs = 1_800_000, hasSideSubtitles = true))
+        assertFalse(shouldUseNonIdrHls(isHls = true, vod = true, clipMs = 0, hasSideSubtitles = false))
+        assertFalse(shouldUseNonIdrHls(isHls = false, vod = false, clipMs = 0, hasSideSubtitles = false))
+    }
+
+    @Test
+    fun hlsCatchUpWithSideSubtitlesKeepsSubtitlesAndClipping() {
+        val sub = org.imdtv.iptvtv.data.source.SideSubtitle("http://x/sub.srt", "application/x-subrip", "en", "English")
+        manager.play("http://x/catchup.m3u8", null, vod = true, lengthMs = 3_600_000, subtitles = listOf(sub))
+        val item = manager.player.currentMediaItem
+        assertEquals(3_600_000L, item?.clippingConfiguration?.endPositionMs)
+        assertEquals(1, item?.localConfiguration?.subtitleConfigurations?.size)
+    }
+
+    @Test
     fun catchUpKeepsClippingAcrossBackgroundAndForeground() {
         manager.play("http://x/catchup.m3u8", null, vod = true, lengthMs = 1_800_000)
         manager.toBackground()
         manager.toForeground()
+        assertEquals("http://x/catchup.m3u8", manager.player.currentMediaItem?.localConfiguration?.uri.toString())
+        assertEquals(1_800_000L, manager.player.currentMediaItem?.clippingConfiguration?.endPositionMs)
+    }
+
+    @Test
+    fun catchUpKeepsClippingWhenRebuiltWhileIdle() {
+        manager.play("http://x/catchup.m3u8", null, vod = true, lengthMs = 1_800_000)
+        manager.player.stop()
+        manager.setAudioDecoder(org.imdtv.iptvtv.data.settings.AudioDecoder.HARDWARE)
         assertEquals("http://x/catchup.m3u8", manager.player.currentMediaItem?.localConfiguration?.uri.toString())
         assertEquals(1_800_000L, manager.player.currentMediaItem?.clippingConfiguration?.endPositionMs)
     }
@@ -430,7 +461,9 @@ class PlayerManagerTest {
         val otherMime = fmt(mime = androidx.media3.common.MimeTypes.VIDEO_H265)
         val diffCodecsSameInit = fmt(codecs = null)
         val emptyInitA = fmt(codecs = "avc1.4d401f", init = emptyList())
+        val emptyInitAUpper = fmt(codecs = "avc1.4D401F", init = emptyList())
         val emptyInitB = fmt(codecs = "avc1.640029", init = emptyList())
+        val emptyInitNull = fmt(codecs = null, init = emptyList())
 
         // Same config reuses on c2.amlogic even if codecs label is missing on one side
         assertFalse(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, fmt()))
@@ -441,7 +474,9 @@ class PlayerManagerTest {
         assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, otherSps))
         assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", base, emptyInitA))
         assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", emptyInitA, emptyInitB))
-        assertFalse(shouldBypassCodecReuse("c2.amlogic.avc.decoder", emptyInitA, fmt(codecs = "avc1.4d401f", init = emptyList())))
+        assertTrue(shouldBypassCodecReuse("c2.amlogic.avc.decoder", emptyInitA, emptyInitNull))
+        assertFalse(shouldBypassCodecReuse("c2.amlogic.avc.decoder", emptyInitA, emptyInitAUpper))
+        assertFalse(shouldBypassCodecReuse("c2.amlogic.avc.decoder", emptyInitNull, fmt(codecs = null, init = emptyList())))
         // OMX.Nvidia keeps its size-only rule (#76)
         assertFalse(shouldBypassCodecReuse("OMX.Nvidia.h264.decode", base, otherSps))
         assertTrue(shouldBypassCodecReuse("OMX.Nvidia.h264.decode", base, otherSize))
