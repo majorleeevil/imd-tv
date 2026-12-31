@@ -42,9 +42,10 @@ impl record::Host for Host {
     fn watching(&self) -> Option<i64> { self.e.upgrade().map(|e| e.watching.load(Ordering::Relaxed)).filter(|p| *p != 0) }
     fn stop_player(&self) { if let Some(e) = self.e.upgrade() { e.watching.store(0, Ordering::Relaxed); }
         // Its connection is closed before the recording opens one: many logins allow one.
-        let (done, closed) = std::sync::mpsc::channel();
-        crate::ui::post(move |a| if a.play.recorded() { let _ = done.send(()); } else { a.play.stop(a); a.player.closed(done); });
+        let ((done, closed), (tell, kept)) = (std::sync::mpsc::channel(), std::sync::mpsc::channel());
+        crate::ui::post(move |a| if a.play.recorded() { let _ = done.send(()); } else { a.play.stop(a); let _ = tell.send(a.play.closing()); a.player.closed(done); });
         let _ = closed.recv_timeout(Duration::from_secs(2));
+        if let Ok(Some(g)) = kept.recv_timeout(Duration::ZERO) { g.wait(); }
     }
     fn prompt(&self, p: Prompt) { crate::ui::post(move |a| a.rec.prompt(a, p)); }
     fn channel(&self, id: i64) -> Option<Channel> {

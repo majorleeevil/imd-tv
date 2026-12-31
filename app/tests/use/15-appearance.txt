@@ -28,9 +28,9 @@ key Enter
 expect Tabs[on]
 expect External Player[off]
 # A greyed one says so
-section Recording & Live Pause
-expect Live Pause and Rewind[off]
-key End Enter
+section Backup & Sync
+expect Google Drive[off]
+key Down Enter
 expect toast=[Not in the desktop app yet
 # Up from the first channel to the last, and what plays while scrolling
 section Live TV

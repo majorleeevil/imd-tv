@@ -1,6 +1,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod awake;
 mod engine;
+mod feed;
 mod guide;
 mod home;
 mod images;
@@ -42,7 +43,7 @@ pub fn data_dir() -> PathBuf {
     #[cfg(target_os = "macos")] return home("IMDTV_DATA", "Library/Application Support").join("IMD TV");
     #[cfg(not(any(windows, target_os = "macos")))] home("XDG_DATA_HOME", ".local/share").join("imd-tv")
 }
-fn cache_dir() -> PathBuf {
+pub fn cache_dir() -> PathBuf {
     if selftest::on() { return selftest::folder().join("cache"); }
     if let Some(d) = arg("--data") { return PathBuf::from(d).join("cache"); }
     #[cfg(windows)] return home("LOCALAPPDATA", "AppData/Local").join("IMD TV").join("cache");
@@ -218,6 +219,8 @@ fn run() -> Result<ExitCode, String> {
     a.pages.begin(&a);
     a.play.begin(&a);
     a.home.begin(&a);
+    // Left by a run that was cut short.
+    let _ = std::fs::remove_dir_all(feed::folder(&a.settings()));
     a.rec.begin(&a);
     w.window().on_close_requested(|| if app().is_none_or(|a| a.rec.may_close(&a)) { slint::CloseRequestResponse::HideWindow } else { slint::CloseRequestResponse::KeepWindowShown });
     a.minute();

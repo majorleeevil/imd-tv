@@ -58,6 +58,10 @@ impl Http {
     pub fn new() -> Self { Self { strict: agent(true), lenient: agent(false), untrusted: Default::default(), pretend: None } }
     /// For tests: every address outside this computer is asked of the server at `base` instead, as /web/its host/its path.
     pub fn pretending(base: &str) -> Self { Self { pretend: Some(base.into()), ..Self::new() } }
+    /// Connections of their own, which [`close`](Self::close) ends all at once.
+    pub fn own(&self) -> Self { Self { strict: agent(true), lenient: agent(false), untrusted: Mutex::new(self.untrusted.lock().unwrap().clone()), pretend: self.pretend.clone() } }
+    /// Ends every connection now, one in the middle of an answer too. Nothing can be asked afterwards.
+    pub fn close(&self) { self.strict.clone().shutdown(); self.lenient.clone().shutdown(); }
 
     /// The answer, whatever its status.
     pub fn send(&self, url: &str, r: &Req) -> Result<Response> {

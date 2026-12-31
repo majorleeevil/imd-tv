@@ -1,6 +1,6 @@
 //! What plays: live, catch-up, films and episodes; the controls over it, where it was left, and the PIN in front of it.
-use crate::{Osd, OsdButton, OsdCard, Playing, guide::UpModel, keys::Go, live::put, ui::{App, button, clock, field, info, item, text}};
-use imd_core::{db::rows::{ChannelRow, ProgrammeRow, RecordingRow}, epg::guide::{CatchUpLeft, window}, lists::{self, ChannelItem, VodItem}, merge, model::*, now_ms, parental::pin_matches, settings::{Settings, VideoAspect}, source::stream_headers::StreamRequest, tmdb::SkipPart};
+use crate::{feed, Osd, OsdButton, OsdCard, Playing, guide::UpModel, keys::Go, live::put, ui::{App, button, clock, field, info, item, text}};
+use imd_core::{live::{Gone, shift::{self, Shift}}, db::rows::{ChannelRow, ProgrammeRow, RecordingRow}, epg::guide::{CatchUpLeft, window}, lists::{self, ChannelItem, VodItem}, merge, model::*, now_ms, parental::pin_matches, settings::{Settings, VideoAspect}, source::stream_headers::StreamRequest, tmdb::SkipPart};
 use imd_player::{Aspect, Media, Options, State, Status, Track, Why};
 use slint::{Image, ModelRc, SharedString, VecModel};
 use std::{cell::{Cell, RefCell}, collections::HashMap, rc::Rc, sync::Arc, time::{Duration, Instant}};
@@ -35,6 +35,12 @@ struct Now {
     stayed: bool,
     /// The episode's intro and recap.
     skips: Vec<SkipPart>,
+    /// What live pause keeps of this channel.
+    shift: Option<Arc<Shift>>,
+    /// Live pause can't keep it; mpv has to open the address itself.
+    plain: (bool, bool),
+    /// Moved within what is kept then: the picture stays until the new one is there.
+    moved: Option<Instant>,
 }
 
 #[derive(Default)]
@@ -66,7 +72,13 @@ pub struct Play {
     skipped: Cell<(i64, Option<Instant>)>,
     stats: Cell<bool>,
     sleep: Cell<Option<Instant>>,
+    /// The last kept channel's connection, until it has closed.
+    closing: RefCell<Option<Arc<Gone>>>,
+    /// Rewind (below 0) or fast-forward speed, and where a rewind has come to.
+    scan: Cell<i32>, scan_at: Cell<i64>,
     sleep_told: Cell<bool>,
+    /// How far behind live shows until then, with the controls away.
+    badge: Cell<Option<Instant>>,
     shown_buttons: Rc<VecModel<OsdButton>>, shown_tools: Rc<VecModel<OsdButton>>, shown_cards: Rc<VecModel<OsdCard>>, shown_badges: Rc<VecModel<SharedString>>,
 }
 
@@ -144,17 +156,18 @@ impl Play {
         let Some(url) = r.location.clone() else { return };
         self.set(a, What::Recording(Box::new(r.clone())));
         self.holds(a, 0);
-        let play = a.player.play(Media { url, headers: a.e.rec().server_headers(&r), live: false, start: r.position_ms as f64 / 1000.0 });
+        let play = a.player.play(self.media(url, a.e.rec().server_headers(&r), r.position_ms as f64 / 1000.0));
         if let Some(n) = self.now.borrow_mut().as_mut() { n.play = play; }
         self.full(a, true);
     }
 
     fn set(&self, a: &Rc<App>, what: What) -> u64 {
         self.keep_place(a, false);
+        self.close_shift();
         self.asked.set(self.asked.get() + 1); self.aimed.set(None);
         let now = Instant::now();
         *self.status.borrow_mut() = Status::default();
-        *self.now.borrow_mut() = Some(Now { what, play: 0, source: None, on: None, since: now, measured: false, counted: false, saved: now, again: None, trouble: String::new(), delay: None, stayed: false, skips: vec![] });
+        *self.now.borrow_mut() = Some(Now { what, play: 0, source: None, on: None, since: now, measured: false, counted: false, saved: now, again: None, trouble: String::new(), delay: None, stayed: false, skips: vec![], shift: None, plain: (false, false), moved: None });
         a.win().set_video(true);
         self.options(a);
         a.live.mark_playing(a);
@@ -166,6 +179,7 @@ impl Play {
     fn fail(&self, a: &Rc<App>, t: String) {
         self.keep_place(a, false);
         a.player.stop();
+        self.close_shift();
         self.holds(a, 0);
         if let Some(n) = self.now.borrow_mut().as_mut() { n.again = matches!(n.what, What::Live(_)).then(|| Instant::now() + AGAIN); n.trouble = t.clone(); n.play = 0; }
         if self.is_live() { self.draw(a); if !a.win().get_full() { a.say(t); } } else { self.stop(a); a.say(t); }
@@ -255,9 +269,108 @@ impl Play {
         });
     }
     fn start(&self, a: &Rc<App>, row: ChannelRow, r: StreamRequest) {
+        self.close_shift();
         self.holds(a, row.provider_id);
-        let play = a.player.play(Media { url: r.url, headers: r.headers, live: true, start: 0.0 });
-        if let Some(n) = self.now.borrow_mut().as_mut() { n.play = play; n.source = Some(row); n.again = None; }
+        let (s, asked) = (a.settings(), self.asked.get());
+        let (alone, as_is) = self.now.borrow().as_ref().map_or((false, false), |n| n.plain);
+        let (ts, hls) = if as_is { (false, false) } else { feed::kind(&r, s.num("timeshiftMinutes") > 0 && !alone) };
+        let unfit: feed::Unfit = Arc::new(move |as_is| crate::ui::post(move |a| a.play.unfit(a, asked, as_is)));
+        let after = self.closing.borrow().clone();
+        let shift = (!alone && (ts || hls)).then(|| feed::begin(&s, &a.e.http, r.clone(), hls, after.clone())).flatten();
+        let mut m = Media { live: true, ..self.media(r.url.clone(), r.headers.clone(), 0.0) };
+        // It waits for the last connection itself, on its own thread.
+        if let Some(shift) = &shift { m.feed = Some(Arc::new(feed::Kept { shift: shift.clone(), unfit })); m.after = None; }
+        else if ts { m.feed = Some(Arc::new(feed::Straight { http: Arc::downgrade(&a.e), r, after, unfit })); m.after = None; }
+        let play = a.player.play(m);
+        if let Some(n) = self.now.borrow_mut().as_mut() { (n.play, n.source, n.again, n.shift, n.moved) = (play, Some(row), None, shift, None); }
+    }
+    /// Opened after the last kept channel's connection has closed.
+    fn media(&self, url: String, headers: Vec<(String, String)>, start: f64) -> Media {
+        let gone = self.closing.borrow().clone();
+        Media { url, headers, live: false, start, feed: None, after: gone.map(|g| Arc::new(move || g.wait()) as Arc<dyn Fn() + Send + Sync>) }
+    }
+
+    // --- Live pause ---
+
+    fn close_shift(&self) {
+        self.scan.set(0);
+        if let Some(s) = self.now.borrow_mut().as_mut().and_then(|n| n.shift.take()) { *self.closing.borrow_mut() = Some(s.close()); }
+    }
+    /// The last kept channel's connection.
+    pub fn closing(&self) -> Option<Arc<Gone>> { self.closing.borrow().clone() }
+    /// Read here it doesn't work: without live pause, or by mpv itself.
+    fn unfit(&self, a: &Rc<App>, asked: u64, as_is: bool) {
+        if self.asked.get() != asked { return; }
+        let id = { let mut n = self.now.borrow_mut(); let Some(n) = n.as_mut().filter(|n| n.plain != (true, as_is)) else { return }; n.plain = (true, as_is); match &n.what { What::Live(c) => c.id, _ => return } };
+        log::info!("live pause: not on this channel");
+        self.fetch(a, id, asked);
+    }
+    fn shift(&self) -> Option<Arc<Shift>> { self.now.borrow().as_ref()?.shift.clone() }
+    /// Where the player is in what it was given, and what it has ready, in ms.
+    fn stand(&self) -> (i64, i64) { let s = self.status.borrow(); ((s.at * 1000.0) as i64, (s.ready * 1000.0) as i64) }
+    /// How far behind live, and how far back it can go.
+    pub fn behind(&self) -> Option<(i64, i64)> { self.shift()?.stand(self.stand().0) }
+    fn shift_to(&self, a: &Rc<App>, time: i64) {
+        let Some(s) = self.shift().filter(|s| s.place(time)) else { return };
+        let unfit: feed::Unfit = { let asked = self.asked.get(); Arc::new(move |as_is| crate::ui::post(move |a| a.play.unfit(a, asked, as_is))) };
+        let play = a.player.play(Media { live: true, feed: Some(Arc::new(feed::Kept { shift: s, unfit })), ..Default::default() });
+        let paused = { let mut st = self.status.borrow_mut(); (st.at, st.ready, st.play) = (0.0, 0.0, play); st.paused };
+        if paused { a.player.pause(true); }
+        if let Some(n) = self.now.borrow_mut().as_mut() { (n.play, n.moved) = (play, Some(Instant::now())); }
+        self.draw(a);
+    }
+    /// By `ms`, within what is kept; a step back from the oldest moment goes on in catch-up.
+    fn shift_by(&self, a: &Rc<App>, ms: i64) {
+        self.stop_scan(a);
+        let Some(s) = self.shift() else { return };
+        if ms < 0 && let Some((behind, most)) = self.behind() && behind >= most - 5_000 { return self.past(a, behind); }
+        let (pos, ready) = self.stand();
+        if let Some(t) = s.arrival(pos, ready) { self.shift_to(a, t + ms); }
+        self.wake_bar(a);
+    }
+    pub fn go_live(&self, a: &Rc<App>) { self.stop_scan(a); self.hold(a, false); self.shift_to(a, i64::MAX); self.wake_bar(a); }
+    fn hold(&self, a: &Rc<App>, on: bool) { self.status.borrow_mut().paused = on; a.player.pause(on); }
+    /// The controls stay while they are used; from the keys alone only the badge shows.
+    fn wake_bar(&self, a: &Rc<App>) { self.badge.set(Some(Instant::now() + Duration::from_secs(5))); if self.controls() { self.wake(a); } self.draw(a); }
+    /// Rewind (-1) or fast-forward (1): 2x, then 3x, 4x. With nothing kept, back goes to catch-up.
+    pub fn scan(&self, a: &Rc<App>, dir: i32) {
+        if self.shift().is_none() { if dir < 0 { self.past(a, 0); } return; }
+        self.set_scan(a, shift::next_scan(self.scan.get(), dir));
+        self.wake_bar(a);
+    }
+    /// Live TV held still.
+    pub fn paused(&self) -> bool { self.shift().is_some() && self.status.borrow().paused }
+    fn stop_scan(&self, a: &Rc<App>) { if self.scan.replace(0) != 0 { a.player.speed(1.0); } }
+    /// Forward plays faster. Back can't be played: it steps back on each tick while paused, from where the last step was meant to
+    /// land, not from where it did.
+    fn set_scan(&self, a: &Rc<App>, speed: i32) {
+        self.scan.set(speed);
+        a.player.speed(speed.max(1) as f64);
+        self.hold(a, speed < 0);
+        let (pos, ready) = self.stand();
+        if speed < 0 { self.scan_at.set(self.shift().and_then(|s| s.arrival(pos, ready)).unwrap_or(0)); }
+    }
+    /// Twice a second.
+    fn shift_tick(&self, a: &Rc<App>) {
+        let Some(s) = self.shift() else { return };
+        let (pos, ready) = self.stand();
+        s.arrival(pos, ready); // notices the server's first burst
+        let speed = self.scan.get();
+        let Some((behind, most)) = self.behind() else { return if speed != 0 { self.set_scan(a, 0); } };
+        if speed == 0 {
+            // Paused for as long as is kept: goes on from there, before the picture's place is dropped.
+            if self.status.borrow().paused && behind >= most - 5_000 && most > 60_000 { self.hold(a, false); self.shift_to(a, 0); }
+            return;
+        }
+        if speed < 0 && behind >= most - 5_000 { self.set_scan(a, 0); return self.past(a, behind); }
+        if speed > 0 && behind <= 4_000 + 500 * speed as i64 { return self.set_scan(a, 0); }
+        if speed < 0 { self.scan_at.set(self.scan_at.get() + speed as i64 * 500); self.shift_to(a, self.scan_at.get()); }
+    }
+    /// Further back than is kept: catch-up of what was on then.
+    fn past(&self, a: &Rc<App>, behind: i64) {
+        let Some(c) = self.live_item().filter(|c| c.archive_days.is_some() && a.settings().catch_up_on) else { return };
+        let (id, at) = (c.id, now_ms() - behind - 30_000);
+        a.job(move |e| e.on_now(id, at), move |a, r| if let Ok(Some(p)) = r && p.id != 0 && a.play.channel() == Some(id) { let from = at - p.start; a.play.catch_up(a, c.clone(), p, from); });
     }
     pub fn catch_up(&self, a: &Rc<App>, c: ChannelItem, p: ProgrammeRow, start_ms: i64) { self.catch_up_unlocked(a, c, p, start_ms, false) }
     fn catch_up_unlocked(&self, a: &Rc<App>, c: ChannelItem, p: ProgrammeRow, start_ms: i64, allowed: bool) {
@@ -284,7 +397,7 @@ impl Play {
     fn play_link(&self, a: &Rc<App>, start: f64) {
         let mut n = self.now.borrow_mut();
         let Some(n) = n.as_mut() else { return };
-        if let What::CatchUp { links, at, .. } = &n.what && let Some(l) = links.get(*at) { n.play = a.player.play(Media { url: l.url.clone(), headers: l.headers.clone(), live: false, start }); }
+        if let What::CatchUp { links, at, .. } = &n.what && let Some(l) = links.get(*at) { n.play = a.player.play(self.media(l.url.clone(), l.headers.clone(), start)); }
     }
     pub fn title(&self, a: &Rc<App>, item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>>, start_ms: i64) { self.title_unlocked(a, item, kind, episode, episodes, start_ms, false) }
     #[allow(clippy::too_many_arguments)]
@@ -313,7 +426,7 @@ impl Play {
                     let x = item.clone();
                     let asked = me.set(a, What::Title { item, kind, episode, episodes });
                     if let Some((s, n)) = ep { a.job(move |e| e.intro(&x, s, n), move |a, l| if a.play.asked.get() == asked && let Some(n) = a.play.now.borrow_mut().as_mut() { n.skips = l; }); }
-                    let play = a.player.play(Media { url: r.url, headers: r.headers, live: false, start: start_ms as f64 / 1000.0 });
+                    let play = a.player.play(me.media(r.url, r.headers, start_ms as f64 / 1000.0));
                     if let Some(n) = me.now.borrow_mut().as_mut() { n.play = play; }
                     me.full(a, true);
                 }
@@ -338,6 +451,9 @@ impl Play {
         let s = a.player.status();
         let Some((play, what)) = self.now.borrow().as_ref().map(|n| (n.play, n.what.clone())) else { return };
         if play == 0 || s.play != play { return; }
+        // Moved within what live pause kept: it is the same picture, though the player says nothing of it for a moment.
+        let mut s = s;
+        if s.height == 0 && self.now.borrow().as_ref().is_some_and(|n| n.moved.is_some()) { let old = self.status.borrow(); (s.width, s.height, s.fps, s.audio, s.subtitles) = (old.width, old.height, old.fps, old.audio.clone(), old.subtitles.clone()); }
         *self.status.borrow_mut() = s.clone();
         match s.state {
             State::Playing if s.height > 0 => {
@@ -405,12 +521,15 @@ impl Play {
         if let Some(f) = self.place(false) { f(&a.e); }
         a.e.keep("volume", self.volume.get());
         a.e.keep("muted", self.muted.get() as i32);
+        self.close_shift();
         *self.now.borrow_mut() = None;
         a.player.quit();
+        if let Some(g) = self.closing.take() { g.wait(); let _ = std::fs::remove_dir_all(crate::feed::folder(&a.settings())); }
     }
     pub fn stop(&self, a: &Rc<App>) {
         self.keep_place(a, false);
         self.asked.set(self.asked.get() + 1); self.aimed.set(None);
+        self.close_shift();
         *self.now.borrow_mut() = None;
         a.player.stop();
         self.holds(a, 0);
@@ -431,6 +550,8 @@ impl Play {
         if w.get_full() != on { w.set_full(on); }
         if on && w.get_page() != crate::Page::Live && let Some(c) = self.live_item() { a.live.find(a, &c); }
         self.hide_controls(a);
+        // Left behind live it plays on in the corner.
+        if !on && self.shift().is_some() { self.stop_scan(a); self.hold(a, false); }
         if on { a.close_menu(); w.invoke_take_keys(); self.draw(a); }
         // Celestial Retro has no picture beside its guide.
         else if self.anything() && w.get_page() == crate::Page::Live && a.look() == crate::Look::Retro { self.stop(a); }
@@ -459,6 +580,7 @@ impl Play {
             else if t - now <= Duration::from_secs(60) && !self.sleep_told.replace(true) { a.say("Sleep timer: playing stops in 1 minute"); }
         }
         if self.digits.borrow().1.is_some_and(|t| t < now) { self.dial(a); }
+        self.shift_tick(a);
         let mut n = self.now.borrow_mut();
         let Some(x) = n.as_mut() else { return };
         let (mut again, mut count, mut save) = (None, None, false);
@@ -513,12 +635,20 @@ impl Play {
             stats: st.stats.join("\n").into(), skipped: if skipped == 0 { String::new() } else if skipped < 0 { format!("« {} s", -skipped) } else { format!("{skipped} s »") }.into(), skip_back: skipped < 0,
             skip_part: skip_at(&n.skips, st.at).map_or("", |p| if p.recap { "Skip Recap" } else { "Skip Intro" }).into(), next_shade: self.offered().unwrap_or(-1.0), counts: s.autoplay_next, trouble: n.trouble.as_str().into(),
             paused: st.paused, muted: self.muted.get(), volume: self.volume.get() as f32 / 100.0, stream: self.stream_text(a).into(),
-            opening: n.trouble.is_empty() && (n.play == 0 || matches!(st.state, State::Opening | State::Buffering) || st.play != n.play), ..Default::default()
+            opening: n.trouble.is_empty() && n.moved.is_none_or(|t| t.elapsed() > Duration::from_secs(2)) && (n.play == 0 || matches!(st.state, State::Opening | State::Buffering) || st.play != n.play), ..Default::default()
         };
         let mut place = |length: f64| { p.at = hms(st.at).into(); p.length = hms(length).into(); p.done = if length > 0.0 { (st.at / length) as f32 } else { 0.0 }; p.can_seek = st.length > 0.0; };
         match &n.what {
             What::Live(c) => {
                 p.live = true;
+                if let Some((behind, most)) = n.shift.as_ref().and_then(|x| x.stand((st.at * 1000.0) as i64)) {
+                    let (away, scan) = (st.paused || behind >= shift::AT_LIVE, self.scan.get());
+                    (p.kept, p.kept_part) = (true, shift::fraction(behind, most));
+                    if away { p.behind = shift::label(behind).into(); }
+                    if self.shown.get().is_none() && (st.paused || scan != 0 || behind >= shift::AT_LIVE && self.badge.get().is_some_and(|t| t > Instant::now())) {
+                        p.badge = format!("{}{}", if scan < 0 { format!("◀◀ {}x  ", -scan) } else if scan > 0 { format!("{scan}x ▶▶  ") } else if st.paused { "Paused  ".into() } else { String::new() }, shift::label(behind)).into();
+                    }
+                }
                 p.title = numbered(c, &s).into();
                 p.catch_up = c.archive_days.is_some() && s.catch_up_on;
                 if s.on("playlistInPlayer") { let (name, dot) = a.playlist(c.provider_id); p.playlist = name.into(); p.dot = dot; }
@@ -547,13 +677,19 @@ impl Play {
 
     // --- Controls ---
 
-    pub fn pause(&self, a: &Rc<App>) { if self.anything() { let on = !self.status.borrow().paused; self.status.borrow_mut().paused = on; a.player.pause(on); self.wake(a); self.draw(a); } }
-    pub fn seek(&self, a: &Rc<App>, to: f32) { let l = self.status.borrow().length; if l > 0.0 { a.player.seek_to(l * to as f64); self.wake(a); } }
+    pub fn pause(&self, a: &Rc<App>) {
+        if self.is_live() && self.shift().is_none() { return if a.settings().num("timeshiftMinutes") > 0 { a.say("Live pause can't keep this channel") } else { a.say("To pause live TV, switch on Live Pause: Settings › Recording & Live Pause") }; }
+        self.stop_scan(a);
+        self.badge.set(Some(Instant::now() + Duration::from_secs(5)));
+        if self.anything() { let on = !self.status.borrow().paused; self.status.borrow_mut().paused = on; a.player.pause(on); if !self.is_live() || self.controls() { self.wake(a); } self.draw(a); }
+    }
+    pub fn seek(&self, a: &Rc<App>, to: f32) { if let Some((_, most)) = self.behind() { if to > 0.98 { return self.go_live(a); } self.stop_scan(a); self.shift_to(a, now_ms() - (most as f64 * (1.0 - to as f64)) as i64); return self.wake_bar(a); } let l = self.status.borrow().length; if l > 0.0 { a.player.seek_to(l * to as f64); self.wake(a); } }
     /// Back (-1) or forward (1) by the steps set.
     pub fn skip(&self, a: &Rc<App>, by: i32) {
-        if self.status.borrow().length <= 0.0 { return; }
         let s = a.settings();
         let step = |v: i64, or: i64| if v > 0 { v } else { or } as f64;
+        if self.is_live() { return self.shift_by(a, if by < 0 { -step(s.skip_back_s, 30) } else { step(s.skip_forward_s, 30) } as i64 * 1000); }
+        if self.status.borrow().length <= 0.0 { return; }
         let by = if by < 0 { -step(s.skip_back_s, 5) } else { step(s.skip_forward_s, 15) };
         a.player.seek_by(by);
         // With the buttons away only the distance is said, and several in a row add up.
@@ -693,7 +829,7 @@ impl Play {
         self.wake(a);
         if to == Osd::Guide && a.live.channels.borrow().is_empty() || to == Osd::Cards && self.cards.borrow().is_empty() { return; }
         self.spot.set(to);
-        let id = if self.is_live() { MENU } else { PAUSE };
+        let id = if self.is_live() && self.shift().is_none() { MENU } else { PAUSE };
         self.at.set(match to { Osd::Buttons => self.buttons(a).iter().position(|b| b.id == id).unwrap_or(0) as i32, Osd::Guide => self.channel().and_then(|c| a.live.row_of(c)).unwrap_or(0), _ => 0 });
         if to == Osd::Guide { a.win().invoke_show_up(self.at.get()); }
         self.draw(a);
@@ -707,6 +843,15 @@ impl Play {
                 let on = self.channel().and_then(|c| a.rec.of(c)).is_some();
                 l.push(OsdButton { red: true, ..self.button(RECORD, "Record Now", "record") });
                 l.push(OsdButton { off: !on, ..self.button(END, "Stop Recording", "stop") });
+            }
+            if let Some((behind, _)) = self.behind() {
+                let (paused, scan) = (self.status.borrow().paused, self.scan.get());
+                let turn = |id, name, icon, dir: i32| if scan * dir > 0 { OsdButton { id, name: SharedString::from(name), text: format!("{}x", scan.abs()).into(), size: 46, ..Default::default() } } else { self.button(id, name, icon) };
+                l.push(turn(REWIND, "Rewind", "rewind", -1));
+                l.push(OsdButton { size: 56, ..self.button(PAUSE, if paused { "Play" } else { "Pause" }, if paused { "play" } else { "pause" }) });
+                l.push(turn(FASTER, "Fast-forward", "forward", 1));
+                // Always there, greyed at live, so the row doesn't move under the keys.
+                l.push(OsdButton { id: TO_LIVE, name: "Go to Live".into(), text: "LIVE".into(), size: 46, off: !(paused || behind >= shift::AT_LIVE), ..Default::default() });
             }
             l.extend([self.button(MENU, "Settings", "settings"), self.sound(), self.button(LEAVE, "Leave Full Screen", "leave")]);
             return l;
@@ -730,6 +875,7 @@ impl Play {
         match id {
             PAUSE => self.pause(a), BACK => self.skip(a, -1), FORWARD => self.skip(a, 1), SOUND => self.mute(a), LEAVE => self.full(a, false),
             MENU => self.menu(a, at), TRACKS => self.tracks(a, at),
+            REWIND => self.scan(a, -1), FASTER => self.scan(a, 1), TO_LIVE => self.go_live(a),
             RECORD => if let Some(c) = self.live_item() && a.rec.of(c.id).is_none() { a.rec.now(a, &c); },
             END => if let Some(r) = self.channel().and_then(|c| a.rec.of(c)) { a.rec.stop(a, r); },
             NEXT => { self.next_one(a); }
@@ -752,6 +898,9 @@ impl Play {
             (Osd::Guide | Osd::Cards, Go::Back) | (Osd::Cards, Go::Up) => self.osd_open(a, Osd::Buttons),
             (Osd::Cards, Go::Enter) => self.card(a, at), (Osd::Cards, Go::Menu) => self.card_menu(a, at, here),
             (Osd::Bar, Go::Left) => self.skip(a, -1), (Osd::Bar, Go::Right) => self.skip(a, 1),
+            // Live: from the buttons up to what is kept, and on to the guide.
+            (Osd::Buttons, Go::Up) if live && self.shift().is_some() => { self.spot.set(Osd::Bar); go2(self, a, 0) }
+            (Osd::Bar, Go::Up) if live => self.osd_open(a, Osd::Guide), (Osd::Bar, Go::Down) if live => self.osd_open(a, Osd::Buttons),
             (Osd::Bar, Go::Up) => self.osd_open(a, Osd::Buttons), (Osd::Bar, Go::Down) | (Osd::Tools, Go::Down) => { self.spot.set(Osd::Tools); go2(self, a, if spot == Osd::Tools { at } else { 0 }) }
             (Osd::Tools, Go::Up) | (Osd::Buttons, Go::Down) if !live => { self.spot.set(Osd::Bar); go2(self, a, 0) }
             (Osd::Buttons, Go::Down) => self.osd_open(a, Osd::Cards), (Osd::Buttons, Go::Up) if live => self.osd_open(a, Osd::Guide),
@@ -824,6 +973,9 @@ const SOUND: i32 = 7;
 const LEAVE: i32 = 8;
 const RECORD: i32 = 9;
 const END: i32 = 10;
+const REWIND: i32 = 11;
+const FASTER: i32 = 12;
+const TO_LIVE: i32 = 13;
 const ASPECTS: [(VideoAspect, &str); 4] = [(VideoAspect::Auto, "Auto"), (VideoAspect::Wide, "16:9"), (VideoAspect::Standard, "4:3"), (VideoAspect::Fill, "Fill")];
 fn delay_text(ms: i64) -> String { if ms > 0 { format!("+{ms} ms") } else { format!("{ms} ms") } }
 /// How far the Next Episode button's shade is: it comes 25 seconds before the end, not in anything under two minutes.
@@ -837,6 +989,7 @@ fn picture(name: &str) -> Image {
             "ring-back" => include_bytes!("../ui/icons/player/ring-back.svg"), "ring-forward" => include_bytes!("../ui/icons/player/ring-forward.svg"),
             "subtitles" => include_bytes!("../ui/icons/player/subtitles.svg"), "shape" => include_bytes!("../ui/icons/player/shape.svg"), "leave" => include_bytes!("../ui/icons/player/leave.svg"),
             "sound" => include_bytes!("../ui/icons/player/sound.svg"), "muted" => include_bytes!("../ui/icons/player/muted.svg"),
+            "rewind" => include_bytes!("../ui/icons/player/rewind.svg"), "forward" => include_bytes!("../ui/icons/player/forward.svg"),
             "record" => include_bytes!("../ui/icons/player/record.svg"), "stop" => include_bytes!("../ui/icons/player/stop.svg"), _ => include_bytes!("../ui/icons/settings.svg"),
         };
         Image::load_from_svg_data(svg).unwrap_or_default()

@@ -9,6 +9,7 @@ pub mod follow;
 pub mod home;
 pub mod http;
 pub mod lists;
+pub mod live;
 pub mod logos;
 pub mod merge;
 pub mod model;

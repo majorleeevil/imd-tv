@@ -1,9 +1,9 @@
 //! mpv on its own threads. Nothing here waits: orders are queued, and what mpv does comes back as a [`Status`].
-use crate::rules::{Next, Rules};
+use crate::{feed::{self, Feed, Feeds}, rules::{Next, Rules}};
 use libmpv2::Mpv;
 use std::{fmt, sync::{Arc, Mutex, OnceLock, atomic::{AtomicBool, AtomicU64, Ordering}, mpsc::{self, Receiver, RecvTimeoutError, Sender}}, time::{Duration, Instant}};
 
-#[derive(Clone, Default, PartialEq)]
+#[derive(Clone, Default)]
 pub struct Media {
     /// With the login filled in.
     pub url: String,
@@ -11,6 +11,10 @@ pub struct Media {
     pub live: bool,
     /// Where to begin, in seconds.
     pub start: f64,
+    /// Read by the app itself, in place of `url`.
+    pub feed: Option<Arc<dyn Feed>>,
+    /// Waited for before it opens: the last connection's end.
+    pub after: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 impl fmt::Debug for Media { fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { write!(f, "Media(…{})", if self.live { ", live" } else { "" }) } }
 
@@ -38,6 +42,8 @@ pub struct Status {
     pub fps: f64,
     pub audio: Vec<Track>,
     pub subtitles: Vec<Track>,
+    /// Seconds ready beyond `at`.
+    pub ready: f64,
     /// Decoding on the graphics card.
     pub hardware: Option<String>,
     pub speed: f64,
@@ -98,10 +104,13 @@ impl Player {
         unsafe { libmpv2_sys::mpv_request_log_messages(mpv.ctx.as_ptr(), c"error".as_ptr()); }
         let (orders, inbox) = mpsc::channel();
         let status = Arc::new(Mutex::new(Status::default()));
+        let out = orders.clone();
+        let feeds: &'static Feeds = Box::leak(Box::new(Feeds { now: Default::default(), failed: Box::new(move |w| { let _ = out.send(Order::Said(w)); }) }));
+        feed::register(mpv.ctx.as_ptr(), feeds)?;
         let (out, tell) = (orders.clone(), status.clone());
         let spawn = |name: &str, f: Box<dyn FnOnce() + Send>| std::thread::Builder::new().name(name.into()).spawn(f).map_err(|e| e.to_string());
         spawn("mpv events", Box::new(move || listen(mpv, &out)))?;
-        spawn("mpv control", Box::new(move || Control { mpv, status: tell, on_change: Box::new(on_change), now: None, begun: 0, asked: 0, volume: 100, options: Options::default(), stats: false, ready, clock: Instant::now() }.run(inbox)))?;
+        spawn("mpv control", Box::new(move || Control { mpv, feeds, status: tell, on_change: Box::new(on_change), now: None, begun: 0, asked: 0, volume: 100, options: Options::default(), stats: false, ready, clock: Instant::now() }.run(inbox)))?;
         Ok(Player { mpv, orders, status, plays: Default::default(), wanted: Default::default(), redraw: Default::default() })
     }
 
@@ -157,7 +166,7 @@ fn listen(mpv: &Mpv, to: &Sender<Order>) {
 /// What plays now.
 struct Now { id: u64, media: Media, rules: Rules, shown: bool, again: Option<Duration>, why: Why, paused: bool, stuck: bool, /** Where it was last sent by hand, and when: `Status::at` is behind for a moment. */ sent: Option<(f64, Duration)> }
 
-struct Control { mpv: &'static Mpv, status: Arc<Mutex<Status>>, on_change: Box<dyn Fn() + Send>, now: Option<Now>, /** mpv numbers what it opens, upwards: the one it has begun, and the first that counts. A stream that is a list of others gets new numbers for those. */ begun: i64, asked: i64, volume: i64, options: Options, stats: bool, /** mpv drops the video of anything it opens without somewhere to draw. */ ready: bool, clock: Instant }
+struct Control { mpv: &'static Mpv, feeds: &'static Feeds, status: Arc<Mutex<Status>>, on_change: Box<dyn Fn() + Send>, now: Option<Now>, /** mpv numbers what it opens, upwards: the one it has begun, and the first that counts. A stream that is a list of others gets new numbers for those. */ begun: i64, asked: i64, volume: i64, options: Options, stats: bool, /** mpv drops the video of anything it opens without somewhere to draw. */ ready: bool, clock: Instant }
 
 impl Control {
     fn run(mut self, inbox: Receiver<Order>) {
@@ -191,7 +200,7 @@ impl Control {
         let t = self.clock.elapsed();
         match o {
             Order::Play(id, media) => {
-                let ok = allowed(&media.url);
+                let ok = media.feed.is_some() || allowed(&media.url);
                 self.now = Some(Now { id, rules: Rules::new(media.live, t), media, shown: false, again: None, why: Why::NoAnswer, paused: false, stuck: false, sent: None });
                 let _ = self.mpv.set_property("speed", 1.0);
                 *self.status.lock().unwrap() = Status { play: id, state: State::Opening, ..Default::default() };
@@ -237,7 +246,8 @@ impl Control {
         if !self.ready { return; }
         let Some(n) = &mut self.now else { return };
         (n.shown, n.again) = (false, None);
-        let (url, headers, start) = (n.media.url.clone(), n.media.headers.clone(), n.media.start);
+        let (feed, after) = (n.media.feed.clone(), n.media.after.clone());
+        let (url, headers, start) = (if feed.is_some() { "imdtv://live".into() } else { n.media.url.clone() }, n.media.headers.clone(), n.media.start);
         n.rules.reopened(self.clock.elapsed());
         let (agent, others): (Vec<_>, Vec<_>) = headers.into_iter().partition(|(k, _)| k.eq_ignore_ascii_case("user-agent"));
         self.set("user-agent", agent.first().map_or("IMD TV", |a| a.1.as_str()));
@@ -245,6 +255,10 @@ impl Control {
         self.set("start", &if start > 0.0 { format!("+{start:.3}") } else { "none".into() });
         let paused = self.now.as_ref().is_some_and(|n| n.paused);
         self.set("pause", if paused { "yes" } else { "no" });
+        // It takes what the app reads for a file, and those it doesn't read ahead.
+        self.set("cache", if feed.is_some() { "yes" } else { "auto" });
+        if let Some(f) = after { let _ = self.mpv.command("stop", &[]); f(); }
+        *self.feeds.now.lock().unwrap() = feed;
         if let Err(e) = self.mpv.command("loadfile", &[&url, "replace"]) { log::warn!("mpv loadfile: {e}"); return self.give_up(Why::Address); }
         // Now the only one in mpv's list.
         self.asked = self.number("playlist/0/id");
@@ -290,7 +304,7 @@ impl Control {
         (new.play, new.paused) = (n.id, n.paused);
         new.state = if !n.shown { State::Opening } else if self.flag("paused-for-cache") { State::Buffering } else { State::Playing };
         // Neither is there once the file has closed: the last known stand.
-        if n.shown && let Ok(at) = self.mpv.get_property("time-pos") { (new.at, new.length) = (at, self.float("duration")); }
+        if n.shown && let Ok(at) = self.mpv.get_property("time-pos") { (new.at, new.length, new.ready) = (at, self.float("duration"), self.float("demuxer-cache-duration")); }
         new.speed = self.float("speed");
         new.stats = if self.stats && n.shown { self.about() } else { vec![] };
         self.put(new);
@@ -410,7 +424,7 @@ mod tests {
 
     #[test] fn plays_pauses_changes_and_stops_with_one_connection() {
         let (s, p) = (server(), player());
-        let live = |headers| Media { url: format!("{}/live", s.base), headers, live: true, start: 0.0 };
+        let live = |headers| Media { url: format!("{}/live", s.base), headers, live: true, ..Default::default() };
         let a = p.play(live(vec![("User-Agent".into(), "VLC, really".into()), ("Referer".into(), "http://a/?b,c".into())]));
         let st = until(&p, "playing", |s| s.state == State::Playing && s.at > 0.2);
         assert_eq!((st.play, st.audio.len(), st.paused), (a, 1, false));

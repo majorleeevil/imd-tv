@@ -130,6 +130,9 @@ fn full(a: &Rc<App>, g: Go, c: char) -> bool {
     let live = a.play.is_live();
     if a.play.osd_key(a, g) { return true; }
     match g {
+        // Paused, left and right skip through what live pause kept; playing, they do what they always do.
+        Go::Left | Go::Right if live && a.play.paused() => a.play.skip(a, if g == Go::Left { -1 } else { 1 }),
+        _ if live && (c == ',' || c == '.') => a.play.scan(a, if c == ',' { -1 } else { 1 }),
         Go::PageUp if live => a.play.zap(a, -1),
         Go::PageDown if live => a.play.zap(a, 1),
         Go::Up if live => arrow(a, "UP"),

@@ -58,6 +58,7 @@ pub fn add_stream_headers(line: &str, more: &[(String, String)]) -> String {
 }
 
 /// What to request for a saved link: the login filled in, the link's headers over the playlist's user agent.
+#[derive(Clone)]
 pub struct StreamRequest {
     pub url: String,
     pub headers: Headers,

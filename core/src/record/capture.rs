@@ -58,7 +58,7 @@ impl Writer {
 
 /// What a stream is saved with. `whole`: something from the past, which ends where the stream ends and goes on from the byte it
 /// reached after a break. `from`: bytes an earlier try saved.
-pub struct Job<'a> { pub http: &'a Http, pub clock: &'a dyn Clock, pub stop: &'a AtomicBool, pub deadline: &'a dyn Fn() -> i64, pub whole: bool, pub from: u64, /** Milliseconds without anything before giving up: a provider can be away for minutes. */ pub retry: i64 }
+pub struct Job<'a> { pub http: &'a Http, pub clock: &'a dyn Clock, pub stop: &'a AtomicBool, pub deadline: &'a dyn Fn() -> i64, pub whole: bool, pub from: u64, /** Milliseconds without anything before giving up: a provider can be away for minutes. */ pub retry: i64, /** Starts with the last three segments of a playlist, not all it lists. */ pub near: bool }
 
 enum Stop { End(End), Dropped(String) }
 impl From<End> for Stop { fn from(e: End) -> Self { Stop::End(e) } }
@@ -66,7 +66,7 @@ impl From<Error> for Stop { fn from(e: Error) -> Self { Stop::Dropped(e.to_strin
 impl From<std::io::Error> for Stop { fn from(e: std::io::Error) -> Self { Stop::Dropped(e.kind().to_string()) } }
 
 impl<'a> Job<'a> {
-    pub fn new(http: &'a Http, clock: &'a dyn Clock, stop: &'a AtomicBool, deadline: &'a dyn Fn() -> i64) -> Self { Self { http, clock, stop, deadline, whole: false, from: 0, retry: 300_000 } }
+    pub fn new(http: &'a Http, clock: &'a dyn Clock, stop: &'a AtomicBool, deadline: &'a dyn Fn() -> i64) -> Self { Self { http, clock, stop, deadline, whole: false, from: 0, retry: 300_000, near: false } }
 
     fn ask(&self, r: &StreamRequest, url: &str, range: Option<u64>) -> Result<Response, Error> {
         let from = range.map(|n| format!("bytes={n}-"));
@@ -158,6 +158,7 @@ impl<'a> Job<'a> {
         if let Some(why) = m.unsupported { return Err(End::Unsupported(why).into()); }
         // Numbers that went back: the encoder began again.
         if *last > m.first + m.segments.len() as i64 - 1 { *last = m.first - 1; }
+        if self.near && *last < 0 { *last = m.first + m.segments.len() as i64 - 4; }
         let mut wrote = !nothing;
         for (i, u) in m.segments.iter().enumerate() {
             let n = m.first + i as i64;

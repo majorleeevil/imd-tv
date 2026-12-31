@@ -265,7 +265,7 @@ fn recording(s: &Settings, k: &Known) -> Vec<Row> {
     })];
     let to = crate::record::folder(s);
     if on_now {
-        l.push(button("Save Recordings To", format!("{}. Recordings another IMD TV saves there are listed too", to.display()), "", pick_folder));
+        l.push(button("Save Recordings To", format!("{}. Recordings another IMD TV saves there are listed too", to.display()), "", |a| pick_folder(a, "recordDir", crate::record::folder(&a.settings()))));
         l.push(button("Free Space", "Where recordings are saved", free_text(free_bytes(&to)), |a| a.pages.refresh(a)));
         l.push(on(s, "Record Buttons in the Player", "Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.", "recordButtons"));
         l.push(button("Series and Keywords", "Records every new episode of a series, or every programme with your words in its title", "", |a| a.rec.rules(a)));
@@ -273,7 +273,11 @@ fn recording(s: &Settings, k: &Known) -> Vec<Row> {
             l.push(info(format!("{}: {}", p.name, if p.password.as_deref().is_some_and(|x| !x.trim().is_empty()) { "Ready: this server records this playlist's channels. Other playlists' channels record on this computer." } else { "Recordings of this playlist are made on this computer. Add an API key to record on the server" })));
         }
     }
-    l.extend([header("Live Pause"), later("Live Pause and Rewind", "Keeps the channel you are watching on this computer, so you can pause and go back", ""), later("Save Live Pause To", "Where live pause keeps the channel", "")]);
+    let lengths = [0, 15, 30, 60];
+    l.extend([header("Live Pause"),
+        choice("Live Pause and Rewind", "Keeps the channel you are watching on this computer (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when the disk is nearly full.",
+            lengths.iter().map(|m| if *m == 0 { "Off".into() } else { format!("{m} minutes") }).collect(), lengths.iter().position(|m| *m == s.num("timeshiftMinutes")).unwrap_or(0), move |a, i| a.change(|s| s.set("timeshiftMinutes", lengths[i]))),
+        button("Save Live Pause To", format!("Where live pause keeps the channel: {}", crate::feed::folder(s).display()), "", |a| pick_folder(a, "liveDir", crate::feed::folder(&a.settings())))]);
     if on_now {
         l.extend([
             header("Timing"),
@@ -284,10 +288,10 @@ fn recording(s: &Settings, k: &Known) -> Vec<Row> {
     }
     l
 }
-/// Where recordings go from now on; those made stay where they are.
-fn pick_folder(a: &Rc<App>) {
-    let d = rfd::FileDialog::new().set_directory(crate::record::folder(&a.settings()).ancestors().find(|p| p.exists()).unwrap_or(std::path::Path::new("/")));
-    let f = |a: &Rc<App>, p: std::path::PathBuf| a.change(|s| s.set("recordDir", p.to_string_lossy()));
+/// Where recordings, or what live pause keeps, go from now on; those made stay where they are.
+fn pick_folder(a: &Rc<App>, key: &'static str, now: std::path::PathBuf) {
+    let d = rfd::FileDialog::new().set_directory(now.ancestors().find(|p| p.exists()).unwrap_or(std::path::Path::new("/")));
+    let f = |a: &Rc<App>, p: std::path::PathBuf| a.change(|s| s.set(key, p.to_string_lossy()));
     #[cfg(target_os = "macos")] if let Some(p) = d.pick_folder() { f(a, p); }
     #[cfg(not(target_os = "macos"))] a.job(move |_| d.pick_folder(), move |a, p| if let Some(p) = p { f(a, p) });
 }
@@ -490,7 +494,7 @@ fn keyboard(s: &Settings) -> Vec<Row> {
         choice("Back in TV Guide", "What Esc does in the live TV guide while a channel is playing", ["Go to the Menu", "Go to the Categories", "Go to Full Screen"].map(String::from).to_vec(), back, |a, i| a.change(|s| { s.set("backToFullScreen", i == 2); s.set("backToCategories", i == 1); })),
         on(s, "Open Categories as You Move", "Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter", "railOpenOnFocus"),
         header("Keys"),
-        info("F or F11: full screen. G: the guide over the picture. S: stop. M: sound off. + and −: volume. Space: pause. C: sound, subtitles and picture. 0 to 9: channel number."),
+        info("F or F11: full screen. G: the guide over the picture. S: stop. M: sound off. + and −: volume. Space: pause (live TV too, with Live Pause on; the comma and full stop rewind and fast-forward it). C: sound, subtitles and picture. 0 to 9: channel number."),
         info("Ctrl+1 to Ctrl+6: Live, Movies, Series, SportsHub, Search, Settings. Ctrl+F or /: search. Ctrl+Q: close the app. The menu key or a right click: what can be done to a channel, film or category."),
     ]);
     l

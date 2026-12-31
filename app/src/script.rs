@@ -32,6 +32,7 @@ fn state(w: &MainWindow) -> String {
     if w.get_cross() { s += &format!(" cross={:?}/{}", w.get_cross_page(), w.get_cross_item()); }
     if w.get_full() {
         let names = |m: slint::ModelRc<crate::OsdButton>| m.iter().map(|b| b.name.to_string()).collect::<Vec<_>>().join("|");
+        if n.kept { s += &format!(" kept={:.2} behind=[{}] badge=[{}]", n.kept_part, n.behind, n.badge); }
         s += &format!(" osd={:?}/{} controls={} banner={} buttons=[{}] tools=[{}] cards=[{}] up={} skipped=[{}] trouble=[{}] stats=[{}] offer={} part=[{}] info=[{}] badges=[{}]", w.get_osd(), w.get_osd_at(), w.get_controls(), w.get_banner(), names(w.get_osd_buttons()), names(w.get_osd_tools()),
             w.get_osd_cards().iter().map(|c| format!("{}: {}", c.title, c.line)).collect::<Vec<_>>().join("|"), w.get_osd_up().row_count(), n.skipped, n.trouble, n.stats.replace('\n', " / "), n.next_shade >= 0.0, n.skip_part, n.info, w.get_osd_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "));
     }
