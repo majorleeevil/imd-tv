@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Words, Form, FormRow } from "widgets.slint";
+import { Words, BackButton, Form, FormRow } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
 export enum SportsPart { games, teams, competitions, standings, settings }
@@ -462,15 +462,10 @@ export component MatchView inherits Rectangle {
     }
     public function begin() { events.content-y = 0px; order.content-y = 0px; chips.content-x = 0px; }
     clip: true;
-    Rectangle {
-        x: 20 * u; y: (watch.length > 1 ? 37 : 20) * u; width: 28 * u; height: 28 * u; border-radius: 14 * u; background: back-touch.has-hover ? #FFFFFF38 : #FFFFFF1A;
-        accessible-role: button; accessible-label: "Back"; accessible-action-default => { root.back(); }
-        Words { u: root.u; width: 100%; height: 100%; text: "◀"; size: 11; horizontal-alignment: center; overflow: clip; }
-        back-touch := TouchArea { mouse-cursor: pointer; clicked => { root.back(); } }
-    }
-    Image { x: 56 * u; y: (watch.length > 1 ? 42 : 25) * u; width: 18 * u; height: 18 * u; source: @image-url("icons/live.svg"); colorize: Theme.muted; accessible-role: image; accessible-label: "Where to Watch"; }
+    out := BackButton { u: root.u; x: 24 * u; y: (watch.length > 1 ? 36 : 19) * u; clicked => { root.back(); } }
+    Image { x: out.x + out.width + 14 * u; y: (watch.length > 1 ? 42 : 25) * u; width: 18 * u; height: 18 * u; source: @image-url("icons/live.svg"); colorize: Theme.muted; accessible-role: image; accessible-label: "Where to Watch"; }
     chips := Flickable {
-        x: 84 * u; y: 20 * u; width: parent.width - self.x - 24 * u; height: (watch.length > 1 ? 62 : 28) * u; content-width: max(first.preferred-width, self.width); content-height: self.height;
+        x: out.x + out.width + 42 * u; y: 20 * u; width: parent.width - self.x - 24 * u; height: (watch.length > 1 ? 62 : 28) * u; content-width: max(first.preferred-width, self.width); content-height: self.height;
         first := VerticalLayout {
             width: self.preferred-width; height: 100%; spacing: 6 * u;
             for row[r] in watch: HorizontalLayout {

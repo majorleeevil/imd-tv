@@ -66,7 +66,7 @@ key Enter
 expect UK: News[on]
 # Back out, a page at a time
 key Left
-expect settings=[Channels & Categories › Categories  ›  Manage Provider Categories: Live=›
+expect settings=[Channels & Categories › Categories › Manage Provider Categories: Live=›
 key Down Enter
 expect Drama[on]
 # The clock, and the guide's times with it

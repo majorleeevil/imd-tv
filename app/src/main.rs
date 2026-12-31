@@ -105,6 +105,8 @@ fn connect(w: &MainWindow) {
     on!(on_result_chosen, |a, i, by| a.search.form.act(a, i, by));
     on!(on_section_chosen, |a, i| { a.win().set_zone(Zone::Main); a.pages.pick(a, i) });
     on!(on_setting_chosen, |a, i, by| { a.win().set_zone(Zone::Main); a.pages.form.act(a, i, by) });
+    on!(on_section_up_to, |a, i| { a.win().set_zone(Zone::Main); a.pages.up_to(a, i) });
+    on!(on_vod_back, |a| { a.win().invoke_take_keys(); a.vod.key(a, keys::Go::Back, ' '); });
     on!(on_section_back, |a| { a.pages.back(a); });
     on!(on_dialog_chosen, |a, i, by| a.dialog_act(i, by));
     on!(on_dialog_edited, |a, i, t| a.dialog_edit(i, &t));

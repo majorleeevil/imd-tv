@@ -4,6 +4,14 @@ import { Words } from "widgets.slint";
 export enum Page { live, movies, series, sports, search, settings }
 export struct TabLook { page: Page, name: string, icon: bool, named: bool }
 
+// Whole pixels: in between, its edges smear.
+export component Brand inherits Image {
+    in property <length> u;
+    in property <float> size: 26;
+    height: round(size * u / 1px) * 1px; width: round(self.height / 1px * 910.74 / 248.58) * 1px;
+    source: @image-url("logo.svg"); accessible-role: image; accessible-label: "IMD TV";
+}
+
 // 1.5's top bar for the glass themes (GlassTopBar.kt): the logo, the tabs in a glass pill in the middle, the clock.
 export component TopBar inherits Rectangle {
     in property <length> u;
@@ -27,7 +35,7 @@ export component TopBar inherits Rectangle {
     Rectangle {
         opacity: seen;
         background: strong ? @linear-gradient(180deg, #00000099 0%, #0000005C 50%, #00000000 100%) : @linear-gradient(180deg, #00000059 0%, #00000035 50%, #00000000 100%);
-        Image { x: 36 * u; y: 26 * u; height: 26 * u; width: self.height * 910.74 / 248.58; source: @image-url("logo.svg"); accessible-role: image; accessible-label: "IMD TV"; }
+        Brand { u: root.u; x: round(36 * u / 1px) * 1px; y: round(26 * u / 1px) * 1px; }
         Rectangle {
             x: (parent.width - self.width) / 2; y: 22 * u; width: row.preferred-width; height: 34 * u; border-radius: 17 * u; background: #FFFFFF1A;
             row := HorizontalLayout {

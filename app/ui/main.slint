@@ -3,7 +3,7 @@ import { Label, Words, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuI
 import { Rail, RailRow, Guide, GuideRow, Cell, Hero } from "live.slint";
 import { VodHome, PosterRow, Poster, Fact, EpisodeCard, EpisodeRow, Details } from "vod.slint";
 import { SportsHub, MatchView, SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine } from "sports.slint";
-import { TopBar, Page, TabLook } from "top.slint";
+import { TopBar, Brand, Page, TabLook } from "top.slint";
 import { SettingsView } from "settings.slint";
 import "inter.ttf";
 import { Controls, Playing } from "player.slint";
@@ -92,7 +92,7 @@ export component MainWindow inherits Window {
     // Settings
     in property <[RailRow]> sections;
     in-out property <int> section;
-    in property <string> section-title; in property <string> section-sub;
+    in property <[string]> section-path;
     in property <[FormRow]> settings;
     in-out property <int> settings-current;
 
@@ -146,7 +146,8 @@ export component MainWindow inherits Window {
     callback sports-pick-league(int); callback sports-drop-team(int); callback sports-pick-team(int, int); callback sports-pick-comp(int, int); callback sports-pick-table; callback sports-setting(int, int); callback sports-sized;
     callback game-chip(int, int); callback game-back;
     callback searched(string); callback result-chosen(int, int);
-    callback section-chosen(int); callback setting-chosen(int, int); callback section-back;
+    in property <bool> vod-back-on; callback vod-back;
+    callback section-chosen(int); callback setting-chosen(int, int); callback section-back; callback section-up-to(int);
     callback dialog-chosen(int, int); callback dialog-edited(int, string); callback dialog-accepted; callback dialog-closed; callback dialog-leave(int);
     callback menu-chosen(int); callback menu-closed;
     callback woke; callback video-clicked; callback back; callback pause; callback seek(float); callback skip(int); callback volume(float); callback mute; callback tracks(length, length); callback full-wanted(bool); callback wheel(int); callback player-menu(length, length);
@@ -222,6 +223,7 @@ export component MainWindow inherits Window {
             visible: chrome && !details && films; u: root.u;
             picture: vod-picture; title: vod-title; facts: vod-facts; about: vod-about; category: vod-category; heading: vod-heading; query <=> vod-query;
             rows: posters; grid: poster-grid; size: poster-size; pitch: poster-pitch; at-row <=> poster-row; at-col <=> poster-col; empty: poster-empty; active: zone == Zone.main && !dialog && !menu;
+            back-on: vod-back-on; back => { root.vod-back(); }
             open(r, c) => { root.poster-open(r, c); } menu(r, c, x, y) => { root.poster-menu(r, c, x, y); } pointed(r, c) => { root.poster-pointed(r, c); }
             searched(t) => { root.vod-searched(); } leave-search(by) => { root.vod-leave(by); } categories => { root.categories(); } sized => { root.posters-sized(); }
         }
@@ -263,9 +265,9 @@ export component MainWindow inherits Window {
 
         settings-view := SettingsView {
             visible: chrome && page == Page.settings; u: root.u; width: 100%; height: 100%;
-            sections: root.sections; section <=> root.section; choosing: zone == Zone.rail && !dialog && !menu; title: section-title; sub: section-sub;
+            sections: root.sections; section <=> root.section; choosing: zone == Zone.rail && !dialog && !menu; path: section-path;
             rows: root.settings; current <=> settings-current; active: zone == Zone.main && !dialog && !menu;
-            section-chosen(i) => { root.section-chosen(i); } chosen(id) => { root.setting-chosen(id, 0); } back => { root.section-back(); }
+            section-chosen(i) => { root.section-chosen(i); } chosen(id) => { root.setting-chosen(id, 0); } back => { root.section-back(); } up-to(i) => { root.section-up-to(i); }
         }
 
         TopBar {
@@ -291,7 +293,7 @@ export component MainWindow inherits Window {
             rows: rail-rows; current <=> rail-current; active: zone == Zone.rail && !dialog && !menu;
             chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); }
             if rail.over: Words { u: root.u; x: 20 * root.u; y: 38 * root.u; height: 16 * root.u; text: "CATEGORIES"; size: 12; font-weight: 600; color: Theme.muted; letter-spacing: 2 * root.u; }
-            if rail.over: Image { x: parent.width - self.width - 20 * root.u; y: 35 * root.u; height: 22 * root.u; width: self.height * 910.74 / 248.58; source: @image-url("logo.svg"); }
+            if rail.over: Brand { u: root.u; size: 22; x: round((parent.width - self.width - 20 * root.u) / 1px) * 1px; y: round(35 * root.u / 1px) * 1px; }
         }
 
         if full && !guide-over: Controls {

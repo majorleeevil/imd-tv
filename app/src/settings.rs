@@ -47,8 +47,7 @@ impl Pages {
         let w = a.win();
         w.set_section(section);
         w.invoke_show_section(section);
-        w.set_section_title(SECTIONS[section as usize].into());
-        w.set_section_sub(path.split_once('/').map_or("", |p| p.1).replace('/', "  ›  ").into());
+        w.set_section_path(ModelRc::from(Rc::new(VecModel::from(path.split('/').map(Into::into).collect::<Vec<slint::SharedString>>()))));
         w.set_settings_current(-1);
         w.set_settings(self.form.show(vec![]));
         w.invoke_top_settings();
@@ -60,6 +59,12 @@ impl Pages {
         self.was.borrow_mut().push(w.get_settings_current());
         let path = format!("{}/{name}", self.path.borrow());
         self.turn(a, w.get_section(), &path, -1);
+    }
+    /// To the page `below` its section on the way to the open one.
+    pub fn up_to(&self, a: &Rc<App>, below: i32) {
+        let path = self.path.borrow().split('/').take(below.max(0) as usize + 1).collect::<Vec<_>>().join("/");
+        let at = { let mut was = self.was.borrow_mut(); let at = was.get(below.max(0) as usize).copied().unwrap_or(-1); was.truncate(below.max(0) as usize); at };
+        self.turn(a, a.win().get_section(), &path, at);
     }
     /// Out of a page within another; false when none is open.
     pub fn back(&self, a: &Rc<App>) -> bool {
@@ -570,7 +575,7 @@ fn languages(a: &Rc<App>, s: &Settings, k: &Known) -> Vec<Row> {
     let Some(p) = a.active.get() else { return vec![] };
     let lang = a.e.language.clone();
     let matching = { let lang = lang.clone(); move |a: &Rc<App>, on: bool| { let lang = lang.clone(); a.alter(move |e| { e.change(|s| s.match_tv_language = on)?; edit::match_language(&e.db, p, &lang, on, true) }); } };
-    let mut l = vec![switch("Match TV Language", format!("Show only {lang} categories and ones with no language; hide the rest"), s.match_tv_language, matching.clone())];
+    let mut l = vec![switch("Match Desktop Language", format!("Show only {lang} categories and ones with no language; hide the rest"), s.match_tv_language, matching.clone())];
     if s.match_tv_language { l.push(button("Match Again Now", format!("Hides every category that isn't {lang} again"), "", move |a| matching(a, true))); }
     // Other is only listed to bring back what it hid, once it has no live channels.
     let mut by: Vec<(&str, Vec<&edit::CountryCount>)> = vec![];

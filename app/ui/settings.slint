@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Words, FormRow, RowKind } from "widgets.slint";
+import { Words, BackButton, FormRow, RowKind } from "widgets.slint";
 import { RailRow } from "live.slint";
 import { ListView } from "std-widgets.slint";
 
@@ -46,14 +46,14 @@ export component SettingsView inherits Rectangle {
     in property <[RailRow]> sections;
     in-out property <int> section;
     in property <bool> choosing; // the keys are in the left list
-    in property <string> title;
-    in property <string> sub; // the page within it, if one is open
+    in property <[string]> path; // the section, and the pages within it on the way to the open one
     in property <[FormRow]> rows;
     in-out property <int> current;
     in property <bool> active;
     callback section-chosen(int);
     callback chosen(int);
     callback back;
+    callback up-to(int); // the page that many below its section
     property <bool> long: rows.length > 150;
     property <length> pane-x: min(340 * u, root.width * 0.42);
     property <length> long-h: 58 * u;
@@ -70,12 +70,16 @@ export component SettingsView inherits Rectangle {
         else if ((i + 1) * 40 * u + left.content-y > left.height) { left.content-y = min(0px, left.height - (i + 1) * 40 * u); }
     }
     Words { u: root.u; x: 48 * u; y: 70 * u; width: pane-x - self.x; height: 34 * u; text: "Settings"; size: 26; font-weight: 600; }
-    Rectangle {
-        x: pane-x; y: 70 * u; width: min(name.preferred-width, parent.width - self.x - 24 * u); height: 34 * u;
-        accessible-role: button; accessible-label: sub == "" ? title : "Back to " + title;
-        accessible-action-default => { root.back(); }
-        name := Words { u: root.u; width: 100%; height: 100%; text: sub == "" ? title : "‹  " + title + "  ›  " + sub; size: 20; color: up.has-hover ? Theme.accent : Theme.text; }
-        up := TouchArea { enabled: sub != ""; mouse-cursor: pointer; clicked => { root.back(); } }
+    HorizontalLayout {
+        x: pane-x; y: 70 * u; width: min(self.preferred-width, parent.width - self.x - 24 * u); height: 34 * u; alignment: stretch;
+        if path.length > 1: Rectangle { width: button.width + 14 * u; button := BackButton { u: root.u; x: 0; y: 2 * u; clicked => { root.back(); } } }
+        for part[i] in path: Rectangle {
+            property <bool> last: i == path.length - 1;
+            preferred-width: name.preferred-width; max-width: name.preferred-width; min-width: 0px;
+            accessible-role: button; accessible-enabled: !last; accessible-label: part; accessible-action-default => { if (!last) { root.up-to(i); } }
+            name := Words { u: root.u; width: 100%; height: 100%; text: last ? part : part + "  ›  "; size: 20; color: up.has-hover ? Theme.accent : last ? Theme.text : Theme.muted; }
+            up := TouchArea { enabled: !last; mouse-cursor: last ? default : pointer; clicked => { root.up-to(i); } }
+        }
     }
     left := Flickable {
         x: 48 * u; y: 112 * u; width: pane-x - 32 * u - self.x; height: max(0px, parent.height - self.y - 8 * u); content-height: sections.length * 40 * u; content-width: self.width; interactive: false;
@@ -89,7 +93,7 @@ export component SettingsView inherits Rectangle {
             pick := TouchArea { mouse-cursor: pointer; clicked => { root.section-chosen(i); } }
         }
     }
-    property <length> pane-w: max(120 * u, min(760 * u, root.width - pane-x - 36 * u));
+    property <length> pane-w: max(120 * u, min(1100 * u, root.width - pane-x - 36 * u));
     short-list := Flickable {
         visible: !long;
         x: pane-x; y: 112 * u; width: pane-w; height: max(0px, parent.height - self.y - 8 * u); content-width: self.width; content-height: max(self.height, column.preferred-height); interactive: false;

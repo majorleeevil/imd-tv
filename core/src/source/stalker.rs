@@ -218,7 +218,7 @@ impl StalkerClient {
             Err(Fail::Expired) => {
                 let (ep, token) = self.session(Some(&token))?;
                 self.request(&ep, Some(&token), params, read).map_err(|f| match f {
-                    Fail::Expired => Error::data("The portal stopped accepting this box. Check the MAC address."),
+                    Fail::Expired => Error::data("The portal stopped accepting this login. Check the MAC address."),
                     Fail::Other(e) => e,
                 })
             }
@@ -287,7 +287,7 @@ impl StalkerClient {
         let said = regex("<[^>]*>").replace_all(&said, " ").into_owned();
         let said = regex(r"[ \t\n\x0B\x0C\r]+").replace_all(&said, " ");
         // Refused with no serial typed: many portals tie the MAC to one, and the form has the fields.
-        let more = if l.serial.is_none() { "\nIt may also need this box's serial number and device ID. Copy them from the app or box where the portal works." } else { "" };
+        let more = if l.serial.is_none() { "\nIt may also need a serial number and a device ID. Copy them from the app or box where the portal works." } else { "" };
         Err(Error::data(format!("Portal: {}{more}", said.trim())))
     }
 
@@ -903,7 +903,7 @@ mod tests {
         assert_eq!(p.source().live_categories().unwrap_err().to_string(), said);
         let bare = StalkerClient::new(&p.url("/c/"), StalkerLogin { serial: None, ..login() }, Arc::new(Http::new()), None);
         let e = StalkerSource::new(7, Arc::new(bare), false).live_categories().unwrap_err().to_string();
-        assert!(e.starts_with(said) && e.contains("serial number and device ID"));
+        assert!(e.starts_with(said) && e.contains("serial number and a device ID"));
     }
 
     #[test] fn a_forwarding_address_leads_to_the_portal() {

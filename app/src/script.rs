@@ -33,7 +33,7 @@ fn state(w: &MainWindow) -> String {
     if w.get_page() == crate::Page::Sports && let Some(a) = crate::ui::app() { s += &a.sports.state(&a); }
     if w.get_menu() { s += &format!(" menu=[{}: {}]", w.get_menu_title(), w.get_menu_items().iter().map(|i| i.text.to_string()).collect::<Vec<_>>().join("|")); }
     if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={}", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current()); }
-    if w.get_page() == crate::Page::Settings { s += &format!(" tabs=[{}]", w.get_tabs().iter().map(|t| t.name.to_string()).collect::<Vec<_>>().join("|")); s += &format!(" settings=[{}{}: {}] at={}", w.get_section_title(), if w.get_section_sub().is_empty() { String::new() } else { format!(" › {}", w.get_section_sub()) }, rows(w.get_settings()), w.get_settings_current()); }
+    if w.get_page() == crate::Page::Settings { s += &format!(" tabs=[{}]", w.get_tabs().iter().map(|t| t.name.to_string()).collect::<Vec<_>>().join("|")); s += &format!(" settings=[{}{}: {}] at={}", w.get_section_path().iter().map(|p| p.to_string()).collect::<Vec<_>>().join(" › "), "", rows(w.get_settings()), w.get_settings_current()); }
     if w.get_page() == crate::Page::Search { s += &format!(" query={} results=[{}] at={}", w.get_query(), rows(w.get_results()), w.get_results_current()); }
     s
 }
@@ -56,6 +56,9 @@ pub fn run(w: &MainWindow, file: &str, failed: Rc<Cell<bool>>) -> Timer {
     play(w, &text, failed)
 }
 pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
+    // The person's own mouse and keys stay out of it.
+    use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent as Real};
+    w.window().on_winit_window_event(|_, e| if matches!(e, Real::CursorMoved { .. } | Real::CursorEntered { .. } | Real::MouseInput { .. } | Real::MouseWheel { .. } | Real::KeyboardInput { .. } | Real::Touch(_)) { EventResult::PreventDefault } else { EventResult::Propagate });
     let mut steps: VecDeque<String> = text.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
     let (weak, timer) = (w.as_weak(), Timer::default());
     // `expect` waits up to six seconds for what it looks for.

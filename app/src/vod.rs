@@ -250,6 +250,7 @@ impl Vod {
         w.set_vod_category(grid.as_ref().map_or(self.all_title().into(), |g| g.title.as_str().into()));
         if a.win().get_zone() != Zone::Rail { w.set_rail_current(self.entry_at(grid.as_ref())); }
         let searching = !query_words(&q).is_empty();
+        w.set_vod_back_on(grid.is_some());
         w.set_poster_empty(Default::default());
         if !searching && grid.is_none() && !s.vod_all_one_list {
             let was = self.flat.borrow_mut().take().is_some();
