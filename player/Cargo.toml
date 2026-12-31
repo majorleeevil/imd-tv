@@ -1,0 +1,13 @@
+[package]
+name = "imd-player"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+glow = "0.18"
+libmpv2 = "=7.0.1"
+libmpv2-sys = "=4.0.1"
+log = "0.4"
+raw-window-handle = "0.6"
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "accessibility", "raw-window-handle-06"] }
