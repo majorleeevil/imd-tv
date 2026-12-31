@@ -71,6 +71,7 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
         return true;
     }
     let c = if let Go::Other(c) = g { c.to_ascii_lowercase() } else { '\0' };
+    if a.live.carrying() { a.live.carry(a, g, |at, len| moved(g, at, len, w.invoke_guide_page())); return true; }
     let is = |k: Key| text.starts_with(char::from(k));
     if ctrl && c == 'q' { if a.rec.may_close(a) { let _ = slint::quit_event_loop(); } return true; }
     if ctrl && c == 'f' || is(Key::F3) { a.go(Page::Search); return true; }

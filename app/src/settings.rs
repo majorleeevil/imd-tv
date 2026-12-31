@@ -1036,7 +1036,7 @@ pub fn damaged(a: &Rc<App>) {
         button("Restore a backup…", "", "", |a| { a.close_dialogs(); pick_file(a, "Backup", &["json", "backup", "txt"], restore_file); }), button("Start again", "", "", |a| a.close_dialog())]);
 }
 /// The system's own window; it waits on its own thread where the system allows that.
-fn pick_file(a: &Rc<App>, what: &str, ends: &[&str], f: fn(&Rc<App>, std::path::PathBuf)) {
+pub fn pick_file(a: &Rc<App>, what: &str, ends: &[&str], f: impl FnOnce(&Rc<App>, std::path::PathBuf) + Send + 'static) {
     let d = rfd::FileDialog::new().add_filter(what, ends).add_filter("All files", &["*"]);
     #[cfg(target_os = "macos")] if let Some(p) = d.pick_file() { f(a, p); }
     #[cfg(not(target_os = "macos"))] a.job(move |_| d.pick_file(), move |a, p| if let Some(p) = p { f(a, p) });

@@ -1,8 +1,7 @@
 expect guide=0/13
 key Menu
-key Down
-key Enter
-expect dialog=[Catch-up: UK: Channel 7 FHD
+pick Catch-Up
+expect dialog=[Catch-Up on UK: Channel 7 FHD
 shot aired.png
 key Down Down
 key Enter

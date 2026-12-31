@@ -808,8 +808,9 @@ impl Play {
             }));
             let (pr, fav) = (c.provider_id, a.live.favourites.borrow().contains(&id));
             l.push(item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, pr, Kind::Live, id, !fav))));
-            l.push(item("Add to Category…", false, move |a| a.live.groups(a, id)));
-            a.open_menu(&c.name, at, l);
+            let name = c.name.clone();
+            l.push(item("Add to Category…", false, move |a| a.live.groups(a, &c)));
+            a.open_menu(&name, at, l);
         });
     }
     fn film_menu(&self, a: &Rc<App>, at: (f32, f32)) {

@@ -1,0 +1,121 @@
+# Everything the guide's menu does to a channel, 1.5's names and order
+key Menu
+expect menu=[UK: Channel 7 FHD: Watch full screen|Add to Favourites|Add to Category|Move to Another Category|Watch from the Start|Catch-Up|Guide Options|Merge Options|Change Logo|Change Channel Number|Move|Rename|Hide]
+shot menu.png
+# From its start, with the archive
+pick Watch from the Start
+expect full=true
+expect seek=true
+key Esc
+expect full=false
+key s
+wait 300
+# To another category and back
+key Menu
+pick Move to Another Category
+expect dialog=[Move UK: Channel 7 FHD to: 
+refuse Put Back
+key Enter
+expect guide=0/12
+refuse at=UK: Channel 7 FHD
+key Left Down Enter
+expect guide=0/10
+key Down
+expect at=UK: Channel 7 FHD
+key Menu
+pick Move to Another Category
+pick Put Back
+expect guide=1/9
+key Left Up Enter
+expect guide=0/13
+key Home
+say
+# Moved by hand: asked first, carried with the arrows, put back with Esc
+key Menu
+pick Move
+expect dialog=[Sort manually?
+pick Confirm
+expect hint=[↑ ↓ to move
+expect carried=0
+key Down Down Down
+expect carried=3
+expect at=UK: Channel 7 FHD
+shot carried.png
+key Esc
+refuse hint=
+expect guide=0/13 at=UK: Channel 7 FHD
+key Menu
+pick Move
+expect carried=0
+key Down Down Enter
+refuse hint=
+expect guide=2/13 at=UK: Channel 7 FHD
+wait 500
+expect guide=2/13 at=UK: Channel 7 FHD
+# To the top
+key Menu
+pick Move
+expect carried=2
+key Right Enter
+wait 500
+expect guide=0/13 at=UK: Channel 7 FHD
+# Into another channel, with the keys and with the mouse
+key Down Menu
+pick Merge Options
+expect dialog=[Merge Options · 
+expect Merge Channel]
+key Enter
+expect hint=[↑ ↓ to pick
+expect carried=1
+shot merge.png
+key Up Enter
+expect is merged into UK: Channel 7 FHD
+expect guide=0/12
+key Menu
+pick Merge Options
+expect View Merged Channels (1)=›|Unmerge All]
+key Enter
+expect dialog=[Merged into UK: Channel 7: 
+expect [on]]
+key Enter
+expect guide=0/13
+key Enter
+expect guide=0/12
+key Esc
+pick Unmerge All
+expect guide=0/13
+# A logo
+key Menu
+pick Change Logo
+expect dialog=[Logo for UK: Channel 7 FHD: Open-Source Logos|
+expect channel-7-uk.png|
+wait 1000
+shot logo.png
+pick channel-7
+refuse dialog=
+wait 500
+shot logo-picked.png
+key Menu
+pick Change Logo
+pick Use Automatic Logo
+refuse dialog=
+# Its name as its guide
+key Menu
+pick Guide Options
+expect Use Channel Name as Guide]
+shot guide.png
+pick Use Channel Name as Guide
+refuse dialog=
+key Menu
+pick Guide Options
+expect Use Channel Name as Guide[on]]
+key Esc
+# A number someone has
+key Menu
+pick Change Channel Number
+type 14
+key Enter
+expect dialog=[Change Channel Number: Channel 14 is assigned to Channel 14. If you press Confirm, Channel 14 will move to 7.
+pick Confirm
+expect hero=[14  UK: Channel 7 FHD
+quit

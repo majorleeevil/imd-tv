@@ -19,8 +19,8 @@ shot settings.png
 key Ctrl+1
 expect guide=0/13
 key Menu
-expect full screen|Recording…|Catch-up
-key Down Enter
+expect |Recording|Watch from the Start|Catch-Up|
+pick Recording
 expect menu=[Recording · UK: Channel 7 FHD: Record Now|Record a Later Programme…|Record at a Set Time…|Record Series
 shot menu.png
 key Enter
@@ -112,7 +112,8 @@ key Menu Down Down Down Enter
 expect reminders=0
 key Esc
 # At a set time; its times are changed on the page
-key Menu Down Enter
+key Menu
+pick Recording
 expect menu=[Recording · 
 key Down Down Enter
 expect menu=[Start Recording At
@@ -163,8 +164,9 @@ expect marks=0
 # A programme that has been on, from its catch-up list
 key Ctrl+1
 expect page=Live
-key Home Menu Down Down Enter
-expect dialog=[Catch-up: UK: Channel 7 FHD
+key Home Menu
+pick Catch-Up
+expect dialog=[Catch-Up on UK: Channel 7 FHD
 key Down Enter
 expect : Play|Record]
 key Down Enter
@@ -207,8 +209,7 @@ expect toast=[Downloading
 key Ctrl+1
 expect guide=0/13
 key Menu
-expect Recording…
-key Down Enter
+pick Recording
 expect Record Now
 key Enter
 expect recording=true

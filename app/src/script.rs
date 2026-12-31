@@ -29,6 +29,7 @@ fn state(w: &MainWindow) -> String {
         w.get_page(), w.get_zone(), w.get_full(), w.get_guide_over(), w.get_video(), w.get_rail_current(), w.get_rail_rows().row_count(), w.get_guide_current(), g.row_count(), row.map_or(String::new(), |r| r.name.into()), w.get_guide_focus(), w.get_guide_day(),
         w.get_hero_channel(), w.get_hero_title(), w.get_hero_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "), w.get_guide_playing(), 
         n.title, n.line, n.stream, n.at, n.length, n.can_seek, n.paused, n.opening, w.get_toast(), w.get_busy(), w.get_number());
+    if w.get_hint() != "" { s += &format!(" hint=[{}] carried={}", w.get_hint(), w.get_guide_carried()); }
     if w.get_cross() { s += &format!(" cross={:?}/{}", w.get_cross_page(), w.get_cross_item()); }
     if w.get_full() {
         let names = |m: slint::ModelRc<crate::OsdButton>| m.iter().map(|b| b.name.to_string()).collect::<Vec<_>>().join("|");
@@ -76,6 +77,8 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
     timer.start(TimerMode::Repeated, Duration::from_millis(60), move || {
         let Some(w) = weak.upgrade() else { return };
         if Instant::now() < until { return; }
+        // Lost its way: what follows would only wait for things that can't come.
+        if TOLD.with_borrow(|t| t.lines().filter(|l| l.starts_with("FAIL")).count()) >= 3 { steps.clear(); let _ = slint::quit_event_loop(); return; }
         let Some(step) = steps.front().cloned() else { return };
         let (what, rest) = step.split_once(' ').unwrap_or((&step, ""));
         let n: Vec<f32> = rest.split(' ').filter_map(|x| x.parse().ok()).collect();
@@ -117,6 +120,19 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
                 if !moved && since.elapsed() < Duration::from_secs(6) { until = Instant::now() + Duration::from_millis(300); return; }
                 looks.clear();
                 if moved { tell(format!("ok   {step}")); } else { tell(format!("FAIL {step}: still")); failed.set(true); }
+            }
+            // The row of the menu, question or settings page that begins with TEXT.
+            "pick" => {
+                let (menu, dialog) = (w.get_menu(), w.get_dialog());
+                let names: Vec<String> = if menu { w.get_menu_items().iter().map(|r| r.text.into()).collect() } else { (if dialog { w.get_dialog_rows() } else { w.get_settings() }).iter().map(|r| r.title.into()).collect() };
+                let i = names.iter().position(|n| n == rest).or_else(|| names.iter().position(|n| n.starts_with(rest)));
+                let Some(i) = i.map(|i| i as i32) else {
+                    if trying.get_or_insert_with(Instant::now).elapsed() < Duration::from_secs(6) { return; }
+                    tell(format!("FAIL {step}\n     {}", state(&w)));
+                    return failed.set(steps.pop_front().is_some());
+                };
+                if menu { w.set_menu_current(i) } else if dialog { w.set_dialog_current(i) } else { w.set_settings_current(i) }
+                send(&w, "Enter");
             }
             "expect" | "refuse" => {
                 let s = state(&w);

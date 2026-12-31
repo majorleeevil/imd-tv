@@ -1,5 +1,5 @@
 //! Live TV: the category list, the guide and what can be done to a channel.
-use crate::{RailRow, guide::{self, GuideModel, MINUTE, STEP}, ui::{App, Do, Row, button, choice, clock, day, info, item}};
+use crate::{RailRow, guide::{self, GuideModel, MINUTE, STEP}, ui::{App, Do, Row, button, choice, clock, day, header, info, item}};
 use imd_core::{db::rows::ProgrammeRow, edit, epg::{guide as programmes, matcher, status}, lists::{self, ChannelItem, RailItem, Selection}, merge, model::*, now_ms};
 use slint::{Model, ModelRc, Timer, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, time::Duration};
@@ -32,7 +32,10 @@ pub struct Live {
     railed: Cell<u64>,
     pub model: Rc<GuideModel>,
     rail: Rc<VecModel<RailRow>>,
+    carried: RefCell<Option<Carried>>,
 }
+/// A channel picked up in the guide: to go somewhere else in the list, or into another channel.
+struct Carried { channel: ChannelItem, from: usize, merge: bool }
 
 /// Puts `new` where it differs, so what is on screen isn't made anew.
 pub fn put<T: Clone + PartialEq + 'static>(m: &VecModel<T>, new: Vec<T>) {
@@ -76,9 +79,17 @@ impl Live {
         // Scrolled far down a long list: the rows left behind are let go.
         if g.held.len() > 600 { let near = rows[&ids[0]]; g.held.retain(|id, _| rows.get(id).is_some_and(|r| r.abs_diff(near) < 200)); }
         let (from, to, asked) = (g.from, g.to, self.asked.get());
-        let names: Vec<(i64, Option<String>)> = ids.iter().filter(|_| a.settings().on("nameGuideAuto")).filter_map(|id| Some((*id, programmes::event_title(&channels.get(rows[id])?.raw_name)))).collect();
+        let names: Vec<(i64, String)> = ids.iter().filter_map(|id| Some((*id, channels.get(rows[id])?.name.clone()))).collect();
+        let (auto, own) = (a.settings().on("nameGuideAuto"), a.settings().words("nameGuideChannels"));
         drop((g, rows));
-        a.job(move |e| { let mut m = programmes::window(&e.db, &ids, from, to)?; programmes::with_names(&mut m, &names, from, to); Ok::<_, imd_core::Error>((ids, m)) }, move |a, r| {
+        a.job(move |e| { let mut m = programmes::window(&e.db, &ids, from, to)?;
+            let mut titles = vec![];
+            for (id, n) in names {
+                let by_name = !own.is_empty() && m.get(&id).is_none_or(Vec::is_empty) && e.channel(id)?.is_some_and(|c| own.contains(&name_guide_key(&c)));
+                titles.push((id, if by_name { Some(programmes::name_guide_title(&n)) } else if auto { programmes::event_title(&n) } else { None }));
+            }
+            programmes::with_names(&mut m, &titles, from, to);
+            Ok::<_, imd_core::Error>((ids, m)) }, move |a, r| {
             let l = &a.live;
             if l.asked.get() != asked { return; }
             let Ok((ids, mut m)) = r.inspect_err(|e| log::warn!("guide not read: {e}")) else { return };
@@ -164,10 +175,13 @@ impl Live {
     }
     fn listed(&self, a: &Rc<App>, l: Vec<ChannelItem>, favourites: HashSet<i64>, new: bool) {
         let w = a.win();
+        self.let_go(a);
         let was = self.at(w.get_guide_current()).map(|c| c.id);
         *self.rows.borrow_mut() = l.iter().enumerate().map(|(i, c)| (c.id, i)).collect();
         let playing = a.play.aimed();
-        let at = if new { playing } else { was }.and_then(|id| self.rows.borrow().get(&id).copied()).unwrap_or(0);
+        let at = if new { playing } else { was }.and_then(|id| self.rows.borrow().get(&id).copied())
+            // It left this list: the one that took its place.
+            .unwrap_or(if new { 0 } else { (w.get_guide_current().max(0) as usize).min(l.len().saturating_sub(1)) });
         let empty = l.is_empty();
         *self.channels.borrow_mut() = Rc::new(l);
         *self.favourites.borrow_mut() = favourites;
@@ -318,6 +332,7 @@ impl Live {
     /// Enter, or a click, on row `i`: the channel, or the programme the highlight is on.
     pub fn enter(&self, a: &Rc<App>, i: i32, minute: Option<i64>) {
         let Some(c) = self.at(i) else { return };
+        if self.carrying() { return self.put_down(a, i); }
         let (now, at) = (now_ms(), minute.map(|m| m * MINUTE + MINUTE / 2));
         let p = at.and_then(|t| self.programme(c.id, t));
         match p {
@@ -346,7 +361,7 @@ impl Live {
                     a.open_menu(&p.title, (300.0, 200.0), vec![item("Play", false, move |a| a.play.catch_up(a, play.0.clone(), play.1.clone(), 0)), item("Record", false, move |a| a.rec.past(a, &keep.0, &keep.1))]);
                 })
             }).collect();
-            if rows.is_empty() { a.say("The guide has no past programmes for this channel") } else { a.ask(&format!("Catch-up: {}", c.name), rows); }
+            if rows.is_empty() { a.say("The guide has no past programmes for this channel") } else { a.ask(&format!("Catch-Up on {}", c.name), rows); }
         });
     }
 
@@ -354,6 +369,7 @@ impl Live {
 
     pub fn channel_menu(&self, a: &Rc<App>, i: i32, minute: Option<i64>, at: (f32, f32)) {
         let Some(c) = self.at(i) else { return };
+        if self.carrying() { return self.put_back(a); }
         self.select(a, i);
         let p = minute.and_then(|m| self.programme(c.id, m * MINUTE + MINUTE / 2));
         self.menu_of(a, c, p, at);
@@ -365,59 +381,198 @@ impl Live {
         let (s, id) = (a.settings(), c.id);
         let fav = self.favourites.borrow().contains(&id);
         let entry = self.entry.borrow().clone().filter(|_| a.win().get_page() == crate::Page::Live);
+        // The guide is on screen: rows can be picked up in it.
+        let grid = entry.is_some() && (!a.win().get_full() || a.win().get_guide_over());
         { let c = c.clone(); l.push(item("Watch full screen", false, move |a| a.play.live(a, c.clone(), true))); }
         if let Some(p) = p {
             l.extend(a.rec.programme_items(a, &c, &p, at));
             if p.stop <= now_ms() && c.archive_days.is_some() && s.catch_up_on && a.rec.on(a) { let (c, p) = (c.clone(), p.clone()); l.push(item(&format!("Record {}", p.title.clone()), false, move |a| a.rec.past(a, &c, &p))); }
             let c = c.clone(); l.push(item("About this programme", false, move |a| a.live.about(a, &c, &p)));
         }
-        if a.rec.on(a) { let c = c.clone(); l.push(item("Recording…", false, move |a| a.rec.channel_menu(a, c.clone(), at))); }
-        if c.archive_days.is_some() && s.catch_up_on { let c = c.clone(); l.push(item("Catch-up", false, move |a| a.live.aired(a, c.clone()))); }
-        if s.on("externalPlayer") { let c = c.clone(); l.push(item("External Player", false, move |a| crate::outside::channel(a, c.clone()))); }
         { let p = c.provider_id; l.push(item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, p, Kind::Live, id, !fav)))); }
-        l.push(item("Your categories…", false, move |a| a.live.groups(a, id)));
-        if let Some(e) = entry.clone().filter(|e| matches!(e.sel, Selection::Favourites | Selection::Group(_) | Selection::Category(_))) {
-            for (t, by) in [("Move up", -1), ("Move down", 1)] { let e = e.clone(); l.push(item(t, false, move |a| { let e = e.clone(); a.alter(move |x| edit::move_in(&x.db, e.provider, e.sel, id, by, &x.settings())) })); }
+        { let c = c.clone(); l.push(item("Add to Category", false, move |a| a.live.groups(a, &c))); }
+        match entry.as_ref().map(|e| e.sel) {
+            Some(Selection::Category(_)) => { let c = c.clone(); l.push(item("Move to Another Category", false, move |a| a.live.move_page(a, &c))); }
+            Some(Selection::Group(g)) => l.push(item(&format!("Remove from {}", entry.as_ref().map_or("", |e| &e.title)), false, move |a| a.alter(move |e| edit::remove_from_group(&e.db, g, id)))),
+            Some(Selection::Recent) => l.push(item("Remove from Recently Watched", false, move |a| a.alter(move |e| lists::remove_recent(&e.db, id)))),
+            _ => {}
         }
-        if entry.is_some_and(|e| e.sel == Selection::Recent) { l.push(item("Remove from Recently Watched", false, move |a| a.alter(move |e| lists::remove_recent(&e.db, id)))); }
-        { let c = c.clone(); l.push(item("Rename…", false, move |a| { let id = c.id; a.prompt("Channel name", &c.raw_name, &c.name, move |a, t| a.alter(move |e| edit::rename_channel(&e.db, id, Some(&t)))) })); }
-        if !s.number_per_category { let c = c.clone(); l.push(item("Change number…", false, move |a| a.prompt("Channel number", "Number", &c.number.map_or(String::new(), |n| n.to_string()), move |a, t| match t.parse::<i64>() {
-            Ok(n) if (1..=99_999).contains(&n) => a.alter(move |e| edit::change_number(&e.db, id, n)), _ => a.say("Enter a number from 1 to 99999"), }))); }
-        { let c = c.clone(); l.push(item("Guide…", false, move |a| a.live.guide_page(a, c.clone()))); }
-        if c.merge_head { l.push(item("Show merged channels apart", false, move |a| a.alter(move |e| merge::unmerge(&e.db, id)))); }
-        l.push(item("Hide this channel", false, move |a| { a.alter(move |e| edit::hide_channels(&e.db, &[id], true)); a.say("Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back"); }));
+        if a.rec.on(a) { let c = c.clone(); l.push(item("Recording", false, move |a| a.rec.channel_menu(a, c.clone(), at))); }
+        if c.archive_days.is_some() && s.catch_up_on {
+            { let c = c.clone(); l.push(item("Watch from the Start", false, move |a| { let c = c.clone(); a.job(move |e| e.on_now(id, now_ms()), move |a, r| match r {
+                Err(e) => a.say(e.to_string()), Ok(None) => a.say("No guide for this channel"), Ok(Some(p)) => a.play.catch_up(a, c, p, 0) }); })); }
+            let c = c.clone(); l.push(item("Catch-Up", false, move |a| a.live.aired(a, c.clone())));
+        }
+        if s.on("externalPlayer") { let c = c.clone(); l.push(item("External Player", false, move |a| crate::outside::channel(a, c.clone()))); }
+        { let c = c.clone(); l.push(item("Guide Options", false, move |a| a.live.guide_page(a, c.clone()))); }
+        if grid || c.merge_head { let c = c.clone(); l.push(item("Merge Options", false, move |a| a.live.merge_page(a, &c, grid))); }
+        { let c = c.clone(); l.push(item("Change Logo", false, move |a| a.live.logo_page(a, &c))); }
+        if !s.number_per_category { let c = c.clone(); l.push(item("Change Channel Number", false, move |a| a.prompt("Change Channel Number", "New number", &c.number.map_or(String::new(), |n| n.to_string()), move |a, t| a.live.renumber(a, id, &t)))); }
         if s.parental_on {
             let was = c.own_lock;
-            l.push(item(if was { "Unlock channel" } else { "Lock channel" }, false, move |a| a.play.pin(a, "settings", i64::MAX, move |a| a.alter(move |e| edit::set_channel_lock(&e.db, id, !was)))));
+            l.push(item(if was { "Disable Parental Lock" } else { "Enable Parental Lock" }, false, move |a| a.play.pin(a, "settings", i64::MAX, move |a| a.alter(move |e| edit::set_channel_lock(&e.db, id, !was)))));
         }
+        if let Some(e) = entry.filter(|e| grid && matches!(e.sel, Selection::Favourites | Selection::Group(_) | Selection::Category(_))) { let c = c.clone(); l.push(item("Move", false, move |a| a.live.pick_up(a, &c, e.clone()))); }
+        { let c = c.clone(); l.push(item("Rename", false, move |a| { let id = c.id; a.prompt("Rename Channel", &c.raw_name, &c.name, move |a, t| a.alter(move |e| edit::rename_channel(&e.db, id, Some(&t)))) })); }
+        l.push(item("Hide", false, move |a| { a.alter(move |e| edit::hide_channels(&e.db, &[id], true)); a.say("Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back"); }));
+        if s.on("simpleMode") { l.retain(|x| ["Watch full screen", "Remove from Favourites", "Add to Favourites", "Watch from the Start", "Catch-Up"].contains(&x.0.as_str())); }
         a.open_menu(&c.name, at, l);
     }
-    pub fn groups(&self, a: &Rc<App>, id: i64) {
+
+    fn renumber(&self, a: &Rc<App>, id: i64, t: &str) {
+        let Some(n) = t.parse::<i64>().ok().filter(|n| (1..=99_999).contains(n)) else { return a.say("Enter a number from 1 to 99999") };
+        a.job(move |e| edit::number_holder(&e.db, id, n), move |a, r| match r {
+            Err(e) => a.say(e.to_string()),
+            Ok(None) => a.alter(move |e| edit::change_number(&e.db, id, n)),
+            Ok(Some((_, name, to))) => a.confirm("Change Channel Number", &format!("Channel {n} is assigned to {name}. If you press Confirm, {name} will move to {to}."), "Confirm", move |a| a.alter(move |e| edit::change_number(&e.db, id, n))),
+        });
+    }
+    /// Its playlist's other categories.
+    fn move_page(&self, a: &Rc<App>, c: &ChannelItem) {
+        let (id, p, now) = (c.id, c.provider_id, c.category_id);
+        let all: Vec<(i64, String)> = self.entries.borrow().iter().flatten().filter(|e| e.provider == p).filter_map(|e| match e.sel { Selection::Category(k) if Some(k) != now => Some((k, e.title.clone())), _ => None }).collect();
+        let title = format!("Move {} to", c.name);
+        a.job(move |e| e.channel(id), move |a, r| {
+            let to = |k: Option<i64>| move |a: &Rc<App>| { a.close_dialog(); a.alter(move |e| edit::move_to_category(&e.db, id, k)); };
+            let mut rows = vec![];
+            if r.ok().flatten().is_some_and(|c| c.moved_from.is_some()) { rows.push(button("Put Back in Its Own Category", "", "", to(None))); }
+            rows.extend(all.into_iter().map(|(k, n)| button(n, "", "", to(Some(k)))));
+            if rows.is_empty() { a.say("This playlist has no other category") } else { a.ask(&title, rows); }
+        });
+    }
+    fn merge_page(&self, a: &Rc<App>, c: &ChannelItem, grid: bool) {
+        let (c, id) = (c.clone(), c.id);
+        a.job(move |e| merge::sources(&e.db, id).map(|l| l.into_iter().filter(|x| x.id != id).map(|x| (x.id, x.custom_name.unwrap_or(x.name), true)).collect::<Vec<_>>()), move |a, r| {
+            let l = match r { Ok(l) => l, Err(e) => return a.say(e.to_string()) };
+            let mut rows = vec![];
+            if grid && !c.merge_head { let c = c.clone(); rows.push(button("Merge Channel", "Pick the channel it is merged into", "", move |a| { a.close_dialog(); a.live.lift(a, &c, true); })); }
+            if !l.is_empty() { let name = c.name.clone(); rows.push(button(format!("View Merged Channels ({})", l.len()), "", "›", move |a| { a.ask(&format!("Merged into {name}"), merged_rows(id, l.clone())); })); }
+            if c.merge_head { rows.push(button("Unmerge All", "", "", move |a| { a.close_dialog(); a.alter(move |e| merge::unmerge(&e.db, id)); })); }
+            a.ask(&format!("Merge Options · {}", c.name), rows);
+        });
+    }
+    fn logo_page(&self, a: &Rc<App>, c: &ChannelItem) {
+        let id = c.id;
+        let set = move |a: &Rc<App>, work: Box<dyn FnOnce(&crate::engine::Engine) -> imd_core::Result<()> + Send>| { a.close_dialogs(); a.alter(work); };
+        let rows = move |found: Option<Vec<String>>| {
+            let mut l = vec![header("Open-Source Logos")];
+            match found {
+                None => l.push(info("Looking…")),
+                Some(f) if f.is_empty() => l.push(info("None found")),
+                Some(f) => l.extend(f.into_iter().map(|u| button(u.rsplit('/').next().unwrap_or("").to_string(), "", "", { let u = u.clone(); move |a: &Rc<App>| { let u = u.clone(); set(a, Box::new(move |e| e.logos.set_custom_url(&e.db, id, &u))) } }).pictured(u))),
+            }
+            l.push(header("On This Computer"));
+            l.push(button("Browse Files…", "", "", move |a| crate::settings::pick_file(a, "Picture", &["png", "jpg", "jpeg", "webp"], move |a, f| {
+                // Read before it is kept: a file that isn't a picture would leave the channel without one.
+                a.job(move |e| if image::ImageReader::open(&f).ok().and_then(|r| r.with_guessed_format().ok()).is_some_and(|r| r.into_dimensions().is_ok()) { e.logos.set_custom_file(&e.db, id, &f) } else { Err(imd_core::Error::data("That isn't a PNG, JPG or WEBP image")) },
+                    |a, r| { match r { Ok(()) => a.close_dialogs(), Err(e) => a.say(e.to_string()) } a.data_changed(); });
+            })));
+            l.push(button("Use Automatic Logo", "", "", move |a| set(a, Box::new(move |e| e.logos.clear_custom(&e.db, id)))));
+            l
+        };
+        let asked = a.ask(&format!("Logo for {}", c.name), rows(None));
+        a.job(move |e| e.logos.candidates(&e.db, id, e.settings().logo_countries.as_deref()), move |a, r| { a.tell_in(asked, rows(Some(r.unwrap_or_default()))); });
+    }
+
+    // --- A channel picked up ---
+
+    pub fn carrying(&self) -> bool { self.carried.borrow().is_some() }
+    /// Moving is for a list sorted by hand: another one is asked about first.
+    fn pick_up(&self, a: &Rc<App>, c: &ChannelItem, en: Entry) {
+        let c = c.clone();
+        a.job(move |x| Ok::<_, imd_core::Error>((lists::sort_of(&x.db, en.provider, en.sel, &x.settings())?, en)), move |a, r| match r {
+            Err(e) => a.say(e.to_string()),
+            Ok((SortBy::Manual, _)) => a.live.lift(a, &c, false),
+            Ok((_, en)) => a.confirm("Sort manually?", "Moving a channel sets this category's sorting to Manual. It starts from the order shown now.", "Confirm", move |a| {
+                let (en, c) = (en.clone(), c.clone());
+                a.job(move |x| sort_as(x, en, SortBy::Manual), move |a, r| { if let Err(e) = r { return a.say(e.to_string()); } a.live.lift(a, &c, false); });
+            }),
+        });
+    }
+    fn lift(&self, a: &Rc<App>, c: &ChannelItem, merge: bool) {
+        let Some(from) = self.row_of(c.id) else { return };
+        *self.carried.borrow_mut() = Some(Carried { channel: c.clone(), from: from as usize, merge });
+        let w = a.win();
+        w.set_zone(crate::Zone::Main);
+        w.set_guide_current(from);
+        w.set_guide_carried(from);
+        w.set_hint(if merge { format!("↑ ↓ to pick a channel  ·  Enter or a click merges {} into it  ·  Esc to cancel", c.name) } else { "↑ ↓ to move  ·  → for the top  ·  Enter to drop, or click its new place  ·  Esc to cancel".into() }.into());
+    }
+    pub fn let_go(&self, a: &Rc<App>) { if self.carried.borrow_mut().take().is_some() { a.win().set_hint("".into()); a.win().set_guide_carried(-1); } }
+    /// The keys while one is carried; `to`: where the list's highlight would go.
+    pub fn carry(&self, a: &Rc<App>, g: crate::keys::Go, to: impl Fn(i32, i32) -> Option<i32>) {
+        use crate::keys::Go;
+        let at = a.win().get_guide_current();
+        match g {
+            Go::Enter | Go::Other(' ') => self.put_down(a, at),
+            Go::Back => self.put_back(a),
+            _ => if let Some(i) = if g == Go::Right { Some(0) } else { to(at, self.channels.borrow().len() as i32) } {
+                if self.carried.borrow().as_ref().is_some_and(|c| !c.merge) { self.reorder(a, at, i); }
+                self.select(a, i);
+            }
+        }
+    }
+    fn reorder(&self, a: &Rc<App>, from: i32, to: i32) {
+        if from == to { return; }
+        { let mut l = self.channels.borrow_mut(); let l = Rc::make_mut(&mut l); let c = l.remove(from as usize); l.insert(to as usize, c); }
+        { let l = self.channels.borrow(); let mut r = self.rows.borrow_mut(); for i in from.min(to)..=from.max(to) { r.insert(l[i as usize].id, i as usize); } }
+        for i in from.min(to)..=from.max(to) { self.model.notify.row_changed(i as usize); }
+        a.win().set_guide_carried(to);
+        self.mark_playing(a);
+    }
+    fn put_back(&self, a: &Rc<App>) {
+        if let Some((id, from)) = self.carried.borrow().as_ref().filter(|c| !c.merge).map(|c| (c.channel.id, c.from as i32)) && let Some(now) = self.row_of(id) { self.reorder(a, now, from); self.select(a, from); }
+        self.let_go(a);
+    }
+    /// Dropped on row `i`: there, or into its channel.
+    fn put_down(&self, a: &Rc<App>, i: i32) {
+        let Some(Carried { channel: c, from, merge }) = self.carried.borrow_mut().take() else { return };
+        a.win().set_hint("".into());
+        a.win().set_guide_carried(-1);
+        let id = c.id;
+        if merge {
+            if let Some(into) = self.at(i).filter(|x| x.id != id) { a.alter(move |e| merge::merge(&e.db, id, into.id)); a.say(format!("{} is merged into {}", c.name, into.name)); }
+            return;
+        }
+        if let Some(now) = self.row_of(id) { self.reorder(a, now, i); }
+        a.win().set_guide_carried(-1);
+        self.select(a, i);
+        let by = i as i64 - from as i64;
+        if by != 0 && let Some(e) = self.entry.borrow().clone() { a.alter(move |x| edit::move_in(&x.db, e.provider, e.sel, id, by, &x.settings())); }
+    }
+
+    pub fn groups(&self, a: &Rc<App>, c: &ChannelItem) {
+        let (id, title) = (c.id, format!("Add {} to", c.name));
         a.job(move |e| { let s = e.settings(); let active = e.providers.active()?.unwrap_or(0); Ok::<_, imd_core::Error>((lists::groups(&e.db, active, &s)?, lists::groups_of(&e.db, id)?, active)) }, move |a, r| {
             let (all, has, active) = match r { Ok(x) => x, Err(e) => return a.say(e.to_string()) };
             let mut rows: Vec<Row> = all.into_iter().map(|g| { let on = has.contains(&g.id); crate::ui::switch(g.name, "", on, move |a, on| {
                 a.alter(move |e| if on { edit::add_to_group(&e.db, g.id, id) } else { edit::remove_from_group(&e.db, g.id, id) });
                 a.close_dialog();
             }) }).collect();
-            rows.push(button("New category…", "", "", move |a| { a.close_dialog(); a.prompt("New category", "Name", "", move |a, t| if !t.is_empty() { a.alter(move |e| { let g = edit::create_group(&e.db, active, &t)?; edit::add_to_group(&e.db, g, id) }) }) }));
-            a.ask("Your categories", rows);
+            rows.push(button("New Category", "", "", move |a| { a.close_dialog(); a.prompt("New Category", "Category Name", "", move |a, t| if !t.is_empty() { a.alter(move |e| { let g = edit::create_group(&e.db, active, &t)?; edit::add_to_group(&e.db, g, id) }) }) }));
+            a.ask(&title, rows);
         });
     }
     /// Which guide a channel shows, and its clock.
     fn guide_page(&self, a: &Rc<App>, c: ChannelItem) {
         let id = c.id;
-        a.job(move |e| { let link = matcher::link_of(&e.db, id)?; Ok::<_, imd_core::Error>((link, e.channel(id)?.and_then(|c| c.epg_offset_minutes))) }, move |a, r| {
-            let (link, offset) = match r { Ok(x) => x, Err(e) => return a.say(e.to_string()) };
+        a.job(move |e| { let (link, row) = (matcher::link_of(&e.db, id)?, e.channel(id)?); Ok::<_, imd_core::Error>((link, row.as_ref().and_then(|c| c.epg_offset_minutes), row.as_ref().map_or(String::new(), name_guide_key))) }, move |a, r| {
+            let (link, offset, key) = match r { Ok(x) => x, Err(e) => return a.say(e.to_string()) };
             let steps: Vec<Option<i64>> = std::iter::once(None).chain(status::offset_steps().map(Some)).collect();
             let names = steps.iter().map(|o| o.map_or("As the guide".into(), status::format_offset)).collect();
             let at = steps.iter().position(|o| *o == offset).unwrap_or(0);
             let now = match &link { None => "No guide".into(), Some(l) if l.source_id == 0 => "No guide, by choice".into(), Some(l) => format!("{}{}", l.xmltv_id, if l.manual { ", picked by hand" } else { "" }) };
-            a.ask(&format!("Guide: {}", c.name), vec![
+            let named = a.settings().words("nameGuideChannels").contains(&key);
+            a.ask(&format!("Guide Options · {}", c.name), vec![
                 info(now),
-                button("Pick another guide…", "Search by channel name", "", move |a| { a.close_dialog(); let c = c.clone(); a.prompt("Find a guide", "Channel name", &c.name.clone(), move |a, t| a.live.pick_guide(a, id, t)); }),
+                button("Use Guide From…", "Another channel, or one of your guides", "", move |a| { a.close_dialog(); let c = c.clone(); a.prompt("Find a guide", "Channel name", &c.name.clone(), move |a, t| a.live.pick_guide(a, id, t)); }),
                 button("Pick by itself", "The best match by name", "", move |a| { a.close_dialog(); a.alter(move |e| matcher::use_automatic(&e.db, id, &e.settings()).map(|_| ())); }),
                 button("No guide", "", "", move |a| { a.close_dialog(); a.alter(move |e| matcher::remove_guide(&e.db, id)); }),
-                choice("Guide times", "Moves this channel's programmes", names, at, move |a, i| { let o = steps[i]; a.close_dialogs(); a.alter(move |e| edit::set_epg_offset(&e.db, id, o)); }),
+                choice("Guide Time Offset", "Moves this channel's programmes", names, at, move |a, i| { let o = steps[i]; a.close_dialogs(); a.alter(move |e| edit::set_epg_offset(&e.db, id, o)); }),
+                crate::ui::switch("Use Channel Name as Guide", "For events named after what is on", named, move |a, on| {
+                    a.close_dialog();
+                    a.change(|s| { let mut l = s.words("nameGuideChannels"); l.retain(|k| *k != key); if on { l.push(key.clone()); } s.set("nameGuideChannels", l); });
+                }),
             ]);
         });
     }
@@ -452,8 +607,7 @@ impl Live {
                 let e = e.clone();
                 a.job(move |x| Ok::<_, imd_core::Error>((lists::sort_of(&x.db, e.provider, e.sel, &x.settings())?, e)), |a, r| { if let Ok((by, e)) = r {
                     let all = [(SortBy::Playlist, "Playlist's order"), (SortBy::Az, "A to Z"), (SortBy::Number, "Channel number"), (SortBy::Manual, "By hand")];
-                    a.ask("Sort by", all.map(|(b, t)| { let e = e.clone(); button(t, "", if b == by { "✓" } else { "" }, move |a| { a.close_dialog(); let e = e.clone(); a.alter(move |x| {
-                        let mut s = x.settings(); edit::set_sort(&x.db, e.provider, e.sel, b, &mut s)?; x.change(|n| n.favourites_sort_by = s.favourites_sort_by) }); }) }).to_vec());
+                    a.ask("Sort by", all.map(|(b, t)| { let e = e.clone(); button(t, "", if b == by { "✓" } else { "" }, move |a| { a.close_dialog(); let e = e.clone(); a.alter(move |x| sort_as(x, e, b)); }) }).to_vec());
                 } });
             }));
         };
@@ -516,6 +670,17 @@ pub fn category_items(id: i64, title: &str, locked: bool, parental: bool) -> Vec
     l
 }
 
+/// A channel's name among those that use it as their guide.
+fn name_guide_key(c: &imd_core::db::rows::ChannelRow) -> String { format!("{}:{}", c.provider_id, c.remote_id) }
+fn sort_as(x: &crate::engine::Engine, e: Entry, by: SortBy) -> imd_core::Result<()> { let mut s = x.settings(); edit::set_sort(&x.db, e.provider, e.sel, by, &mut s)?; x.change(|n| n.favourites_sort_by = s.favourites_sort_by) }
+/// The channels merged into `head`, each with a switch; one switched off stays listed until this is closed.
+fn merged_rows(head: i64, l: Vec<(i64, String, bool)>) -> Vec<Row> {
+    l.iter().enumerate().map(|(i, (id, name, on))| { let (id, l) = (*id, l.clone()); crate::ui::switch(name.clone(), "", *on, move |a, on| {
+        a.alter(move |e| if on { merge::merge(&e.db, id, head) } else { merge::unmerge_one(&e.db, id) });
+        let mut l = l.clone(); l[i].2 = on;
+        a.dialog_rows(merged_rows(head, l), Some(i as i32));
+    }) }).collect()
+}
 fn key(e: &Entry) -> String { format!("{} {}", e.provider, e.sel.key()) }
 /// "55m · Started at 02:50".
 pub fn headline(p: &ProgrammeRow, now: i64, s: &imd_core::settings::Settings) -> String {

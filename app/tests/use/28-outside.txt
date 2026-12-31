@@ -74,8 +74,8 @@ wait 300
 key Enter
 expect playing=
 key Menu
-expect Catch-up|External Player
-key Down Down Enter
+expect Catch-Up|External Player
+pick External Player
 expect --meta-title=UK: Channel 7 FHD
 expect /live/
 expect playing=-1

@@ -134,6 +134,8 @@ export component MainWindow inherits Window {
     in-out property <int> menu-current;
     in property <length> menu-x; in property <length> menu-y;
     in property <string> toast;
+    in property <string> hint; // what the keys do while something is carried
+    in property <int> guide-carried: -1;
 
     out property <bool> narrow: root.width < 900px;
     in property <image> page-picture;
@@ -358,7 +360,7 @@ export component MainWindow inherits Window {
             }
             guide := Guide {
                 u: root.u; x: at-guide.x; y: at-guide.y; width: at-guide.w - (Theme.grid.round && !friend ? self.x : 0px); height: max(0px, at-guide.h);
-                rows: guide-rows; times: guide-times; day: xcube ? "" : guide-day; now-x: guide-now; current <=> guide-current; focus-time: guide-focus; playing: guide-playing; empty: guide-empty;
+                rows: guide-rows; times: guide-times; day: xcube ? "" : guide-day; now-x: guide-now; current <=> guide-current; focus-time: guide-focus; playing: guide-playing; carried: guide-carried; empty: guide-empty;
                 active: zone == Zone.main && !dialog && !menu;
                 play(i, twice) => { root.guide-play(i, twice); } open(i, t) => { root.guide-open(i, t); } menu(i, t, x, y) => { root.guide-menu(i, t, x, y); } move-time(by) => { root.guide-time(by); }
             }
@@ -538,6 +540,12 @@ export component MainWindow inherits Window {
             chosen(id) => { root.menu-chosen(id); } closed => { root.menu-closed(); }
         }
 
+        if hint != "": Rectangle {
+            x: (parent.width - self.width) / 2; y: parent.height - 40 * u - self.height; width: min(parent.width - 40px, told.preferred-width + 40 * u); height: told.preferred-height + 18 * u;
+            border-radius: 20 * u; background: #1A1C24E6;
+            accessible-role: text; accessible-label: hint;
+            told := Text { x: 20 * u; width: parent.width - 40 * u; height: 100%; vertical-alignment: center; horizontal-alignment: center; text: hint; color: white; wrap: word-wrap; font-size: 14 * u; }
+        }
         if toast != "": Rectangle {
             x: (parent.width - self.width) / 2; y: full ? 40px : parent.height - 90px; /* clear of the player's buttons */ width: min(parent.width - 40px, note.preferred-width + 40px); height: max(44px, note.preferred-height + 20px);
             border-radius: 10px; background: Theme.menu; border-width: 1px; border-color: Theme.cell;

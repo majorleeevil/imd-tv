@@ -18,8 +18,7 @@ expect toast=[PIN set
 key Ctrl+1
 wait 300
 right 150 519
-expect Lock channel
-key End Enter
+pick Enable Parental Lock
 expect dialog=[Enter the PIN
 type 1234
 key Enter

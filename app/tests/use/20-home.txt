@@ -2,8 +2,7 @@ expect page=Live
 expect guide=0/13
 # Something to show: a favourite, a channel watched, a film begun
 key Down Menu
-expect Add to Favourites
-key Down Enter
+pick Add to Favourites
 wait 500
 key Up Enter
 expect opening=false

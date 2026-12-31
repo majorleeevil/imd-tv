@@ -17,21 +17,21 @@ key Ctrl+1
 expect guide=0/12
 expect rail=2/9
 key Menu
-expect Show merged channels apart
+expect Merge Options
 key Esc
 key Enter
 expect opening=false
 key s
 # Rename and renumber
 key Menu
-key Down Down Down Down Down Down Enter
-expect dialog=[Channel name
+pick Rename
+expect dialog=[Rename Channel
 type My first
 key Enter
 expect at=My first
 key Menu
-key Down Down Down Down Down Down Down Enter
-expect dialog=[Channel number
+pick Change Channel Number
+expect dialog=[Change Channel Number
 type 500
 key Enter
 expect hero=[500  My first
@@ -41,10 +41,10 @@ expect now=[500
 key s
 # A category of one's own
 key Menu
-key Down Down Down Enter
-expect dialog=[Your categories
+pick Add to Category
+expect dialog=[Add My first to
 key Enter
-expect dialog=[New category
+expect dialog=[New Category
 type Mine
 key Enter
 expect rail=3/10

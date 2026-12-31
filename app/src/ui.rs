@@ -49,10 +49,10 @@ pub fn text(s: impl Into<String>) -> Text { Rc::new(RefCell::new(s.into())) }
 
 /// A line of a form, and what it does.
 #[derive(Clone)]
-pub struct Row { pub row: FormRow, act: Option<By>, edit: Option<Edit> }
+pub struct Row { pub row: FormRow, act: Option<By>, edit: Option<Edit>, logo: Vec<String> }
 
 fn row(kind: RowKind, title: impl Into<String>, note: impl Into<String>, value: impl Into<String>) -> Row {
-    Row { row: FormRow { kind, title: title.into().into(), note: note.into().into(), value: value.into().into(), ..Default::default() }, act: None, edit: None }
+    Row { row: FormRow { kind, title: title.into().into(), note: note.into().into(), value: value.into().into(), ..Default::default() }, act: None, edit: None, logo: vec![] }
 }
 pub fn header(title: impl Into<String>) -> Row { row(RowKind::Header, title, "", "") }
 pub fn info(title: impl Into<String>) -> Row { row(RowKind::Info, title, "", "") }
@@ -88,6 +88,8 @@ pub fn field(title: impl Into<String>, hint: impl Into<String>, secret: bool, to
 }
 
 impl Row {
+    /// With the picture from `address` in front.
+    pub fn pictured(mut self, address: String) -> Row { self.logo = vec![address]; self }
     /// Asks for the parental controls' PIN first, whatever has been unlocked before.
     pub fn guarded(mut self) -> Row {
         if let Some(f) = self.act.take() { self.act = Some(Rc::new(move |a, by| { let f = f.clone(); a.play.ask_always(a, move |a| f(a, by)); })); }
@@ -114,7 +116,9 @@ impl Form {
         while m.row_count() > new.len() { m.remove(m.row_count() - 1); }
         for (i, r) in new.into_iter().enumerate() { match m.row_data(i) { None => m.push(r), Some(old) if old != r => m.set_row_data(i, r), _ => {} } }
     }
-    fn rows_of(rows: &[Row]) -> Vec<FormRow> { rows.iter().enumerate().map(|(i, r)| FormRow { id: i as i32, ..r.row.clone() }).collect() }
+    fn rows_of(rows: &[Row]) -> Vec<FormRow> { rows.iter().enumerate().map(|(i, r)| FormRow { id: i as i32, logo: app().filter(|_| !r.logo.is_empty()).and_then(|a| a.images.get(r.logo.clone(), (160, 100))).unwrap_or_default(), ..r.row.clone() }).collect() }
+    /// Pictures that came since.
+    pub fn arrived(&self) { let l = self.rows.borrow().clone(); if l.iter().any(|r| !r.logo.is_empty()) { self.update(l); } }
     pub fn act(&self, a: &Rc<App>, i: i32, by: i32) { let f = self.rows.borrow().get(i as usize).and_then(|r| r.act.clone()); if let Some(f) = f { f(a, by); } }
     pub fn kind(&self, i: i32) -> Option<RowKind> { usize::try_from(i).ok().and_then(|i| Some(self.rows.borrow().get(i)?.row.kind)) }
     /// The next row that can be chosen from `at`; none at the end.
@@ -248,6 +252,7 @@ impl App {
         let w = self.win();
         if w.get_page() != p { self.play.forget(); }
         self.close_menu();
+        self.live.let_go(self);
         w.set_full(false);
         w.set_guide_over(false);
         w.set_page(p);
@@ -293,6 +298,7 @@ impl App {
         self.show_dialog();
         id
     }
+    pub fn dialog_arrived(self: &Rc<Self>) { if let Some(d) = self.dialogs.borrow().last() { d.form.arrived(); } }
     fn show_dialog(self: &Rc<Self>) {
         let w = self.win();
         w.set_dialog_typing(-1);

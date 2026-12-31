@@ -61,6 +61,7 @@ export component Guide inherits Rectangle {
     // The minute the highlighted programme holds; -1 = the one on now.
     in property <int> focus-time: -1;
     in property <int> playing: -1;
+    in property <int> carried: -1; // picked up to be moved or merged
     in property <bool> active;
     in property <string> empty;
     out property <int> page: max(1, Math.floor((list.visible-height + gap) / row-h));
@@ -108,9 +109,9 @@ export component Guide inherits Rectangle {
                 property <bool> pictured: row.logo.width > 0;
                 property <bool> filled: here && !pictured && !g.sky;
                 x: 0; y: 0; width: name-w - (g.sky ? 0px : 5 * u); height: cell-h; border-radius: corner;
-                background: filled ? Theme.focus : here && g.sky ? #FFFFFF40 : Theme.cell;
+                background: i == carried ? #E5A00D : filled ? Theme.focus : here && g.sky ? #FFFFFF40 : Theme.cell;
                 border-width: here && pictured && !g.sky ? 1.5 * u : 0px; border-color: Theme.focus;
-                property <color> ink: filled ? Theme.on-focus : Theme.text;
+                property <color> ink: i == carried ? #1A1200 : filled ? Theme.on-focus : Theme.text;
                 accessible-role: list-item; accessible-label: row.number + " " + row.name; accessible-item-selected: here; accessible-item-index: i;
                 accessible-action-default => { root.play(i, false); }
                 if (name-touch.has-hover || i == playing) && !here: Rectangle { border-radius: corner; background: #FFFFFF1A; }

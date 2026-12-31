@@ -270,6 +270,7 @@ impl App {
         thread_local! { static SOON: Timer = Timer::default(); }
         // Many come at once while scrolling.
         SOON.with(|t| if !t.running() { t.start(TimerMode::SingleShot, Duration::from_millis(60), || if let Some(a) = app() {
+            a.dialog_arrived();
             if a.win().get_page() == Page::Live && !a.win().get_cross() { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Home { a.home.draw(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else if a.win().get_page() == Page::Recordings { a.rec.draw(&a); } else if a.win().get_page() == Page::Search { a.search.arrived(&a); } else { a.vod.arrived(&a); }
         }) });
     }

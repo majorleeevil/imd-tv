@@ -14,6 +14,9 @@ def people(): return [{"id": 100 + i, "name": n, "character": f"Role {i + 1}", "
 
 
 def answer(path, q):
+    # The open-source logos: a few of one country's.
+    if m := re.search(r"/git/trees/main:countries/([a-z-]+)", path): return 200, {"tree": [{"type": "blob", "path": n} for n in (("channel-7-uk.png", "channel-7-hd-uk.png", "channel-14-uk.png", "dave-uk.png") if m[1] == "united-kingdom" else ())]}
+    if path.startswith("raw.githubusercontent.com/tv-logo/"): return 200, len(path)
     """The answer to /web/{host}/{path}: (code, body), or a number for a picture of that colour."""
     host, _, path = path.partition("/")
     if host == "image.tmdb.org": return 200, sum(map(ord, path))
