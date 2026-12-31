@@ -63,6 +63,7 @@ pub struct ChannelItem {
     pub hidden: bool,
     /// Parental lock, its own or its category's.
     pub locked: bool,
+    pub own_lock: bool,
 }
 
 /// A film or series as shown on posters.
@@ -88,7 +89,7 @@ pub(crate) fn name_strip(c: &Connection, active: i64, s: &Settings) -> rusqlite:
 }
 
 const COLUMNS: &str = "SELECT ch.id, ch.providerId, ch.categoryId, ch.name, ch.customName, ch.number, ch.customNumber, ch.logo, ch.customLogo, ch.packLogo, ch.builtinLogo, ch.epgLogo, \
-    ch.archiveDays, ch.mergeHead, ch.hidden, ch.parentalLock OR coalesce(k.parentalLock, 0) FROM ";
+    ch.archiveDays, ch.mergeHead, ch.hidden, ch.parentalLock OR coalesce(k.parentalLock, 0), ch.parentalLock FROM ";
 const WITH_CATEGORY: &str = "channel ch LEFT JOIN category k ON k.id = ch.categoryId";
 const SHOWN: &str = "ch.hidden = 0 AND ch.mergedInto IS NULL";
 const GUIDE_ORDER: &str = "ch.sortOrder IS NULL, ch.sortOrder, coalesce(ch.customNumber, ch.number) IS NULL, coalesce(ch.customNumber, ch.number), coalesce(ch.customName, ch.name)";
@@ -98,7 +99,7 @@ fn rows(c: &Connection, from: &str, p: &[i64], strip: &[String]) -> rusqlite::Re
     all(c, &format!("{COLUMNS}{from}"), params_from_iter(p), |r| {
         let (raw, custom, number, own, head): (String, Option<String>, Option<i64>, Option<i64>, bool) = (r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(13)?);
         Ok(ChannelItem { id: r.get(0)?, provider_id: r.get(1)?, category_id: r.get(2)?, name: channel_name(&raw, custom.as_deref(), head, strip), raw_name: raw, number: own.or(number), playlist_number: number,
-            logos: ChannelLogos { logo: r.get(7)?, custom: r.get(8)?, pack: r.get(9)?, builtin: r.get(10)?, epg: r.get(11)? }, archive_days: r.get(12)?, merge_head: head, hidden: r.get(14)?, locked: r.get(15)? })
+            logos: ChannelLogos { logo: r.get(7)?, custom: r.get(8)?, pack: r.get(9)?, builtin: r.get(10)?, epg: r.get(11)? }, archive_days: r.get(12)?, merge_head: head, hidden: r.get(14)?, locked: r.get(15)?, own_lock: r.get(16)? })
     })
 }
 

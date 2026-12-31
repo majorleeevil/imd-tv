@@ -122,7 +122,7 @@ export component MainWindow inherits Window {
     callback guide-play(int, bool); callback guide-open(int, int); callback guide-menu(int, int, length, length); callback guide-time(int);
     callback preview-clicked;
     callback poster-open(int); callback poster-menu(int, length, length); callback columns-wanted(int);
-    callback details-chosen(int, int); callback details-back;
+    callback details-chosen(int, int); callback details-menu(int, length, length); callback categories; callback details-back;
     callback searched(string); callback result-chosen(int, int);
     callback section-chosen(int); callback setting-chosen(int, int); callback setting-edited(int, string);
     callback dialog-chosen(int, int); callback dialog-edited(int, string); callback dialog-accepted; callback dialog-closed; callback dialog-leave(int);
@@ -160,6 +160,7 @@ export component MainWindow inherits Window {
             Label { x: 16px; height: 100%; text: "IMD TV"; font-size: 18px; font-weight: 800; }
             HorizontalLayout {
                 x: 104px; width: parent.width - 104px; padding-top: 9px; padding-bottom: 9px; padding-right: 14px; spacing: 6px;
+                if narrow && !rail-hidden && !details && (page == Page.live || page == Page.movies || page == Page.series): Button { text: "Categories"; current: zone == Zone.rail; clicked => { root.categories(); } }
                 for t[i] in [{ p: Page.live, n: "Live TV" }, { p: Page.movies, n: "Movies" }, { p: Page.series, n: "Series" }]: Button { text: t.n; current: (page == t.p && zone != Zone.top) || (zone == Zone.top && tab == i); clicked => { root.go(t.p); } }
                 Rectangle { horizontal-stretch: 1; Label { width: 100%; height: 100%; horizontal-alignment: right; text: busy; color: Theme.muted; font-size: 13px; } }
                 Button { text: "Search"; current: (page == Page.search && zone != Zone.top) || (zone == Zone.top && tab == 3); clicked => { root.go(Page.search); } }
@@ -206,7 +207,7 @@ export component MainWindow inherits Window {
             visible: chrome && details && (page == Page.movies || page == Page.series);
             y: top-h; height: parent.height - top-h;
             title: details-title; facts: details-facts; about: details-about; picture: details-picture; rows: details-rows; current <=> details-current; active: zone == Zone.main && !dialog && !menu;
-            chosen(id, by) => { root.details-chosen(id, by); } back => { root.details-back(); }
+            chosen(id, by) => { root.details-chosen(id, by); } menu(id, x, y) => { root.details-menu(id, x, y); } back => { root.details-back(); }
         }
 
         Rectangle {

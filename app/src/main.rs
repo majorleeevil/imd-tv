@@ -57,6 +57,7 @@ fn connect(w: &MainWindow) {
     w.on_key(|t, ctrl, shift| app().is_some_and(|a| keys::key(&a, &t, ctrl, shift)));
     on!(on_go, |a, p| a.go(p));
     on!(on_rail_chosen, |a, i| { if a.win().get_page() == Page::Live { a.live.open(a, i) } else { a.vod.close(a); a.vod.pick(a, i) } a.win().set_zone(Zone::Main); });
+    on!(on_categories, |a| { let w = a.win(); w.set_zone(if w.get_zone() == Zone::Rail { Zone::Main } else { Zone::Rail }); });
     on!(on_rail_menu, |a, i, x, y| if a.win().get_page() == Page::Live { a.live.rail_menu(a, i, (x, y)) } else { a.vod.rail_menu(a, i, (x, y)) });
     on!(on_guide_play, |a, i, twice| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.set_focus(a, None); if !twice { a.live.enter(a, i, None) } else if let Some(c) = a.live.at(i) { a.play.live(a, c, true) } });
     on!(on_guide_open, |a, i, t| { a.win().set_zone(Zone::Main); a.live.select(a, i); a.live.enter(a, i, Some(t as i64)) });
@@ -67,6 +68,7 @@ fn connect(w: &MainWindow) {
     on!(on_poster_menu, |a, i, x, y| a.vod.poster_menu(a, i, (x, y)));
     on!(on_columns_wanted, |a, n| a.vod.columns(a, n));
     on!(on_details_chosen, |a, i, by| a.vod.form.act(a, i, by));
+    on!(on_details_menu, |a, i, x, y| a.vod.details_menu(a, i, (x, y)));
     on!(on_details_back, |a| a.vod.close(a));
     on!(on_searched, |a, t| a.search.typed(a, &t));
     on!(on_result_chosen, |a, i, by| a.search.form.act(a, i, by));
@@ -106,11 +108,11 @@ fn connect(w: &MainWindow) {
 fn run() -> Result<ExitCode, String> {
     let dir = data_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{} can't be used: {e}", dir.display()))?;
-    let _ = std::fs::rename(dir.join("log.txt"), dir.join("log-before.txt"));
-    if let Ok(f) = std::fs::File::create(dir.join("log.txt")) { let _ = log::set_boxed_logger(Box::new(Log(f.into()))).map(|()| log::set_max_level(log::LevelFilter::Info)); }
     // Two at once would update the same playlists twice and use two of the provider's connections.
     let alone = std::fs::File::create(dir.join("running")).map_err(|e| e.to_string())?;
     if alone.try_lock().is_err() { return Err("IMD TV is already open.".into()); }
+    let _ = std::fs::rename(dir.join("log.txt"), dir.join("log-before.txt"));
+    if let Ok(f) = std::fs::File::create(dir.join("log.txt")) { let _ = log::set_boxed_logger(Box::new(Log(f.into()))).map(|()| log::set_max_level(log::LevelFilter::Info)); }
 
     let no_opengl = |e: String| format!("{NO_OPENGL}\n({e})");
     slint::BackendSelector::new().require_opengl().select().map_err(|e| no_opengl(e.to_string()))?;

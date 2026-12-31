@@ -130,7 +130,7 @@ impl Live {
                 .or_else(|| find(&|e| matches!(e.sel, Selection::Category(_)))).or_else(|| find(&|_| true));
             *l.entries.borrow_mut() = entries;
             match at {
-                Some(i) => { a.win().set_rail_current(i as i32); l.open(a, i as i32); }
+                Some(i) => l.open(a, i as i32),
                 None => { *l.entry.borrow_mut() = None; l.listed(a, vec![], Default::default(), true); }
             }
         });
@@ -139,7 +139,7 @@ impl Live {
     pub fn open(&self, a: &Rc<App>, i: i32) {
         let Some(e) = self.entries.borrow().get(i as usize).cloned().flatten() else { return };
         let same = self.entry.borrow().as_ref().is_some_and(|n| n.provider == e.provider && n.sel == e.sel);
-        a.win().set_rail_current(i);
+        if a.win().get_page() == crate::Page::Live { a.win().set_rail_current(i); }
         *self.entry.borrow_mut() = Some(e.clone());
         self.list(a, e, !same);
     }
@@ -179,7 +179,13 @@ impl Live {
     pub fn at(&self, i: i32) -> Option<ChannelItem> { self.channels.borrow().get(usize::try_from(i).ok()?).cloned() }
     pub fn row_of(&self, channel: i64) -> Option<i32> { self.rows.borrow().get(&channel).map(|&i| i as i32) }
     pub fn mark_playing(&self, a: &Rc<App>) { a.win().set_guide_playing(a.play.channel().and_then(|id| self.row_of(id)).unwrap_or(-1)); }
-    pub fn shown(&self, a: &Rc<App>) { self.mark_playing(a); self.hero(a); }
+    pub fn shown(&self, a: &Rc<App>) {
+        // Films and series put their categories in the same place.
+        a.win().set_rail_rows(ModelRc::from(self.rail.clone()));
+        let at = { let now = self.entry.borrow(); now.as_ref().and_then(|n| self.entries.borrow().iter().position(|e| e.as_ref().is_some_and(|e| e.provider == n.provider && e.sel == n.sel))) };
+        a.win().set_rail_current(at.unwrap_or(0) as i32);
+        self.mark_playing(a); self.hero(a);
+    }
     /// The programme `channel` shows at `ms`, if it has been read.
     pub fn programme(&self, channel: i64, ms: i64) -> Option<ProgrammeRow> { self.guide.borrow().held.get(&channel)?.iter().find(|p| p.start <= ms && ms < p.stop).cloned() }
 
@@ -296,7 +302,7 @@ impl Live {
                 let (c, note) = (c.clone(), format!("{}, {}", day(p.start), times(&p, &s)));
                 button(p.title.clone(), note, "", move |a| { a.close_dialogs(); a.play.catch_up(a, c.clone(), p.clone(), 0); })
             }).collect();
-            if rows.is_empty() { a.say("The guide has no past programmes for this channel") } else { a.ask(&format!("Catch-up: {}", c.name), rows) }
+            if rows.is_empty() { a.say("The guide has no past programmes for this channel") } else { a.ask(&format!("Catch-up: {}", c.name), rows); }
         });
     }
 
@@ -325,7 +331,7 @@ impl Live {
         if c.merge_head { l.push(item("Show merged channels apart", false, move |a| a.alter(move |e| merge::unmerge(&e.db, id)))); }
         l.push(item("Hide this channel", false, move |a| { a.alter(move |e| edit::hide_channels(&e.db, &[id], true)); a.say("Hidden. Settings, Categories brings it back"); }));
         if s.parental_on {
-            let was = c.locked;
+            let was = c.own_lock;
             l.push(item(if was { "Unlock channel" } else { "Lock channel" }, false, move |a| a.play.pin(a, "settings", i64::MAX, move |a| a.alter(move |e| edit::set_channel_lock(&e.db, id, !was)))));
         }
         a.open_menu(&c.name, at, l);

@@ -80,6 +80,7 @@ export component Form inherits Rectangle {
     callback accepted;
     callback cancelled;
     callback leave(int);
+    callback menu(int, length, length);
     // Set from outside when a row should take the typing.
     in-out property <int> typing: -1;
     in-out property <length> content-y <=> list.content-y;
@@ -118,7 +119,7 @@ export component Form inherits Rectangle {
                     background: row.on ? Theme.accent : here ? Theme.on-focus.with-alpha(0.3) : Theme.panel;
                     Rectangle { x: row.on ? 22px : 2px; y: 2px; width: 20px; height: 20px; border-radius: 10px; background: white; animate x { duration: 120ms; } }
                 }
-                touch := TouchArea { enabled: press; mouse-cursor: press ? pointer : default; clicked => { root.current = i; root.chosen(row.id, 0); } }
+                touch := TouchArea { enabled: press; mouse-cursor: press ? pointer : default; clicked => { root.current = i; root.chosen(row.id, 0); } pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.current = i; root.menu(row.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
                 if row.kind == RowKind.field: HorizontalLayout {
                     padding-left: 14px; padding-right: 8px; padding-top: 8px; padding-bottom: 8px; spacing: 12px;
                     Label { width: 170px; text: row.title; color: here ? Theme.on-focus : Theme.text; }

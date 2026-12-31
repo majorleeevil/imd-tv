@@ -18,7 +18,7 @@ pub struct App {
     /// The playlist in use.
     pub active: Cell<Option<i64>>,
     settings: RefCell<Rc<Settings>>,
-    dialogs: RefCell<Vec<Dialog>>,
+    dialogs: RefCell<Vec<Dialog>>, dialog_ids: Cell<u64>,
     menu: RefCell<Vec<Do>>,
     toast: Timer,
 }
@@ -116,7 +116,7 @@ impl Form {
     pub fn len(&self) -> i32 { self.rows.borrow().len() as i32 }
 }
 
-struct Dialog { title: String, form: Form, current: Cell<i32>, model: ModelRc<FormRow>, enter: Option<Do>, closed: Option<Do> }
+struct Dialog { id: u64, title: String, form: Form, current: Cell<i32>, model: ModelRc<FormRow>, enter: Option<Do>, closed: Option<Do> }
 
 pub fn clock(ms: i64, s: &Settings) -> String {
     use chrono::{Local, TimeZone};
@@ -133,7 +133,7 @@ impl App {
     pub fn new(win: &MainWindow, e: Arc<Engine>, player: Player, images: Images) -> Rc<App> {
         let settings = RefCell::new(Rc::new(e.settings()));
         let active = Cell::new(e.providers.active().ok().flatten());
-        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, live: Live::default(), vod: Vod::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), menu: Default::default(), toast: Default::default() })
+        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, live: Live::default(), vod: Vod::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
     }
     /// Only called while the window is there: the app is taken away before it goes.
     pub fn win(&self) -> MainWindow { self.win.unwrap() }
@@ -189,6 +189,7 @@ impl App {
     }
     fn go_now(self: &Rc<Self>, p: Page) {
         let w = self.win();
+        if w.get_page() != p { self.play.forget(); }
         self.close_menu();
         w.set_full(false);
         w.set_guide_over(false);
@@ -209,16 +210,20 @@ impl App {
 
     // --- Questions ---
 
-    pub fn ask(self: &Rc<Self>, title: &str, rows: Vec<Row>) { self.ask_with(title, rows, None, None, None) }
-    pub fn ask_at(self: &Rc<Self>, title: &str, rows: Vec<Row>, at: usize) { self.ask_with(title, rows, Some(at as i32), None, None) }
-    /// `enter` runs on Enter in a field, `closed` when it is left without an answer.
-    pub fn ask_with(self: &Rc<Self>, title: &str, rows: Vec<Row>, at: Option<i32>, enter: Option<Do>, closed: Option<Do>) {
+    pub fn ask(self: &Rc<Self>, title: &str, rows: Vec<Row>) -> u64 { self.ask_with(title, rows, None, None, None) }
+    pub fn ask_at(self: &Rc<Self>, title: &str, rows: Vec<Row>, at: usize) { self.ask_with(title, rows, Some(at as i32), None, None); }
+    /// `enter` runs on Enter in a field, `closed` when it is left without an answer. Gives what
+    /// [`App::tell_in`] and [`App::close_one`] need, for work that may outlast the question.
+    pub fn ask_with(self: &Rc<Self>, title: &str, rows: Vec<Row>, at: Option<i32>, enter: Option<Do>, closed: Option<Do>) -> u64 {
         if let Some(d) = self.dialogs.borrow().last() { d.current.set(self.win().get_dialog_current()); }
         let form = Form::default();
         let model = form.show(rows);
         let at = at.unwrap_or_else(|| form.first());
-        self.dialogs.borrow_mut().push(Dialog { title: title.into(), form, current: Cell::new(at), model, enter, closed });
+        let id = self.dialog_ids.get() + 1;
+        self.dialog_ids.set(id);
+        self.dialogs.borrow_mut().push(Dialog { id, title: title.into(), form, current: Cell::new(at), model, enter, closed });
         self.show_dialog();
+        id
     }
     fn show_dialog(self: &Rc<Self>) {
         let w = self.win();
@@ -246,6 +251,18 @@ impl App {
         }
         self.show_dialog();
     }
+    /// How work is going, or what came of it, in the question it began with. False when that was left meanwhile.
+    pub fn tell_in(self: &Rc<Self>, id: u64, rows: Vec<Row>) -> bool {
+        if self.dialogs.borrow().last().is_some_and(|d| d.id == id) { self.dialog_rows(rows, None); return true; }
+        self.dialogs.borrow().iter().any(|d| d.id == id)
+    }
+    /// Only this question goes, whatever has been opened over it. False when it was left before.
+    pub fn close_one(self: &Rc<Self>, id: u64) -> bool {
+        let Some(i) = self.dialogs.borrow().iter().position(|d| d.id == id) else { return false };
+        if i + 1 == self.dialogs.borrow().len() { self.close_dialog(); } else { self.dialogs.borrow_mut().remove(i); }
+        true
+    }
+    pub fn dialog_len(&self) -> i32 { self.dialogs.borrow().last().map_or(0, |d| d.form.len()) }
     pub fn close_dialog(self: &Rc<Self>) { self.dialogs.borrow_mut().pop(); self.show_dialog(); }
     /// Left without an answer.
     pub fn cancel_dialog(self: &Rc<Self>) { let d = self.dialogs.borrow_mut().pop(); self.show_dialog(); if let Some(f) = d.and_then(|d| d.closed) { f(self); } }

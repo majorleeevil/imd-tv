@@ -104,6 +104,7 @@ impl Play {
     fn failed(&self, a: &Rc<App>, asked: u64, e: imd_core::Error) { if self.asked.get() == asked { self.fail(a, e.to_string()); } }
     /// What to say in place of the picture; live tries again by itself.
     fn fail(&self, a: &Rc<App>, t: String) {
+        self.keep_place(a, false);
         a.player.stop();
         if let Some(n) = self.now.borrow_mut().as_mut() { n.again = matches!(n.what, What::Live(_)).then(|| Instant::now() + AGAIN); n.trouble = t.clone(); n.play = 0; }
         if self.is_live() { self.draw(a); a.say(t); } else { self.stop(a); a.say(t); }
@@ -193,6 +194,8 @@ impl Play {
         }, move |a, r| {
             let me = &a.play;
             if me.asked.get() != asked { return; }
+            // After an episode: its empty screen doesn't stay when the next one can't start.
+            if !matches!(r, Ok(Some(_))) && !me.anything() { me.stop(a); }
             match r {
                 Err(e) => a.say(e.to_string()),
                 Ok(None) => me.pin(a, &format!("v{}{id}", kind.name()), i64::MAX, move |a| a.play.title_unlocked(a, item.clone(), kind, episode.clone(), episodes.clone(), start_ms, true)),
@@ -245,7 +248,8 @@ impl Play {
             }
             What::CatchUp { ref links, at, .. } if at + 1 < links.len() => {
                 if let Some(Now { what: What::CatchUp { at, .. }, .. }) = self.now.borrow_mut().as_mut() { *at += 1; }
-                self.play_link(a, 0.0);
+                let from = self.status.borrow().at;
+                self.play_link(a, from);
             }
             _ => self.fail(a, trouble(w, false).into()),
         }
@@ -301,7 +305,9 @@ impl Play {
         a.live.hero(a);
     }
     /// Another page is shown: nothing plays there unseen.
-    pub fn left(&self, a: &Rc<App>) { if self.anything() { self.stop(a); } }
+    pub fn left(&self, a: &Rc<App>) { if self.anything() { self.stop(a); } else { self.forget(); } }
+    /// What was asked for and hasn't begun isn't wanted any more.
+    pub fn forget(&self) { if !self.anything() { self.asked.set(self.asked.get() + 1); self.aimed.set(None); } }
 
     pub fn full(&self, a: &Rc<App>, on: bool) {
         let w = a.win();

@@ -3,7 +3,7 @@ use crate::ui;
 use imd_core::http::{Http, Req};
 use sha2::{Digest, Sha256};
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
-use std::{cell::RefCell, collections::{HashMap, HashSet}, path::{Path, PathBuf}, sync::{Arc, Condvar, Mutex}, time::Duration};
+use std::{cell::RefCell, collections::{HashMap, HashSet}, io::Read, path::{Path, PathBuf}, sync::{Arc, Condvar, Mutex}, time::Duration};
 
 /// Pictures held in memory, in bytes.
 const HELD: usize = 48 << 20;
@@ -75,7 +75,11 @@ fn read(http: &Http, cache: &Path, from: &str) -> Option<Vec<u8>> {
     if !from.starts_with("http://") && !from.starts_with("https://") {
         let f = Path::new(from);
         // Playlists can name anything: only pictures the user put on this computer, which have full paths.
-        return if f.is_absolute() && std::fs::metadata(f).ok()?.len() <= BIGGEST { std::fs::read(f).ok() } else { None };
+        // Not another computer's (Windows would sign in to it), and not a device, which has no end.
+        if !f.is_absolute() || from.starts_with("\\\\") || from.starts_with("//") || !std::fs::metadata(f).ok()?.is_file() { return None; }
+        let mut b = Vec::new();
+        std::fs::File::open(f).ok()?.take(BIGGEST + 1).read_to_end(&mut b).ok()?;
+        return (b.len() as u64 <= BIGGEST).then_some(b);
     }
     let name: String = Sha256::digest(from).iter().map(|b| format!("{b:02x}")).collect();
     let file = cache.join(name);
@@ -121,5 +125,8 @@ mod tests {
         let http = Http::new();
         assert!(read(&http, &d, d.join("a.png").to_str().unwrap()).is_some());
         assert!(read(&http, &d, "Cargo.toml").is_none() && read(&http, &d, "file:///etc/hostname").is_none());
+        // Another computer's (the same file here, on Linux), a folder, and what never ends.
+        assert!(read(&http, &d, &format!("/{}", d.join("a.png").display())).is_none() && read(&http, &d, r"\\host\share\a.png").is_none() && read(&http, &d, d.to_str().unwrap()).is_none());
+        #[cfg(unix)] assert!(read(&http, &d, "/dev/zero").is_none());
     }
 }

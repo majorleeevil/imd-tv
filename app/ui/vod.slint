@@ -70,6 +70,8 @@ export component Details inherits Rectangle {
     callback back;
     background: Theme.page;
     public function show(i: int) { form.show(i); }
+    // What is behind stays out of reach.
+    TouchArea { scroll-event(e) => { return accept; } }
     Button { x: 16px; y: 14px; width: 92px; text: "‹ Back"; clicked => { root.back(); } }
     Image { x: 24px; y: 66px; width: min(220px, root.width * 0.22); height: self.width * 1.5; source: picture; image-fit: cover; }
     Rectangle {
@@ -77,6 +79,6 @@ export component Details inherits Rectangle {
         t := Label { y: 0; width: 100%; height: 36px; text: title; font-size: 26px; font-weight: 700; }
         Label { y: 38px; width: 100%; height: 22px; text: facts; color: Theme.muted; }
         a := Text { y: 66px; width: 100%; height: min(self.preferred-height, 120px); text: about; color: Theme.text; font-size: 14px; wrap: word-wrap; overflow: elide; }
-        form := Form { y: 76px + a.height; width: 100%; height: parent.height - self.y; rows: root.rows; current <=> root.current; active: root.active; chosen(id, by) => { root.chosen(id, by); } }
+        form := Form { y: 76px + a.height; width: 100%; height: parent.height - self.y; rows: root.rows; current <=> root.current; active: root.active; chosen(id, by) => { root.chosen(id, by); } menu(id, x, y) => { root.menu(id, x, y); } }
     }
 }

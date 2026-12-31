@@ -95,7 +95,6 @@ impl Pages {
             5 => vec![
                 pick("Sort by", "", &[(VodSort::Playlist, "Playlist's order"), (VodSort::Az, "A to Z"), (VodSort::Added, "Newest first")], s.vod_sort, |s, v| s.vod_sort = v),
                 flag("Tidy titles", "Leaves out tags like |EN| and 4K", s.vod_tidy_titles, |s, v| s.vod_tidy_titles = v),
-                flag("All as one list", "A category with every title", s.vod_all_one_list, |s, v| s.vod_all_one_list = v),
                 flag("Recently added", "", s.vod_recently_added, |s, v| s.vod_recently_added = v),
                 flag("Unwatched favourites", "", s.vod_unwatched_favs, |s, v| s.vod_unwatched_favs = v),
                 flag("Continue watching first", "", s.continue_first, |s, v| s.continue_first = v),
@@ -278,10 +277,10 @@ fn load(a: &Rc<App>, id: i64) {
     a.job(move |e| { let r = e.load(id, &App::busy); if r.is_ok() { e.load_guide(id, &App::busy); } r }, |a, r| { a.win().set_busy(Default::default()); match r { Ok(()) => a.say("Updated"), Err(e) => a.say(e.to_string()) } a.images.try_again(); a.data_changed(); });
 }
 fn load_new(a: &Rc<App>, id: i64, undo: Option<ProviderRow>) {
-    a.ask("Loading the playlist", vec![info("Connecting…")]);
+    let said = a.ask("Loading the playlist", vec![info("Connecting…")]);
     let new = undo.is_none();
     a.job(move |e| {
-        let r = e.load(id, &|t| crate::ui::post(move |a| a.dialog_rows(vec![info(sentence(&t))], None)));
+        let r = e.load(id, &|t| crate::ui::post(move |a| { a.tell_in(said, vec![info(sentence(&t))]); }));
         if let Err(x) = r {
             // Taken back before anything else sees it.
             let back = match &undo { Some(o) => e.providers.update(o), None => e.remove(id) };
@@ -291,13 +290,13 @@ fn load_new(a: &Rc<App>, id: i64, undo: Option<ProviderRow>) {
         if new && lists::has_channels(&e.db, id)? { e.providers.set_active(id)?; }
         Ok(())
     }, move |a, r| {
-        a.close_dialogs();
+        let watched = a.close_one(said);
         let failed = FAILED.take();
         match r {
-            Err(e) => { a.data_changed(); if let Some(f) = failed { f(a, &e.to_string()); } }
+            Err(e) => { a.data_changed(); if let Some(f) = failed.filter(|_| watched) { f(a, &e.to_string()); } else { a.say(format!("The playlist wasn't added. {e}")); } }
             Ok(()) => {
                 a.data_changed();
-                if new { a.go(Page::Live); }
+                if new && watched { a.go(Page::Live); }
                 a.say("The playlist is ready. Its guide is loading.");
                 a.job(move |e| e.load_guide(id, &App::busy), |a, _| { a.win().set_busy(Default::default()); a.data_changed(); });
             }
@@ -436,15 +435,15 @@ fn restore_file(a: &Rc<App>, p: std::path::PathBuf) {
     });
 }
 fn restore(a: &Rc<App>, b: Arc<Backup>, logins: HashMap<usize, Login>) {
-    a.ask("Restoring", vec![info("Reading the backup…")]);
+    let said = a.ask("Restoring", vec![info("Reading the backup…")]);
     let c = b.clone();
     a.job(move |e| {
-        let say = |t: String| crate::ui::post(move |a| a.dialog_rows(vec![info(sentence(&t))], None));
+        let say = |t: String| crate::ui::post(move |a| { a.tell_in(said, vec![info(sentence(&t))]); });
         let r = imd_core::backup::restore::restore(&e.db, &e.providers, &c, &e.settings(), &logins, &e.sync_options(), &mut |n, st| say(format!("{n}: {}", crate::engine::stage_text(&st))))?;
         e.after_restore(&r, &say)?;
         Ok::<_, imd_core::Error>(r)
     }, move |a, r| {
-        a.close_dialogs();
+        a.close_one(said);
         a.data_changed();
         match r {
             Err(e) => a.say(e.to_string()),
@@ -467,14 +466,13 @@ fn ask_login(a: &Rc<App>, b: Arc<Backup>, i: usize, name: String, left: usize) {
     a.ask_with(&format!("Sign in to {name}"), vec![info(if left > 1 { format!("The backup has no logins. {left} playlists need one.") } else { "The backup has no login for it.".into() }), field("Username", "", false, &u), field("Password", "", true, &p), button("Restore it", "", "", move |a| go(a)), button("Leave it out", "", "", |a| a.cancel_dialog())], None, Some(ok), None);
 }
 fn find_boxes(a: &Rc<App>) {
-    a.ask("TV boxes", vec![info("Looking on this network…"), button("Cancel", "", "", |a| a.cancel_dialog())]);
-    a.job(|_| discover::boxes(Duration::from_secs(4)), |a, l| {
-        if !a.win().get_dialog() { return; }
+    let said = a.ask("TV boxes", vec![info("Looking on this network…"), button("Cancel", "", "", |a| a.cancel_dialog())]);
+    a.job(|_| discover::boxes(Duration::from_secs(4)), move |a, l| {
         let mut rows: Vec<Row> = l.into_iter().map(|b| { let note = format!("{}:{}", b.host, b.port); button(b.name.clone(), note, "", move |a| hello(a, b.clone())) }).collect();
         if rows.is_empty() { rows.push(info("None found. The box and this computer must be on the same network, with sync open on the box.")); }
         rows.push(button("Look again", "", "", |a| { a.close_dialogs(); find_boxes(a); }));
         rows.push(button("Cancel", "", "", |a| a.cancel_dialog()));
-        a.dialog_rows(rows, None);
+        a.tell_in(said, rows);
     });
 }
 fn my_name() -> String { std::env::var("HOSTNAME").or_else(|_| std::env::var("COMPUTERNAME")).ok().or_else(|| std::fs::read_to_string("/etc/hostname").ok()).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or("Computer".into()) }
@@ -499,13 +497,13 @@ fn pair(a: &Rc<App>, b: FoundBox, code: String, stay: bool) {
 }
 fn copy(a: &Rc<App>, stay: bool) {
     a.play.left(a);
-    a.ask("Copying from the TV box", vec![info("Asking for its playlists…")]);
+    let said = a.ask("Copying from the TV box", vec![info("Asking for its playlists…")]);
     a.job(move |e| {
-        let r = e.follow(true, &|t| crate::ui::post(move |a| a.dialog_rows(vec![info(sentence(&t))], None)));
+        let r = e.follow(true, &|t| crate::ui::post(move |a| { a.tell_in(said, vec![info(sentence(&t))]); }));
         // Copied once, or not at all: it isn't followed.
         if !stay && let Err(x) = client::forget(&e.db) { log::warn!("still paired: {x}"); }
         r
-    }, |a, r| { a.close_dialogs(); a.data_changed(); a.say(match r { Ok(_) => "Copied from the TV box".into(), Err(e) => e.to_string() }); });
+    }, move |a, r| { a.close_one(said); a.data_changed(); a.say(match r { Ok(_) => "Copied from the TV box".into(), Err(e) => e.to_string() }); });
 }
 
 

@@ -198,6 +198,7 @@ impl App {
             Go::Up => self.dialog_move(-1),
             Go::Down => self.dialog_move(1),
             Go::PageUp | Go::PageDown => for _ in 0..8 { self.dialog_move(if g == Go::PageUp { -1 } else { 1 }) },
+            Go::Home | Go::End => for _ in 0..self.dialog_len() { self.dialog_move(if g == Go::Home { -1 } else { 1 }) },
             Go::Enter | Go::Other(' ') => self.dialog_act(w.get_dialog_current(), 0),
             Go::Left => self.dialog_act(w.get_dialog_current(), -1),
             Go::Right => self.dialog_act(w.get_dialog_current(), 1),

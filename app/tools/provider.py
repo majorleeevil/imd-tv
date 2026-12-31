@@ -103,6 +103,8 @@ class Handler(streams.Handler):
         if p[0] in ("player_api.php", "xmltv.php"):
             if q.get("username") != [USER] or q.get("password") != [PASS]: return self.send(json.dumps({"user_info": {"auth": 0}}).encode())
             return self.send(json.dumps(api(q.get("action", [""])[0], q)).encode()) if p[0] == "player_api.php" else self.send(self.server.guide, "application/xml")
+        if p[0] == "slow":  # http://127.0.0.1:8099/slow: the same, but every answer takes its time
+            time.sleep(1); self.path = self.path.removeprefix("/slow"); return self.do_GET()
         if p[0] == "img":
             n = int(p[2].split(".")[0])
             return self.send(png(n, 96, 64) if p[1] == "logo" else png(n, 200, 300), "image/png")

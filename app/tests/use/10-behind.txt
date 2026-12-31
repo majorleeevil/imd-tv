@@ -1,0 +1,76 @@
+# What is behind a film's page isn't reached through it.
+expect guide=0/13
+expect rail=1/8
+key Ctrl+2
+expect rail=0/3
+key Ctrl+1
+expect rail=1/8
+key Ctrl+2
+expect rail=0/3
+wait 800
+key Enter
+expect details=[Film
+click 100 130
+wait 300
+expect details=[Film
+click 1000 650
+wait 300
+expect details=[Film
+# Left before it began: it doesn't open over another page.
+key Home
+key Enter Ctrl+,
+wait 2500
+expect page=Settings
+expect full=false
+# An update that was left with Esc keeps to itself.
+key Home
+expect settings=[Playlists
+key Right Enter
+expect dialog=[Add a playlist
+key Down
+type http://127.0.0.1:8099/slow
+key Down
+type user
+key Down
+type pass w0rd
+key Down Down
+type Second
+key Enter
+expect dialog=[Loading
+key Esc
+key Home Right Enter
+wait 9000
+expect dialog=[Add a playlist: Type=
+expect Username
+key Esc
+expect page=Settings
+# Home and End in a question
+key Home Down Down
+expect settings=[Playlists
+key Enter
+expect Remove…
+key End Up
+key Enter
+expect dialog=[Remove 
+key Esc
+# Episodes with the mouse
+key Ctrl+3
+wait 800
+key Enter
+expect details=[Series
+expect 1. Part 1
+shot series.png
+right 700 400
+
+expect Mark this and earlier as watched
+key Esc
+# Categories with the mouse in a small window
+size 700 480
+key Ctrl+1
+wait 400
+expect zone=Main
+shot categories.png
+click 150 26
+expect zone=Rail
+shot categories-open.png
+quit

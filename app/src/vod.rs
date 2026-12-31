@@ -90,7 +90,7 @@ impl Vod {
             Ok(Some((active, lists::rail(&e.db, active, k, &s, e.country.as_deref())?, others)))
         }, move |a, r| {
             let v = &a.vod;
-            if v.asked.get() != asked { return; }
+            if v.asked.get() != asked || !v.on_screen(a) { return; }
             let (mut rows, mut entries) = (vec![], vec![]);
             match r {
                 Err(e) => return a.say(e.to_string()),
@@ -256,7 +256,7 @@ impl Vod {
         self.picture(a);
     }
     fn picture(&self, a: &Rc<App>) { if let Some(o) = self.open.borrow().as_ref() { a.win().set_details_picture(a.images.get(o.item.poster.iter().filter(|p| !p.is_empty()).cloned().collect(), POSTER).unwrap_or_default()); } }
-    pub fn close(&self, a: &Rc<App>) { *self.open.borrow_mut() = None; a.win().set_details(false); a.win().invoke_take_keys(); }
+    pub fn close(&self, a: &Rc<App>) { a.play.forget(); *self.open.borrow_mut() = None; a.win().set_details(false); a.win().invoke_take_keys(); }
     fn mark(&self, a: &Rc<App>, episodes: Vec<String>, on: bool) {
         let Some((p, id)) = self.open.borrow().as_ref().map(|o| (o.item.provider_id, o.item.id)) else { return };
         let k = self.kind.get();

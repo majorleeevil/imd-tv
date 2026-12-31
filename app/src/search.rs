@@ -56,7 +56,7 @@ fn hit(h: GuideHit, past: bool, s: &imd_core::settings::Settings) -> Row {
     button(p.title.clone(), note, if past { "Catch-up" } else if on { "On now" } else { "" }, move |a| {
         if past { a.play.catch_up(a, h.channel.clone(), p.clone(), 0) }
         else if on { a.go(Page::Live); a.play.live(a, h.channel.clone(), true) }
-        else { a.ask(&p.title, vec![info(format!("{}, {}, {}", h.channel.name, day(p.start), crate::live::times(&p, &a.settings()))), info(p.desc.clone().unwrap_or("The guide says nothing more about it.".into())), button("Close", "", "", |a| a.close_dialog())]) }
+        else { a.ask(&p.title, vec![info(format!("{}, {}, {}", h.channel.name, day(p.start), crate::live::times(&p, &a.settings()))), info(p.desc.clone().unwrap_or("The guide says nothing more about it.".into())), button("Close", "", "", |a| a.close_dialog())]); }
     })
 }
 fn rows(r: Results, all: bool, s: &imd_core::settings::Settings) -> Vec<Row> {
