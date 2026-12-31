@@ -102,7 +102,9 @@ fn connect(w: &MainWindow) {
     on!(on_game_chip, |a, r, c| a.sports.open_chip(a, r, c));
     on!(on_game_back, |a| a.sports.close_game(a));
     on!(on_searched, |a, t| a.search.typed(a, &t));
-    on!(on_result_chosen, |a, i, by| a.search.form.act(a, i, by));
+    on!(on_search_leave, |a, by| a.search.leave(a, by));
+    on!(on_hit_open, |a, r, c| a.search.open(a, r, c));
+    on!(on_hit_menu, |a, r, c, x, y| a.search.menu(a, r, c, (x, y)));
     on!(on_section_chosen, |a, i| { a.win().set_zone(Zone::Main); a.pages.pick(a, i) });
     on!(on_setting_chosen, |a, i, by| { a.win().set_zone(Zone::Main); a.pages.form.act(a, i, by) });
     on!(on_section_up_to, |a, i| { a.win().set_zone(Zone::Main); a.pages.up_to(a, i) });
@@ -112,14 +114,10 @@ fn connect(w: &MainWindow) {
     on!(on_dialog_edited, |a, i, t| a.dialog_edit(i, &t));
     on!(on_dialog_accepted, |a| a.dialog_enter());
     on!(on_dialog_closed, |a| a.cancel_dialog());
-    // Out of a text field with the arrows or Esc: a question's, or the search box.
+    // Out of a text field with the arrows or Esc.
     on!(on_dialog_leave, |a, by| {
         let w = a.win();
         if w.get_dialog() { if by == 0 { a.cancel_dialog() } else { a.dialog_move(by) } }
-        else if w.get_page() == Page::Search {
-            w.invoke_take_keys();
-            if by > 0 { w.set_results_current(a.search.form.first()); w.invoke_show_result(0); } else if by == 0 { a.go(Page::Live) } else { keys::to_top(a) }
-        }
     });
     on!(on_menu_chosen, |a, i| a.menu_act(i));
     on!(on_menu_closed, |a| a.close_menu());
@@ -232,7 +230,7 @@ impl App {
         thread_local! { static SOON: Timer = Timer::default(); }
         // Many come at once while scrolling.
         SOON.with(|t| if !t.running() { t.start(TimerMode::SingleShot, Duration::from_millis(60), || if let Some(a) = app() {
-            if a.win().get_page() == Page::Live { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else { a.vod.arrived(&a); }
+            if a.win().get_page() == Page::Live { a.live.redraw(); a.live.hero(&a); } else if a.win().get_page() == Page::Sports { a.sports.redraw(&a); } else if a.win().get_page() == Page::Search { a.search.arrived(&a); } else { a.vod.arrived(&a); }
         }) });
     }
 }

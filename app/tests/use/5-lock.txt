@@ -54,7 +54,7 @@ refuse dialog=
 expect video=false
 key Ctrl+f
 type channel 13
-expect results=[Channels
+expect results=[Channels  1: UK: Channel 13
 key Down
 key Enter
 expect dialog=[Enter the PIN
@@ -64,13 +64,13 @@ key Ctrl+1
 click 100 395
 expect zone=Rail
 click 100 454
-expect guide=1/8
+expect guide=0/8
 key Down
 key Enter
 expect dialog=[Enter the PIN
 type 1234
 key Enter
-expect playing=2
+expect playing=1
 expect opening=false
 key Enter
 expect full=true
@@ -82,7 +82,7 @@ key Esc
 key Down
 expect dialog=[Enter the PIN
 key Esc
-expect guide=4/8
+expect guide=3/8
 key s
 expect video=false
 # Films

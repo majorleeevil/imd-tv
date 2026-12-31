@@ -26,6 +26,7 @@ struct Open { item: VodItem, season: Option<i64>, progress: HashMap<String, Prog
 
 #[derive(Default)]
 pub struct Vod {
+    pub from: Cell<Option<Page>>,
     kind: Cell<Kind>,
     entries: RefCell<Vec<Option<Entry>>>,
     /// The category shown as a grid; none = all of them, a row each.
@@ -132,6 +133,7 @@ impl Vod {
         let s = l.get(r)?;
         (c < self.shown(a, s).0).then(|| s.items[c].clone())
     }
+    pub fn picture(&self, a: &Rc<App>, x: &VodItem) -> Option<Image> { a.images.get(places(&[&x.poster]), POSTER) }
     fn poster(&self, a: &Rc<App>, x: &VodItem, cont: bool, wide: bool) -> Poster {
         let (k, s) = (self.kind.get(), a.settings());
         let next = cont && k == Kind::Series && s.continue_episode;
@@ -404,6 +406,8 @@ impl Vod {
 
     // --- A title's page ---
 
+    /// `from`: the page a title was opened on, where Back goes again.
+    pub fn show_from(&self, a: &Rc<App>, x: VodItem, k: Kind, from: Page) { self.from.set(Some(from)); self.show(a, x, k); }
     pub fn show(&self, a: &Rc<App>, x: VodItem, k: Kind) {
         self.kind.set(k);
         let key = format!("v{}{}", k.name(), x.id);
@@ -509,7 +513,10 @@ impl Vod {
         w.set_details_seasons(model(seasons.iter().map(|s| if *s == 0 { "Specials".into() } else { format!("Season {s}").into() }).collect()));
         self.cards.notify.reset();
     }
-    pub fn close(&self, a: &Rc<App>) { a.play.forget(); *self.open.borrow_mut() = None; a.win().set_details(false); a.win().invoke_take_keys(); self.redraw(); }
+    pub fn close(&self, a: &Rc<App>) {
+        a.play.forget(); *self.open.borrow_mut() = None; a.win().set_details(false); a.win().invoke_take_keys(); self.redraw();
+        if self.from.take() == Some(Page::Search) { a.search.back(a); }
+    }
     pub fn press(&self, a: &Rc<App>, i: i32) { a.win().set_details_row(0); a.win().set_details_col(i); let f = self.buttons.borrow().get(i as usize).cloned(); if let Some(f) = f { f(a); } }
     pub fn more_open(&self, a: &Rc<App>, c: i32) {
         let Some((m, item)) = self.open.borrow().as_ref().map(|o| (o.more.get(c as usize).cloned(), o.item.clone())) else { return };

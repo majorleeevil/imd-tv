@@ -177,6 +177,7 @@ impl App {
         self.live.reload(self);
         self.vod.reload(self);
         self.sports.reload(self);
+        self.search.reload(self);
         self.pages.refresh(self);
     }
     /// A playlist's name, and its colour if they are asked for.
@@ -228,6 +229,7 @@ impl App {
         w.set_page(p);
         w.set_zone(Zone::Main);
         w.set_details(false);
+        self.vod.from.set(None);
         w.invoke_take_keys();
         self.told();
         // Films and series play on their own screen; live carries on in the corner when the guide is back.
@@ -237,7 +239,7 @@ impl App {
             Page::Movies => self.vod.open(self, imd_core::model::Kind::Movie),
             Page::Series => self.vod.open(self, imd_core::model::Kind::Series),
             Page::Sports => self.sports.open(self),
-            Page::Search => { w.set_results_current(-1); w.invoke_type_search(); }
+            Page::Search => { w.set_hit_row(-1); w.invoke_type_search(); }
             Page::Settings => { w.set_zone(Zone::Rail); self.pages.open(self); }
         }
     }

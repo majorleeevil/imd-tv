@@ -34,7 +34,7 @@ fn state(w: &MainWindow) -> String {
     if w.get_menu() { s += &format!(" menu=[{}: {}]", w.get_menu_title(), w.get_menu_items().iter().map(|i| i.text.to_string()).collect::<Vec<_>>().join("|")); }
     if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={}", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current()); }
     if w.get_page() == crate::Page::Settings { s += &format!(" tabs=[{}]", w.get_tabs().iter().map(|t| t.name.to_string()).collect::<Vec<_>>().join("|")); s += &format!(" settings=[{}{}: {}] at={}", w.get_section_path().iter().map(|p| p.to_string()).collect::<Vec<_>>().join(" › "), "", rows(w.get_settings()), w.get_settings_current()); }
-    if w.get_page() == crate::Page::Search { s += &format!(" query={} results=[{}] at={}", w.get_query(), rows(w.get_results()), w.get_results_current()); }
+    if w.get_page() == crate::Page::Search { if let Some(a) = crate::ui::app() { s += &a.search.state(&a); } }
     s
 }
 thread_local! { static TOLD: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }

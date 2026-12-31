@@ -360,7 +360,7 @@ impl Play {
         if on && w.get_page() != crate::Page::Live && let Some(c) = self.live_item() { a.live.find(a, &c); }
         if on { a.close_menu(); self.wake(a); w.invoke_take_keys(); }
         // Only live has a picture outside full screen.
-        else if self.anything() && !self.is_live() { self.stop(a); } else { a.sports.back(a); }
+        else if self.anything() && (!self.is_live() || w.get_page() == crate::Page::Search) { self.stop(a); } else { a.sports.back(a); }
     }
     pub fn wake(&self, a: &Rc<App>) {
         self.shown.set(Some(Instant::now() + Duration::from_secs(a.settings().info_bar_sec.clamp(2, 30) as u64)));

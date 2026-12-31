@@ -83,7 +83,7 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
         if c == 's' { a.play.stop(a); return true; }
         if c == 'g' && w.get_full() && a.play.is_live() && w.get_page() == Page::Live { w.set_guide_over(!w.get_guide_over()); w.set_zone(Zone::Main); return true; }
     }
-    if c.is_ascii_digit() && (w.get_page() == Page::Live && (!w.get_full() || a.play.is_live()) || w.get_page() == Page::Sports && w.get_full()) { a.play.digit(a, c); return true; }
+    if c.is_ascii_digit() && (w.get_page() == Page::Live && (!w.get_full() || a.play.is_live()) || w.get_page() != Page::Live && w.get_full() && a.play.is_live()) { a.play.digit(a, c); return true; }
     if g == Go::Back && a.play.undial(a) || g == Go::Enter && a.play.dial(a) { return true; }
     if w.get_full() && !w.get_guide_over() { return full(a, g, c); }
     if g == Go::Back && w.get_guide_over() { w.set_guide_over(false); return true; }
@@ -131,7 +131,7 @@ fn full(a: &Rc<App>, g: Go, c: char) -> bool {
 /// An arrow over full-screen live TV.
 fn arrow(a: &Rc<App>, key: &str) {
     let w = a.win();
-    let over = |z| { if w.get_page() == Page::Live { w.set_guide_over(true); w.set_zone(z); if z == Zone::Rail { w.invoke_show_rail(w.get_rail_current()); } } };
+    let over = |z| { if w.get_page() != Page::Live { a.go(Page::Live); w.set_zone(z); } else { w.set_guide_over(true); w.set_zone(z); if z == Zone::Rail { w.invoke_show_rail(w.get_rail_current()); } } };
     match crate::settings::arrow(&a.settings(), key) {
         "CHANNEL_PREV" => a.play.zap(a, -1), "CHANNEL_NEXT" => a.play.zap(a, 1),
         "WATCHED_BACK" => if !a.play.watched(a, -1) { a.play.wake(a) }, "WATCHED_FORWARD" => if !a.play.watched(a, 1) { a.play.wake(a) },
@@ -197,12 +197,7 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
         }
         Page::Movies | Page::Series => if w.get_details() { a.vod.page_key(a, g) } else { a.vod.key(a, g, c) },
         Page::Sports => a.sports.key(a, g, c),
-        Page::Search => {
-            let at = w.get_results_current();
-            if g == Go::Back || g == Go::Up && at <= a.search.form.first() { w.set_results_current(-1); if g == Go::Back && at < 0 { a.go(Page::Live); } else if at < 0 { to_top(a) } else { w.invoke_type_search(); } return true; }
-            if let Go::Other(_) = g && c != ' ' && c != '\0' { w.invoke_type_search(); return true; }
-            form(&a.search.form, at, g, |i, by| a.search.form.act(a, i, by), |i, _| { w.set_results_current(i); w.invoke_show_result(i); })
-        }
+        Page::Search => a.search.key(a, g, c),
         Page::Settings => {
             let at = w.get_settings_current();
             if g == Go::Back || g == Go::Left { if !a.pages.back(a) { w.set_zone(Zone::Rail); } return true; }

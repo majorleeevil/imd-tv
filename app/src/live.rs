@@ -302,13 +302,13 @@ impl Live {
         let p = at.and_then(|t| self.programme(c.id, t));
         match p {
             Some(p) if p.stop <= now && p.id != 0 && c.archive_days.is_some_and(|d| a.settings().catch_up_on && now - p.start < d * 86_400_000) => a.play.catch_up(a, c, p, 0),
-            Some(p) if p.start > now || p.stop <= now => self.about(a, &p),
+            Some(p) if p.start > now || p.stop <= now => self.about(a, &c, &p),
             _ => { let s = a.settings(); a.play.live(a, c, s.on("okFullScreen") || s.on("autoplayOnScroll")) }
         }
     }
-    fn about(&self, a: &Rc<App>, p: &ProgrammeRow) {
+    pub fn about(&self, a: &Rc<App>, c: &ChannelItem, p: &ProgrammeRow) {
         let s = a.settings();
-        a.ask(&p.title, vec![info(format!("{}, {}", day(p.start), times(p, &s))), info(p.desc.clone().unwrap_or("The guide says nothing more about it.".into())), button("Close", "", "", |a| a.close_dialog())]);
+        a.ask(&p.title, vec![info(format!("{}, {}, {}", c.name, day(p.start), times(p, &s))), info(p.desc.clone().unwrap_or("The guide says nothing more about it.".into())), button("Close", "", "", |a| a.close_dialog())]);
     }
 
     /// The channels that have catch-up here: what can still be watched.
@@ -330,19 +330,24 @@ impl Live {
     pub fn channel_menu(&self, a: &Rc<App>, i: i32, minute: Option<i64>, at: (f32, f32)) {
         let Some(c) = self.at(i) else { return };
         self.select(a, i);
+        let p = minute.and_then(|m| self.programme(c.id, m * MINUTE + MINUTE / 2));
+        self.menu_of(a, c, p, at);
+    }
+    /// What can be done to a channel, wherever it is shown; `p`: the programme it was opened on.
+    pub fn menu_of(&self, a: &Rc<App>, c: ChannelItem, p: Option<ProgrammeRow>, at: (f32, f32)) {
         let (s, id) = (a.settings(), c.id);
         let fav = self.favourites.borrow().contains(&id);
-        let entry = self.entry.borrow().clone();
+        let entry = self.entry.borrow().clone().filter(|_| a.win().get_page() == crate::Page::Live);
         let mut l = vec![];
         { let c = c.clone(); l.push(item("Watch full screen", false, move |a| a.play.live(a, c.clone(), true))); }
-        if let Some(p) = minute.and_then(|m| self.programme(id, m * MINUTE + MINUTE / 2)) { l.push(item("About this programme", false, move |a| a.live.about(a, &p))); }
+        if let Some(p) = p { let c = c.clone(); l.push(item("About this programme", false, move |a| a.live.about(a, &c, &p))); }
         if c.archive_days.is_some() && s.catch_up_on { let c = c.clone(); l.push(item("Catch-up", false, move |a| a.live.aired(a, c.clone()))); }
         { let p = c.provider_id; l.push(item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, p, Kind::Live, id, !fav)))); }
         l.push(item("Your categories…", false, move |a| a.live.groups(a, id)));
-        if let Some(e) = entry.filter(|e| matches!(e.sel, Selection::Favourites | Selection::Group(_) | Selection::Category(_))) {
+        if let Some(e) = entry.clone().filter(|e| matches!(e.sel, Selection::Favourites | Selection::Group(_) | Selection::Category(_))) {
             for (t, by) in [("Move up", -1), ("Move down", 1)] { let e = e.clone(); l.push(item(t, false, move |a| { let e = e.clone(); a.alter(move |x| edit::move_in(&x.db, e.provider, e.sel, id, by, &x.settings())) })); }
         }
-        if self.entry.borrow().as_ref().is_some_and(|e| e.sel == Selection::Recent) { l.push(item("Remove from Recently Watched", false, move |a| a.alter(move |e| lists::remove_recent(&e.db, id)))); }
+        if entry.is_some_and(|e| e.sel == Selection::Recent) { l.push(item("Remove from Recently Watched", false, move |a| a.alter(move |e| lists::remove_recent(&e.db, id)))); }
         { let c = c.clone(); l.push(item("Rename…", false, move |a| { let id = c.id; a.prompt("Channel name", &c.raw_name, &c.name, move |a, t| a.alter(move |e| edit::rename_channel(&e.db, id, Some(&t)))) })); }
         if !s.number_per_category { let c = c.clone(); l.push(item("Change number…", false, move |a| a.prompt("Channel number", "Number", &c.number.map_or(String::new(), |n| n.to_string()), move |a, t| match t.parse::<i64>() {
             Ok(n) if (1..=99_999).contains(&n) => a.alter(move |e| edit::change_number(&e.db, id, n)), _ => a.say("Enter a number from 1 to 99999"), }))); }

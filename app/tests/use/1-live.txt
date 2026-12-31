@@ -102,7 +102,7 @@ expect now=[15
 expect guide=13/33
 key Ctrl+f
 type channel 16
-expect results=[Channels|UK: Channel 16
+expect results=[Channels  1: UK: Channel 16
 key Down
 key Enter
 expect now=[16 

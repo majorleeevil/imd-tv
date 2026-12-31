@@ -5,11 +5,13 @@ import { VodHome, PosterRow, Poster, Fact, EpisodeCard, EpisodeRow, Details } fr
 import { SportsHub, MatchView, SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine } from "sports.slint";
 import { TopBar, Brand, Page, TabLook } from "top.slint";
 import { SettingsView } from "settings.slint";
+import { SearchView, HitRow, HitKind, Hit } from "search.slint";
 import "inter.ttf";
 import { Controls, Playing } from "player.slint";
 
 export { Theme, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing }
 export { SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine }
+export { HitRow, HitKind, Hit }
 
 export enum Zone { top, rail, main }
 
@@ -86,8 +88,8 @@ export component MainWindow inherits Window {
 
     // Search
     in-out property <string> query;
-    in property <[FormRow]> results;
-    in-out property <int> results-current: -1;
+    in property <[HitRow]> hits;
+    in-out property <int> hit-row: -1; in-out property <int> hit-col;
 
     // Settings
     in property <[RailRow]> sections;
@@ -145,7 +147,7 @@ export component MainWindow inherits Window {
     callback sports-open-game(int, int); callback sports-game-pointed(int, int); callback sports-game-menu(int, int, length, length); callback sports-slide(int, int);
     callback sports-pick-league(int); callback sports-drop-team(int); callback sports-pick-team(int, int); callback sports-pick-comp(int, int); callback sports-pick-table; callback sports-setting(int, int); callback sports-sized;
     callback game-chip(int, int); callback game-back;
-    callback searched(string); callback result-chosen(int, int);
+    callback searched(string); callback search-leave(int); callback hit-open(int, int); callback hit-menu(int, int, length, length);
     in property <bool> vod-back-on; callback vod-back;
     callback section-chosen(int); callback setting-chosen(int, int); callback section-back; callback section-up-to(int);
     callback dialog-chosen(int, int); callback dialog-edited(int, string); callback dialog-accepted; callback dialog-closed; callback dialog-leave(int);
@@ -177,11 +179,12 @@ export component MainWindow inherits Window {
     public function show-setting(i: int) { settings-view.show(i); }
     public function top-settings() { settings-view.top(); }
     public function show-section(i: int) { settings-view.show-section(i); }
-    public function show-result(i: int) { results-form.show(i); }
+    public function show-hit(from: float, to: float) { search-view.show(from, to); }
+    public function top-hits() { search-view.top(); }
     public function show-dialog-row(i: int) { dialog-form.show(i); }
     public function guide-page() -> int { return guide.page; }
     public function take-keys() { keys.focus(); }
-    public function type-search() { search-field.take(); }
+    public function type-search() { search-view.take(); }
 
     forward-focus: keys;
     keys := FocusScope {
@@ -252,15 +255,10 @@ export component MainWindow inherits Window {
             open-chip(r, c) => { root.game-chip(r, c); } back => { root.game-back(); }
         }
 
-        Rectangle {
-            visible: chrome && page == Page.search;
-            y: top-h; height: parent.height - top-h;
-            search-field := Field {
-                x: 24px; y: 16px; width: parent.width - 48px; height: 42px; hint: "Channels, programmes, films and series";
-                text <=> query;
-                edited(t) => { root.searched(t); } accepted => { root.dialog-leave(1); } leave(by) => { root.dialog-leave(by); } cancelled => { root.dialog-leave(0); }
-            }
-            results-form := Form { x: 24px; y: 70px; width: parent.width - 48px; height: parent.height - 76px; rows: results; current <=> results-current; active: zone == Zone.main && !dialog && !menu; chosen(id, by) => { root.result-chosen(id, by); } }
+        search-view := SearchView {
+            visible: chrome && page == Page.search; u: root.u; width: 100%; height: 100%;
+            query <=> root.query; rows: hits; at-row: hit-row; at-col: hit-col; active: zone == Zone.main && !dialog && !menu;
+            searched(t) => { root.searched(t); } leave(by) => { root.search-leave(by); } open(r, c) => { root.hit-open(r, c); } menu(r, c, x, y) => { root.hit-menu(r, c, x, y); }
         }
 
         settings-view := SettingsView {
