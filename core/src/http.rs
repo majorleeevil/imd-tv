@@ -116,7 +116,7 @@ fn explain(e: ureq::Error, u: &url::Url) -> Error {
 #[doc(hidden)]
 pub mod testing {
     use std::{io::{BufRead, BufReader, Read, Write}, net::TcpListener, sync::{Arc, Mutex}};
-    pub struct Server { pub base: String, pub seen: Arc<Mutex<Vec<String>>> }
+    pub struct Server { pub base: String, pub seen: Arc<Mutex<Vec<String>>>, pub bodies: Arc<Mutex<Vec<Vec<u8>>>> }
     pub struct Answer { pub status: u16, pub kind: String, pub body: Vec<u8>, pub headers: Vec<(String, String)> }
     impl<T: Into<Vec<u8>>> From<T> for Answer { fn from(b: T) -> Self { Answer { status: 200, kind: "application/json".into(), body: b.into(), headers: vec![] } } }
     impl Answer { pub fn status(status: u16) -> Self { Answer { status, ..Self::from("") } } }
@@ -126,9 +126,10 @@ pub mod testing {
             let l = TcpListener::bind("127.0.0.1:0").unwrap();
             let base = format!("http://{}", l.local_addr().unwrap());
             let seen = Arc::new(Mutex::new(vec![]));
-            let (f, log) = (Arc::new(f), seen.clone());
+            let bodies = Arc::new(Mutex::new(vec![]));
+            let (f, log, sent) = (Arc::new(f), seen.clone(), bodies.clone());
             std::thread::spawn(move || for s in l.incoming() {
-                let (Ok(mut s), f, log) = (s, f.clone(), log.clone()) else { return };
+                let (Ok(mut s), f, log, sent) = (s, f.clone(), log.clone(), sent.clone()) else { return };
                 std::thread::spawn(move || {
                     let mut r = BufReader::new(s.try_clone().unwrap());
                     let (mut head, mut len) = (String::new(), 0);
@@ -143,13 +144,14 @@ pub mod testing {
                     let _ = r.read_exact(&mut body);
                     let path = head.split(' ').nth(1).unwrap_or("/").to_string();
                     log.lock().unwrap().push(path.clone());
+                    sent.lock().unwrap().push(body.clone());
                     let a = f(&path, &(head + &String::from_utf8_lossy(&body)));
                     let extra: String = a.headers.iter().map(|(k, v)| format!("{k}: {v}\r\n")).collect();
                     let _ = write!(s, "HTTP/1.1 {} X\r\nContent-Type: {}\r\nContent-Length: {}\r\n{extra}Connection: close\r\n\r\n", a.status, a.kind, a.body.len());
                     let _ = s.write_all(&a.body);
                 });
             });
-            Server { base, seen }
+            Server { base, seen, bodies }
         }
     }
 }

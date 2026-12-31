@@ -38,6 +38,9 @@ fn account(p: &ProviderRow) -> PortalAccount { PortalAccount { url: p.url.clone(
 impl Providers {
     pub fn new(db: Arc<Db>, http: Arc<Http>) -> Self { Self { links: StalkerLinks::new(http.clone()), db, http, make: None, locks: Default::default(), syncing: Default::default() } }
 
+    /// Tests give their own sources.
+    #[cfg(test)]
+    pub(crate) fn with_sources(db: Arc<Db>, make: impl Fn(&ProviderRow) -> Box<dyn PlaylistSource> + Send + Sync + 'static) -> Self { Self { make: Some(Box::new(make)), ..Self::new(db, Arc::new(Http::new())) } }
     pub fn source_for(&self, p: &ProviderRow) -> Box<dyn PlaylistSource> {
         if let Some(m) = &self.make { return m(p); }
         let (http, agent, text) = (self.http.clone(), p.user_agent.clone(), |s: &Option<String>| s.clone().unwrap_or_default());
