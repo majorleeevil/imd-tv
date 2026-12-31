@@ -39,3 +39,5 @@ CREATE TABLE custom_group_channel (groupId INTEGER NOT NULL, channelId INTEGER N
 CREATE INDEX index_custom_group_channel_channelId ON custom_group_channel (channelId);
 -- Not in 1.5's database, which keeps it elsewhere: the picture a merged channel's source really had, by its saved link.
 CREATE TABLE measured (streamUrl TEXT PRIMARY KEY NOT NULL, height INTEGER NOT NULL, fps INTEGER NOT NULL) WITHOUT ROWID;
+-- Small things the app remembers for itself: the playlist in use, the playlists' order.
+CREATE TABLE state (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID;

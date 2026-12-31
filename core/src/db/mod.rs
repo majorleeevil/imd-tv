@@ -1,8 +1,8 @@
 pub mod rows;
 
-use crate::{Result, secrets::Secrets};
+use crate::{Result, model::*, secrets::{Login, Secrets, m3u_login}};
 use rusqlite::{Connection, OpenFlags, TransactionBehavior};
-use rows::ProviderRow;
+use rows::{EpgSourceRow, ProviderRow};
 use std::{path::Path, sync::{Arc, Mutex, MutexGuard}, time::Duration};
 
 const VERSION: i64 = 1;
@@ -58,13 +58,49 @@ impl Db {
     pub fn provider(&self, id: i64) -> Result<Option<ProviderRow>> { Ok(self.read(|c| one(c, "SELECT * FROM provider WHERE id = ?", [id], ProviderRow::from_row))?.map(|p| self.plain(p))) }
     /// Adds (`id` 0) or changes a playlist.
     pub fn save_provider(&self, p: &ProviderRow) -> Result<i64> {
-        let s = &self.secrets;
-        let row = ProviderRow { url: s.encrypt(&p.url)?, username: s.encrypt_opt(&p.username)?, password: s.encrypt_opt(&p.password)?, ..p.clone() };
+        let row = self.sealed(p)?;
         self.tx(|c| { let new = row.insert(c)?; Ok(if row.id == 0 { new } else { row.id }) })
+    }
+    /// As it is stored. The guide addresses typed with it can carry a login too.
+    pub(crate) fn sealed(&self, p: &ProviderRow) -> Result<ProviderRow> {
+        let s = &self.secrets;
+        let guides = if p.epg_override_urls.is_empty() { String::new() } else { s.encrypt(&p.epg_override_urls)? };
+        Ok(ProviderRow { url: s.encrypt(&p.url)?, username: s.encrypt_opt(&p.username)?, password: s.encrypt_opt(&p.password)?, epg_override_urls: guides, ..p.clone() })
     }
     fn plain(&self, p: ProviderRow) -> ProviderRow {
         let s = &self.secrets;
-        ProviderRow { url: s.decrypt(&p.url).unwrap_or_default(), username: p.username.as_deref().and_then(|v| s.decrypt(v)), password: p.password.as_deref().and_then(|v| s.decrypt(v)), ..p }
+        ProviderRow { url: s.decrypt(&p.url).unwrap_or_default(), username: p.username.as_deref().and_then(|v| s.decrypt(v)), password: p.password.as_deref().and_then(|v| s.decrypt(v)),
+            epg_override_urls: s.decrypt(&p.epg_override_urls).unwrap_or_default(), ..p }
+    }
+
+    // Guide addresses are stored encrypted for the same reason.
+
+    /// A playlist's guide files, in their order.
+    pub fn epg_sources(&self, provider: i64) -> Result<Vec<EpgSourceRow>> {
+        let l = self.read(|c| all(c, "SELECT * FROM epg_source WHERE providerId = ? ORDER BY priority, id", [provider], EpgSourceRow::from_row))?;
+        Ok(l.into_iter().map(|e| EpgSourceRow { url: self.secrets.decrypt(&e.url).unwrap_or_default(), ..e }).collect())
+    }
+    pub(crate) fn sealed_source(&self, e: &EpgSourceRow) -> Result<EpgSourceRow> { Ok(EpgSourceRow { url: self.secrets.encrypt(&e.url)?, ..e.clone() }) }
+    pub fn save_epg_source(&self, e: &EpgSourceRow) -> Result<i64> { let e = self.sealed_source(e)?; self.tx(|c| e.insert(c)) }
+
+    /// Something the app remembers for itself.
+    pub fn state(&self, key: &str) -> Result<Option<String>> { self.read(|c| one(c, "SELECT value FROM state WHERE key = ?", [key], |r| r.get(0))) }
+    pub fn set_state(&self, key: &str, value: Option<&str>) -> Result<()> {
+        self.tx(|c| match value { Some(v) => c.execute("INSERT INTO state VALUES(?, ?) ON CONFLICT DO UPDATE SET value = excluded.value", [key, v]), None => c.execute("DELETE FROM state WHERE key = ?", [key]) }).map(|_| ())
+    }
+}
+
+impl ProviderRow {
+    pub fn loads(&self, k: Kind) -> bool { !self.content_off.split(',').any(|x| x == k.name()) }
+    /// Guide addresses typed with the playlist, one a line.
+    pub fn guide_urls(&self) -> Vec<String> { self.epg_override_urls.lines().map(str::trim).filter(|l| !l.is_empty()).map(Into::into).collect() }
+    /// The login its saved links hold stand-ins for.
+    pub fn login(&self) -> Option<Login> {
+        match self.r#type {
+            ProviderType::Xtream => Some(Login::new(self.username.clone()?, self.password.clone()?)),
+            ProviderType::M3u => m3u_login(&self.url),
+            _ => None,
+        }
     }
 }
 
@@ -112,18 +148,20 @@ pub mod tempfile_dir {
 #[cfg(test)]
 mod tests {
     use super::{rows::*, *};
-    use crate::model::*;
 
-    fn playlist() -> ProviderRow { ProviderRow { name: "One".into(), url: "http://host.example/x".into(), username: Some("someuser".into()), password: Some("S3cretPw".into()), enabled: true, ..Default::default() } }
+    fn playlist() -> ProviderRow { ProviderRow { name: "One".into(), url: "http://host.example/x".into(), username: Some("someuser".into()), password: Some("S3cretPw".into()), epg_override_urls: "http://guide.example/g?p=Gu1dePw\nhttp://two.example".into(), enabled: true, ..Default::default() } }
 
     #[test] fn a_login_is_read_back_but_not_readable_in_the_file() {
         let (d, db) = test_db();
         let id = db.save_provider(&playlist()).unwrap();
         assert_eq!(db.provider(id).unwrap().unwrap(), ProviderRow { id, ..playlist() });
+        db.save_epg_source(&EpgSourceRow { provider_id: id, url: "http://more.example/g?p=M0rePw".into(), ..Default::default() }).unwrap();
+        assert_eq!(db.epg_sources(id).unwrap()[0].url, "http://more.example/g?p=M0rePw");
+        assert_eq!(db.provider(id).unwrap().unwrap().guide_urls(), ["http://guide.example/g?p=Gu1dePw", "http://two.example"]);
         drop(db);
         for f in std::fs::read_dir(&d.0).unwrap() {
             let bytes = std::fs::read(f.unwrap().path()).unwrap();
-            for s in ["host.example", "someuser", "S3cretPw"] { assert!(!bytes.windows(s.len()).any(|w| w == s.as_bytes()), "{s} is in the file"); }
+            for s in ["host.example", "someuser", "S3cretPw", "Gu1dePw", "M0rePw"] { assert!(!bytes.windows(s.len()).any(|w| w == s.as_bytes()), "{s} is in the file"); }
         }
     }
     #[test] fn reading_works_while_a_write_is_open() {

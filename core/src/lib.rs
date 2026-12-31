@@ -6,12 +6,15 @@ pub mod epg;
 pub mod error;
 pub mod follow;
 pub mod http;
+pub mod merge;
 pub mod model;
 pub mod names;
 pub mod parental;
+pub mod providers;
 pub mod secrets;
 pub mod settings;
 pub mod source;
+pub mod sync;
 
 pub use error::{Error, Result};
 

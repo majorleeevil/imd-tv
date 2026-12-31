@@ -1,6 +1,6 @@
 //! M3U playlists: a web address or a local file, plain or gzipped. An entry's address is its remote id, a group-title its category's.
 use super::{PlaylistSource, m3u_catchup::catch_up_attrs, stream_headers::*};
-use crate::{Error, Result, http::{Http, Req}, model::*};
+use crate::{Error, Result, http::{Http, Req}, model::*, secrets::{m3u_login, without_login}};
 use regex::Regex;
 use std::{collections::{HashMap, HashSet}, io::{BufRead, BufReader, Read}, path::Path, sync::{Arc, LazyLock, Mutex}};
 
@@ -230,7 +230,10 @@ impl M3uSource {
     fn catalogue(&self) -> Result<Arc<Catalogue>> {
         let mut cached = self.cached.lock().unwrap();
         if let Some(c) = &*cached { return Ok(c.clone()); }
-        let c = Arc::new(build(self.fetch()?));
+        let mut got = self.fetch()?;
+        // Ids are addresses too, so the login comes out before anything is made from them.
+        if let Some(l) = m3u_login(&self.url) { for e in &mut got.entries { e.url = without_login(&e.url, &l); } }
+        let c = Arc::new(build(got));
         *cached = Some(c.clone());
         Ok(c)
     }
