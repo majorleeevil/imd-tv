@@ -22,6 +22,8 @@ Linux: 31 Dec 2026, CachyOS, KDE, NVIDIA RTX 5070 (driver 620.85.02), mpv 0.42. 
 
 "Own" memory is what task managers show. The other figure adds files, mostly the graphics driver's, that every program shares; by that one the guide is over 150 MB on Wayland.
 
+Package: the AppImage is 100 MB and uses its own mpv. Its self-test passed too (Wayland: window 179 ms, guide 92 MB own, 3 dropped pictures). It runs on systems as new as the one it was built on, or newer.
+
 Not tested: Intel and AMD graphics, more than one screen, screens of different scaling, HDR, real provider streams.
 
 ## Found on the way
