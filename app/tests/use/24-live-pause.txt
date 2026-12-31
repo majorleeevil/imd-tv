@@ -71,8 +71,11 @@ wait 1500
 expect 1920×1080
 shot rewind.png
 wait 8000
-expect now=[Quiz Night / UK: Channel 7 FHD
-# (the pretend one is only seconds long, so it is over at once)
+expect  / UK: Channel 7 FHD / 
+refuse behind=[-
+# (the pretend one is ten minutes long, so it may be over at once)
+key s
+key Ctrl+1
 expect full=false
 # A channel without catch-up: it plays on from the oldest
 key Down

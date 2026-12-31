@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 import scores
 import streams
-import tmdb
+import servers, tmdb
 
 USER, PASS = "user", "pass w0rd"
 FAULTS = {901: "missing", 902: "silent", 903: "cut", 904: "frozen", 905: "refused"}
@@ -102,8 +102,12 @@ class Handler(streams.Handler):
         finally:
             with streams.lock: streams.clients.discard(self.connection)
 
+    def do_POST(self): self.do_GET()
+    def do_DELETE(self): self.do_GET()
+
     def do_GET(self):
         u = urlparse(self.path); q = parse_qs(u.query); p = [unquote(x) for x in u.path.split("/")[1:]]
+        raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         with open(os.path.join(self.server.folder, "asked.txt"), "a") as f: f.write(f"{time.strftime('%H:%M:%S')} {u.path}?{'&'.join(k for k in q)} {q.get('action', [''])[0]}\n")
         if p[0] in ("player_api.php", "xmltv.php"):
             if q.get("username") != [USER] or q.get("password") != [PASS]: return self.send(json.dumps({"user_info": {"auth": 0}}).encode())
@@ -113,6 +117,13 @@ class Handler(streams.Handler):
         if p[0] == "scores":  # the app's --scores: ?u= is what it would have asked
             body = scores.answer(q["u"][0], base())
             return self.send(body) if body else self.send(b"", code=404)
+        r = servers.answer(self.command, unquote(u.path), q, self.headers, raw, base(), self.server.folder)
+        if r:
+            code, body = r
+            if code == "film": return self.file(self.server.film, "video/mp4")
+            if code == "text": return self.send(body.encode(), "text/plain")
+            if code == "picture": return self.send(png(body, 200, 300), "image/png")
+            return self.send(json.dumps(body).encode(), code=code)
         if p[0] == "web":  # the app's --web: every other address
             code, body = tmdb.answer(unquote(u.path.removeprefix("/web/")), q)
             if isinstance(body, int): return self.send(png(body, 400, 120) if "logo" in u.path else png(body, 200, 200), "image/png")

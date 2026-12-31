@@ -95,7 +95,7 @@ pub fn with_login(url: &str, login: Option<&Login>) -> String {
     let Some(l) = login.filter(|_| has_login_placeholders(url)) else { return url.into() };
     let Some((head, segs, query, frag)) = split(url) else { return url.into() };
     let segs: Vec<_> = segs.iter().map(|s| match dec(s).as_str() { USER_TOKEN => enc_path(&l.username), PASS_TOKEN => enc_path(&l.password), _ => s.to_string() }).collect();
-    let q = map_query(query, |k, v| match (k, v) { ("username", USER_TOKEN) => Some(l.username.clone()), ("password", PASS_TOKEN) => Some(l.password.clone()), _ => None });
+    let q = map_query(query, |k, v| match (k, v) { ("username", USER_TOKEN) => Some(l.username.clone()), ("password" | "X-Plex-Token" | "api_key", PASS_TOKEN) => Some(l.password.clone()), _ => None });
     join(head, &segs, q, frag)
 }
 /// The reverse: the login's path segments and query values become stand-ins.

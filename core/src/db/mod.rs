@@ -115,6 +115,7 @@ impl ProviderRow {
         match self.r#type {
             ProviderType::Xtream => Some(Login::new(self.username.clone()?, self.password.clone()?)),
             ProviderType::M3u => m3u_login(&self.url),
+            ProviderType::Plex | ProviderType::Jellyfin | ProviderType::Emby => Some(Login::new(self.username.clone().unwrap_or_default(), self.password.clone()?)),
             _ => None,
         }
     }

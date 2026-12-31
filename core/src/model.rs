@@ -33,7 +33,6 @@ named!(Kind { Live = "LIVE", Movie = "MOVIE", Series = "SERIES" });
 named!(StreamFormat { Ts = "TS", Hls = "HLS" });
 named!(ProviderType {
     Xtream = "XTREAM", M3u = "M3U", Dispatcharr = "DISPATCHARR", Stalker = "STALKER",
-    // Not in the first release: known by name so a backup or a TV box can say which were left out.
     Plex = "PLEX", Jellyfin = "JELLYFIN", Stremio = "STREMIO", Emby = "EMBY", Smb = "SMB",
 });
 named!(SortBy { Playlist = "PLAYLIST", Az = "AZ", Number = "NUMBER", Manual = "MANUAL" });
@@ -41,8 +40,8 @@ named!(GroupPlacement { Normal = "NORMAL", Top = "TOP", Bottom = "BOTTOM" });
 named!(NameRuleType { Builtin = "BUILTIN", FindReplace = "FIND_REPLACE", Regex = "REGEX" });
 
 impl ProviderType {
-    /// Playlist types this app can load.
-    pub fn supported(self) -> bool { matches!(self, Self::Xtream | Self::M3u | Self::Dispatcharr | Self::Stalker) }
+    /// Films and series only, from a server or add-ons of the user's own. Never in a backup.
+    pub fn media_server(self) -> bool { matches!(self, Self::Plex | Self::Jellyfin | Self::Emby | Self::Stremio | Self::Smb) }
 }
 
 /// [`crate::db::rows::EpgSourceRow::origin`]: the playlist's or the user's address, or an open-source guide file the app manages.

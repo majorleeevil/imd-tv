@@ -25,18 +25,18 @@ struct Held { image: Image, bytes: usize, used: u64 }
 pub struct Images { queue: Arc<Queue>, held: RefCell<HashMap<Key, Held>>, asked: RefCell<HashSet<Key>>, failed: RefCell<HashSet<Key>>, clock: RefCell<u64> }
 
 impl Images {
-    /// `done` hears, on the screen thread, that more pictures are here.
-    pub fn new(http: Arc<Http>, cache: PathBuf, done: impl Fn() + Send + Clone + 'static) -> Self {
+    /// `sign` puts the login into an address that holds its stand-in; `done` hears, on the screen thread, that more pictures are here.
+    pub fn new(http: Arc<Http>, sign: Arc<dyn Fn(&str) -> String + Send + Sync>, cache: PathBuf, done: impl Fn() + Send + Clone + 'static) -> Self {
         let queue = Arc::new(Queue { jobs: Default::default(), more: Condvar::new() });
         let _ = std::fs::create_dir_all(&cache);
         for n in 0..4 {
-            let (q, http, cache, done) = (queue.clone(), http.clone(), cache.clone(), done.clone());
+            let (q, http, sign, cache, done) = (queue.clone(), http.clone(), sign.clone(), cache.clone(), done.clone());
             let _ = std::thread::Builder::new().name(format!("images {n}")).spawn(move || {
                 if n == 0 { tidy(&cache); }
                 loop {
                     // The last asked for first: it is what is on screen now.
                     let key = { let mut j = q.jobs.lock().unwrap(); loop { if let Some(k) = j.pop() { break k; } j = q.more.wait(j).unwrap(); } };
-                    let pixels = key.0.iter().find_map(|from| shrink(&read(&http, &cache, from)?, key.1));
+                    let pixels = key.0.iter().find_map(|from| shrink(&read(&http, &*sign, &cache, from)?, key.1));
                     let done = done.clone();
                     let _ = slint::invoke_from_event_loop(move || { if let Some(a) = ui::app() { a.images.arrived(key, pixels); done(); } });
                 }
@@ -71,7 +71,7 @@ impl Images {
     pub fn try_again(&self) { self.failed.borrow_mut().clear(); }
 }
 
-fn read(http: &Http, cache: &Path, from: &str) -> Option<Vec<u8>> {
+fn read(http: &Http, sign: &dyn Fn(&str) -> String, cache: &Path, from: &str) -> Option<Vec<u8>> {
     if !from.starts_with("http://") && !from.starts_with("https://") {
         let f = Path::new(from);
         // Playlists can name anything: only pictures the user put on this computer, which have full paths.
@@ -84,7 +84,7 @@ fn read(http: &Http, cache: &Path, from: &str) -> Option<Vec<u8>> {
     let name: String = Sha256::digest(from).iter().map(|b| format!("{b:02x}")).collect();
     let file = cache.join(name);
     if let Ok(b) = std::fs::read(&file) { return Some(b); }
-    let bytes = http.get(from, &Req { timeout: Some(Duration::from_secs(15)), ..Default::default() }).ok()?.bytes(BIGGEST).ok()?;
+    let bytes = http.get(&sign(from), &Req { timeout: Some(Duration::from_secs(15)), ..Default::default() }).ok()?.bytes(BIGGEST).ok()?;
     if image::guess_format(&bytes).is_ok() { let _ = imd_core::settings::write_whole(&file, &bytes); }
     Some(bytes)
 }
@@ -123,6 +123,7 @@ mod tests {
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("a.png"), png(3, 3)).unwrap();
         let http = Http::new();
+        let read = |h: &Http, d: &Path, f: &str| super::read(h, &|u| u.into(), d, f);
         assert!(read(&http, &d, d.join("a.png").to_str().unwrap()).is_some());
         assert!(read(&http, &d, "Cargo.toml").is_none() && read(&http, &d, "file:///etc/hostname").is_none());
         // Another computer's (the same file here, on Linux), a folder, and what never ends.

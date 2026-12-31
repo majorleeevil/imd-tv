@@ -19,7 +19,7 @@ struct Shelf { entry: Entry, title: String, items: Vec<VodItem>, read: bool, old
 
 /// What the server says about one title.
 #[derive(Default)]
-struct Detail { backdrop: Option<String>, plot: String, genre: String, credits: String, secs: i64, height: Option<i64>, episodes: Arc<Vec<Episode>>, trouble: String }
+struct Detail { backdrop: Option<String>, plot: String, genre: String, credits: String, secs: i64, height: Option<i64>, episodes: Arc<Vec<Episode>>, /** Trakt had some of its episodes watched. */ marked: bool, trouble: String, /** A film with several links to pick from. */ choose: bool }
 
 /// The title whose page is open.
 /// `like`: of its category; `over`: what was opened over the page.
@@ -405,12 +405,13 @@ impl Vod {
             if k == Kind::Movie {
                 let Some(m) = e.film(id)? else { return Ok(o) };
                 let d = e.film_detail(&m).unwrap_or_else(|e| { log::info!("no film details: {e}"); None }).unwrap_or_default();
+                o.choose = m.stream_url.as_deref().is_some_and(|u| u.starts_with(imd_core::source::stremio::PLAY));
                 (o.backdrop, o.height, o.secs) = (d.backdrop, d.height, d.duration_secs.or(m.duration_secs).unwrap_or(0));
                 (o.plot, o.genre) = (d.plot.or(m.plot).unwrap_or_default(), d.genre.or(m.genre).unwrap_or_default());
                 o.credits = [("Director", d.director.or(m.director)), ("Cast", d.cast.or(m.cast))].into_iter().filter_map(|(n, v)| v.filter(|v| !v.trim().is_empty()).map(|v| format!("{n}: {v}"))).collect::<Vec<_>>().join("  ·  ");
             } else if let Some(s) = e.series(id)? {
                 match e.series_detail(&s) {
-                    Ok(mut d) => { d.episodes.sort_by_key(|e| (e.season, e.number)); (o.backdrop, o.plot, o.genre, o.episodes) = (d.backdrop, d.plot.or(s.plot).unwrap_or_default(), d.genre.or(s.genre).unwrap_or_default(), Arc::new(d.episodes)); }
+                    Ok(mut d) => { d.episodes.sort_by_key(|e| (e.season, e.number)); (o.backdrop, o.plot, o.genre, o.episodes) = (d.backdrop, d.plot.or(s.plot).unwrap_or_default(), d.genre.or(s.genre).unwrap_or_default(), Arc::new(d.episodes)); o.marked = e.trakt.mark_series(Some(id))?; }
                     Err(x) => { o.plot = s.plot.unwrap_or_default(); o.trouble = format!("The episodes couldn't be read. {x}"); }
                 }
             }
@@ -418,6 +419,7 @@ impl Vod {
         }, move |a, r| {
             let v = &a.vod;
             let d = Rc::new(r.unwrap_or_else(|e| Detail { trouble: e.to_string(), ..Default::default() }));
+            if d.marked { v.progressed(a); }
             v.details.borrow_mut().insert((k, id), Some(d));
             if a.win().get_page() == Page::Home { return a.home.draw(a); }
             if v.open.borrow().as_ref().is_some_and(|o| o.kind == k && o.item.id == id) { v.page(a); }
@@ -549,6 +551,7 @@ impl Vod {
             let similar: Vec<_> = s.similar.iter().map(|x| (x.clone(), k)).collect();
             l.push(("More Like This".into(), Rc::new(move |a| a.vod.open_over(a, Over::Titles { name: "More Like This".into(), items: Some(similar.clone()), at: 0 }))));
         }
+        if d.as_ref().is_some_and(|d| d.choose) { let x = x.clone(); l.push(("Choose Source".into(), Rc::new(move |a| a.vod.choose_source(a, x.clone(), k, None)))); }
         if k == Kind::Movie && a.rec.on(a) { let x = x.clone(); l.push(("Download".into(), Rc::new(move |a| a.rec.download(a, x.clone(), k, None)))); }
         w.set_details_buttons(model(l.iter().map(|b| b.0.as_str().into()).collect()));
         if w.get_details_row() == 0 { w.set_details_col(w.get_details_col().min(l.len() as i32 - 1)); }
@@ -713,7 +716,7 @@ impl Vod {
     fn mark(&self, a: &Rc<App>, episodes: Vec<String>, on: bool) {
         let Some((p, id)) = self.open.borrow().as_ref().map(|o| (o.item.provider_id, o.item.id)) else { return };
         let k = self.page_kind();
-        a.job(move |e| { for x in &episodes { lists::set_watched(&e.db, p, k, id, x, on)?; } Ok::<_, imd_core::Error>(()) }, |a, r| { if let Err(e) = r { a.say(e.to_string()); } a.vod.progressed(a); });
+        a.job(move |e| e.mark(p, k, id, &episodes, on), |a, r| { if let Err(e) = r { a.say(e.to_string()); } a.vod.progressed(a); });
     }
     /// Something was watched or marked: the page and the posters show it.
     pub fn progressed(&self, a: &Rc<App>) {
@@ -790,7 +793,7 @@ impl Vod {
     pub fn menu_of(&self, a: &Rc<App>, x: VodItem, k: Kind, at: (f32, f32)) {
         let (k, p, id, fav, y) = (k, x.provider_id, x.id, self.favourites.borrow().contains(&(k, x.id)), x.clone());
         let mut l = vec![item("Open", false, move |a| a.vod.show(a, y.clone(), k)), item(if fav { "Remove from Favourites" } else { "Add to Favourites" }, false, move |a| a.alter(move |e| lists::set_favourite(&e.db, p, k, id, !fav)))];
-        if self.progress.borrow().iter().any(|r| r.kind == k && r.item_id == id) { l.push(item("Remove from Continue Watching", false, move |a| a.alter(move |e| lists::remove_from_continue(&e.db, p, k, id)))); }
+        if self.progress.borrow().iter().any(|r| r.kind == k && r.item_id == id) { l.push(item("Remove from Continue Watching", false, move |a| a.alter(move |e| e.forget_place(p, k, id)))); }
         a.open_menu(&x.name, at, l);
     }
     pub fn episode_menu(&self, a: &Rc<App>, r: i32, c: i32, at: (f32, f32)) {
@@ -806,11 +809,26 @@ impl Vod {
         let (id, title, k, y, ep) = (e.remote_id.clone(), episode_name(&e), self.page_kind(), x.clone(), e.clone());
         let mut l = vec![];
         if p.is_some_and(|p| !p.completed && p.position_ms > 0) { let all = all.clone(); l.push(item("Play from Start", false, move |a| a.play.title(a, x.clone(), k, Some(e.clone()), all.clone(), 0))); }
+        if ep.stream_url.starts_with(imd_core::source::stremio::PLAY) { let (y, ep) = (y.clone(), ep.clone()); l.push(item("Choose Source", false, move |a| a.vod.choose_source(a, y.clone(), k, Some(ep.clone())))); }
         l.push(item(if done { "Mark Unwatched" } else { "Mark Watched" }, false, move |a| a.vod.mark(a, vec![id.clone()], !done)));
         l.push(item("Watched up to Here", false, move |a| a.vod.mark(a, up_to.clone(), true)));
         l.push(item("Mark Season Watched", false, move |a| a.vod.mark(a, season.clone(), true)));
         if a.rec.on(a) { l.push(item("Download", false, move |a| a.rec.download(a, y.clone(), k, Some(ep.clone())))); }
         a.open_menu(&title, at, l);
+    }
+    /// Every link the add-ons give; Play takes the first.
+    fn choose_source(&self, a: &Rc<App>, x: VodItem, k: Kind, ep: Option<Episode>) {
+        let (id, p, link) = (x.id, x.provider_id, ep.as_ref().map(|e| e.stream_url.clone()));
+        a.say("Looking for sources…");
+        a.job(move |e| { let link = match link { Some(l) => l, None => e.film(id)?.and_then(|m| m.stream_url).unwrap_or_default() }; e.sources(p, &link) }, move |a, r| match r {
+            Err(e) => a.say(e.to_string()),
+            Ok(l) if l.is_empty() => a.say(imd_core::providers::NO_STREAM),
+            Ok(l) => {
+                a.win().set_toast(Default::default());
+                let (at, eps) = (a.vod.open.borrow().as_ref().and_then(|o| o.progress.get(ep.as_ref().map_or("", |e| e.remote_id.as_str())).filter(|p| !p.completed).map(|p| p.position_ms)).unwrap_or(0), a.vod.episodes());
+                a.ask("Choose Source", l.into_iter().map(|(name, url)| { let (x, ep, eps) = (x.clone(), ep.clone(), eps.clone()); crate::ui::button(name, "", "", move |a| { a.close_dialog(); a.play.title_from(a, x.clone(), k, ep.clone(), eps.clone(), at, url.clone()); }) }).collect());
+            }
+        });
     }
     pub fn rail_menu(&self, a: &Rc<App>, i: i32, at: (f32, f32)) {
         let Some(e) = self.entries.borrow().get(i as usize).cloned().flatten() else { return };

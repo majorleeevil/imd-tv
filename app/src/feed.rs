@@ -1,7 +1,7 @@
 //! Live channels read by the app itself, for the player: joined when the provider breaks off, and kept while live pause is on.
-use imd_core::{http::Http, live::{Direct, Fail, Gone, shift::{self, Shift}}, source::stream_headers::StreamRequest};
+use imd_core::{http::Http, live::{Direct, Fail, Gone, shift::{self, Shift}}, smb::{Share, ShareFile}, source::stream_headers::StreamRequest};
 use imd_player::{Feed, Reader, Why};
-use std::{path::{Path, PathBuf}, sync::{Arc, Weak, atomic::{AtomicUsize, Ordering::Relaxed}}};
+use std::{path::{Path, PathBuf}, sync::{Arc, Weak, atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::Relaxed}}};
 
 fn why(f: Fail) -> Why { match f { Fail::Status(404 | 410) => Why::Gone, Fail::Status(400..500) | Fail::NotVideo { .. } => Why::Refused, _ => Why::NoAnswer } }
 /// Called when the channel can't be played this way; `true`: mpv has to open the address itself.
@@ -21,6 +21,25 @@ struct StraightReader(Option<Direct>, Unfit);
 impl Reader for StraightReader {
     fn read(&self, b: &mut [u8]) -> Result<usize, Why> { self.0.as_ref().map_or(Err(Why::NoAnswer), |d| d.read(b).map_err(|e| { if e == (Fail::NotVideo { playlist: true }) { (self.1)(true); } why(e) })) }
     fn stop(&self) { if let Some(d) = &self.0 { d.stop(); } }
+}
+
+/// A film on a network share, read from any place in it.
+pub struct OnShare { pub share: Share, pub path: String }
+impl Feed for OnShare { fn open(&self) -> Arc<dyn Reader> {
+    let file = ShareFile::open(&self.share, &self.path).map_err(|e| { log::warn!("network share: {e}"); match e { imd_core::Error::Http(_) => Why::Refused, imd_core::Error::Data(_) => Why::Gone, _ => Why::NoAnswer } });
+    Arc::new(ShareReader { file, at: Default::default(), stopped: Default::default() })
+} }
+struct ShareReader { file: Result<ShareFile, Why>, at: AtomicU64, stopped: AtomicBool }
+impl Reader for ShareReader {
+    fn read(&self, b: &mut [u8]) -> Result<usize, Why> {
+        if self.stopped.load(Relaxed) { return Ok(0); }
+        let n = self.file.as_ref().map_err(|w| *w)?.read_at(b, self.at.load(Relaxed)).map_err(|_| Why::NoAnswer)?;
+        self.at.fetch_add(n as u64, Relaxed);
+        Ok(n)
+    }
+    fn stop(&self) { self.stopped.store(true, Relaxed) }
+    fn size(&self) -> Option<u64> { self.file.as_ref().ok().map(|f| f.size) }
+    fn seek(&self, to: u64) { self.at.store(to, Relaxed) }
 }
 
 /// What a link is, as far as reading it here goes: (MPEG-TS, HLS). A portal's usual link (…&extension=ts) counts for live pause only.

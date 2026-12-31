@@ -15,6 +15,7 @@ mod record;
 mod script;
 mod search;
 mod selftest;
+mod servers;
 mod settings;
 mod sports;
 mod ui;
@@ -196,7 +197,7 @@ fn run() -> Result<ExitCode, String> {
     // The player tells of every step; the screen hears once for a burst.
     static TOLD: AtomicBool = AtomicBool::new(false);
     let player = Player::new(|| if !TOLD.swap(true, Ordering::AcqRel) { post(|a| { TOLD.store(false, Ordering::Release); a.play.changed(a); }); })?;
-    let images = images::Images::new(e.http.clone(), cache_dir().join("images"), || if let Some(a) = app() { a.arrived(); });
+    let images = images::Images::new(e.http.clone(), { let e = e.clone(); Arc::new(move |u: &str| e.signed(u)) }, cache_dir().join("images"), || if let Some(a) = app() { a.arrived(); });
     connect(&w);
     let a = App::new(&w, e.clone(), player.clone(), images);
     set_app(Some(a.clone()));

@@ -474,7 +474,7 @@ impl Live {
                 { let t = e.title.clone(); l.push(item("Delete…", false, move |a| a.confirm(&format!("Delete {t}?"), "Its channels stay in the playlist.", "Delete", move |a| a.alter(move |x| edit::delete_group(&x.db, id))))); }
             }
             Selection::Favourites => sort(&mut l),
-            Selection::Recent => l.push(item("Clear watch history…", false, |a| a.confirm("Clear watch history?", "Recently watched channels, and where every film and episode was left.", "Clear", |a| a.alter(|x| lists::clear_history(&x.db))))),
+            Selection::Recent => l.push(item("Clear watch history…", false, |a| a.confirm("Clear watch history?", "Recently watched channels, and where every film and episode was left.", "Clear", |a| a.alter(|x| x.clear_history())))),
             _ => {}
         }
         l.push(item("New category…", false, |a| a.prompt("New category", "Name", "", |a, t| if !t.is_empty() { a.alter(move |x| { let p = x.providers.active()?.unwrap_or(0); edit::create_group(&x.db, p, &t).map(|_| ()) }); a.say("Add channels to it from their menu") })));

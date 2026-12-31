@@ -1,5 +1,5 @@
 //! What the screens ask for, without any screen: everything here may be slow and runs on worker threads.
-use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, record::Recordings, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}, tmdb::{self, Auto, Tmdb}, lists::{self, RailItem, Selection, VodItem}};
+use imd_core::{Error, Result, sports::client::{Answer, Espn}, backup::restore::Restored, db::{Db, one, rows::*}, epg::{guide::{self, CatchUpHistory}, importer, matcher}, follow, http::Http, logos::{LogoPacks, LogoRepo}, merge::{self, Picker}, model::*, now_ms, parental::{Unlocks, parental_locked}, providers::Providers, record::Recordings, secrets::Secrets, settings::{GuideKind, Settings}, source::{PlaylistSource, catchup, m3u_catchup, server_zone::Zone, stream_headers::StreamRequest, xtream::XtreamSource}, sync::{Stage, SyncOptions}, tmdb::{self, Auto, Tmdb}, trakt::Trakt, lists::{self, RailItem, Selection, VodItem}};
 use std::{collections::HashMap, path::{Path, PathBuf}, sync::{Arc, Mutex, MutexGuard, OnceLock, RwLock, atomic::{AtomicBool, AtomicI64, Ordering}}, time::{Duration, Instant}};
 
 pub struct Engine {
@@ -11,6 +11,7 @@ pub struct Engine {
     pub providers: Providers,
     pub picker: Picker,
     pub tmdb: Tmdb,
+    pub trakt: Trakt,
     pub logos: LogoRepo,
     pub packs: LogoPacks,
     pub catch_up: Mutex<CatchUpHistory>,
@@ -35,6 +36,10 @@ pub struct Engine {
     pub watching: AtomicI64,
     recordings: OnceLock<Arc<Recordings<crate::record::Host>>>,
 }
+
+/// What the player opens: an address, or a file on a network share.
+#[derive(Default)]
+pub struct Opened { pub url: String, pub headers: Vec<(String, String)>, pub file: Option<(imd_core::smb::Share, String)>, pub subtitles: Vec<imd_player::SideFile> }
 
 /// `of`: what it was worked out from; `known`: how many titles TMDB had been asked for.
 struct Held { of: Vec<i64>, known: i64, at: Instant, auto: Arc<Auto> }
@@ -136,7 +141,7 @@ impl Engine {
         };
         Ok(Engine {
             sports,
-            providers: Providers::new(db.clone(), http.clone()), tmdb: Tmdb::new(http.clone(), db.clone()), language_code, auto: Default::default(), filling: Default::default(), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
+            providers: Providers::new(db.clone(), http.clone()), tmdb: Tmdb::new(http.clone(), db.clone()), trakt: Trakt::new(http.clone(), db.clone()), language_code, auto: Default::default(), filling: Default::default(), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
             catch_up: Mutex::new(CatchUpHistory::open(dir.join("catchup.json"))), settings: RwLock::new(Settings::load(&settings_file)),
             damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), watching: Default::default(), recordings: Default::default(), updating: Default::default(),
         })
@@ -158,7 +163,7 @@ impl Engine {
         Ok(())
     }
     pub fn save_playlist(&self, p: &ProviderRow) -> Result<()> { self.providers.update(p)?; self.merge_again() } // its words to leave out decide merges too
-    pub fn sync_options(&self) -> SyncOptions { let s = self.settings(); SyncOptions { keep_language: s.match_tv_language.then(|| self.language.clone()), merge: (&s).into(), skip: vec![] } }
+    pub fn sync_options(&self) -> SyncOptions { let s = self.settings(); SyncOptions { keep_language: s.match_tv_language.then(|| self.language.clone()), merge: (&s).into(), ..Default::default() } }
 
     // --- Watching ---
 
@@ -240,9 +245,60 @@ impl Engine {
     pub fn forget_source(&self) { *lock(&self.sources) = None; }
     pub fn film(&self, id: i64) -> Result<Option<MovieRow>> { self.db.read(|c| one(c, "SELECT * FROM movie WHERE id = ?", [id], MovieRow::from_row)) }
     pub fn series(&self, id: i64) -> Result<Option<SeriesRow>> { self.db.read(|c| one(c, "SELECT * FROM series WHERE id = ?", [id], SeriesRow::from_row)) }
-    /// Only Xtream says more about a film than its list did.
+    /// What to open for a film or an episode (`remote_id`), and the subtitle files its server keeps beside it.
+    pub fn title(&self, provider: i64, link: &str, remote_id: &str) -> Result<Opened> {
+        if link.starts_with("smb:") { return Ok(Opened { file: Some(self.providers.share_file(provider, link)?), ..Default::default() }); }
+        let request = self.providers.play(provider, link)?;
+        // Not having them is no reason not to play.
+        let subtitles = self.providers.side_subtitles(provider, remote_id).unwrap_or_else(|e| { log::info!("no subtitles beside it: {e}"); vec![] });
+        Ok(Opened { url: request.url, headers: request.headers, file: None, subtitles: subtitles.into_iter().map(|s| imd_player::SideFile { url: s.url, title: s.label, language: s.language }).collect() })
+    }
+    /// Every direct link a title's Stremio add-ons give, as (what they call it, address).
+    pub fn sources(&self, provider: i64, link: &str) -> Result<Vec<(String, String)>> { self.source(provider)?.links(link, false) }
+    /// A media server's picture asks for its login.
+    pub fn signed(&self, url: &str) -> String {
+        if !imd_core::secrets::has_login_placeholders(url) { return url.into(); }
+        let p = self.db.providers().unwrap_or_default().into_iter().find(|p| p.r#type.media_server() && !p.url.is_empty() && url.starts_with(&p.url));
+        imd_core::secrets::with_login(url, p.and_then(|p| p.login()).as_ref())
+    }
+    /// Tells what else keeps count where a title was left, from what was just saved here.
+    pub fn left(&self, provider: i64, kind: Kind, item: i64, episode: &str) {
+        match self.progress_of(provider, kind, item) {
+            Ok(l) => if let Some(p) = l.get(episode) {
+                self.providers.report(provider, kind, item, episode, p.position_ms, p.duration_ms, p.completed);
+                if let Err(e) = self.trakt.watched(std::slice::from_ref(p)) { log::warn!("Trakt isn't told: {e}"); }
+            },
+            Err(e) => log::warn!("not told where a title was left: {e}"),
+        }
+    }
+    pub fn mark(&self, provider: i64, kind: Kind, item: i64, episodes: &[String], on: bool) -> Result<()> {
+        let length = self.progress_of(provider, kind, item)?;
+        for x in episodes { lists::set_watched(&self.db, provider, kind, item, x, on)?; }
+        // Slow: a server call or two each.
+        for x in episodes { self.providers.report(provider, kind, item, x, 0, length.get(x).map_or(0, |p| p.duration_ms), on); }
+        if on { let now = self.progress_of(provider, kind, item)?; self.trakt.watched(&episodes.iter().filter_map(|x| now.get(x).cloned()).collect::<Vec<_>>()) }
+        else { self.trakt.unwatched(&episodes.iter().map(|x| ProgressRow { provider_id: provider, kind, item_id: item, position_ms: 0, duration_ms: 0, updated_at: 0, completed: false, episode: x.clone() }).collect::<Vec<_>>()) }
+    }
+    /// Out of Continue Watching; a media server is told too, or it would come back from there.
+    pub fn forget_place(&self, provider: i64, kind: Kind, item: i64) -> Result<()> {
+        let was = self.progress_of(provider, kind, item)?;
+        lists::remove_from_continue(&self.db, provider, kind, item)?;
+        for p in was.values().filter(|p| !p.completed) { self.providers.report(provider, kind, item, &p.episode, 0, p.duration_ms, false); }
+        self.trakt.unwatched(&was.into_values().collect::<Vec<_>>()) // else its next update marks them again, and the series is back
+    }
+    pub fn clear_history(&self) -> Result<()> { lists::clear_history(&self.db)?; self.trakt.cleared() }
+    /// False: Trakt couldn't be reached.
+    pub fn sync_trakt(&self, force: bool) -> Result<bool> { Ok(self.trakt.sync(force, &self.vod_in_use(Kind::Movie)?)) }
+    /// Asks the media servers what was watched elsewhere, each at most every five minutes, and Trakt every half hour. True when something was new.
+    pub fn places_elsewhere(&self) -> Result<bool> {
+        let new = self.providers.in_order()?.iter().filter(|p| p.enabled).fold(false, |any, p| self.providers.import_resume(p.id) || any);
+        let was = self.trakt.synced_at();
+        self.sync_trakt(false)?;
+        Ok(new || self.trakt.synced_at() != was)
+    }
+    /// Only Xtream and media servers say more about a film than their list did.
     pub fn film_detail(&self, m: &MovieRow) -> Result<Option<MovieDetail>> {
-        if self.db.provider(m.provider_id)?.is_none_or(|p| p.r#type != ProviderType::Xtream) { return Ok(None); }
+        if self.db.provider(m.provider_id)?.is_none_or(|p| p.r#type != ProviderType::Xtream && !p.r#type.media_server()) { return Ok(None); }
         self.source(m.provider_id)?.movie_detail(&m.remote_id).map(Some)
     }
     /// The episodes are kept too: "Unwatched favourites" counts them.
@@ -264,12 +320,15 @@ impl Engine {
     pub fn titles_named(&self, keys: &[String]) -> Vec<(VodItem, Kind)> {
         self.tmdb.find(keys, &|k| self.vod_in_use(k), &self.language, &self.settings()).unwrap_or_else(|e| { log::warn!("titles not found: {e}"); vec![] })
     }
+    /// The watchlist's titles the playlists have.
+    fn watchlist(&self, k: Kind) -> Vec<i64> { let l = self.trakt.watchlist(); if l.is_empty() { vec![] } else { self.titles_named(&l).into_iter().filter(|x| x.1 == k).map(|x| x.0.id).collect() } }
     /// Films or series: the categories, Trending and the genres before the playlist's own. True when those two are to be worked out again.
     pub fn vod_rail(&self, active: i64, k: Kind, s: &Settings) -> Result<(Vec<RailItem>, bool)> {
         let mut l = lists::rail(&self.db, active, k, s, self.country.as_deref())?;
         let (auto, old) = self.auto(k, active, s)?;
         let item = |selection, title: &str, n: usize| RailItem { selection, title: title.into(), count: n as i64, locked: false };
-        let extra = (!auto.trending.is_empty()).then(|| item(Selection::Trending, "Trending", auto.trending.len())).into_iter().chain(auto.genres.iter().map(|(g, n, ids)| item(Selection::TitleGenre(*g), n, ids.len()))).collect::<Vec<_>>();
+        let wanted = self.watchlist(k).len();
+        let extra = (wanted > 0).then(|| item(Selection::Watchlist, "Trakt Watchlist", wanted)).into_iter().chain((!auto.trending.is_empty()).then(|| item(Selection::Trending, "Trending", auto.trending.len()))).chain(auto.genres.iter().map(|(g, n, ids)| item(Selection::TitleGenre(*g), n, ids.len()))).collect::<Vec<_>>();
         let at = l.iter().position(|i| matches!(i.selection, Selection::Category(_))).unwrap_or(l.len());
         l.splice(at..at, extra);
         Ok((l, old))
@@ -278,6 +337,7 @@ impl Engine {
     pub fn vod_titles(&self, provider: i64, k: Kind, sel: Selection, most: Option<usize>, s: &Settings) -> Result<Vec<VodItem>> {
         let held = || lock(&self.auto).get(&(k, provider)).map(|h| h.auto.clone()).unwrap_or_default();
         let ids = match sel {
+            Selection::Watchlist => self.watchlist(k),
             Selection::Trending => held().trending.clone(),
             Selection::TitleGenre(g) => held().genres.iter().find(|x| x.0 == g).map(|x| x.2.clone()).unwrap_or_default(),
             _ => return match most { Some(n) => lists::first_titles(&self.db, provider, k, sel, n, s), None if k == Kind::Movie => lists::movies(&self.db, provider, sel, s), None => lists::series(&self.db, provider, sel, s) },
@@ -318,9 +378,13 @@ impl Engine {
         self.filling.store(false, Ordering::Release);
         if let Err(e) = r { log::info!("the automatic library stopped: {e}"); }
     }
-    /// An episode's intro and recap, from IntroDB's list.
-    pub fn intro(&self, x: &VodItem, season: i64, number: i64) -> Vec<tmdb::SkipPart> {
-        let s = self.settings();
+    /// An episode's intro and recap: a media server's own, or from IntroDB's list.
+    pub fn intro(&self, x: &VodItem, ep: &Episode) -> Vec<tmdb::SkipPart> {
+        let (s, season, number) = (self.settings(), ep.season, ep.number);
+        if self.db.provider(x.provider_id).ok().flatten().is_some_and(|p| p.r#type.media_server()) {
+            let at = self.source(x.provider_id).and_then(|s| s.intro(&ep.remote_id)).unwrap_or_else(|e| { log::info!("no intro: {e}"); None });
+            return at.into_iter().map(|(from, to)| tmdb::SkipPart { from, to, recap: false }).collect();
+        }
         if !s.on("introDb") || !s.on("tmdbOn") { return vec![]; }
         let Some(id) = self.tmdb.imdb_id(&x.name, x.year) else { return vec![] };
         tmdb::intro_parts(&self.http, &id, season, number).unwrap_or_else(|e| { log::info!("no intro: {e}"); vec![] })
@@ -333,10 +397,12 @@ impl Engine {
         let _one = lock(&self.updating);
         let s = self.settings();
         let mut changed = false;
-        let force = all || starting && s.playlist_update_on_start;
-        for p in self.providers.in_order()?.into_iter().filter(|p| p.enabled && p.r#type.supported()) {
+        for p in self.providers.in_order()?.into_iter().filter(|p| p.enabled) {
+            let server = p.r#type.media_server();
+            let force = all || starting && if server { s.on("serverUpdateOnStart") } else { s.playlist_update_on_start };
+            let hours = if server { s.num("serverUpdateHours").max(1) } else { s.playlist_update_hours };
             let mut on = |st: Stage| say(format!("{}: {}", p.name, stage_text(&st)));
-            let r = if force { self.providers.sync_now(p.id, &self.sync_options(), &mut on).map(Some) } else { self.providers.sync_if_stale(p.id, s.playlist_update_hours, &self.sync_options(), &mut on) };
+            let r = if force { self.providers.sync_now(p.id, &self.sync_options(), &mut on).map(Some) } else { self.providers.sync_if_stale(p.id, hours, &self.sync_options(), &mut on) };
             match r {
                 Ok(Some(_)) => { changed = true; self.after_sync(p.id); }
                 Ok(None) => {}
@@ -373,7 +439,7 @@ impl Engine {
         let s = self.settings();
         let active = self.providers.active()?;
         let mut changed = false;
-        for p in self.providers.in_order()?.into_iter().filter(|p| (p.enabled || Some(p.id) == active) && only.is_none_or(|o| o == p.id)) {
+        for p in self.providers.in_order()?.into_iter().filter(|p| !p.r#type.media_server() && (p.enabled || Some(p.id) == active) && only.is_none_or(|o| o == p.id)) {
             if all && s.guide_kinds.contains(&GuideKind::OpenSource) && (Some(p.id) == active || s.open_guides_all)
                 && let Err(e) = importer::sync_share(&self.db, &self.http, p.id, &self.language) { log::warn!("open guide list: {e}"); }
             let mut on = |g: importer::ImportProgress| {

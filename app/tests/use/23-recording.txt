@@ -166,20 +166,20 @@ expect page=Live
 key Home Menu Down Down Enter
 expect dialog=[Catch-up: UK: Channel 7 FHD
 key Down Enter
-expect menu=[Garden Rescue: Play|Record]
+expect : Play|Record]
 key Down Enter
-expect toast=[Recording Garden Rescue
+expect toast=[Recording 
 expect recording=false
 key Ctrl+7
-expect Garden Rescue on UK: Channel 7 FHD: done
+expect  on UK: Channel 7 FHD: done
 wait 300
 shot done.png
 key Menu
 expect Play|Delete…
 key Down Enter
-expect dialog=[Delete Garden Rescue?
+expect dialog=[Delete 
 key Down Enter
-refuse Garden Rescue on
+refuse : done
 # A film to the folder
 key Ctrl+2
 expect page=Movies

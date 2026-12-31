@@ -287,7 +287,7 @@ impl Play {
     /// Opened after the last kept channel's connection has closed.
     fn media(&self, url: String, headers: Vec<(String, String)>, start: f64) -> Media {
         let gone = self.closing.borrow().clone();
-        Media { url, headers, live: false, start, feed: None, after: gone.map(|g| Arc::new(move || g.wait()) as Arc<dyn Fn() + Send + Sync>) }
+        Media { url, headers, start, after: gone.map(|g| Arc::new(move || g.wait()) as Arc<dyn Fn() + Send + Sync>), ..Default::default() }
     }
 
     // --- Live pause ---
@@ -399,17 +399,23 @@ impl Play {
         let Some(n) = n.as_mut() else { return };
         if let What::CatchUp { links, at, .. } = &n.what && let Some(l) = links.get(*at) { n.play = a.player.play(self.media(l.url.clone(), l.headers.clone(), start)); }
     }
-    pub fn title(&self, a: &Rc<App>, item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>>, start_ms: i64) { self.title_unlocked(a, item, kind, episode, episodes, start_ms, false) }
+    pub fn title(&self, a: &Rc<App>, item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>>, start_ms: i64) { self.title_unlocked(a, item, kind, episode, episodes, start_ms, None, false) }
+    /// From one of the links its add-ons gave.
     #[allow(clippy::too_many_arguments)]
-    fn title_unlocked(&self, a: &Rc<App>, item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>>, start_ms: i64, allowed: bool) {
+    pub fn title_from(&self, a: &Rc<App>, item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>>, start_ms: i64, from: String) { self.title_unlocked(a, item, kind, episode, episodes, start_ms, Some(from), false) }
+    #[allow(clippy::too_many_arguments)]
+    fn title_unlocked(&self, a: &Rc<App>, item: VodItem, kind: Kind, episode: Option<Episode>, episodes: Arc<Vec<Episode>>, start_ms: i64, from: Option<String>, allowed: bool) {
         self.asked.set(self.asked.get() + 1);
         let asked = self.asked.get();
-        let (id, provider, category, link) = (item.id, item.provider_id, item.category_id, episode.as_ref().map(|e| e.stream_url.clone()));
+        let (id, provider, category, link) = (item.id, item.provider_id, item.category_id, from.clone().or_else(|| episode.as_ref().map(|e| e.stream_url.clone())));
+        let ep_id = episode.as_ref().map(|e| e.remote_id.clone());
         let key = format!("v{}{id}", kind.name());
         a.job(move |e| {
             if !allowed && e.title_needs_pin(category, &key)? { return Ok(None); }
-            let link = match link { Some(l) => l, None => e.film(id)?.and_then(|m| m.stream_url).ok_or_else(|| imd_core::Error::data("That film is no longer in the playlist"))? };
-            e.providers.play(provider, &link).map(Some)
+            let film = if ep_id.is_none() { e.film(id)? } else { None };
+            let remote = ep_id.or_else(|| Some(film.as_ref()?.remote_id.clone())).unwrap_or_default();
+            let link = link.or_else(|| film?.stream_url).ok_or_else(|| imd_core::Error::data("That film is no longer in the playlist"))?;
+            e.title(provider, &link, &remote).map(Some)
         }, move |a, r| {
             let me = &a.play;
             if me.asked.get() != asked { return; }
@@ -417,16 +423,17 @@ impl Play {
             if !matches!(r, Ok(Some(_))) && !me.anything() { me.stop(a); }
             match r {
                 Err(e) => a.say(e.to_string()),
-                Ok(None) => me.pin(a, &format!("v{}{id}", kind.name()), i64::MAX, move |a| a.play.title_unlocked(a, item.clone(), kind, episode.clone(), episodes.clone(), start_ms, true)),
+                Ok(None) => me.pin(a, &format!("v{}{id}", kind.name()), i64::MAX, move |a| a.play.title_unlocked(a, item.clone(), kind, episode.clone(), episodes.clone(), start_ms, from.clone(), true)),
                 Ok(Some(r)) => {
-                    let again = (item.clone(), episode.clone(), episodes.clone());
-                    if a.rec.blocks(a, provider, move |a| a.play.title_unlocked(a, again.0.clone(), kind, again.1.clone(), again.2.clone(), start_ms, true)) { if !me.anything() { me.stop(a); } return; }
+                    let again = (item.clone(), episode.clone(), episodes.clone(), from.clone());
+                    if a.rec.blocks(a, provider, move |a| a.play.title_unlocked(a, again.0.clone(), kind, again.1.clone(), again.2.clone(), start_ms, again.3.clone(), true)) { if !me.anything() { me.stop(a); } return; }
                     me.holds(a, provider);
-                    let ep = episode.as_ref().map(|e| (e.season, e.number));
+                    let ep = episode.clone();
                     let x = item.clone();
                     let asked = me.set(a, What::Title { item, kind, episode, episodes });
-                    if let Some((s, n)) = ep { a.job(move |e| e.intro(&x, s, n), move |a, l| if a.play.asked.get() == asked && let Some(n) = a.play.now.borrow_mut().as_mut() { n.skips = l; }); }
-                    let play = a.player.play(me.media(r.url, r.headers, start_ms as f64 / 1000.0));
+                    if let Some(ep) = ep { a.job(move |e| e.intro(&x, &ep), move |a, l| if a.play.asked.get() == asked && let Some(n) = a.play.now.borrow_mut().as_mut() { n.skips = l; }); }
+                    let feed = r.file.map(|(share, path)| Arc::new(crate::feed::OnShare { share, path }) as Arc<dyn imd_player::Feed>);
+                    let play = a.player.play(Media { feed, subtitles: r.subtitles, ..me.media(r.url, r.headers, start_ms as f64 / 1000.0) });
                     if let Some(n) = me.now.borrow_mut().as_mut() { n.play = play; }
                     me.full(a, true);
                 }
@@ -495,9 +502,11 @@ impl Play {
     }
     /// Remembers where a film, episode or past programme is.
     fn keep_place(&self, a: &Rc<App>, ended: bool) {
-        if let Some(f) = self.place(ended) { a.job(move |e| f(e), |a, _| a.vod.progressed(a)); }
+        if let Some(f) = self.place(ended) { a.job(move |e| f(e), |a, title| { a.vod.progressed(a); if let Some((p, k, id, ep)) = title { a.job(move |e| e.left(p, k, id, &ep), |_, _| ()); } }); }
     }
-    fn place(&self, ended: bool) -> Option<Box<dyn FnOnce(&crate::engine::Engine) + Send>> {
+    /// What writes it down, and gives the film or episode it wrote (playlist, kind, id, episode).
+    #[allow(clippy::type_complexity)]
+    fn place(&self, ended: bool) -> Option<Box<dyn FnOnce(&crate::engine::Engine) -> Option<(i64, Kind, i64, String)> + Send>> {
         let n = self.now.borrow();
         let n = n.as_ref().filter(|n| n.play != 0)?;
         let s = self.status.borrow();
@@ -505,20 +514,25 @@ impl Play {
         let (at, length) = ((s.at * 1000.0) as i64, (s.length * 1000.0) as i64);
         let what = match &n.what {
             What::Live(_) => return None,
-            What::Recording(r) if r.id > 0 => { let (id, at) = (r.id, if ended { 0 } else { at }); return Some(Box::new(move |e: &crate::engine::Engine| if let Err(x) = e.rec().set_position(id, at) { log::warn!("place not kept: {x}"); })); }
+            What::Recording(r) if r.id > 0 => { let (id, at) = (r.id, if ended { 0 } else { at }); return Some(Box::new(move |e: &crate::engine::Engine| { if let Err(x) = e.rec().set_position(id, at) { log::warn!("place not kept: {x}"); } None })); }
             What::Recording(_) => return None,
             What::Title { item, kind, episode, .. } => (Some((item.provider_id, *kind, item.id, episode.as_ref().map(|e| e.remote_id.clone()).unwrap_or_default())), None),
             What::CatchUp { channel, programme: p, .. } => (None, Some(CatchUpLeft { channel_id: channel.id, title: p.title.clone(), desc: p.desc.clone(), start: p.start, stop: p.stop, icon: p.icon.clone(), position_ms: at, at: now_ms() })),
         };
         Some(Box::new(move |e: &crate::engine::Engine| match what {
-            (Some((p, k, id, ep)), _) => { if let Err(x) = lists::save_progress(&e.db, p, k, id, &ep, at, length, ended) { log::warn!("place not kept: {x}"); } }
-            (_, Some(c)) => { let done = ended || lists::is_watched(at, c.stop - c.start); if done || at >= lists::MIN_PROGRESS_MS { e.catch_up.lock().unwrap_or_else(|e| e.into_inner()).save(c, done); } }
-            _ => {}
+            (Some((p, k, id, ep)), _) => match lists::save_progress(&e.db, p, k, id, &ep, at, length, ended) { Ok(true) => Some((p, k, id, ep)), Ok(false) => None, Err(x) => { log::warn!("place not kept: {x}"); None } },
+            (_, Some(c)) => { let done = ended || lists::is_watched(at, c.stop - c.start); if done || at >= lists::MIN_PROGRESS_MS { e.catch_up.lock().unwrap_or_else(|e| e.into_inner()).save(c, done); } None }
+            _ => None,
         }))
     }
     /// The window is closing: written before it goes.
     pub fn quit(&self, a: &Rc<App>) {
-        if let Some(f) = self.place(false) { f(&a.e); }
+        if let Some((p, k, id, ep)) = self.place(false).and_then(|f| f(&a.e)) {
+            // A server that doesn't answer isn't waited for long.
+            let (e, (told, done)) = (a.e.clone(), std::sync::mpsc::channel());
+            std::thread::spawn(move || { e.left(p, k, id, &ep); let _ = told.send(()); });
+            let _ = done.recv_timeout(Duration::from_secs(3));
+        }
         a.e.keep("volume", self.volume.get());
         a.e.keep("muted", self.muted.get() as i32);
         self.close_shift();

@@ -1,5 +1,5 @@
 //! Updating a playlist: its lists are fetched first and then written, so a failure leaves what was there.
-use crate::{Error, Result, db::{Db, all, each_ids, one, rows::*}, merge::{self, MergeOptions}, model::*, names::countries::{detect_country, matches_language}, now_ms, source::PlaylistSource};
+use crate::{Error, Result, db::{Db, all, each_ids, one, rows::*}, merge::{self, MergeOptions}, model::*, names::countries::{detect_country, matches_language}, now_ms, source::{Fetched, Page, PlaylistSource, side_by_side}};
 use rusqlite::{Connection, ToSql, params, types::Value};
 use std::collections::{HashMap, HashSet};
 
@@ -33,6 +33,8 @@ pub struct SyncOptions {
     pub merge: MergeOptions,
     /// Leave these alone for now.
     pub skip: Vec<Kind>,
+    /// Media servers: only what changed since then (epoch ms), for a library with nothing removed.
+    pub since: Option<i64>,
 }
 
 struct Part { categories: usize, items: usize, hidden: usize, changed: bool }
@@ -59,8 +61,16 @@ pub fn sync(db: &Db, provider: i64, source: &dyn PlaylistSource, o: &SyncOptions
         let mut early = 0;
         let part = match kind {
             Kind::Live => { let l = source.live_channels()?; whole(db, provider, kind, &cats, &l, o, source, on)? }
-            Kind::Movie => { let l = arriving(db, provider, kind, &cats, o, first_time, &mut early, on, |a| source.movies(a))?; whole(db, provider, kind, &cats, &l, o, source, on)? }
-            Kind::Series => { let l = arriving(db, provider, kind, &cats, o, first_time, &mut early, on, |a| source.series(a))?; whole(db, provider, kind, &cats, &l, o, source, on)? }
+            Kind::Movie => match by_library(db, provider, &cats, o.since, on, kind, |c, s, f| source.movies_in(c, s, f))? {
+                Some((l, keep)) if !l.is_empty() || !keep.is_empty() => Some(store(db, provider, kind, &cats, &l, o, Rest::GoesBut(&keep), on)?),
+                Some((l, _)) => whole(db, provider, kind, &cats, &l, o, source, on)?,
+                None => { let l = arriving(db, provider, kind, &cats, o, first_time, &mut early, on, |a| source.movies(a))?; whole(db, provider, kind, &cats, &l, o, source, on)? }
+            },
+            Kind::Series => match by_library(db, provider, &cats, o.since, on, kind, |c, s, f| source.series_in(c, s, f))? {
+                Some((l, keep)) if !l.is_empty() || !keep.is_empty() => Some(store(db, provider, kind, &cats, &l, o, Rest::GoesBut(&keep), on)?),
+                Some((l, _)) => whole(db, provider, kind, &cats, &l, o, source, on)?,
+                None => { let l = arriving(db, provider, kind, &cats, o, first_time, &mut early, on, |a| source.series(a))?; whole(db, provider, kind, &cats, &l, o, source, on)? }
+            },
         };
         let Some(part) = part else { kept = true; on(Stage::Loaded { kind, items: Some(0) }); continue };
         on(Stage::Loaded { kind, items: Some(part.items) });
@@ -82,16 +92,16 @@ fn kept_categories(db: &Db, provider: i64, kind: Kind) -> Result<Vec<Category>> 
 #[allow(clippy::too_many_arguments)]
 fn whole<T: Item>(db: &Db, provider: i64, kind: Kind, cats: &[Category], items: &[T], o: &SyncOptions, source: &dyn PlaylistSource, on: &mut dyn FnMut(Stage)) -> Result<Option<Part>> {
     if items.is_empty() && db.read(|c| one(c, &format!("SELECT 1 FROM {} WHERE providerId = ? LIMIT 1", T::TABLE), [provider], |_| Ok(())))?.is_some() { return Ok(None); }
-    store(db, provider, kind, cats, items, o, !source.incomplete(kind), on).map(Some)
+    store(db, provider, kind, cats, items, o, if source.incomplete(kind) { Rest::Stays } else { Rest::Goes }, on).map(Some)
 }
 
 /// Removes one kind of a playlist, with its favourites and watch positions, without fetching anything.
 pub fn clear(db: &Db, provider: i64, kind: Kind) -> Result<()> {
     let (o, on) = (SyncOptions::default(), &mut |_| ());
     match kind {
-        Kind::Live => store::<Channel>(db, provider, kind, &[], &[], &o, true, on),
-        Kind::Movie => store::<Movie>(db, provider, kind, &[], &[], &o, true, on),
-        Kind::Series => store::<Series>(db, provider, kind, &[], &[], &o, true, on),
+        Kind::Live => store::<Channel>(db, provider, kind, &[], &[], &o, Rest::Goes, on),
+        Kind::Movie => store::<Movie>(db, provider, kind, &[], &[], &o, Rest::Goes, on),
+        Kind::Series => store::<Series>(db, provider, kind, &[], &[], &o, Rest::Goes, on),
     }.map(|_| ())
 }
 
@@ -105,7 +115,7 @@ fn arriving<T: Item + Clone>(db: &Db, provider: i64, kind: Kind, cats: &[Categor
         if !first_time { return; }
         held.extend_from_slice(got);
         if held.len() >= EARLY && failed.is_none() {
-            match store(db, provider, kind, cats, &held, o, false, &mut |_| ()) { Ok(p) => *hidden += p.hidden, Err(e) => failed = Some(e) }
+            match store(db, provider, kind, cats, &held, o, Rest::Stays, &mut |_| ()) { Ok(p) => *hidden += p.hidden, Err(e) => failed = Some(e) }
             held.clear();
         }
     })?;
@@ -147,10 +157,46 @@ impl Item for Series {
     fn values(&self) -> Vec<Value> { vec![self.name.clone().into(), v(&self.poster), self.year.into(), self.rating.into(), self.added.into()] }
 }
 
+/// What isn't in the list being written: it goes, stays, or goes unless it is in one of these categories.
+#[derive(Clone, Copy)]
+enum Rest<'a> { Goes, Stays, GoesBut(&'a HashSet<String>) }
+
+/// A media server's titles library by library, side by side, and the libraries whose other titles stay. None: it has no such thing.
+/// With `since`, a library whose new titles and stored ones add up to its total had nothing removed, so its changes are enough.
+#[allow(clippy::type_complexity)]
+fn by_library<T: Item + Send>(db: &Db, provider: i64, cats: &[Category], since: Option<i64>, on: &mut dyn FnMut(Stage), kind: Kind, fetch: impl Fn(&str, Option<i64>, Fetched) -> Result<Option<Page<T>>> + Sync) -> Result<Option<(Vec<T>, HashSet<String>)>> {
+    if cats.is_empty() || kind == Kind::Live { return Ok(None); }
+    let mut have: HashMap<String, HashSet<String>> = HashMap::new();
+    if since.is_some() { for (c, id) in db.read(|c| all(c, &format!("SELECT c.remoteId, t.remoteId FROM {} t JOIN category c ON c.id = t.categoryId WHERE t.providerId = ?", T::TABLE), [provider], |r| Ok((r.get(0)?, r.get(1)?))))? { have.entry(c).or_default().insert(id); } }
+    let counts = std::sync::Mutex::new(HashMap::<String, (usize, Option<usize>)>::new());
+    let (tell, told) = std::sync::mpsc::channel();
+    let one = |c: &Category| -> Result<Option<(Vec<T>, Option<String>)>> {
+        let hear = |done: usize, total: Option<usize>| {
+            let mut l = counts.lock().unwrap();
+            l.insert(c.remote_id.clone(), (done, total));
+            let whole = if l.len() == cats.len() { l.values().map(|v| v.1).sum::<Option<usize>>() } else { None };
+            let _ = tell.send((l.values().map(|v| v.0).sum(), whole));
+        };
+        let Some(p) = fetch(&c.remote_id, since, &hear)? else { return Ok(None) };
+        if !p.changes_only { return Ok(Some((p.items, None))); }
+        let mine = have.get(&c.remote_id);
+        let new = p.items.iter().filter(|i| !mine.is_some_and(|m| m.contains(i.id()))).count();
+        if mine.map_or(0, HashSet::len) + new == p.total { return Ok(Some((p.items, Some(c.remote_id.clone())))); }
+        Ok(fetch(&c.remote_id, None, &hear)?.map(|p| (p.items, None)))
+    };
+    let parts = std::thread::scope(|s| {
+        let work = s.spawn(|| side_by_side(cats.len().min(4), cats, one));
+        loop { match told.recv_timeout(std::time::Duration::from_millis(50)) { Ok((done, total)) => on(Stage::Loading { kind, done: Some(done), total }), Err(_) if work.is_finished() => break, Err(_) => {} } }
+        work.join().unwrap_or_else(|e| std::panic::resume_unwind(e))
+    });
+    let (mut l, mut keep) = (vec![], HashSet::new());
+    for p in parts { let Some((items, stays)) = p? else { return Ok(None) }; l.extend(items); keep.extend(stays); }
+    Ok(Some((l, keep)))
+}
+
 /// Writes one kind. Only what the provider changed is written, and never the user's own columns.
-/// `whole`: `items` is all there is, so anything else goes.
 #[allow(clippy::too_many_arguments)]
-fn store<T: Item>(db: &Db, provider: i64, kind: Kind, cats: &[Category], items: &[T], o: &SyncOptions, whole: bool, on: &mut dyn FnMut(Stage)) -> Result<Part> {
+fn store<T: Item>(db: &Db, provider: i64, kind: Kind, cats: &[Category], items: &[T], o: &SyncOptions, rest: Rest, on: &mut dyn FnMut(Stage)) -> Result<Part> {
     let mut seen = HashSet::with_capacity(items.len());
     let items: Vec<&T> = items.iter().filter(|i| seen.insert(i.id())).collect();
     let known: HashSet<&str> = cats.iter().map(|c| c.remote_id.as_str()).collect();
@@ -161,7 +207,9 @@ fn store<T: Item>(db: &Db, provider: i64, kind: Kind, cats: &[Category], items: 
     let part = db.tx(|c| {
         // Removed while its lists were loading.
         if one(c, "SELECT 1 FROM provider WHERE id = ?", [provider], |_| Ok(()))?.is_none() { return Ok(None); }
-        let (ids, hidden) = categories(c, provider, kind, &cats, o.keep_language.as_deref(), whole)?;
+        let (ids, hidden) = categories(c, provider, kind, &cats, o.keep_language.as_deref(), !matches!(rest, Rest::Stays))?;
+        let stay: HashSet<i64> = if let Rest::GoesBut(k) = rest { k.iter().filter_map(|c| ids.get(c).copied()).collect() } else { HashSet::new() };
+        let mut kept = 0;
         let by_id: HashMap<&str, usize> = items.iter().enumerate().map(|(n, i)| (i.id(), n)).collect();
         let mut stored = vec![false; items.len()];
         let row = |i: &T| -> Vec<Value> { let mut r = vec![Value::from(ids.get(&place(i)).copied())]; r.extend(i.values()); r };
@@ -173,7 +221,7 @@ fn store<T: Item>(db: &Db, provider: i64, kind: Kind, cats: &[Category], items: 
             let mut rows = q.query([provider])?;
             while let Some(r) = rows.next()? {
                 let id: i64 = r.get(0)?;
-                let Some(&n) = by_id.get(r.get_ref(1)?.as_str()?) else { gone.push(id); continue };
+                let Some(&n) = by_id.get(r.get_ref(1)?.as_str()?) else { if r.get::<_, Option<i64>>(3)?.is_some_and(|c| stay.contains(&c)) { kept += 1; } else { gone.push(id); } continue };
                 stored[n] = true;
                 let old: Vec<Value> = (0..T::COLS.len()).map(|n| r.get(n + 3)).collect::<rusqlite::Result<_>>()?;
                 let mut new = row(items[n]);
@@ -201,9 +249,9 @@ fn store<T: Item>(db: &Db, provider: i64, kind: Kind, cats: &[Category], items: 
         let mut q = c.prepare(&format!("UPDATE {} SET {} WHERE id = ?", T::TABLE, sets.join(",")))?;
         for r in &changed { q.execute(rusqlite::params_from_iter(r))?; tick(false); }
         tick(true);
-        if !whole { gone.clear(); }
+        if matches!(rest, Rest::Stays) { gone.clear(); }
         remove(c, provider, kind, T::TABLE, &gone)?;
-        Ok(Some(Part { categories: ids.len(), items: items.len(), hidden, changed: total + gone.len() > 0 }))
+        Ok(Some(Part { categories: ids.len(), items: items.len() + kept, hidden, changed: total + gone.len() > 0 }))
     })?.ok_or(Error::Cancelled)?;
     if kind == Kind::Live { merge::apply_auto(db, provider, o.merge)?; } // new duplicates join, gone ones leave
     Ok(part)
@@ -293,6 +341,45 @@ pub(crate) mod tests {
     fn count(db: &Db, sql: &str) -> i64 { db.read(|c| c.query_row(sql, [], |r| r.get(0))).unwrap() }
     fn loading(kind: Kind, n: Option<usize>, total: Option<usize>) -> Stage { Stage::Loading { kind, done: n, total } }
 
+    /// Films as (id, title, when changed), by library.
+    #[derive(Default)]
+    struct Libraries { libs: Vec<(&'static str, Vec<(&'static str, &'static str, i64)>)>, calls: std::sync::Mutex<Vec<(String, Option<i64>)>> }
+    impl PlaylistSource for Libraries {
+        fn live_categories(&self) -> Result<Vec<Category>> { Ok(vec![]) }
+        fn live_channels(&self) -> Result<Vec<Channel>> { Ok(vec![]) }
+        fn vod_categories(&self) -> Result<Vec<Category>> { Ok(self.libs.iter().map(|l| cat(Kind::Movie, l.0, l.0)).collect()) }
+        fn movies(&self, _: &mut dyn FnMut(&[Movie])) -> Result<Vec<Movie>> { unreachable!() }
+        fn movies_in(&self, c: &str, since: Option<i64>, fetched: Fetched) -> Result<Option<Page<Movie>>> {
+            self.calls.lock().unwrap().push((c.into(), since));
+            let all = &self.libs.iter().find(|l| l.0 == c).unwrap().1;
+            let items: Vec<Movie> = all.iter().filter(|f| since.is_none_or(|s| f.2 >= s)).map(|f| Movie { category_remote_id: Some(c.into()), ..film(f.0, f.1) }).collect();
+            fetched(items.len(), Some(items.len()));
+            Ok(Some(Page { items, total: all.len(), changes_only: since.is_some() }))
+        }
+        fn movie_detail(&self, _: &str) -> Result<MovieDetail> { unreachable!() }
+        fn series_categories(&self) -> Result<Vec<Category>> { Ok(vec![]) }
+        fn series(&self, _: &mut dyn FnMut(&[Series])) -> Result<Vec<Series>> { Ok(vec![]) }
+        fn series_detail(&self, _: &str) -> Result<SeriesDetail> { unreachable!() }
+        fn epg_urls(&self) -> Vec<String> { vec![] }
+    }
+    #[test] fn a_library_with_nothing_removed_only_sends_its_changes() {
+        let (_d, db) = test_db(); let p = provider(&db);
+        let since = SyncOptions { since: Some(50), ..Default::default() };
+        run(&db, p, &Libraries { libs: vec![("A", vec![("a1", "A1", 0), ("a2", "A2", 0)]), ("B", vec![("b1", "B1", 0), ("b2", "B2", 0)])], ..Default::default() });
+        // A: one added. B: one removed and one renamed.
+        let s = Libraries { libs: vec![("A", vec![("a1", "A1", 0), ("a2", "A2", 0), ("a3", "A3", 100)]), ("B", vec![("b1", "B1 renamed", 100)])], ..Default::default() };
+        let mut told = vec![];
+        let r = sync(&db, p, &s, &since, &mut |x| told.push(x)).unwrap();
+        let mut calls = s.calls.lock().unwrap().clone();
+        calls.sort();
+        assert_eq!(calls, [("A".into(), Some(50)), ("B".into(), None), ("B".into(), Some(50))]);
+        assert_eq!(movies(&db, p).into_iter().map(|m| (m.remote_id, m.name)).collect::<Vec<_>>(), [("a1", "A1"), ("a2", "A2"), ("b1", "B1 renamed"), ("a3", "A3")].map(|(a, b)| (a.to_string(), b.to_string())));
+        assert_eq!(r.movies, 4);
+        assert!(told.iter().any(|x| matches!(x, Stage::Loading { kind: Kind::Movie, done: Some(n), .. } if *n > 0)));
+        // Nothing changed isn't an empty answer.
+        let same = Libraries { libs: vec![("A", vec![("a1", "A1", 0), ("a2", "A2", 0), ("a3", "A3", 0)]), ("B", vec![("b1", "B1 renamed", 0)])], ..Default::default() };
+        assert_eq!(sync(&db, p, &same, &since, &mut |_| ()).unwrap().movies, 4);
+    }
     #[test] fn stages_are_reported_in_order() {
         let (_d, db) = test_db(); let p = provider(&db);
         exec(&db, "UPDATE provider SET contentOff = 'SERIES'");

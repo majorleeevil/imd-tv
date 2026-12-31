@@ -270,6 +270,8 @@ impl App {
             Page::Search => { w.set_hit_row(-1); w.invoke_type_search(); }
             Page::Settings => { w.set_zone(Zone::Rail); self.pages.open(self); }
         }
+        // What was watched elsewhere since; asked of the servers now and then only.
+        if matches!(p, Page::Home | Page::Movies | Page::Series) { self.job(|e| e.places_elsewhere(), |a, r| match r { Ok(true) => a.vod.progressed(a), Ok(false) => {} Err(e) => log::warn!("places elsewhere: {e}") }); }
         // Celestial Retro: the numbered categories first.
         if crate::keys::bars(self) { crate::keys::categories(self); }
     }

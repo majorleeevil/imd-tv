@@ -1,11 +1,16 @@
 //! The playlists: adding, changing, removing and updating them, and which one is in use.
-use crate::{Error, Result, db::{Db, all, one, rows::*}, http::Http, merge, model::*, names::normaliser::BuiltinRule, now_ms, source::{PlaylistSource, dispatcharr::DispatcharrSource, m3u::M3uSource, stalker::{PortalAccount, StalkerLinks, StalkerSource}, stream_headers::{StreamRequest, stream_request}, xtream::XtreamSource}, sync::{self, Stage, SyncOptions, SyncResult}};
+use crate::{Error, Result, smb, db::{Db, all, one, rows::*}, http::Http, merge, model::*, names::normaliser::BuiltinRule, now_ms, smb::Share, source::{PlaylistSource, Report, ResumePoint, SideSubtitle, dispatcharr::DispatcharrSource, jellyfin::JellyfinSource, m3u::M3uSource, plex::PlexSource, share::ShareSource, stalker::{PortalAccount, StalkerLinks, StalkerSource}, stream_headers::{StreamRequest, stream_request}, stremio::{self, StremioSource}, xtream::XtreamSource}, sync::{self, Stage, SyncOptions, SyncResult}};
 use rusqlite::params;
 use std::{collections::HashMap, sync::{Arc, Mutex}};
 
 type Make = Box<dyn Fn(&ProviderRow) -> Box<dyn PlaylistSource> + Send + Sync>;
 const ACTIVE: &str = "active";
 const ORDER: &str = "playlistOrder";
+const DEVICE: &str = "deviceId";
+pub const NO_STREAM: &str = "No playable stream: this title's add-ons offer only torrents, or nothing";
+/// A day's overlap when asking a server for changes: its clock and this one may differ.
+const OVERLAP_MS: i64 = 24 * 3_600_000;
+const RESUME_GAP_MS: i64 = 5 * 60_000;
 
 pub struct Providers {
     pub db: Arc<Db>,
@@ -16,27 +21,18 @@ pub struct Providers {
     /// One update a playlist at a time: two would write rows the other is deleting.
     locks: Mutex<HashMap<i64, Arc<Mutex<()>>>>,
     syncing: Mutex<HashMap<i64, Stage>>,
+    resume_checked: Mutex<HashMap<i64, i64>>,
 }
 
-/// A playlist of a type this app can't load gives nothing but the reason.
-struct Unsupported;
-fn unsupported<T>() -> Result<T> { Err(Error::data("This app can't load this type of playlist")) }
-impl PlaylistSource for Unsupported {
-    fn live_categories(&self) -> Result<Vec<Category>> { unsupported() }
-    fn live_channels(&self) -> Result<Vec<Channel>> { unsupported() }
-    fn vod_categories(&self) -> Result<Vec<Category>> { unsupported() }
-    fn movies(&self, _: &mut dyn FnMut(&[Movie])) -> Result<Vec<Movie>> { unsupported() }
-    fn movie_detail(&self, _: &str) -> Result<MovieDetail> { unsupported() }
-    fn series_categories(&self) -> Result<Vec<Category>> { unsupported() }
-    fn series(&self, _: &mut dyn FnMut(&[Series])) -> Result<Vec<Series>> { unsupported() }
-    fn series_detail(&self, _: &str) -> Result<SeriesDetail> { unsupported() }
-    fn epg_urls(&self) -> Vec<String> { vec![] }
+/// A network share's playlist: its address, a user ("" = guest) and password.
+pub fn share_of(p: &ProviderRow) -> Share {
+    let (server, share, folder) = smb::parse_address(&p.url).unwrap_or_default();
+    Share { server, share, folder, user: p.username.clone().unwrap_or_default(), password: p.password.clone().unwrap_or_default() }
 }
-
 fn account(p: &ProviderRow) -> PortalAccount { PortalAccount { url: p.url.clone(), username: p.username.clone(), password: p.password.clone(), user_agent: p.user_agent.clone() } }
 
 impl Providers {
-    pub fn new(db: Arc<Db>, http: Arc<Http>) -> Self { Self { links: StalkerLinks::new(http.clone()), db, http, make: None, locks: Default::default(), syncing: Default::default() } }
+    pub fn new(db: Arc<Db>, http: Arc<Http>) -> Self { Self { links: StalkerLinks::new(http.clone()), db, http, make: None, locks: Default::default(), syncing: Default::default(), resume_checked: Default::default() } }
 
     /// Tests give their own sources.
     #[cfg(test)]
@@ -44,18 +40,43 @@ impl Providers {
     pub fn source_for(&self, p: &ProviderRow) -> Box<dyn PlaylistSource> {
         if let Some(m) = &self.make { return m(p); }
         let (http, agent, text) = (self.http.clone(), p.user_agent.clone(), |s: &Option<String>| s.clone().unwrap_or_default());
+        let skip = p.skip_libraries.split(',').filter(|s| !s.is_empty()).map(Into::into).collect();
         match p.r#type {
             ProviderType::Xtream => Box::new(XtreamSource::new(&p.url, text(&p.username), text(&p.password), p.stream_format, http, agent)),
             ProviderType::M3u => Box::new(M3uSource::new(p.url.clone(), p.guide_urls(), http, agent)),
             ProviderType::Dispatcharr => Box::new(DispatcharrSource::new(&p.url, |url, epg| M3uSource::new(url, epg, http, agent))),
             ProviderType::Stalker => Box::new(StalkerSource::new(p.id, self.links.client(p.id, &account(p)), !p.loads(Kind::Movie))),
-            _ => Box::new(Unsupported),
+            ProviderType::Plex => Box::new(PlexSource::new(&p.url, text(&p.password), self.device_id(), skip, http)),
+            ProviderType::Jellyfin | ProviderType::Emby => Box::new(JellyfinSource::new(&p.url, text(&p.password), text(&p.username), &self.device_id(), skip, http, p.r#type == ProviderType::Emby)),
+            ProviderType::Stremio => Box::new(StremioSource::new(text(&p.password), skip, self.stremio())),
+            ProviderType::Smb => Box::new(ShareSource::new(share_of(p), p.name.clone(), skip)),
         }
     }
 
-    /// What to open for a saved link of this playlist. A Stalker link asks the portal for its address first.
+    pub fn stremio(&self) -> stremio::Account { stremio::Account { http: self.http.clone(), db: self.db.clone() } }
+    /// What media servers know this computer by; made once.
+    pub fn device_id(&self) -> String {
+        if let Ok(Some(d)) = self.db.state(DEVICE) { return d; }
+        let mut b = [0u8; 16];
+        getrandom::fill(&mut b).expect("the system gives random numbers");
+        let d = format!("{:032x}", u128::from_le_bytes(b));
+        if let Err(e) = self.db.set_state(DEVICE, Some(&d)) { log::warn!("the device's id wasn't saved: {e}"); }
+        d
+    }
+    /// Where a network share's link points, with its playlist's login: the share, and the path in it.
+    pub fn share_file(&self, provider: i64, saved_url: &str) -> Result<(Share, String)> {
+        let p = self.db.provider(provider)?.ok_or(Error::Cancelled)?;
+        let (server, share, path) = smb::parse_address(saved_url).ok_or_else(|| Error::data("That is no address of a file on a share"))?;
+        Ok((Share { server, share, folder: String::new(), ..share_of(&p) }, path))
+    }
+
+    /// What to open for a saved link of this playlist. A Stalker link asks the portal for its address first, a Stremio one its add-ons.
     pub fn play(&self, provider: i64, saved_url: &str) -> Result<StreamRequest> {
         let p = self.db.provider(provider)?.ok_or(Error::Cancelled)?;
+        if saved_url.starts_with(stremio::PLAY) {
+            let l = self.source_for(&p).links(saved_url, true)?;
+            return Ok(stream_request(&l.first().ok_or_else(|| Error::data(NO_STREAM))?.1, p.user_agent.as_deref(), None));
+        }
         let url = self.links.resolve(saved_url, |_| Some(account(&p)))?;
         Ok(stream_request(&url, p.user_agent.as_deref(), p.login().as_ref()))
     }
@@ -64,7 +85,7 @@ impl Providers {
     pub fn active(&self) -> Result<Option<i64>> {
         let picked = self.db.state(ACTIVE)?.and_then(|s| s.parse::<i64>().ok());
         let l = self.db.read(|c| all(c, "SELECT id, type, instr(',' || contentOff || ',', ',LIVE,') = 0, EXISTS (SELECT 1 FROM channel WHERE providerId = provider.id) FROM provider ORDER BY enabled DESC, name", [],
-            |r| Ok((r.get::<_, i64>(0)?, r.get::<_, ProviderType>(1)?.supported(), r.get::<_, bool>(2)?, r.get::<_, bool>(3)?))))?;
+            |r| Ok((r.get::<_, i64>(0)?, !r.get::<_, ProviderType>(1)?.media_server(), r.get::<_, bool>(2)?, r.get::<_, bool>(3)?))))?;
         let ids = |f: &dyn Fn(&(i64, bool, bool, bool)) -> bool| Some(l.iter().filter(|p| f(p)).map(|p| p.0).collect::<Vec<_>>()).filter(|v| !v.is_empty());
         let ids = ids(&|p| p.1 && p.2 && p.3).or_else(|| ids(&|p| p.1 && p.2)).or_else(|| ids(&|p| p.1)).or_else(|| ids(&|_| true)).unwrap_or_default();
         Ok(picked.filter(|p| ids.contains(p)).or(ids.first().copied()))
@@ -131,7 +152,7 @@ impl Providers {
         })?;
         self.locks.lock().unwrap().remove(&id);
         if self.db.state(ACTIVE)?.as_deref() == Some(&id.to_string()) {
-            let next = self.db.read(|c| one(c, "SELECT id FROM provider ORDER BY enabled DESC, name", [], |r| r.get::<_, i64>(0)))?;
+            let next = self.db.read(|c| one(c, "SELECT id FROM provider ORDER BY enabled DESC, type IN ('PLEX', 'JELLYFIN', 'EMBY', 'STREMIO', 'SMB'), name", [], |r| r.get::<_, i64>(0)))?;
             self.db.set_state(ACTIVE, next.map(|n| n.to_string()).as_deref())?;
         }
         Ok(())
@@ -171,11 +192,50 @@ impl Providers {
         let lock = self.lock_for(id);
         let _held = lock.lock().unwrap_or_else(|e| e.into_inner());
         let p = self.db.provider(id)?.ok_or(Error::Cancelled)?;
+        let o = &SyncOptions { since: p.last_sync.map(|t| t - OVERLAP_MS), ..o.clone() };
         let r = sync::sync(&self.db, id, &*self.source_for(&p), o, &mut |s| { self.syncing.lock().unwrap().insert(id, s.clone()); on(s); });
         self.syncing.lock().unwrap().remove(&id);
         let r = r?;
         if !o.skip.contains(&Kind::Series) { self.db.tx(|c| c.execute("UPDATE provider SET lastSync = ? WHERE id = ?", [now_ms(), id]))?; }
+        self.resume_checked.lock().unwrap().remove(&id);
+        self.import_resume(id);
         Ok(r)
+    }
+
+    /// What a media server says is part-watched, put into Continue Watching; a newer place of ours stays. At most every five minutes a playlist. True when something was written.
+    pub fn import_resume(&self, id: i64) -> bool {
+        let Ok(Some(p)) = self.db.provider(id) else { return false };
+        if !p.r#type.media_server() { return false; }
+        let now = now_ms();
+        if self.resume_checked.lock().unwrap().insert(id, now).is_some_and(|t| now - t < RESUME_GAP_MS) { return false; }
+        let put = |l: Vec<ResumePoint>| self.db.tx(|c| {
+            let mut new = false;
+            for r in &l {
+                let table = if r.kind == Kind::Movie { "movie" } else { "series" };
+                let Some(item) = one(c, &format!("SELECT id FROM {table} WHERE providerId = ? AND remoteId = ?"), params![id, r.remote_id], |x| x.get::<_, i64>(0))? else { continue };
+                let ours = one(c, "SELECT updatedAt FROM progress WHERE providerId = ? AND kind = ? AND itemId = ? AND episode = ?", params![id, r.kind, item, r.episode], |x| x.get::<_, i64>(0))?;
+                if ours.is_some_and(|t| t >= r.at) { continue; }
+                ProgressRow { provider_id: id, kind: r.kind, item_id: item, position_ms: r.position_ms, duration_ms: r.duration_ms, updated_at: r.at, completed: false, episode: r.episode.clone() }.insert(c)?;
+                new = true;
+            }
+            Ok(new)
+        });
+        match self.source_for(&p).resume_points().and_then(put) { Ok(new) => new, Err(e) => { log::warn!("a media server's part-watched titles weren't read: {e}"); false } }
+    }
+    /// Tells a media server where a title was left; `episode` "" for a film or a whole series. Other playlists hear nothing.
+    pub fn report(&self, id: i64, kind: Kind, item: i64, episode: &str, position_ms: i64, duration_ms: i64, watched: bool) {
+        let told = || -> Result<()> {
+            let Some(p) = self.db.provider(id)?.filter(|p| p.r#type.media_server()) else { return Ok(()) };
+            let table = if kind == Kind::Movie { "movie" } else { "series" };
+            let Some((remote_id, title, poster)) = self.db.read(|c| one(c, &format!("SELECT remoteId, name, poster FROM {table} WHERE id = ?"), [item], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))))? else { return Ok(()) };
+            self.source_for(&p).report(&Report { kind, remote_id, episode: episode.into(), position_ms, duration_ms, watched, title, poster })
+        };
+        if let Err(e) = told() { log::warn!("a media server wasn't told where a title was left: {e}"); }
+    }
+    /// Subtitle files a server keeps beside a title, ready to open.
+    pub fn side_subtitles(&self, id: i64, remote_id: &str) -> Result<Vec<SideSubtitle>> {
+        let Some(p) = self.db.provider(id)?.filter(|p| p.r#type.media_server()) else { return Ok(vec![]) };
+        Ok(self.source_for(&p).subtitles(remote_id)?.into_iter().map(|s| SideSubtitle { url: crate::secrets::with_login(&s.url, p.login().as_ref()), ..s }).collect())
     }
     /// Updates a playlist last updated `hours` ago or longer. None: it wasn't due.
     pub fn sync_if_stale(&self, id: i64, hours: i64, o: &SyncOptions, on: &mut dyn FnMut(Stage)) -> Result<Option<SyncResult>> {
@@ -354,7 +414,53 @@ mod tests {
         assert!(of(ProviderType::Xtream)[0].contains("xmltv.php"));
         assert_eq!(of(ProviderType::Dispatcharr), ["http://h/output/epg"]);
         assert!(of(ProviderType::M3u).is_empty() && of(ProviderType::Stalker).is_empty());
-        let err = r.sync_now(r.add(&ProviderRow { r#type: ProviderType::Plex, ..list("plex") }).unwrap(), &Default::default(), &mut |_| ()).unwrap_err();
-        assert!(err.to_string().contains("can't load"), "{err}");
+        assert_eq!(r.device_id(), r.device_id());
+    }
+    #[test] fn a_servers_place_in_a_title_counts_until_ours_is_newer() {
+        struct S(Fake, Arc<Mutex<(Vec<ResumePoint>, Vec<Report>)>>);
+        impl PlaylistSource for S {
+            fn live_categories(&self) -> Result<Vec<Category>> { Ok(vec![]) }
+            fn live_channels(&self) -> Result<Vec<Channel>> { Ok(vec![]) }
+            fn vod_categories(&self) -> Result<Vec<Category>> { self.0.vod_categories() }
+            fn movies(&self, a: &mut dyn FnMut(&[Movie])) -> Result<Vec<Movie>> { self.0.movies(a) }
+            fn movie_detail(&self, _: &str) -> Result<MovieDetail> { unreachable!() }
+            fn series_categories(&self) -> Result<Vec<Category>> { Ok(vec![]) }
+            fn series(&self, _: &mut dyn FnMut(&[Series])) -> Result<Vec<Series>> { Ok(vec![]) }
+            fn series_detail(&self, _: &str) -> Result<SeriesDetail> { unreachable!() }
+            fn epg_urls(&self) -> Vec<String> { vec![] }
+            fn resume_points(&self) -> Result<Vec<ResumePoint>> { Ok(self.1.lock().unwrap().0.clone()) }
+            fn report(&self, r: &Report) -> Result<()> { self.1.lock().unwrap().1.push(r.clone()); Ok(()) }
+        }
+        use crate::sync::tests::{cat, film, movies};
+        let at = |id: &str, position_ms, at| ResumePoint { kind: Kind::Movie, remote_id: id.into(), episode: String::new(), position_ms, duration_ms: 600_000, at };
+        let said = Arc::new(Mutex::new((vec![at("a", 60_000, 1_000), at("gone", 1, 3)], vec![])));
+        let s = said.clone();
+        let (_d, r) = setup(move |_| Box::new(S(Fake { vod_cats: vec![cat(Kind::Movie, "1", "Films")], movies: vec![film("a", "A"), film("b", "B")], ..Default::default() }, s.clone())));
+        let p = r.add(&ProviderRow { r#type: ProviderType::Plex, ..list("plex") }).unwrap();
+        r.sync_now(p, &Default::default(), &mut |_| ()).unwrap();
+        let places = || crate::lists::progress(&r.db, p).unwrap().iter().map(|x| (x.item_id, x.position_ms)).collect::<Vec<_>>();
+        let a = movies(&r.db, p)[0].id;
+        assert_eq!(places(), [(a, 60_000)]);
+        exec(&r.db, "UPDATE progress SET positionMs = 90000, updatedAt = 5000"); // watched further here, later
+        said.lock().unwrap().0 = vec![at("a", 70_000, 2_000)];
+        r.resume_checked.lock().unwrap().clear();
+        r.import_resume(p);
+        assert_eq!(places(), [(a, 90_000)]);
+        said.lock().unwrap().0 = vec![at("a", 80_000, 9_000)];
+        r.import_resume(p); // asked a moment ago
+        assert_eq!(places(), [(a, 90_000)]);
+        r.report(p, Kind::Movie, a, "", 90_000, 600_000, false);
+        assert_eq!(said.lock().unwrap().1, [Report { kind: Kind::Movie, remote_id: "a".into(), episode: "".into(), position_ms: 90_000, duration_ms: 600_000, watched: false, title: "A".into(), poster: None }]);
+        let m = r.add(&list("m")).unwrap();
+        r.report(m, Kind::Movie, a, "", 90_000, 600_000, false);
+        assert_eq!(said.lock().unwrap().1.len(), 1);
+    }
+    #[test] fn a_media_server_is_only_in_use_when_alone() {
+        let (_d, r) = setup(|_| Box::new(Fake::default()));
+        let plex = r.add(&ProviderRow { r#type: ProviderType::Plex, ..list("Aplex") }).unwrap();
+        assert_eq!(r.active().unwrap(), Some(plex));
+        let tv = r.add(&list("b")).unwrap();
+        r.set_active(plex).unwrap();
+        assert_eq!(r.active().unwrap(), Some(tv));
     }
 }

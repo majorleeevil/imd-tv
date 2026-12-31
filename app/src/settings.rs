@@ -16,7 +16,7 @@ pub const LANGUAGES: &[(&str, &str, &str)] = &[("ar", "ara", "Arabic"), ("bg", "
 /// What a page needs from the database, read before it is shown.
 #[derive(Default)]
 struct Known {
-    playlists: Vec<ProviderRow>, counts: HashMap<i64, i64>, categories: Vec<(CategoryRow, i64)>, countries: Vec<edit::CountryCount>, sources: Vec<(i64, EpgSourceRow)>, follows: Option<client::Following>,
+    playlists: Vec<ProviderRow>, servers: Vec<ProviderRow>, counts: HashMap<i64, i64>, categories: Vec<(CategoryRow, i64)>, countries: Vec<edit::CountryCount>, sources: Vec<(i64, EpgSourceRow)>, follows: Option<client::Following>,
     groups: Vec<CustomGroupRow>, folders: Vec<&'static str>, logos: HashMap<String, usize>, packed: i64, names: Vec<String>,
 }
 impl Known { fn active(&self, a: &App) -> Option<&ProviderRow> { self.playlists.iter().find(|p| Some(p.id) == a.active.get()) } }
@@ -47,7 +47,7 @@ impl Pages {
         let w = a.win();
         w.set_section(section);
         w.invoke_show_section(section);
-        w.set_section_path(ModelRc::from(Rc::new(VecModel::from(path.split('/').map(Into::into).collect::<Vec<slint::SharedString>>()))));
+        w.set_section_path(ModelRc::from(Rc::new(VecModel::from(path.split('/').map(|p| p.replace('\u{2215}', "/").into()).collect::<Vec<slint::SharedString>>()))));
         w.set_settings_current(-1);
         w.set_settings(self.form.show(vec![]));
         w.invoke_top_settings();
@@ -57,7 +57,8 @@ impl Pages {
     fn enter(&self, a: &Rc<App>, name: &str) {
         let w = a.win();
         self.was.borrow_mut().push(w.get_settings_current());
-        let path = format!("{}/{name}", self.path.borrow());
+        // "SMB / NAS" is one part of the path, not two.
+        let path = format!("{}/{}", self.path.borrow(), name.replace('/', "\u{2215}"));
         self.turn(a, w.get_section(), &path, -1);
     }
     /// To the page `below` its section on the way to the open one.
@@ -81,7 +82,8 @@ impl Pages {
         self.asked.set(asked);
         let path = self.path.borrow().clone();
         a.job(move |e| -> imd_core::Result<Known> {
-            let mut k = Known { playlists: e.providers.in_order()?, follows: client::follow_state(&e.db)?, ..Default::default() };
+            let (servers, playlists) = e.providers.in_order()?.into_iter().partition(|p| p.r#type.media_server());
+            let mut k = Known { playlists, servers, follows: client::follow_state(&e.db)?, ..Default::default() };
             let Some(p) = e.providers.active()? else { return Ok(k) };
             let of = |k: &mut Known, kind: Kind| -> imd_core::Result<()> {
                 let table = match kind { Kind::Live => "channel", Kind::Movie => "movie", Kind::Series => "series" };
@@ -124,13 +126,16 @@ impl Pages {
         let (first, rest) = path.split_once('/').unwrap_or((&path, ""));
         // Two sections have a page of the same name.
         match (first, rest.rsplit('/').next().unwrap_or("")) {
-            ("Playlists & Servers", "") => vec![sub("Playlists", "Add, update and manage your playlists", k.playlists.len().to_string()), later("Media Servers", "Plex, Jellyfin, Emby, Stremio and network folders", "")],
-            ("Playlists & Servers", _) => playlists(a, &k),
+            ("Playlists & Servers", "") => vec![sub("Playlists", "Add, update and manage your playlists", k.playlists.len().to_string()), sub("Media Servers", "Plex, Jellyfin, Emby, Stremio and network folders", k.servers.len().to_string())],
+            ("Playlists & Servers", "Playlists") => playlists(a, &k),
+            ("Playlists & Servers", "Media Servers") => crate::servers::rows(&k.servers, &s),
+            ("Playlists & Servers", kind) => crate::servers::page(a, &kind.replace('\u{2215}', "/"), &k.servers),
             ("Home", _) => home(&s, &k),
             ("Live TV", _) => live(&s),
             ("TV Guide (EPG)", "") => guide(&s, &k),
             ("TV Guide (EPG)", _) => sources(&s, &k),
             ("Movies & Series", "") => films(a, &s),
+            ("Movies & Series", "Trakt") => crate::servers::trakt(a),
             ("Movies & Series", _) => tmdb(a, &s),
             ("Recording & Live Pause", _) => recording(&s, &k),
             ("Picture & Sound", "") => playback(a, &s),
@@ -150,12 +155,12 @@ impl Pages {
             ("App", _) => vec![
                 header("General"),
                 later("Start on Boot", "Open the app when the computer starts", ""), later("Language", "The app's language", "English"), later("Show What's New", "Shows the list of changes once after an update", ""), later("Check for Updates", "Looks for a new version when the app opens", ""),
-                button("Clear Watch History", "Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist", "", |a| a.confirm("Clear watch history?", "Recently watched channels, and where every film and episode was left.", "Clear", |a| { a.alter(|x| lists::clear_history(&x.db)); a.say("Watch history cleared"); })),
+                button("Clear Watch History", "Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist", "", |a| a.confirm("Clear watch history?", "Recently watched channels, and where every film and episode was left.", "Clear", |a| { a.alter(|x| x.clear_history()); a.say("Watch history cleared"); })),
             ],
             ("Backup & Sync", _) => boxes(&s, &k),
             ("About", _) => vec![
-                header("Support"), button("Support IMD TV", "Free and open source. Buy me a coffee if you'd like", "ko-fi.com/majorleeevil", |_| ()),
-                header("IMD TV"), button("Website", "News and help", "imd-tv.com", |_| ()), button("Contact", "Questions and feedback", "support@imd-tv.com", |_| ()), button("Licence", "Free and open source software. It comes with no warranty", "GPL-3.0", |_| ()),
+                header("Support"), button("Support IMD TV", "Free and open source. Buy me a coffee if you'd like", "ko-fi.com/majorleeevil", |a| crate::servers::open(a, "https://ko-fi.com/majorleeevil")),
+                header("IMD TV"), button("Website", "News and help", "imd-tv.com", |a| crate::servers::open(a, "https://imd-tv.com")), button("Contact", "Questions and feedback", "support@imd-tv.com", |a| crate::servers::open(a, "mailto:support@imd-tv.com")), button("Licence", "Free and open source software. It comes with no warranty", "GPL-3.0", |_| ()),
                 button("Version", "IMD TV for Linux, Windows and macOS", env!("CARGO_PKG_VERSION"), |_| ()),
                 info("It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add."),
                 info(format!("Your playlists, settings and log are in {}", crate::data_dir().display())),
@@ -169,18 +174,18 @@ const SIZES: [(&str, &str); 3] = [("LARGE", "Large"), ("MEDIUM", "Medium"), ("SM
 const FOUR_SIZES: [(&str, &str); 4] = [("SMALL", "Small"), ("MEDIUM", "Medium"), ("LARGE", "Large"), ("XLARGE", "X-Large")];
 
 /// Opens the page called `title` within this one.
-fn sub(title: &'static str, note: &str, value: impl Into<String>) -> Row { let v: String = value.into(); button(title, note, if v.is_empty() { "›".into() } else { format!("{v}  ›") }, move |a| a.pages.enter(a, title)) }
+pub fn sub(title: &'static str, note: &str, value: impl Into<String>) -> Row { let v: String = value.into(); button(title, note, if v.is_empty() { "›".into() } else { format!("{v}  ›") }, move |a| a.pages.enter(a, title)) }
 fn flag(title: &str, note: &str, on: bool, f: fn(&mut Settings, bool)) -> Row { switch(title, note, on, move |a, v| a.change(|s| f(s, v))) }
 fn pick<T: Copy + PartialEq + 'static>(title: &str, note: &str, all: &[(T, &str)], now: T, f: fn(&mut Settings, T)) -> Row {
     let values: Vec<T> = all.iter().map(|x| x.0).collect();
     choice(title, note, all.iter().map(|x| x.1.to_string()).collect(), values.iter().position(|v| *v == now).unwrap_or(0), move |a, i| { let v = values[i]; a.change(|s| f(s, v)) })
 }
-fn numbers(title: &str, note: &str, all: Vec<(i64, String)>, now: i64, f: fn(&mut Settings, i64)) -> Row {
+pub fn numbers(title: &str, note: &str, all: Vec<(i64, String)>, now: i64, f: fn(&mut Settings, i64)) -> Row {
     let l: Vec<(i64, &str)> = all.iter().map(|x| (x.0, x.1.as_str())).collect();
     pick(title, note, &l, now, f)
 }
 /// The same for a setting read by its name in 1.5.
-fn on(s: &Settings, title: &str, note: &str, key: &'static str) -> Row { switch(title, note, s.on(key), move |a, v| a.change(|s| s.set(key, v))) }
+pub fn on(s: &Settings, title: &str, note: &str, key: &'static str) -> Row { switch(title, note, s.on(key), move |a, v| a.change(|s| s.set(key, v))) }
 fn one(s: &Settings, title: &str, note: &str, key: &'static str, all: &[(&'static str, &str)]) -> Row {
     let values: Vec<&'static str> = all.iter().map(|x| x.0).collect();
     choice(title, note, all.iter().map(|x| x.1.to_string()).collect(), values.iter().position(|v| *v == s.word(key)).unwrap_or(0), move |a, i| { let v = values[i]; a.change(|s| s.set(key, v)) })
@@ -320,7 +325,7 @@ fn films(a: &Rc<App>, s: &Settings) -> Vec<Row> {
         later("External Player", "Opens films, episodes and live channels in another video app", ""),
         header("TMDB & Trakt"),
         sub("TMDB Ratings", "Shows each movie's and series' TMDB score on its poster and page", if s.on("tmdbOn") { "On" } else { "Off" }),
-        later("Trakt", "Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist", ""),
+        sub("Trakt", crate::servers::TRAKT, &a.e.trakt.account().unwrap_or_default()),
     ]);
     l
 }
@@ -707,16 +712,18 @@ fn playlists(a: &Rc<App>, k: &Known) -> Vec<Row> {
     if !a.e.keeps_logins { l.push(info("This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.")); }
     if k.follows.is_some() { l.push(info("Playlists come from the TV box this app follows. Change them there.")); }
     for p in &k.playlists {
-        let when = p.last_sync.map_or("not loaded yet".into(), |t| format!("updated {} {}", day(t).to_lowercase(), crate::ui::clock(t, &a.settings())));
+        let when = when_updated(a, p);
         let note = format!("{}, {} channels, {when}{}", type_name(p.r#type), k.counts.get(&p.id).copied().unwrap_or(0), if p.enabled { "" } else { ", switched off" });
         let id = p.id;
         l.push(button(p.name.clone(), note, if Some(p.id) == a.active.get() { "In use  ›" } else { "›" }, move |a| playlist(a, id)));
     }
     l
 }
+pub fn when_updated(a: &Rc<App>, p: &ProviderRow) -> String { p.last_sync.map_or("not loaded yet".into(), |t| updated_at(a, t)) }
+pub fn updated_at(a: &Rc<App>, t: i64) -> String { format!("updated {} {}", day(t).to_lowercase(), crate::ui::clock(t, &a.settings())) }
 /// Everything about one playlist.
 fn playlist(a: &Rc<App>, id: i64) {
-    a.job(move |e| Ok::<_, imd_core::Error>((e.db.provider(id)?, e.providers.in_order()?.iter().map(|p| p.id).collect::<Vec<_>>())), move |a, r| {
+    a.job(move |e| Ok::<_, imd_core::Error>((e.db.provider(id)?, e.providers.in_order()?.iter().filter(|p| !p.r#type.media_server()).map(|p| p.id).collect::<Vec<_>>())), move |a, r| {
         let (p, order) = match r { Ok((Some(p), o)) => (p, o), Ok(_) => return, Err(e) => return a.say(e.to_string()) };
         let again = move |a: &Rc<App>, f: Box<dyn FnOnce(&crate::engine::Engine) -> imd_core::Result<()> + Send>| { a.close_dialogs(); a.job(move |e| f(e), move |a, r| { if let Err(e) = r { a.say(e.to_string()); } a.data_changed(); playlist(a, id); }); };
         let save = move |a: &Rc<App>, p: ProviderRow| again(a, Box::new(move |e| e.save_playlist(&p)));
@@ -804,7 +811,7 @@ fn save_form(a: &Rc<App>, f: &Fields) {
         Ok(id) => load_new(a, id, undo),
     });
 }
-fn load(a: &Rc<App>, id: i64) {
+pub fn load(a: &Rc<App>, id: i64) {
     a.job(move |e| { let r = e.load(id, &App::busy); if r.is_ok() { e.load_guide(id, &App::busy); } r }, |a, r| { a.win().set_busy(Default::default()); match r { Ok(()) => a.say("Updated"), Err(e) => a.say(e.to_string()) } a.images.try_again(); a.data_changed(); });
 }
 fn load_new(a: &Rc<App>, id: i64, undo: Option<ProviderRow>) {
@@ -836,7 +843,7 @@ fn load_new(a: &Rc<App>, id: i64, undo: Option<ProviderRow>) {
 }
 // Kept on this thread: what was typed isn't sent about.
 thread_local! { static FAILED: RefCell<Option<Rc<dyn Fn(&Rc<App>, &str)>>> = const { RefCell::new(None) }; }
-fn sentence(t: &str) -> String { let mut c = t.chars(); c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect::<String>() + "…") }
+pub fn sentence(t: &str) -> String { let mut c = t.chars(); c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect::<String>() + "…") }
 
 // --- The other pages ---
 

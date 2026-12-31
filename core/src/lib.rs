@@ -10,6 +10,7 @@ pub mod home;
 pub mod http;
 pub mod lists;
 pub mod live;
+pub mod smb;
 pub mod logos;
 pub mod merge;
 pub mod model;
@@ -24,6 +25,7 @@ pub mod source;
 pub mod sports;
 pub mod sync;
 pub mod tmdb;
+pub mod trakt;
 
 pub use error::{Error, Result};
 

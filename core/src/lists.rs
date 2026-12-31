@@ -28,6 +28,8 @@ pub enum Selection {
     Continue,
     RecentlyAdded,
     UnwatchedFavourites,
+    /// Trakt's.
+    Watchlist,
     /// From TMDB: this week's, and the automatic library's genres by its numbers.
     Trending,
     TitleGenre(i64),
@@ -39,7 +41,7 @@ impl Selection {
         match *self {
             Self::Favourites => "fav".into(), Self::Recent => "recent".into(), Self::CatchUp => "catchup".into(), Self::All => "all".into(),
             Self::Group(id) => format!("g{id}"), Self::Category(id) => format!("c{id}"), Self::Genre(g) => format!("genre:{}", g.name()),
-            Self::Continue => "continue".into(), Self::RecentlyAdded => "added".into(), Self::UnwatchedFavourites => "unwatched".into(), Self::Trending => "trending".into(), Self::TitleGenre(g) => format!("tmdb{g}"),
+            Self::Continue => "continue".into(), Self::RecentlyAdded => "added".into(), Self::UnwatchedFavourites => "unwatched".into(), Self::Watchlist => "watchlist".into(), Self::Trending => "trending".into(), Self::TitleGenre(g) => format!("tmdb{g}"),
         }
     }
 }
@@ -508,12 +510,12 @@ pub fn progress(db: &Db, active: i64) -> Result<Vec<ProgressRow>> {
 /// Played to the end: 95 % in, or under 2 minutes (the credits) left.
 pub fn is_watched(position_ms: i64, duration_ms: i64) -> bool { duration_ms > 0 && (position_ms >= duration_ms * 95 / 100 || duration_ms - position_ms < 120_000) }
 
-/// Remembers where a film or episode (`episode` = its remote id, "" for a film) was left. `ended`: it played out.
-pub fn save_progress(db: &Db, provider: i64, kind: Kind, item: i64, episode: &str, position_ms: i64, duration_ms: i64, ended: bool) -> Result<()> {
+/// Remembers where a film or episode (`episode` = its remote id, "" for a film) was left. `ended`: it played out. False when it was too short to count.
+pub fn save_progress(db: &Db, provider: i64, kind: Kind, item: i64, episode: &str, position_ms: i64, duration_ms: i64, ended: bool) -> Result<bool> {
     let done = ended || is_watched(position_ms, duration_ms);
-    if !done && position_ms < MIN_PROGRESS_MS { return Ok(()); }
+    if !done && position_ms < MIN_PROGRESS_MS { return Ok(false); }
     let row = ProgressRow { provider_id: provider, kind, item_id: item, position_ms: if done { 0 } else { position_ms }, duration_ms, updated_at: now_ms(), completed: done, episode: episode.into() };
-    db.tx(|c| row.insert(c).map(|_| ()))
+    db.tx(|c| row.insert(c).map(|_| true))
 }
 
 const ONE_PROGRESS: &str = "providerId = ? AND kind = ? AND itemId = ? AND episode = ?";

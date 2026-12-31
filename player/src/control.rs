@@ -15,6 +15,26 @@ pub struct Media {
     pub feed: Option<Arc<dyn Feed>>,
     /// Waited for before it opens: the last connection's end.
     pub after: Option<Arc<dyn Fn() + Send + Sync>>,
+    pub subtitles: Vec<SideFile>,
+}
+/// A subtitle file of its own: its address, what it is called and its language as the server says it ("eng", "en").
+#[derive(Clone, Debug, PartialEq)]
+pub struct SideFile { pub url: String, pub title: Option<String>, pub language: Option<String> }
+/// A command mpv does when it can: this one may wait for a server.
+fn later(mpv: &Mpv, name: &str, args: &[&str]) {
+    let Ok(all) = std::iter::once(name).chain(args.iter().copied()).map(std::ffi::CString::new).collect::<Result<Vec<_>, _>>() else { return };
+    let mut p: Vec<*const std::ffi::c_char> = all.iter().map(|a| a.as_ptr()).chain([std::ptr::null()]).collect();
+    // mpv copies what it is given before this returns.
+    let e = unsafe { libmpv2_sys::mpv_command_async(mpv.ctx.as_ptr(), 0, p.as_mut_ptr()) };
+    if e < 0 { log::warn!("mpv {name}: {e}"); }
+}
+/// "ger" and "deu" are "de": the first two letters, but for these.
+fn two_letters(l: &str) -> String {
+    let l = l.to_lowercase();
+    let l = l.split(['-', '_']).next().unwrap_or("");
+    [("ger", "de"), ("deu", "de"), ("spa", "es"), ("chi", "zh"), ("zho", "zh"), ("cze", "cs"), ("ces", "cs"), ("dut", "nl"), ("nld", "nl"), ("gre", "el"), ("ell", "el"), ("swe", "sv"), ("pol", "pl"), ("por", "pt"), ("tur", "tr"), ("rum", "ro"), ("slo", "sk"), ("slk", "sk"), ("slv", "sl"),
+        ("est", "et"), ("ukr", "uk"), ("per", "fa"), ("srp", "sr"), ("ind", "id"), ("bul", "bg"), ("alb", "sq"), ("sqi", "sq"), ("ice", "is"), ("isl", "is"), ("mac", "mk"), ("mkd", "mk"), ("may", "ms"), ("msa", "ms"), ("bos", "bs"), ("gle", "ga"), ("wel", "cy"), ("cym", "cy"), ("arm", "hy"), ("baq", "eu"), ("eus", "eu")]
+        .iter().find(|x| x.0 == l).map_or_else(|| l.chars().take(2).collect(), |x| x.1.into())
 }
 impl fmt::Debug for Media { fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { write!(f, "Media(…{})", if self.live { ", live" } else { "" }) } }
 
@@ -151,7 +171,7 @@ fn listen(mpv: &Mpv, to: &Sender<Order>) {
             id::Shutdown => return,
             id::StartFile => Order::Begun(unsafe { *(e.data as *const libmpv2_sys::mpv_event_start_file) }.playlist_entry_id),
             id::PlaybackRestart => Order::Shown,
-            id::FileLoaded | id::VideoReconfig | id::AudioReconfig => Order::Tracks,
+            id::FileLoaded | id::VideoReconfig | id::AudioReconfig | id::CommandReply => Order::Tracks,
             id::EndFile => match unsafe { *(e.data as *const libmpv2_sys::mpv_event_end_file) }.reason { why::Eof => Order::Over(true), why::Error => Order::Over(false), _ => continue },
             id::LogMessage => {
                 let text = unsafe { std::ffi::CStr::from_ptr((*(e.data as *const libmpv2_sys::mpv_event_log_message)).text) }.to_string_lossy();
@@ -225,7 +245,7 @@ impl Control {
             Order::Stats(on) => self.stats = on,
             Order::Begun(id) => self.begun = id,
             // Shown while waiting to try again: mpv went on to the next of a list by itself.
-            Order::Shown => if self.begun >= self.asked && let Some(n) = &mut self.now && !n.stuck { (n.shown, n.again) = (true, None); },
+            Order::Shown => if self.begun >= self.asked && let Some(n) = &mut self.now && !n.stuck { let first = !n.shown; (n.shown, n.again) = (true, None); if first { self.side_files(); } },
             Order::Tracks => self.tracks(),
             Order::Said(why) => if let Some(n) = &mut self.now && !n.shown { n.why = why; },
             Order::Over(how) => {
@@ -262,6 +282,18 @@ impl Control {
         if let Err(e) = self.mpv.command("loadfile", &[&url, "replace"]) { log::warn!("mpv loadfile: {e}"); return self.give_up(Why::Address); }
         // Now the only one in mpv's list.
         self.asked = self.number("playlist/0/id");
+    }
+
+    /// Each is opened while the picture runs; one in the language wanted is shown when the video has none of its own.
+    fn side_files(&self) {
+        let Some(n) = &self.now else { return };
+        let mut wanted = self.options.subtitle_language.as_deref().filter(|_| self.options.subtitles && self.number("sid") <= 0).map(two_letters);
+        for f in &n.media.subtitles {
+            if !allowed(&f.url) { continue; }
+            let show = f.language.as_deref().is_some_and(|l| wanted.as_ref().is_some_and(|w| two_letters(l) == *w));
+            if show { wanted = None; }
+            later(self.mpv, "sub-add", &[&f.url, if show { "select" } else { "auto" }, f.title.as_deref().unwrap_or(""), f.language.as_deref().unwrap_or("")]);
+        }
     }
 
     fn act(&mut self, next: Next) {

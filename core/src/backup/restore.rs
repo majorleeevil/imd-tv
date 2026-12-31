@@ -38,7 +38,7 @@ pub fn restore(db: &Db, providers: &Providers, backup: &Backup, now: &Settings, 
     let guides = guide_inputs(db, now)?;
     let (mut r, mut put_in) = (Restored::default(), HashMap::new());
     for (i, b) in backup.playlists.iter().enumerate() {
-        if !ProviderType::parse(&b.r#type).is_some_and(ProviderType::supported) { r.unsupported.push(b.name.clone()); continue; }
+        if !ProviderType::parse(&b.r#type).is_some_and(|t| !t.media_server()) { r.unsupported.push(b.name.clone()); continue; }
         let login = logins.get(&i).cloned().or_else(|| b.username.as_ref().map(|u| Login::new(u.clone(), b.password.clone().unwrap_or_default())));
         if b.needs_login() && login.is_none() && existing(db, b, None)?.and_then(|p| login_of(&p)).is_none() { r.need_login.push((i, b.name.clone())); continue; }
         put(providers, b, login.as_ref(), false, o, on, &mut r).map(|id| put_in.insert(i, id)).unwrap_or_else(|e| { r.failed.push(format!("{} ({e})", b.name)); None });
@@ -59,7 +59,7 @@ pub(crate) fn mirror(db: &Db, providers: &Providers, s: &Snapshot, now: &Setting
     let was_active = providers.active()?;
     let (mut r, mut put_in) = (Restored::default(), HashMap::new());
     for (i, b) in s.backup.playlists.iter().enumerate() {
-        if !ProviderType::parse(&b.r#type).is_some_and(ProviderType::supported) { r.unsupported.push(b.name.clone()); continue; }
+        if !ProviderType::parse(&b.r#type).is_some_and(|t| !t.media_server()) { r.unsupported.push(b.name.clone()); continue; }
         let login = s.logins.get(i).and_then(Option::as_ref).map(|l| Login::new(l.username.clone(), l.password.clone()));
         match put(providers, b, login.as_ref(), true, o, on, &mut r) { Ok(id) => { put_in.insert(i, id); } Err(e) => {
             r.failed.push(format!("{} ({e})", b.name));
@@ -70,7 +70,8 @@ pub(crate) fn mirror(db: &Db, providers: &Providers, s: &Snapshot, now: &Setting
     let keep: HashSet<i64> = put_in.values().copied().collect();
     // The playlist in use here is going: switch to the box's.
     if !was_active.is_some_and(|a| keep.contains(&a)) && let Some(&id) = s.active.and_then(|a| put_in.get(&usize::try_from(a).ok()?)) { providers.set_active(id)?; }
-    for id in ids(db)? { if !keep.contains(&id) { providers.remove(id)?; } }
+    // The box doesn't say which media servers it has, so one added here stays.
+    for p in db.providers()? { if !keep.contains(&p.id) && !p.r#type.media_server() { providers.remove(p.id)?; } }
     let mut settings = s.backup.settings.clone();
     for k in OWN_WHEN_FOLLOWING { settings.remove(k); }
     finish(providers, &s.backup, &settings, now, &put_in, &mut r)?;
@@ -334,7 +335,7 @@ fn address(p: &ProviderRow) -> String { if p.r#type == ProviderType::M3u { m3u_b
 /// What was watched here after `since` (0 = all).
 pub(crate) fn history(db: &Db, since: i64) -> Result<Vec<SHistory>> {
     let mut out = Vec::new();
-    for p in db.providers()? {
+    for p in db.providers()?.into_iter().filter(|p| !p.r#type.media_server()) { // their server is told itself
         // The box knows an M3U entry by the id with the login in it.
         let m3u = p.login().filter(|_| p.r#type == ProviderType::M3u);
         let theirs = |s: String| with_login(&s, m3u.as_ref());
