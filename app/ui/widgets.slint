@@ -11,6 +11,26 @@ export component Words inherits Label {
     letter-spacing: 0.5 * u;
 }
 
+// 1.5's ScrollingText: as many whole lines as `room` has. A longer text waits, moves up to its end, waits and starts again.
+export component ScrollingText inherits Rectangle {
+    in property <length> u;
+    in property <float> size: 14;
+    in property <string> text;
+    in property <color> ink: Theme.text;
+    in property <length> room;
+    in property <bool> on; // it can be seen
+    property <length> over: words.preferred-height - root.height;
+    property <bool> down;
+    property <duration> run: down ? over / u * 50ms : 600ms;
+    height: text == "" ? 0px : min(words.preferred-height, max(0, floor((room + 0.5px) / line.preferred-height)) * line.preferred-height);
+    clip: true;
+    changed text => { down = false; wait.restart(); }
+    changed on => { down = false; }
+    wait := Timer { interval: run + Theme.scroll-wait; running: on && over > 1px; triggered => { down = !down; } }
+    line := Text { visible: false; text: "A"; font-size: size * u; }
+    words := Text { x: 0; y: down ? -over : 0px; width: 100%; height: self.preferred-height; text: root.text; color: ink; font-size: size * u; letter-spacing: 0.5 * u; wrap: word-wrap; animate y { duration: run; easing: linear; } }
+}
+
 // A channel's logo. "Even": never over half its space's area, so a square one looks no bigger than a wide one.
 export component Logo inherits Rectangle {
     in property <image> source;

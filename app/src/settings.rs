@@ -327,7 +327,7 @@ fn appearance_live(s: &Settings) -> Vec<Row> {
         on(s, "Even Logo Sizes", "Makes square logos smaller, so they look about as big as wide ones.", "logoEven"),
         on(s, "Logos on the Left", "Lines channel logos up on the left instead of centring them.", "logoLeft"),
         one(s, "Text Size", "Size of all text in the TV guide", "epgTextSize", &FOUR_SIZES),
-        later("Description Time to Scroll", "How long a long programme description waits before it scrolls", ""),
+        numbers("Description Time to Scroll", "How long a long programme description waits before it scrolls", [5, 3, 2].map(|n| (n, format!("{n} s"))).to_vec(), s.num("descScrollSec"), |s, v| s.set("descScrollSec", v)),
     ]
 }
 fn date_time(s: &Settings) -> Vec<Row> {

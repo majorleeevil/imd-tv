@@ -494,7 +494,7 @@ export component MatchView inherits Rectangle {
         for t[i] in m.teams: Rectangle {
             x: 12 * u; y: 66 * u + i * (body-h - 78 * u) / 2; width: parent.width - 24 * u; height: (body-h - 78 * u) / 2; clip: true;
             Badge { u: root.u; x: 0; y: 2 * u; size: 32; logo: t.logo; }
-            Text { x: 40 * u; y: 0; width: parent.width - self.x - (t.below ? 0px : points.width + 6 * u); height: t.below ? 18 * u : 36 * u; text: t.name; font-size: 15 * u; font-weight: 700; color: Theme.text; wrap: word-wrap; overflow: elide; vertical-alignment: center; }
+            Text { x: 40 * u; y: t.below ? 0px : -1 * u; width: parent.width - self.x - (t.below ? 0px : points.width + 6 * u); height: t.below ? 18 * u : 38 * u; text: t.name; font-size: 15 * u; font-weight: 700; color: Theme.text; wrap: word-wrap; overflow: elide; vertical-alignment: center; }
             points := Words { u: root.u; x: t.below ? 40 * u : parent.width - self.width; y: t.below ? 18 * u : t.overs != "" ? 0px : 4 * u; width: self.preferred-width; height: t.below ? 20 * u : 27 * u; text: t.score; size: t.below ? 18 : 22; font-weight: 700; overflow: clip; letter-spacing: 0; }
             if t.overs != "": Words { u: root.u; x: 40 * u; y: (t.below ? 38 : 27) * u; width: parent.width - self.x; height: 13 * u; text: t.overs; size: 10; color: Theme.muted; horizontal-alignment: t.below ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
             if t.form.length > 0: Words { u: root.u; x: 0; y: (t.overs != "" ? 54 : 42) * u; height: 14 * u; text: "Recent Form"; size: 11; color: Theme.muted; }

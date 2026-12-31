@@ -100,6 +100,7 @@ pub fn apply(a: &Rc<App>) {
     t.set_guide_k(text_scale(s.word("epgTextSize")));
     t.set_name_k(width_scale(s.word("channelWidth")));
     t.set_logo_k(logo_scale(s.word("logoSize")));
+    t.set_scroll_wait(s.num("descScrollSec") * 1000);
     t.set_logo_even(s.on("logoEven"));
     t.set_logo_left(s.on("logoLeft"));
     t.set_row(row_height(&s));

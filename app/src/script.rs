@@ -1,6 +1,6 @@
 //! `--script FILE`: uses the app as a person would, for tests. One step a line: `key Down`, `type text`, `click X Y`, `right X Y`,
 //! `wheel X Y N`, `size W H`, `wait MS`, `shot FILE`, `say` (prints where the app is), `expect WORD` (fails unless `say` has it),
-//! `picture` (fails unless the video moves), `quit`.
+//! `picture` (fails unless the video moves), `moves X Y W H` (fails unless that part of the window changes), `quit`.
 use crate::MainWindow;
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, Model, SharedString, Timer, TimerMode, platform::{Key, PointerEventButton, WindowEvent}};
 use std::{cell::Cell, collections::VecDeque, rc::Rc, time::{Duration, Instant}};
@@ -88,6 +88,19 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
                 if looks.len() < 2 { imd_player::look(); w.window().request_redraw(); until = Instant::now() + Duration::from_millis(500); return; }
                 let (a, b) = (looks.pop().unwrap_or_default(), looks.pop().unwrap_or_default());
                 if moving(&a, &b) { tell("ok   picture".into()); } else { tell("FAIL picture: black or still".into()); failed.set(true); }
+            }
+            "moves" => {
+                let part = || w.window().take_snapshot().ok().and_then(|p| image::RgbaImage::from_raw(p.width(), p.height(), p.as_bytes().to_vec())).map_or(vec![], |i| {
+                    let k = w.window().scale_factor();
+                    let v = |i: usize| (n.get(i).copied().unwrap_or(0.0) * k) as u32;
+                    image::imageops::crop_imm(&i, v(0), v(1), v(2), v(3)).to_image().into_raw()
+                });
+                let since = *trying.get_or_insert_with(Instant::now);
+                if looks.is_empty() { looks.push(part()); }
+                let moved = looks[0] != part();
+                if !moved && since.elapsed() < Duration::from_secs(6) { until = Instant::now() + Duration::from_millis(300); return; }
+                looks.clear();
+                if moved { tell(format!("ok   {step}")); } else { tell(format!("FAIL {step}: still")); failed.set(true); }
             }
             "expect" | "refuse" => {
                 let s = state(&w);

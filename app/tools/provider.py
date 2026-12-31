@@ -43,7 +43,7 @@ def api(action, q):
     if action == "get_vod_streams":
         return [{"num": i, "name": f"Film {i}: The Harbour", "stream_id": i, "stream_icon": f"{base()}/img/poster/{i}.png", "rating": str(i % 10), "added": str(1_700_000_000 + i), "category_id": str(i % 3 + 1), "container_extension": "mp4", "year": str(1980 + i % 45)} for i in range(1, args.films + 1)]
     if action == "get_vod_info":
-        return {"info": {"plot": "A boat comes back to a harbour that everyone thought was closed.", "genre": "Drama", "director": "A. Person", "cast": "One, Two, Three", "duration_secs": 600}, "movie_data": {"stream_id": int(q["vod_id"][0]), "name": f"Film {q['vod_id'][0]}", "container_extension": "mp4"}}
+        return {"info": {"plot": "A boat comes back to a harbour that everyone thought was closed." + " Nobody on it will say where it has been, or who was at the wheel." * (12 if q["vod_id"][0] == "6" else 0), "genre": "Drama", "director": "A. Person", "cast": "One, Two, Three", "duration_secs": 600}, "movie_data": {"stream_id": int(q["vod_id"][0]), "name": f"Film {q['vod_id'][0]}", "container_extension": "mp4"}}
     if action == "get_series_categories": return cats(["Crime", "Children"])
     if action == "get_series":
         return [{"num": i, "name": f"Series {i}: Night Shift", "series_id": i, "cover": f"{base()}/img/poster/{i + 500}.png", "plot": "They work while others sleep.", "genre": "Crime", "rating": "7", "last_modified": "1700000000", "category_id": str(i % 2 + 1)} for i in range(1, args.films // 4 + 2)]
@@ -64,7 +64,7 @@ def guide():
         while t < start + args.days * 86400 + 86400:
             length = (30, 60, 45, 90)[n % 4] * 60
             rating = '<rating><value>18</value></rating>' if n % 40 == 0 else ""
-            out.append(f'<programme start="{stamp(t)}" stop="{stamp(t + length)}" channel="ch{i}"><title>{NAMES[n % 10]}</title><desc>Number {n} on this channel.{more}</desc>{rating}</programme>')
+            out.append(f'<programme start="{stamp(t)}" stop="{stamp(t + length)}" channel="ch{i}"><title>{NAMES[n % 10]}</title><desc>Number {n} on this channel.{more * (8 if i == 21 else 1)}</desc>{rating}</programme>')
             t, n = t + length, n + 1
     # Channel 5 has the game on now, on top of its own programme; 6 has it under another name.
     a, b = scores.names(); now = int(time.time())

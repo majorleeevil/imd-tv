@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Label, Words, Logo } from "widgets.slint";
+import { Label, Words, ScrollingText, Logo } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
 export struct RailRow { text: string, count: string, header: bool, locked: bool }
@@ -160,6 +160,7 @@ export component Hero inherits Rectangle {
     in property <string> note;
     in property <[string]> badges;
     in property <string> about;
+    in property <bool> on;
     in property <float> done; // how far the programme is, 0 to 1; below 0 = not on now
     in property <image> logo;
     in property <int> size; // the header: 0 large, 1 medium, 2 small, the logo beside the title in the last two
@@ -179,7 +180,7 @@ export component Hero inherits Rectangle {
             word := Words { u: root.u; x: 4 * u; width: self.preferred-width; height: 100%; text: b; size: 10; font-weight: 600; overflow: clip; }
         }
     }
-    more := Text { x: 0; y: below + 24 * u; width: 100%; height: about == "" ? 0px : max(0px, min(self.preferred-height, root.height - below - 36 * u)); text: about; color: #EAF0FF; font-size: 14 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
+    more := ScrollingText { u: root.u; x: 0; y: below + 24 * u; width: 100%; room: root.height - below - 36 * u; text: about; size: 14; ink: #EAF0FF; on: root.on; }
     if done >= 0 && size < 2: Rectangle {
         x: 0; y: more.y + more.height + 9 * u; width: 210 * u; height: 2.5 * u; border-radius: 1.25 * u; background: #FFFFFF24;
         Rectangle { x: 0; width: parent.width * min(1, done); height: 100%; border-radius: 1.25 * u; background: white; }

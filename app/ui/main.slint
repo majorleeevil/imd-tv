@@ -193,7 +193,7 @@ export component MainWindow inherits Window {
             TouchArea { x: preview-x; y: preview-y; width: preview-w; height: preview-h; enabled: hole; mouse-cursor: pointer; clicked => { root.preview-clicked(); } }
             Hero {
                 u: root.u; x: 24 * u; y: 80 * u; width: min(preview-fade || !hole ? parent.width - 48 * u : preview-x - 48 * u, max(575 * u, parent.width * 0.6)); height: head-h - 94 * u; size: header-size;
-                channel: hero-channel; title: hero-title; line: hero-line; note: hero-note; badges: hero-badges; about: hero-about; done: hero-done; logo: hero-logo;
+                channel: hero-channel; title: hero-title; line: hero-line; note: hero-note; badges: hero-badges; about: hero-about; on: chrome && page == Page.live; done: hero-done; logo: hero-logo;
             }
             if hole && !preview-fade: Rectangle { x: preview-x - 1 * u; y: preview-y - 1 * u; width: preview-w + 2 * u; height: preview-h + 2 * u; border-width: 1 * u; border-color: #FFFFFF40; }
             if hole && now.live && !now.opening && Theme.live-tag: Rectangle {

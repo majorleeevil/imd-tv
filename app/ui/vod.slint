@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { Words } from "widgets.slint";
+import { Words, ScrollingText } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 
 // `done`: how far it was watched, 0 to 1; below 0 = no bar. `label`: the episode that is next.
@@ -30,7 +30,7 @@ component Head inherits Rectangle {
     in property <string> about;
     in property <length> about-w: 410 * u;
     in property <length> about-h: 54 * u;
-    changed title => { more.content-y = 0; }
+    in property <bool> on;
     height: more.y + more.height;
     Words { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40 * Theme.film-k; font-weight: 800; letter-spacing: 0; }
     HorizontalLayout {
@@ -40,10 +40,7 @@ component Head inherits Rectangle {
             word := Words { u: root.u; x: f.boxed ? 4 * u : 0px; width: self.preferred-width; height: 100%; text: f.text; size: f.boxed ? 10 : 12; font-weight: f.boxed ? 600 : 400; color: f.gold ? Theme.accent : f.boxed ? Theme.text : #DDDDDD; overflow: clip; }
         }
     }
-    more := Flickable {
-        x: 0; y: facts.length > 0 ? 79 * u : 52 * u; width: about-w; height: min(about-h, words.preferred-height); content-height: words.preferred-height; interactive: false;
-        words := Text { width: 100%; text: about; color: #D6D6D6; font-size: 12.5 * u; letter-spacing: 0.5 * u; wrap: word-wrap; }
-    }
+    more := ScrollingText { u: root.u; x: 0; y: facts.length > 0 ? 79 * u : 52 * u; width: about-w; room: about-h; text: about; size: 12.5; ink: #D6D6D6; on: root.on; }
 }
 
 export component PosterCard inherits Rectangle {
@@ -168,7 +165,7 @@ export component VodHome inherits Rectangle {
             pill-touch := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
         }
     }
-    Head { u: root.u; x: 50 * u; y: 100 * u; width: min(560 * u, parent.width - 100 * u); about-w: min(410 * u, self.width); title: root.title; facts: root.facts; about: root.about; }
+    Head { u: root.u; x: 50 * u; y: 100 * u; width: min(560 * u, parent.width - 100 * u); about-w: min(410 * u, self.width); on: root.visible; title: root.title; facts: root.facts; about: root.about; }
     if grid && heading != "": Words { u: root.u; x: 50 * u; y: 260 * u; width: parent.width - 100 * u; height: 18 * u; text: heading; size: 14; font-weight: 600; }
     list := ListView {
         x: 42 * u; y: 260 * u + (grid && heading != "" ? 18 * u : 0px); width: parent.width - self.x; height: max(0px, parent.height - self.y);
@@ -234,7 +231,8 @@ component EpisodeTile inherits Rectangle {
     }
     Words { u: root.u; y: 131 * u; width: 100%; height: 16 * u; text: e.title; size: 12; font-weight: 600; }
     if e.facts != "": Words { u: root.u; y: 147 * u; width: 100%; height: 12 * u; text: e.facts; size: 9.5; color: Theme.muted; }
-    Text { y: (e.facts == "" ? 148 : 160) * u; width: 100%; height: min(self.preferred-height, 26 * u); text: e.about; color: Theme.muted; font-size: 9.5 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
+    if here: ScrollingText { u: root.u; y: (e.facts == "" ? 148 : 160) * u; width: 100%; room: 26 * u; text: e.about; size: 9.5; ink: Theme.muted; on: true; }
+    if !here: Text { y: (e.facts == "" ? 148 : 160) * u; width: 100%; height: min(self.preferred-height, 26 * u); text: e.about; color: Theme.muted; font-size: 9.5 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.open(); }
@@ -283,7 +281,7 @@ export component Details inherits Rectangle {
         back-word := Words { u: root.u; x: 10 * u; width: self.preferred-width; height: 100%; text: "‹  Back"; size: 11; font-weight: 500; overflow: clip; }
         back-touch := TouchArea { mouse-cursor: pointer; clicked => { root.back(); } }
     }
-    head := Head { u: root.u; x: 50 * u; y: 55 * u; width: min(560 * u, parent.width - 100 * u); about-w: min(430 * u, self.width); about-h: 54 * u + (series ? 0px : max(0px, parent.height - 540 * u)); title: root.title; facts: root.facts; about: root.about; }
+    head := Head { u: root.u; x: 50 * u; y: 55 * u; width: min(560 * u, parent.width - 100 * u); about-w: min(430 * u, self.width); on: root.visible; about-h: 54 * u + (series ? 0px : max(0px, parent.height - 540 * u)); title: root.title; facts: root.facts; about: root.about; }
     if credits != "": Words { u: root.u; x: 50 * u; y: head.y + head.height + 9 * u; width: min(430 * u, parent.width - 100 * u); height: 13 * u; text: credits; size: 10.5; color: Theme.muted; }
     HorizontalLayout {
         x: 50 * u; y: head.y + head.height + (credits != "" ? 38 * u : 16 * u); spacing: 8 * u; width: self.preferred-width; height: 31 * u;
