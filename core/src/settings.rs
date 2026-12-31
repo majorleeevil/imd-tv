@@ -21,6 +21,10 @@ fn known<'de, D: Deserializer<'de>, T: Deserialize<'de> + Named>(d: D) -> Result
     for n in Vec::<String>::deserialize(d)? { if let Some(v) = T::find(&n) && !out.contains(&v) { out.push(v); } }
     Ok(out)
 }
+/// An unknown order reads as not picked.
+fn sort_by<'de, D: Deserializer<'de>>(d: D) -> Result<Option<SortBy>, D::Error> {
+    Ok(Option::<String>::deserialize(d)?.and_then(|s| SortBy::parse(&s)))
+}
 trait Named: Sized + PartialEq { fn find(s: &str) -> Option<Self>; }
 impl Named for LogoKind { fn find(s: &str) -> Option<Self> { Self::parse(s) } }
 impl Named for GuideKind { fn find(s: &str) -> Option<Self> { Self::parse(s) } }
@@ -62,7 +66,7 @@ pub struct Settings {
     pub global_groups: bool,
     pub groups_above_playlists: bool,
     pub favourites_per_playlist: bool,
-    pub favourites_sort_by: Option<SortBy>,
+    #[serde(deserialize_with = "sort_by")] pub favourites_sort_by: Option<SortBy>,
     pub rail_other_playlists: bool,
     pub merge_channels: bool,
     pub merge_across: bool,
@@ -120,12 +124,12 @@ impl Settings {
     pub fn from_json(given: &Map<String, Value>, now: &Settings) -> Settings {
         let Ok(Value::Object(mut all)) = serde_json::to_value(now) else { return now.clone() };
         for (k, v) in given { all.insert(k.clone(), v.clone()); }
-        // Before "Your EPG sources" was its own kind: it goes right after the playlist's, or last.
-        if !given.contains_key("guideKinds") && let Some(Value::Array(old)) = given.get("guideOrder") {
-            let mut v = old.clone();
-            let at = v.iter().position(|x| x == "PLAYLIST").map_or(v.len(), |i| i + 1);
-            if !v.iter().any(|x| x == "USER") { v.insert(at, "USER".into()); }
-            all.insert("guideKinds".into(), Value::Array(v));
+        // Before "Your EPG sources" was its own kind, the order was `guideOrder`: it goes right after the playlist's, or last.
+        let kinds = |k: &str| given.get(k).and_then(Value::as_array).map_or(vec![], |a| a.iter().filter_map(|v| GuideKind::parse(v.as_str()?)).collect());
+        if kinds("guideKinds").is_empty() && given.contains_key("guideOrder") {
+            let mut v: Vec<GuideKind> = kinds("guideOrder");
+            if !v.is_empty() && !v.contains(&GuideKind::User) { v.insert(v.iter().position(|&k| k == GuideKind::Playlist).map_or(v.len(), |i| i + 1), GuideKind::User); }
+            all.insert("guideKinds".into(), v.iter().map(|k| Value::from(k.name())).collect());
         }
         // One bad value shouldn't lose the rest: anything unreadable keeps what this computer had.
         let mine = serde_json::to_value(now).ok().and_then(|v| v.as_object().cloned()).unwrap_or_default();
@@ -197,6 +201,14 @@ mod tests {
         assert_eq!(kinds(r#"{"guideOrder":["OPEN_SOURCE","PLAYLIST"]}"#), [GuideKind::OpenSource, GuideKind::Playlist, GuideKind::User]);
         assert_eq!(kinds(r#"{"guideOrder":["OPEN_SOURCE"]}"#), [GuideKind::OpenSource, GuideKind::User]);
         assert_eq!(kinds(r#"{"guideOrder":["PLAYLIST"],"guideKinds":["PLAYLIST"]}"#), [GuideKind::Playlist]);
+    }
+    #[test] fn unknown_names_read_as_1_5_reads_them() {
+        let now = Settings { guide_kinds: vec![GuideKind::OpenSource], favourites_sort_by: Some(SortBy::Az), ..Default::default() };
+        let read = |j: &str| Settings::from_json(&json(j), &now);
+        assert_eq!(read(r#"{"favouritesSortBy":"NEW"}"#).favourites_sort_by, None);
+        assert_eq!(read(r#"{"favouritesSortBy":"NUMBER"}"#).favourites_sort_by, Some(SortBy::Number));
+        for j in [r#"{"guideOrder":["NEW"]}"#, r#"{"guideOrder":[]}"#] { assert_eq!(read(j).guide_kinds, Settings::default().guide_kinds, "{j}"); }
+        assert_eq!(read(r#"{"guideKinds":["NEW"],"guideOrder":["PLAYLIST"]}"#).guide_kinds, [GuideKind::Playlist, GuideKind::User]);
     }
     #[test] fn no_pin_no_lock() { assert!(!Settings::from_json(&json(r#"{"parentalOn":true}"#), &Settings::default()).parental_on) }
     #[test] fn saved_and_loaded_and_a_damaged_file_is_kept() {
