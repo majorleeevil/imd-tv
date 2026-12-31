@@ -1,0 +1,24 @@
+[package]
+name = "imd-tv-proof"
+version = "0.0.1"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "accessibility"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# For checks while working: much quicker to build than release. Numbers for RESULTS.md come from release.
+[profile.quick]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
