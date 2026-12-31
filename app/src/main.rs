@@ -1,4 +1,5 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
+mod awake;
 mod engine;
 mod guide;
 mod images;

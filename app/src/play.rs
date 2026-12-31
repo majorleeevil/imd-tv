@@ -41,6 +41,7 @@ pub struct Play {
     volume: Cell<i64>,
     muted: Cell<bool>,
     status: RefCell<Status>,
+    awake: crate::awake::Awake,
 }
 
 /// Watched long enough to count as recently watched.
@@ -321,6 +322,7 @@ impl Play {
     /// Twice a second.
     pub fn tick(&self, a: &Rc<App>) {
         let now = Instant::now();
+        self.awake.set(self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) && !self.status.borrow().paused);
         if self.shown.get().is_some_and(|t| t < now) && !self.status.borrow().paused { self.shown.set(None); }
         if self.digits.borrow().1.is_some_and(|t| t < now) { self.dial(a); }
         let mut n = self.now.borrow_mut();
