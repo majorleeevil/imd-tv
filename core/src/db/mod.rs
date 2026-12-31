@@ -5,7 +5,7 @@ use rusqlite::{Connection, OpenFlags, TransactionBehavior};
 use rows::{EpgSourceRow, ProviderRow};
 use std::{path::Path, sync::{Arc, Mutex, MutexGuard}, time::Duration};
 
-const VERSION: i64 = 2;
+const VERSION: i64 = 3;
 /// Id lists are cut to this size in queries.
 pub const CHUNK: usize = 900;
 

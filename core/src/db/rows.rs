@@ -231,6 +231,43 @@ row! { ReminderRow, "reminder" {
     title: String = "title",
 } }
 
+row! { RecordingRow, "recording" {
+    id: i64 = "id",
+    provider_id: i64 = "providerId",
+    channel_id: Option<i64> = "channelId",
+    channel_name: String = "channelName",
+    channel_logo: Option<String> = "channelLogo",
+    title: String = "title",
+    description: Option<String> = "description",
+    scheduled_start: i64 = "scheduledStart",
+    scheduled_end: i64 = "scheduledEnd",
+    programme_start: Option<i64> = "programmeStart",
+    actual_start: Option<i64> = "actualStart",
+    actual_end: Option<i64> = "actualEnd",
+    status: crate::record::Status = "status",
+    reason: Option<String> = "statusReason",
+    location: Option<String> = "location",
+    bytes: i64 = "bytes",
+    position_ms: i64 = "positionMs",
+    skip_asked: bool = "skipAsked",
+    episode_num: Option<String> = "episodeNum",
+    rule_id: Option<i64> = "ruleId",
+    episode_key: Option<String> = "episodeKey",
+    server_id: Option<i64> = "serverId",
+    vod_url: Option<String> = "vodUrl",
+} }
+
+row! { RecordRuleRow, "record_rule" {
+    id: i64 = "id",
+    provider_id: i64 = "providerId",
+    text: String = "text",
+    keyword: bool = "keyword",
+    channel_id: Option<i64> = "channelId",
+    any_channel: bool = "anyChannel",
+    category_ids: String = "categoryIds",
+    server: bool = "server",
+} }
+
 row! { CustomGroupRow, "custom_group" {
     id: i64 = "id",
     provider_id: i64 = "providerId",

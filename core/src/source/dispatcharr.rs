@@ -1,7 +1,7 @@
 //! Dispatcharr: channels and guide from the server's own M3U and XMLTV outputs (no login for either).
 //! Of its REST API only the key check and channel list are here; server recording isn't ported.
 use crate::{Error, Result, http::{Http, Req}, model::*, secrets::enc_query, source::PlaylistSource};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::{collections::HashMap, sync::Arc};
 
 const BLOCKED: &str = "Dispatcharr's network access settings block this computer (Settings › Network Access › M3U/EPG)";
@@ -53,7 +53,7 @@ impl<S: PlaylistSource> PlaylistSource for DispatcharrSource<S> {
 pub enum DispatcharrAccess { Ok, KeyRefused, NoRecordings, Unreachable }
 
 /// A channel as the API knows it: `tvg_id` is its guide id (the M3U output may number channels instead).
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct DispatcharrChannel { pub id: i64, pub tvg_id: Option<String> }
 
 /// Dispatcharr's REST API. The key goes in a header, never an address or a log.
@@ -66,12 +66,15 @@ fn content(v: &Value) -> Option<String> {
 impl DispatcharrApi {
     pub fn new(base: &str, key: &str, http: Arc<Http>) -> Self { Self { base: base.into(), key: key.into(), http } }
 
-    fn call(&self, path: &str, query: &[(&str, &str)]) -> Result<Value> {
+    fn call(&self, path: &str, query: &[(&str, &str)]) -> Result<Value> { self.send("GET", path, query, None) }
+    fn send(&self, how: &str, path: &str, query: &[(&str, &str)], body: Option<Value>) -> Result<Value> {
         let mut url = format!("{}/api/{path}", self.base);
         for (i, (k, v)) in query.iter().enumerate() { url += &format!("{}{}={}", if i == 0 { '?' } else { '&' }, enc_query(k), enc_query(v)); }
+        let body = body.map(|b| b.to_string());
         // No redirects: they would carry X-API-Key to wherever one points.
-        let a = self.http.send(&url, &Req { headers: &[("X-API-Key", &self.key), ("Accept", "application/json")], no_redirects: true, ..Default::default() })?;
-        log::info!("Dispatcharr GET /api/{path} → {}", a.status());
+        let a = self.http.send(&url, &Req { headers: &[("X-API-Key", &self.key), ("Accept", "application/json")], no_redirects: true,
+            post: body.as_ref().map(|b| ("application/json", b.as_bytes())), delete: how == "DELETE", ..Default::default() })?;
+        log::info!("Dispatcharr {how} /api/{path} → {}", a.status());
         if !(200..300).contains(&a.status()) { return Err(Error::Http(a.status())); }
         let body = a.text(64 << 20)?;
         Ok(if body.trim().is_empty() { Value::Null } else { serde_json::from_str(&body)? })
@@ -100,7 +103,37 @@ impl DispatcharrApi {
             Some((c.get("uuid").and_then(content)?, DispatcharrChannel { id: id.into(), tvg_id: c.get("tvg_id").and_then(content) }))
         }).collect())
     }
+
+    /// The new recording's id. Times in epoch milliseconds.
+    pub fn record(&self, channel: i64, start: i64, end: i64) -> Result<i64> {
+        let v = self.send("POST", "channels/recordings/", &[], Some(json!({ "channel": channel, "start_time": utc(start), "end_time": utc(end) })))?;
+        v.get("id").and_then(Value::as_i64).ok_or_else(|| Error::data("The server gave no recording"))
+    }
+    pub fn recordings(&self) -> Result<Vec<ServerRecording>> {
+        let all = self.call("channels/recordings/", &[])?;
+        let time = |v: &Value, k: &str| chrono::DateTime::parse_from_rfc3339(v.get(k)?.as_str()?).ok().map(|t| t.timestamp_millis());
+        Ok(all.get("results").unwrap_or(&all).as_array().into_iter().flatten().filter_map(|r| {
+            let more = &r["custom_properties"];
+            Some(ServerRecording { id: r.get("id")?.as_i64()?, channel: r.get("channel")?.as_i64()?, start: time(r, "start_time")?, end: time(r, "end_time")?, status: content(&more["status"]),
+                title: content(&more["program"]["title"]), description: content(&more["program"]["description"]), channel_name: content(&more["channel"]["name"]).or_else(|| content(&more["channel_name"])) })
+        }).collect())
+    }
+    pub fn delete(&self, id: i64) -> Result<()> { self.send("DELETE", &format!("channels/recordings/{id}/"), &[], None).map(|_| ()) }
+    /// Ends a running recording; the server keeps what it saved.
+    pub fn stop(&self, id: i64) -> Result<()> { self.send("POST", &format!("channels/recordings/{id}/stop/"), &[], Some(json!({}))).map(|_| ()) }
+    pub fn series_rule(&self, tvg_id: &str, title: &str, channel: i64) -> Result<()> {
+        self.send("POST", "channels/series-rules/", &[], Some(json!({ "tvg_id": tvg_id, "title": title, "title_mode": "exact", "mode": "all", "channel_id": channel })))?;
+        self.send("POST", "channels/series-rules/evaluate/", &[], Some(json!({}))).map(|_| ())
+    }
+    pub fn remove_series_rule(&self, tvg_id: &str, title: &str) -> Result<()> { self.send("DELETE", "channels/series-rules/", &[("tvg_id", tvg_id), ("title", title)], None).map(|_| ()) }
+    pub fn file_url(&self, id: i64) -> String { format!("{}/api/channels/recordings/{id}/file/", self.base) }
 }
+
+fn utc(ms: i64) -> String { chrono::DateTime::from_timestamp_millis(ms).unwrap_or_default().to_rfc3339_opts(chrono::SecondsFormat::AutoSi, true) }
+
+/// A recording on the server; times in epoch milliseconds.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ServerRecording { pub id: i64, pub channel: i64, pub start: i64, pub end: i64, pub status: Option<String>, pub title: Option<String>, pub description: Option<String>, pub channel_name: Option<String> }
 
 #[cfg(test)]
 mod tests {

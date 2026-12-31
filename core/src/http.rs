@@ -18,11 +18,17 @@ pub struct Req<'a> {
     pub post: Option<(&'a str, &'a [u8])>,
     /// Hand back a redirect instead of following it.
     pub no_redirects: bool,
+    /// Silence that ends a long answer, in place of a minute.
+    pub silence: Option<Duration>,
+    /// Ask for it to be deleted.
+    pub delete: bool,
 }
 
 pub struct Response { inner: ureq::http::Response<Body> }
 impl Response {
     pub fn status(&self) -> u16 { self.inner.status().as_u16() }
+    /// Where it came from in the end, after any redirects.
+    pub fn url(&self) -> String { ureq::ResponseExt::get_uri(&self.inner).to_string() }
     pub fn header(&self, name: &str) -> Option<&str> { self.inner.headers().get(name)?.to_str().ok() }
     pub fn reader(self) -> impl Read + Send + 'static { self.inner.into_body().into_reader() }
     /// The whole answer; more than `limit` bytes is an error.
@@ -90,9 +96,10 @@ impl Http {
                 if r.no_redirects { q.max_redirects(0) } else { q }.build().send(body)
             }
             None => {
-                let mut q = a.get(u.as_str()).header("User-Agent", agent);
+                let mut q = if r.delete { a.delete(u.as_str()) } else { a.get(u.as_str()) }.header("User-Agent", agent);
                 for (k, v) in r.headers { q = q.header(*k, *v); }
                 let q = q.config().timeout_global(r.timeout);
+                let q = if let Some(s) = r.silence { q.timeout_per_read(Some(s)).timeout_recv_response(Some(s)) } else { q };
                 if r.no_redirects { q.max_redirects(0) } else { q }.build().call()
             }
         }

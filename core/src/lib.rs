@@ -15,6 +15,7 @@ pub mod model;
 pub mod names;
 pub mod parental;
 pub mod providers;
+pub mod record;
 pub mod search;
 pub mod secrets;
 pub mod settings;
