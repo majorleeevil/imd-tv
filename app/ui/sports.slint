@@ -10,7 +10,7 @@ export struct GameRow { title: string, logo: image, games: [GameCard], before: b
 export struct HeroGame { league: string, league-logo: image, race: bool, home: string, away: string, home-logo: image, away-logo: image, home-mine: bool, away-mine: bool, away-big: bool, middle: string, started: bool,
     stacked: bool, home-score: string, away-score: string, drivers: string, line: string, ink: int, small: string, small-gold: bool, note: string }
 // The preview: the video, or this card in its place.
-export struct GamePane { shown: bool, video: bool, framed: bool, label: string, league: string, league-logo: image, race: bool, home: string, away: string, home-logo: image, away-logo: image, middle: string, long: bool, lines: [string], detail: string, live: bool }
+export struct GamePane { shown: bool, multi: bool, video: bool, framed: bool, label: string, league: string, league-logo: image, race: bool, home: string, away: string, home-logo: image, away-logo: image, middle: string, long: bool, lines: [string], detail: string, live: bool }
 export struct TeamPick { name: string, note: string, logo: image, on: bool }
 export struct TeamLine { items: [TeamPick] }
 export struct CompPick { name: string, on: bool }
@@ -202,7 +202,7 @@ export component SportsHub inherits Rectangle {
     in property <int> bold;
     in property <[FormRow]> settings;
     in-out property <int> settings-current;
-    callback open-part(int); callback open-day(int); callback open-hero; callback hero-step(int); callback hero-pointed; callback hero-menu(length, length); callback open-pane; callback pane-pointed;
+    callback open-part(int); callback open-day(int); callback open-hero; callback hero-step(int); callback hero-pointed; callback hero-menu(length, length); callback open-pane; callback add-pane; callback pane-pointed;
     callback open-game(int, int); callback game-pointed(int, int); callback game-menu(int, int, length, length); callback slide(int, int);
     callback pick-league(int); callback drop-team(int); callback pick-team(int, int); callback pick-comp(int, int); callback pick-table; callback setting-chosen(int, int); callback sized;
 
@@ -280,10 +280,17 @@ export component SportsHub inherits Rectangle {
         if pane.video && pane.framed: Rectangle { width: 100%; height: 100%; border-width: 1px; border-color: #FFFFFF59; }
         if here && pane.label == "": Rectangle { width: 100%; height: 100%; border-radius: 16 * u; border-width: 2 * u; border-color: Theme.mark; }
         if pane.label != "": Rectangle {
-            x: 8 * u; y: parent.height - self.height - 8 * u; width: min(parent.width - 16 * u, word.preferred-width + 20 * u); height: 24 * u; border-radius: 10 * u; background: here || pane-touch.has-hover ? Theme.text : #00000059;
+            x: 8 * u; y: parent.height - self.height - 8 * u; width: min(parent.width - 16 * u - (pane.multi ? 130 * u : 0px), word.preferred-width + 20 * u); height: 24 * u; border-radius: 10 * u; background: here || pane-touch.has-hover ? Theme.text : #00000059;
             word := Words { u: root.u; x: 10 * u; width: parent.width - 20 * u; height: 100%; text: pane.label; size: 11; color: here || pane-touch.has-hover ? Theme.on-mark : Theme.text; }
         }
         pane-touch := TouchArea { mouse-cursor: pointer; clicked => { root.open-pane(); } changed has-hover => { if (self.has-hover) { root.pane-pointed(); } } }
+        if pane.multi: Rectangle {
+            property <bool> lit: (active && at-row == 2 && at-col == 2) || adds.has-hover;
+            x: parent.width - self.width - 8 * u; y: parent.height - self.height - 8 * u; width: also.preferred-width + 20 * u; height: 24 * u; border-radius: 10 * u; background: lit ? Theme.text : #00000059;
+            accessible-role: button; accessible-label: "Add to Multi-Watch"; accessible-action-default => { root.add-pane(); }
+            also := Words { u: root.u; x: 10 * u; width: self.preferred-width; height: 100%; text: "Add to Multi-Watch"; size: 11; color: lit ? Theme.on-mark : Theme.text; overflow: clip; }
+            adds := TouchArea { mouse-cursor: pointer; clicked => { root.add-pane(); } }
+        }
     }
     if part == SportsPart.games: Panel { u: root.u; x: 24 * u; y: 356 * u; width: parent.width - 48 * u; height: max(0px, parent.height - 368 * u); }
     if part == SportsPart.games && rows.length == 0: Words { u: root.u; x: 36 * u; y: 356 * u; width: parent.width - 72 * u; height: max(0px, parent.height - 368 * u); text: empty; size: 12; color: Theme.muted; horizontal-alignment: center; }

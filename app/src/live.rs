@@ -199,6 +199,11 @@ impl Live {
         put(&self.rail, rows);
         entries
     }
+    /// Every category there is but Catch-Up, folded or not; another playlist's with its name in front.
+    pub fn categories(&self) -> Vec<(String, Entry)> {
+        self.parts.borrow().iter().enumerate().flat_map(|(n, p)| p.items.iter().filter(move |i| if n == 0 { i.selection != Selection::CatchUp } else { matches!(i.selection, Selection::Category(_)) })
+            .map(move |i| (if n == 0 { i.title.clone() } else { format!("{} › {}", p.name, i.title) }, Entry { provider: p.provider, sel: i.selection, title: i.title.clone(), locked: i.locked }))).collect()
+    }
     /// Row `i` is a playlist's name: opens or closes it.
     pub fn fold(&self, a: &Rc<App>, i: i32) -> bool {
         let Some(p) = self.folds.turn(i) else { return false };

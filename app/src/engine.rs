@@ -35,6 +35,8 @@ pub struct Engine {
     filling: AtomicBool,
     /// Whose stream the player holds, 0 for none: many logins allow one.
     pub watching: AtomicI64,
+    /// And those Multi-Watch's players hold, one for each.
+    pub tiled: Mutex<Vec<i64>>,
     recordings: OnceLock<Arc<Recordings<crate::record::Host>>>,
 }
 
@@ -144,7 +146,7 @@ impl Engine {
             sports,
             providers: Providers::new(db.clone(), http.clone()), tmdb: Tmdb::new(http.clone(), db.clone()), trakt: Trakt::new(http.clone(), db.clone()), cache: std::path::absolute(cache)?, language_code, auto: Default::default(), filling: Default::default(), logos: LogoRepo::new(http.clone(), dir.join("logos"), country.clone()), packs: LogoPacks::new(dir.join("logopack")),
             catch_up: Mutex::new(CatchUpHistory::open(dir.join("catchup.json"))), settings: RwLock::new(Settings::load(&settings_file)),
-            damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), watching: Default::default(), recordings: Default::default(), updating: Default::default(),
+            damaged, db, http, settings_file, country, language, keeps_logins, picker: Default::default(), unlocks: Default::default(), sources: Default::default(), watching: Default::default(), tiled: Default::default(), recordings: Default::default(), updating: Default::default(),
         })
     }
 

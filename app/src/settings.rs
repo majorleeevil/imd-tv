@@ -242,6 +242,8 @@ fn home(s: &Settings, k: &Known) -> Vec<Row> {
         l.push(switch("Show on Home", "Shown on Home when it has something in it", !hidden.iter().any(|h| h == key), move |a, on| a.change(|s| { let mut h = s.words("homeHidden"); h.retain(|x| x != key); if !on { h.push(key.into()); } s.set("homeHidden", h) })));
         l.push(choice("Position", format!("Row {} of {} on Home", i + 1, order.len()), order.iter().enumerate().map(|(n, k)| format!("{}  {}", n + 1, name(k))).collect(), i, move |a, to| a.change(|s| { let o: Vec<String> = move_row(&s.words("homeOrder"), key, to).into_iter().map(Into::into).collect(); s.set("homeOrder", o) })));
     }
+    l.push(header("Multi-Watch"));
+    l.push(switch("Show on Home", "Shown on Home when it has something in it", !hidden.iter().any(|h| h == "multiview"), |a, on| a.change(|s| { let mut h = s.words("homeHidden"); h.retain(|x| x != "multiview"); if !on { h.push("multiview".into()); } s.set("homeHidden", h) })));
     let now = s.word("homeChannels");
     let mut from: Vec<String> = vec!["".into(), "fav".into()];
     for n in k.groups.iter().map(|g| g.name.clone()).chain(Some(now.to_string())) { if !from.contains(&n) { from.push(n); } }
@@ -490,7 +492,7 @@ fn top_menu(s: &Settings) -> Vec<Row> {
 // --- Keyboard ---
 
 const ARROW_ACTIONS: [(&str, &str); 11] = [("CHANNEL_PREV", "Previous Channel"), ("CHANNEL_NEXT", "Next Channel"), ("WATCHED_BACK", "Back Through Watched Channels"), ("WATCHED_FORWARD", "Forward Through Watched Channels"), ("CHANNEL_LIST", "Channel List"),
-    ("GUIDE", "TV Guide"), ("CATEGORIES", "Categories"), ("INFO", "Info Overlay"), ("SETTINGS", "Settings"), ("MULTI_WATCH", "Multi-Watch"), ("NOTHING", "Nothing")];
+    ("GUIDE", "TV Guide"), ("CATEGORIES", "Categories"), ("INFO", "Info Overlay"), ("SETTINGS", "Settings"), ("MULTI_WATCH", "Add to Multi-Watch"), ("NOTHING", "Nothing")];
 /// What an arrow does over full-screen live TV: 1.5's `dpadAction`. `key`: UP, DOWN, LEFT or RIGHT.
 pub fn arrow(s: &Settings, key: &str) -> &'static str {
     let set = s.word("dpadKeys").split(',').filter_map(|p| p.split_once('=')).find(|p| p.0.trim() == key).map(|p| p.1.trim().to_string());
@@ -501,7 +503,7 @@ pub fn arrow(s: &Settings, key: &str) -> &'static str {
     match (zaps, first) { (true, true) => "CHANNEL_PREV", (true, false) => "CHANNEL_NEXT", (false, true) => "WATCHED_FORWARD", (false, false) => "WATCHED_BACK" }
 }
 fn keyboard(s: &Settings) -> Vec<Row> {
-    let offered: Vec<(&str, &str)> = ARROW_ACTIONS.into_iter().filter(|a| a.0 != "MULTI_WATCH").collect();
+    let offered = ARROW_ACTIONS;
     let mut l = vec![header("Full Screen")];
     for (key, title) in [("UP", "Up While Watching"), ("DOWN", "Down While Watching"), ("LEFT", "Left While Watching"), ("RIGHT", "Right While Watching")] {
         let (now, values) = (arrow(s, key), offered.iter().map(|a| a.0).collect::<Vec<_>>());

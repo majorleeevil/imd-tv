@@ -130,6 +130,8 @@ pub enum Card {
     Channel(ChannelItem, Option<ProgrammeRow>),
     CatchUp(ChannelItem, CatchUpLeft),
     Title(VodItem, Kind),
+    /// "Create Your Own Multi-Watch".
+    Multi,
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row { pub key: &'static str, pub title: &'static str, pub cards: Vec<Card> }

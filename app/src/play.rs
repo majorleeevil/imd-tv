@@ -86,10 +86,10 @@ pub struct Play {
 const COUNTS: Duration = Duration::from_secs(10);
 const AGAIN: Duration = Duration::from_secs(10);
 
-fn numbered(c: &ChannelItem, s: &Settings) -> String { match c.number.filter(|_| s.show_channel_numbers) { Some(x) => format!("{x}  {}", c.name), None => c.name.clone() } }
+pub fn numbered(c: &ChannelItem, s: &Settings) -> String { match c.number.filter(|_| s.show_channel_numbers) { Some(x) => format!("{x}  {}", c.name), None => c.name.clone() } }
 fn hms(s: f64) -> String { let s = s.max(0.0) as i64; if s >= 3600 { format!("{}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{}:{:02}", s / 60, s % 60) } }
 
-fn trouble(w: Why, live: bool) -> &'static str {
+pub fn trouble(w: Why, live: bool) -> &'static str {
     match w {
         Why::Gone => if live { "This channel isn't on the server now" } else { "The server doesn't have this any more" },
         Why::Refused => "The server refused it: the login may have ended, or too many devices are watching",
@@ -119,7 +119,7 @@ impl Play {
     }
     pub fn options(&self, a: &Rc<App>) {
         let (live, delay) = self.now.borrow().as_ref().map_or((true, None), |n| (matches!(n.what, What::Live(_)), n.delay));
-        let mut o = options(&a.settings(), live, &a.e.language);
+        let mut o = player_options(&a.settings(), live, &a.e.language);
         if let Some(d) = delay { o.audio_delay_ms = d; }
         a.player.options(o);
     }
@@ -130,6 +130,22 @@ impl Play {
     /// Where the channel before and after are counted from.
     pub fn aimed(&self) -> Option<i64> { self.aimed.get().or_else(|| self.channel()) }
     pub fn anything(&self) -> bool { self.now.borrow().is_some() }
+    /// How loud, and whether the sound is off.
+    pub fn sound_now(&self) -> (i64, bool) { (self.volume.get(), self.muted.get()) }
+    /// What plays, to go on with after Multi-Watch: a channel live, the rest where it is now.
+    #[allow(clippy::type_complexity)]
+    pub fn aside(&self) -> Option<Box<dyn Fn(&Rc<App>)>> {
+        let (n, full) = (self.now.borrow(), crate::ui::app()?.win().get_full());
+        let at = (self.status.borrow().at * 1000.0) as i64;
+        Some(match n.as_ref()?.what.clone() {
+            What::Live(c) => Box::new(move |a| a.play.live(a, c.clone(), full)),
+            What::CatchUp { channel, programme, .. } => Box::new(move |a| a.play.catch_up(a, channel.clone(), programme.clone(), at)),
+            What::Recording(r) => Box::new(move |a| a.play.recording(a, RecordingRow { position_ms: at, ..(*r).clone() })),
+            What::Title { item, kind, episode, episodes } => Box::new(move |a| a.play.title(a, item.clone(), kind, episode.clone(), episodes.clone(), at)),
+        })
+    }
+    /// What Multi-Watch can show of it.
+    pub fn for_multi(&self) -> Option<What> { self.now.borrow().as_ref().map(|n| n.what.clone()).filter(|w| crate::multi::key_of(w).is_some()) }
     pub fn is_live(&self) -> bool { self.channel().is_some() }
     pub fn stream_text(&self, a: &Rc<App>) -> String {
         if !a.settings().on("playerTags") { return String::new(); }
@@ -213,6 +229,7 @@ impl Play {
     }
     /// In a corner of another page. Nothing is asked: a locked channel isn't played there.
     pub fn preview(&self, a: &Rc<App>, c: ChannelItem) {
+        if a.multi.open(a) { return; }
         self.asked.set(self.asked.get() + 1);
         let (asked, id) = (self.asked.get(), c.id);
         a.job(move |e| { let on = e.on_now(id, now_ms())?; let pin = e.channel_needs_pin(id, on.as_ref().and_then(|p| p.age_rating), &format!("c{id}"))?; Ok::<_, imd_core::Error>((on, pin)) }, move |a, r| {
@@ -585,14 +602,14 @@ impl Play {
     /// Twice a second.
     pub fn tick(&self, a: &Rc<App>) {
         let now = Instant::now();
-        let plays = self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) && !self.status.borrow().paused;
+        let plays = a.multi.plays() || self.now.borrow().as_ref().is_some_and(|n| n.trouble.is_empty()) && !self.status.borrow().paused;
         self.awake.set(if plays { Some(true) } else { (a.rec.any() && a.settings().on("keepAwake")).then_some(false) });
         if a.win().get_menu() || self.spot.get() == Osd::Guide { if self.controls() { self.shown.set(Some(self.while_shown(a))); } }
         else if self.shown.get().is_some_and(|t| t < now) && !self.status.borrow().paused { self.hide_controls(a); }
         if self.banner.get().is_some_and(|t| t < now) { self.banner.set(None); }
         if self.skipped.get().1.is_some_and(|t| t < now) { self.skipped.set((0, None)); }
         if let Some(t) = self.sleep.get() {
-            if t <= now { self.sleep.set(None); if self.anything() { self.stop(a); } }
+            if t <= now { self.sleep.set(None); a.multi.leave(a, false, false); if self.anything() { self.stop(a); } }
             else if t - now <= Duration::from_secs(60) && !self.sleep_told.replace(true) { a.say("Sleep timer: playing stops in 1 minute"); }
         }
         if self.digits.borrow().1.is_some_and(|t| t < now) { self.dial(a); }
@@ -722,7 +739,7 @@ impl Play {
         if self.controls() { self.wake(a); self.draw(a); } else { a.say(format!("Volume {v}")); }
     }
     pub fn louder(&self, a: &Rc<App>, by: i64) { self.set_volume(a, self.volume.get() + by); }
-    pub fn mute(&self, a: &Rc<App>) { let on = !self.muted.get(); self.muted.set(on); a.player.mute(on); if self.controls() { self.wake(a); self.draw(a); } else { a.say(if on { "Sound off" } else { "Sound on" }); } }
+    pub fn mute(&self, a: &Rc<App>) { let on = !self.muted.get(); self.muted.set(on); a.player.mute(on); a.multi.draw(a); if self.controls() { self.wake(a); self.draw(a); } else { a.say(if on { "Sound off" } else { "Sound on" }); } }
     pub fn zap(&self, a: &Rc<App>, by: i32) { if let Some(c) = a.live.beside(a, by) { self.unlocked(a, c, false, false); } }
 
     /// A digit of a channel number.
@@ -790,6 +807,7 @@ impl Play {
                 let c = c.clone();
                 l.push(item("Catch-Up…", false, move |a| a.live.aired(a, c.clone())));
             }
+            if !s.on("simpleMode") { let c = c.clone(); l.push(item("Add to Multi-Watch", false, move |a| a.multi.add(a, What::Live(c.clone())))); }
             if !uhd.is_empty() { l.push(item("Watch in UHD", false, move |a| if uhd.len() == 1 { a.play.switch(a, uhd[0].clone()) } else { a.open_menu("Watch in UHD", at, uhd.iter().map(|v| { let v = v.clone(); item(&v.name.clone(), false, move |a| a.play.switch(a, v.clone())) }).collect()) })); }
             if head { l.push(item("Source…", false, move |a| a.open_menu("Source", at, sources.iter().map(|x| {
                 let from = if x.provider_id == c.provider_id { String::new() } else { format!(" · {}", a.playlist(x.provider_id).0) };
@@ -870,7 +888,9 @@ impl Play {
                 // Always there, greyed at live, so the row doesn't move under the keys.
                 l.push(OsdButton { id: TO_LIVE, name: "Go to Live".into(), text: "LIVE".into(), size: 46, off: !(paused || behind >= shift::AT_LIVE), ..Default::default() });
             }
-            l.extend([self.button(MENU, "Settings", "settings"), self.sound(), self.button(LEAVE, "Leave Full Screen", "leave")]);
+            l.push(self.button(MENU, "Settings", "settings"));
+            if !a.settings().on("simpleMode") { l.push(self.button(MULTI, "Add to Multi-Watch", "multi")); }
+            l.extend([self.sound(), self.button(LEAVE, "Leave Full Screen", "leave")]);
             return l;
         }
         let s = a.settings();
@@ -892,7 +912,7 @@ impl Play {
         match id {
             PAUSE => self.pause(a), BACK => self.skip(a, -1), FORWARD => self.skip(a, 1), SOUND => self.mute(a), LEAVE => self.full(a, false),
             MENU => self.menu(a, at), TRACKS => self.tracks(a, at),
-            REWIND => self.scan(a, -1), FASTER => self.scan(a, 1), TO_LIVE => self.go_live(a),
+            MULTI => if let Some(w) = self.for_multi() { a.multi.add(a, w); }, REWIND => self.scan(a, -1), FASTER => self.scan(a, 1), TO_LIVE => self.go_live(a),
             RECORD => if let Some(c) = self.live_item() && a.rec.of(c.id).is_none() { a.rec.now(a, &c); },
             END => if let Some(r) = self.channel().and_then(|c| a.rec.of(c)) { a.rec.stop(a, r); },
             NEXT => { self.next_one(a); }
@@ -993,6 +1013,7 @@ const END: i32 = 10;
 const REWIND: i32 = 11;
 const FASTER: i32 = 12;
 const TO_LIVE: i32 = 13;
+const MULTI: i32 = 14;
 const ASPECTS: [(VideoAspect, &str); 4] = [(VideoAspect::Auto, "Auto"), (VideoAspect::Wide, "16:9"), (VideoAspect::Standard, "4:3"), (VideoAspect::Fill, "Fill")];
 fn delay_text(ms: i64) -> String { if ms > 0 { format!("+{ms} ms") } else { format!("{ms} ms") } }
 /// How far the Next Episode button's shade is: it comes 25 seconds before the end, not in anything under two minutes.
@@ -1007,7 +1028,7 @@ fn picture(name: &str) -> Image {
             "subtitles" => include_bytes!("../ui/icons/player/subtitles.svg"), "shape" => include_bytes!("../ui/icons/player/shape.svg"), "leave" => include_bytes!("../ui/icons/player/leave.svg"),
             "sound" => include_bytes!("../ui/icons/player/sound.svg"), "muted" => include_bytes!("../ui/icons/player/muted.svg"),
             "rewind" => include_bytes!("../ui/icons/player/rewind.svg"), "forward" => include_bytes!("../ui/icons/player/forward.svg"),
-            "record" => include_bytes!("../ui/icons/player/record.svg"), "stop" => include_bytes!("../ui/icons/player/stop.svg"), _ => include_bytes!("../ui/icons/settings.svg"),
+            "multi" => include_bytes!("../ui/icons/player/multi.svg"), "record" => include_bytes!("../ui/icons/player/record.svg"), "stop" => include_bytes!("../ui/icons/player/stop.svg"), _ => include_bytes!("../ui/icons/settings.svg"),
         };
         Image::load_from_svg_data(svg).unwrap_or_default()
     }).clone())
@@ -1015,7 +1036,7 @@ fn picture(name: &str) -> Image {
 
 pub fn episode_name(e: &Episode) -> String { format!("S{} E{}  {}", e.season, e.number, e.title) }
 
-fn options(s: &Settings, live: bool, language: &str) -> Options {
+pub fn player_options(s: &Settings, live: bool, language: &str) -> Options {
     let code = crate::settings::LANGUAGES.iter().find(|l| l.2 == language).map_or("en", |l| l.0);
     Options {
         aspect: match s.video_aspect { VideoAspect::Auto => Aspect::Auto, VideoAspect::Wide => Aspect::Wide, VideoAspect::Standard => Aspect::Standard, VideoAspect::Fill => Aspect::Fill },
@@ -1065,7 +1086,7 @@ mod tests {
     }
     #[test] fn subtitles_follow_what_plays() {
         let s = Settings { live_subtitles_on: true, vod_audio_language: Some("fr".into()), ..Default::default() };
-        let (l, v) = (options(&s, true, "German"), options(&s, false, "German"));
+        let (l, v) = (player_options(&s, true, "German"), player_options(&s, false, "German"));
         assert_eq!((l.subtitles, v.subtitles, l.audio_language, v.audio_language.as_deref(), l.subtitle_language.as_deref()), (true, false, None, Some("fr"), Some("de")));
     }
 }

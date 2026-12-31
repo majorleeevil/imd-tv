@@ -3,7 +3,7 @@ import { Words, Logo } from "widgets.slint";
 import { Poster, PosterCard } from "vod.slint";
 import { ListView } from "std-widgets.slint";
 
-export enum HitKind { channel, title, programme, now }
+export enum HitKind { channel, title, programme, now, multi }
 // `now`, on Home: a channel and what is on, `picture` the programme's with the channel's logo in `small`; `done`: how far, below 0 for none.
 // A channel: `sub` its number and playlist. A programme: `time`, `sub` its channel, `line` the episode or how it is described.
 export struct Hit { title: string, sub: string, line: string, time: string, picture: image, has-picture: bool, small: image, has-small: bool, done: float, score: string }
@@ -86,9 +86,9 @@ export component HitLine inherits Rectangle {
     in property <int> here: -1;
     callback open(int);
     callback menu(int, length, length);
-    property <length> step: (r.kind == HitKind.channel ? 178 : r.kind == HitKind.now ? 208 : r.kind == HitKind.programme ? 250 : r.size == 0 ? 126 : (r.wide ? r.size * 16 / 9 : r.size * 2 / 3) + 16) * u;
+    property <length> step: (r.kind == HitKind.channel ? 178 : r.kind == HitKind.now ? 208 : r.kind == HitKind.multi ? 350 : r.kind == HitKind.programme ? 250 : r.size == 0 ? 126 : (r.wide ? r.size * 16 / 9 : r.size * 2 / 3) + 16) * u;
     property <length> top: (r.group == "" ? 0 : 42) * u;
-    property <bool> home: r.kind == HitKind.now || r.size > 0;
+    property <bool> home: r.kind == HitKind.now || r.kind == HitKind.multi || r.size > 0;
     property <length> pad: 8 * u; // room for a highlighted poster, which grows
     property <length> over: max(0px, r.tiles.length * step - 10 * u + pad - slide.width);
     function reveal(i: int) { if (i >= 0) { slide.content-x = clamp(slide.content-x, slide.width - (i + 1) * step + 10 * u - pad - 6 * u, -i * step); if (i == 0) { slide.content-x = 0px; } slide.content-x = clamp(slide.content-x, -over, 0px); } }
@@ -101,6 +101,13 @@ export component HitLine inherits Rectangle {
         x: 0; y: top + 28 * u; width: 100%; height: parent.height - self.y; content-width: max(self.width, pad + r.tiles.length * step - 10 * u); content-height: self.height;
         for t[i] in r.tiles: Rectangle {
             x: pad + i * step; y: 6 * u; width: step - 10 * u;
+            if r.kind == HitKind.multi: Rectangle {
+                x: 0; y: 0; width: 340 * u; height: 72 * u; border-radius: 12 * u; background: i == root.here ? Theme.focus : multi.has-hover ? #FFFFFF33 : #FFFFFF1A;
+                accessible-role: button; accessible-label: t.title; accessible-item-selected: i == root.here; accessible-action-default => { root.open(i); }
+                Image { x: 18 * u; width: 22 * u; height: 22 * u; source: @image-url("icons/player/multi.svg"); colorize: i == root.here ? Theme.on-focus : Theme.text; }
+                Words { u: root.u; x: 50 * u; width: parent.width - 68 * u; height: 100%; text: t.title; size: 14; font-weight: 500; color: i == root.here ? Theme.on-focus : Theme.text; }
+                multi := TouchArea { mouse-cursor: pointer; clicked => { root.open(i); } }
+            }
             if r.kind == HitKind.now: NowCard { u: root.u; x: 0; y: 0; width: 196 * u; height: 154 * u; t: t; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
             if r.kind == HitKind.channel || r.kind == HitKind.programme: Tile { u: root.u; x: 0; y: 0; width: 100%; height: (r.kind == HitKind.channel ? 125 : 108) * u; kind: r.kind; t: t; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
             if r.kind == HitKind.title: Rectangle {

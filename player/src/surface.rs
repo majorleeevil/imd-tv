@@ -14,23 +14,27 @@ struct Surface {
     size: (i32, i32),
     /// Slint has the texture, at this size.
     given: Option<(i32, i32)>,
+    /// mpv has a picture that isn't in the texture yet.
+    fresh: bool,
+    player: Player,
 }
 
+/// The main player, and four side by side.
+pub const PLACES: usize = 5;
+
 thread_local! {
-    static SURFACE: RefCell<Option<Surface>> = const { RefCell::new(None) };
-    /// mpv has a picture that isn't in the texture yet.
-    static NEW_PICTURE: Cell<bool> = const { Cell::new(false) };
+    static SURFACES: RefCell<[Option<Surface>; PLACES]> = const { RefCell::new([const { None }; PLACES]) };
     /// Pictures shown, and drawing that mpv or OpenGL said went wrong.
     static COUNTS: Cell<(u64, u32)> = const { Cell::new((0, 0)) };
-    /// The video's pixels, as last asked for with `look`.
-    static LOOK: RefCell<Option<Vec<u8>>> = const { RefCell::new(None) };
+    /// Whose pixels were asked for with `look`, and those.
+    static LOOK: RefCell<(usize, Option<Vec<u8>>)> = const { RefCell::new((0, None)) };
 }
 
 /// (pictures shown, drawing errors), for tests.
 pub fn counts() -> (u64, u32) { COUNTS.get() }
 /// Asks for the video's pixels at the next drawing; `looked` gives them. For tests.
-pub fn look() { LOOK.set(Some(Vec::new())); }
-pub fn looked() -> Vec<u8> { LOOK.take().unwrap_or_default() }
+pub fn look(place: usize) { LOOK.set((place, Some(Vec::new()))); }
+pub fn looked() -> Vec<u8> { LOOK.take().1.unwrap_or_default() }
 fn failed(what: std::fmt::Arguments) { log::warn!("{what}"); let (n, e) = COUNTS.get(); COUNTS.set((n, e + 1)); }
 
 /// Slint's loader, only used while the render context is being made.
@@ -57,7 +61,7 @@ fn display_param(window: &slint::Window) -> Option<RenderParam<Loader>> {
 fn display_param(_: &slint::Window) -> Option<RenderParam<Loader>> { None }
 
 impl Surface {
-    fn new<C: ComponentHandle + 'static>(component: &C, player: &Player, get_proc_address: &dyn Fn(&CStr) -> *const c_void) -> Result<Surface, String> {
+    fn new<C: ComponentHandle + 'static>(component: &C, at: usize, player: &Player, get_proc_address: &dyn Fn(&CStr) -> *const c_void) -> Result<Surface, String> {
         let loader = unsafe { std::mem::transmute::<*const dyn Fn(&CStr) -> *const c_void, *const (dyn Fn(&CStr) -> *const c_void + 'static)>(get_proc_address) };
         let mut params = vec![
             RenderParam::ApiType(RenderParamApiType::OpenGl),
@@ -76,13 +80,8 @@ impl Surface {
             let (weak, done) = (weak.clone(), waiting.clone());
             let asked = slint::invoke_from_event_loop(move || {
                 done.store(false, Ordering::Release);
-                let flags = SURFACE.with_borrow(|s| s.as_ref().and_then(|s| s.mpv.update().ok()).unwrap_or(0));
-                if flags & mpv_render_update::Frame != 0
-                    && let Some(c) = weak.upgrade()
-                {
-                    NEW_PICTURE.set(true);
-                    c.window().request_redraw();
-                }
+                let new = SURFACES.with_borrow_mut(|s| s[at].as_mut().is_some_and(|s| { let new = s.mpv.update().unwrap_or(0) & mpv_render_update::Frame != 0; s.fresh |= new; new }));
+                if new && let Some(c) = weak.upgrade() { c.window().request_redraw(); }
             });
             if asked.is_err() {
                 waiting.store(false, Ordering::Release);
@@ -93,7 +92,7 @@ impl Surface {
             let gl = glow::Context::from_loader_function_cstr(|name| get_proc_address(name));
             let fbo = gl.create_framebuffer()?;
             let texture = gl.create_texture()?;
-            Ok(Surface { gl, mpv, fbo, texture, size: (0, 0), given: None })
+            Ok(Surface { gl, mpv, fbo, texture, size: (0, 0), given: None, fresh: false, player: player.clone() })
         }
     }
 
@@ -111,7 +110,8 @@ impl Surface {
     }
 
     /// `inset`: only into the texture; the window's own pixels stay black.
-    fn draw(&mut self, rect: Rect, inset: bool, new_picture: bool) {
+    fn draw(&mut self, at: usize, rect: Rect, inset: bool) {
+        let new_picture = std::mem::take(&mut self.fresh);
         let gl = &self.gl;
         unsafe {
             let target = gl.get_parameter_framebuffer(glow::DRAW_FRAMEBUFFER_BINDING);
@@ -140,12 +140,14 @@ impl Surface {
             let gl = &self.gl;
             gl.disable(glow::SCISSOR_TEST);
             gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, target);
-            gl.clear_color(0.0, 0.0, 0.0, 1.0);
-            gl.clear(glow::COLOR_BUFFER_BIT);
+            if at == 0 {
+                gl.clear_color(0.0, 0.0, 0.0, 1.0);
+                gl.clear(glow::COLOR_BUFFER_BIT);
+            }
             gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(self.fbo));
             if !inset { gl.blit_framebuffer(0, 0, rect.w, rect.h, rect.x, rect.y, rect.x + rect.w, rect.y + rect.h, glow::COLOR_BUFFER_BIT, glow::NEAREST); }
-            LOOK.with_borrow_mut(|line| {
-                if let Some(line) = line.as_mut().filter(|l| l.is_empty()) {
+            LOOK.with_borrow_mut(|(whose, line)| {
+                if *whose == at && let Some(line) = line.as_mut().filter(|l| l.is_empty()) {
                     line.resize((rect.w * rect.h) as usize * 4, 0);
                     gl.bind_framebuffer(glow::READ_FRAMEBUFFER, if inset { Some(self.fbo) } else { target });
                     gl.read_pixels(if inset { 0 } else { rect.x }, if inset { 0 } else { rect.y }, rect.w, rect.h, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(line)));
@@ -175,19 +177,17 @@ impl Surface {
     }
 }
 
-/// Draws `player` under `component` from now on, at the place `place` gives; none = there is no video to see now. With `true` it isn't drawn there, but
-/// given to `picture`, for the window to show. A stream asked for
+/// Draws the players under `component` from now on: `players` gives those there are (0 the main one), `place` where each goes; none = there is no video
+/// to see now. With `true` it isn't drawn there, but given to `picture`, for the window to show. A stream asked for
 /// before the window has drawn waits for it. Problems found once drawing starts go to `on_error`.
-pub fn attach<C: ComponentHandle + 'static>(component: &C, player: &Player, place: impl Fn(&C) -> Option<(Rect, bool)> + 'static, picture: impl Fn(&C, slint::Image) + 'static, mut on_error: impl FnMut(String) + 'static) -> Result<(), String> {
-    let (weak, player) = (component.as_weak(), player.clone());
+pub fn attach<C: ComponentHandle + 'static>(component: &C, players: impl Fn(usize) -> Option<Player> + 'static, place: impl Fn(&C, usize) -> Option<(Rect, bool)> + 'static, picture: impl Fn(&C, usize, slint::Image) + 'static, mut on_error: impl FnMut(String) + 'static) -> Result<(), String> {
+    let weak = component.as_weak();
     let mut broken = false;
-    let again = weak.clone();
-    let _ = player.redraw.set(Box::new(move || { let _ = again.upgrade_in_event_loop(|c| c.window().request_redraw()); }));
     component.window().set_rendering_notifier(move |state, api| {
         // The window can already be gone by now, and mpv has to let go while OpenGL is still there.
         if let RenderingState::RenderingTeardown = state {
-            if let Some(mut s) = SURFACE.take() {
-                player.surface(false);
+            for mut s in SURFACES.take().into_iter().flatten() {
+                s.player.surface(false);
                 // libmpv2 frees the callback before it stops mpv calling it; this one has nothing to free.
                 s.mpv.set_update_callback(|| {});
                 // SAFETY: Slint has its OpenGL context current here.
@@ -197,15 +197,19 @@ pub fn attach<C: ComponentHandle + 'static>(component: &C, player: &Player, plac
         }
         let Some(c) = weak.upgrade() else { return };
         match state {
-            RenderingState::BeforeRendering => {
+            RenderingState::BeforeRendering => for at in 0..PLACES {
                 // Not before the first stream: the graphics driver's decoder support takes about 100 MB.
-                if !broken && player.wants_surface() && SURFACE.with_borrow(Option::is_none) {
-                    let made = match api { GraphicsAPI::NativeOpenGL { get_proc_address } => Surface::new(&c, &player, get_proc_address), _ => Err("the window isn't drawn with OpenGL".into()) };
-                    match made { Ok(s) => { SURFACE.set(Some(s)); player.surface(true); } Err(e) => { broken = true; return on_error(e); } }
+                if !broken && SURFACES.with_borrow(|s| s[at].is_none()) && let Some(player) = players(at) {
+                    let again = weak.clone();
+                    let _ = player.redraw.set(Box::new(move || { let _ = again.upgrade_in_event_loop(|c| c.window().request_redraw()); }));
+                    if player.wants_surface() {
+                        let made = match api { GraphicsAPI::NativeOpenGL { get_proc_address } => Surface::new(&c, at, &player, get_proc_address), _ => Err("the window isn't drawn with OpenGL".into()) };
+                        match made { Ok(s) => { SURFACES.with_borrow_mut(|l| l[at] = Some(s)); player.surface(true); } Err(e) => { broken = true; return on_error(e); } }
+                    }
                 }
-                SURFACE.with_borrow_mut(|s| { if let (Some(s), Some((rect, inset))) = (s.as_mut(), place(&c)) { s.draw(rect, inset, NEW_PICTURE.take()); if inset && let Some(p) = s.picture() { picture(&c, p); } } });
-            }
-            RenderingState::AfterRendering => SURFACE.with_borrow(|s| if let Some(s) = s { s.mpv.report_swap(); }),
+                SURFACES.with_borrow_mut(|s| { if let (Some(s), Some((rect, inset))) = (s[at].as_mut(), place(&c, at)) { s.draw(at, rect, inset); if inset && let Some(p) = s.picture() { picture(&c, at, p); } } });
+            },
+            RenderingState::AfterRendering => SURFACES.with_borrow(|s| for s in s.iter().flatten() { s.mpv.report_swap(); }),
             _ => {}
         }
     }).map_err(|e| e.to_string())

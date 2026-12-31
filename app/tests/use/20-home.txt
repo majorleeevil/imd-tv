@@ -60,6 +60,8 @@ key Esc
 # The film's page and back
 key End
 key Down Down Down Down Down Down Down
+expect on=[Create Your Own Multi-Watch]
+key Up
 expect on=[Film
 expect told=[ / Film
 wait 1200

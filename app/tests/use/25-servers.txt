@@ -125,8 +125,8 @@ key Up Enter
 expect Delete Living Room Plex?
 key Down Enter
 wait 600
-refuse Living Room Plex
 key Ctrl+2
 wait 600
+refuse Living Room Plex
 refuse Plex Film
 quit

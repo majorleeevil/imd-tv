@@ -1,0 +1,48 @@
+# Multi-Watch while a recording has the login's only connection
+key Ctrl+,
+wait 300
+section Recording & Live Pause
+key Enter
+expect dialog=[Before You Record
+key Down Enter
+expect Recording[on]
+section Home
+pick Home Page
+expect Home Page[on]
+key Ctrl+1
+wait 400
+key Menu
+pick Recording
+pick Record Now
+expect recording=true
+key Ctrl+0
+wait 1000
+key PageDown Down Down Down Down
+expect on=[Create Your Own Multi-Watch]
+key Enter
+expect panel=[
+key Down Down Enter
+expect dialog=[Stop recording?: Watching needs your only connection
+expect !A recording is using this playlist's connection
+key Enter
+refuse dialog=
+expect recording=true
+key Home Enter
+expect Channel 14
+key Menu
+pick Remove from Multi-Watch
+refuse multi=[
+expect page=Home
+expect recording=true
+# This time the recording stops
+key Enter
+expect panel=[
+key Down Enter
+expect multi=[7  
+expect toast=[Recording
+key Ctrl+7
+expect page=Recordings
+key Enter
+pick Stop Recording
+expect recording=false
+quit

@@ -11,6 +11,7 @@ pub struct App {
     pub player: Player,
     pub images: Images,
     pub home: crate::home::Home,
+    pub multi: crate::multi::Multi,
     pub live: Live,
     pub vod: Vod,
     pub more: crate::more::More,
@@ -148,7 +149,7 @@ impl App {
     pub fn new(win: &MainWindow, e: Arc<Engine>, player: Player, images: Images) -> Rc<App> {
         let settings = RefCell::new(Rc::new(e.settings()));
         let active = Cell::new(e.providers.active().ok().flatten());
-        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), rec: Default::default(), live: Live::default(), vod: Vod::default(), more: Default::default(), filled: Default::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
+        Rc::new(App { win: win.as_weak(), player, images, active, settings, e, playlists: Default::default(), touched: Cell::new(Instant::now()), ping: Default::default(), home: Default::default(), multi: Default::default(), rec: Default::default(), live: Live::default(), vod: Vod::default(), more: Default::default(), filled: Default::default(), sports: Sports::default(), play: Play::default(), search: Search::default(), pages: Pages::default(), dialogs: Default::default(), dialog_ids: Default::default(), menu: Default::default(), toast: Default::default() })
     }
     /// Only called while the window is there: the app is taken away before it goes.
     pub fn win(&self) -> MainWindow { self.win.unwrap() }
@@ -168,7 +169,7 @@ impl App {
         if let Err(e) = self.e.change(f) { self.say(e.to_string()); }
         let now = Rc::new(self.e.settings());
         *self.settings.borrow_mut() = now.clone();
-        if *was != *now { self.play.options(self); self.data_changed(); self.minute(); }
+        if *was != *now { self.play.options(self); self.multi.options(self); self.data_changed(); self.minute(); }
         if MergeOptions::from(&*was) != MergeOptions::from(&*now) { self.alter(|e| e.merge_again()); }
         self.pages.refresh(self);
     }
@@ -224,6 +225,7 @@ impl App {
         self.home.reload(self);
         self.live.minute(self);
         self.play.minute(self);
+        self.multi.minute(self);
     }
 
     /// Trending and the automatic library, once an hour or when something about them was changed.
@@ -252,6 +254,7 @@ impl App {
         let w = self.win();
         if w.get_page() != p { self.play.forget(); }
         self.close_menu();
+        self.multi.leave(self, false, false);
         self.live.let_go(self);
         w.set_full(false);
         w.set_guide_over(false);

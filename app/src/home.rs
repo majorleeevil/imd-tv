@@ -21,9 +21,9 @@ pub struct Home {
     uhd: RefCell<Option<(String, Vec<ChannelItem>)>>,
 }
 
-fn key(row: &Row, c: usize) -> String { format!("{}:{}", row.key, match row.cards.get(c) { Some(Card::Channel(c, _)) => c.id.to_string(), Some(Card::CatchUp(c, e)) => format!("{}@{}", c.id, e.start), Some(Card::Title(x, _)) => x.id.to_string(), None => String::new() }) }
+fn key(row: &Row, c: usize) -> String { format!("{}:{}", row.key, match row.cards.get(c) { Some(Card::Channel(c, _)) => c.id.to_string(), Some(Card::CatchUp(c, e)) => format!("{}@{}", c.id, e.start), Some(Card::Title(x, _)) => x.id.to_string(), Some(Card::Multi) | None => String::new() }) }
 /// How high a row is, in 1.5's units.
-fn height(r: &Row, wide: bool) -> f32 { 38.0 + match r.cards.first() { Some(Card::Title(..)) => if wide { 116.0 } else { 156.0 }, _ => 160.0 } }
+fn height(r: &Row, wide: bool) -> f32 { 38.0 + match r.cards.first() { Some(Card::Title(..)) => if wide { 116.0 } else { 156.0 }, Some(Card::Multi) => 90.0, _ => 160.0 } }
 fn part(from: i64, to: i64, at: i64) -> f32 { if to <= from { 0.0 } else { ((at - from) as f32 / (to - from) as f32).clamp(0.0, 1.0) } }
 fn programme(e: &CatchUpLeft) -> ProgrammeRow { ProgrammeRow { title: e.title.clone(), desc: e.desc.clone(), start: e.start, stop: e.stop, icon: e.icon.clone(), ..Default::default() } }
 
@@ -42,7 +42,9 @@ impl Home {
             let playing = home::playing(crate::sports::saved_today(e, &s), now);
             let left = e.catch_up.lock().unwrap_or_else(|e| e.into_inner()).left.clone();
             let progress = [Kind::Movie, Kind::Series].iter().filter_map(|k| lists::vod_playlist(&e.db, Some(p), *k).ok()?).filter_map(|p| lists::progress(&e.db, p).ok()).flatten().collect();
-            Ok::<_, imd_core::Error>((home::read(&e.db, p, &s, &left, &playing, now)?, playing, progress))
+            let mut rows = home::read(&e.db, p, &s, &left, &playing, now)?;
+            if !s.on("simpleMode") && !s.words("homeHidden").iter().any(|h| h == "multiview") { rows.push(Row { key: "multiview", title: "Multi-Watch", cards: vec![Card::Multi] }); }
+            Ok::<_, imd_core::Error>((rows, playing, progress))
         }, move |a, r| {
             let h = &a.home;
             if h.asked.get() != asked { return; }
@@ -83,12 +85,13 @@ impl Home {
                     channel(c, p, match p { Some(p) if later => format!("{} · {}", clock(p.start, &s), c.name), _ => c.name.clone() }, p.filter(|p| p.start <= now).map_or(-1.0, |p| part(p.start, p.stop, now)))
                 }
                 Card::CatchUp(c, e) => channel(c, Some(&programme(e)), format!("{} {} · {}", day(e.start), clock(e.start, &s), c.name), part(0, e.stop - e.start, e.position_ms)),
+                Card::Multi => Hit { title: "Create Your Own Multi-Watch".into(), ..Default::default() },
                 Card::Title(x, k) => { let p = a.vod.poster(a, x, *k, true, wide); Hit { title: p.title, line: p.label, picture: p.picture, has_picture: p.has_picture, done: p.done, score: p.score, ..Default::default() } }
             }).collect();
             let titles = matches!(r.cards.first(), Some(Card::Title(..)));
-            HitRow { kind: if titles { HitKind::Title } else { HitKind::Now }, title: r.title.into(), tiles: model(tiles), at: at - h, h, size: if !titles { 0.0 } else if wide { 110.0 } else { 150.0 }, wide, ..Default::default() }
+            HitRow { kind: if titles { HitKind::Title } else if r.cards == [Card::Multi] { HitKind::Multi } else { HitKind::Now }, title: r.title.into(), tiles: model(tiles), at: at - h, h, size: if !titles { 0.0 } else if wide { 110.0 } else { 150.0 }, wide, ..Default::default() }
         }).collect());
-        w.set_home_empty(if self.read.get() && self.rows.borrow().is_empty() { "Nothing here yet. Channels, movies and series you watch show up here." } else { "" }.into());
+        w.set_home_empty(if self.read.get() && self.rows.borrow().iter().all(|r| r.key == "multiview") { "Nothing here yet. Channels, movies and series you watch show up here." } else { "" }.into());
         self.hero(a);
     }
     /// What the highlighted card is about, beside the preview.
@@ -108,7 +111,7 @@ impl Home {
             }
             Some((_, Card::CatchUp(c, e))) => { line = format!("{} · {}", clock(e.start, &s), c.name); title = e.title; about = e.desc.unwrap_or_default(); }
             Some((_, Card::Title(x, k))) => { title = x.name.clone(); about = a.vod.plot(k, x.id); }
-            None => {}
+            Some((_, Card::Multi)) | None => {}
         }
         w.set_home_line(line.into()); w.set_home_title(title.into()); w.set_home_note(note.into()); w.set_home_hint(hint.into()); w.set_home_about(about.into());
     }
@@ -148,7 +151,7 @@ impl Home {
                     if row == "sport" && let Some(p) = p { a.home.find_uhd(&a, c.clone(), p.clone()); }
                     if !matches!(row, "soon" | "tonight") && a.settings().on("autoplayOnScroll") && a.play.aimed() != Some(c.id) { a.play.preview(&a, c.clone()); }
                 }
-                Card::CatchUp(..) => {}
+                Card::CatchUp(..) | Card::Multi => {}
             }
         });
     }
@@ -190,6 +193,7 @@ impl Home {
             Some((_, Card::Channel(c, _))) => a.play.live(a, c, true),
             Some((_, Card::CatchUp(c, e))) => a.play.catch_up(a, c, programme(&e), e.position_ms),
             Some((_, Card::Title(x, k))) => { a.go(if k == Kind::Movie { Page::Movies } else { Page::Series }); a.vod.show_from(a, x, k, Page::Home); }
+            Some((_, Card::Multi)) => a.multi.show(a, true),
             None => {}
         }
     }
@@ -204,14 +208,14 @@ impl Home {
             }
             Some((_, Card::CatchUp(_, e))) => a.open_menu(&e.title.clone(), at, vec![item("Remove from Continue Watching", false, move |a| { let e = e.clone(); a.job(move |x| x.catch_up.lock().unwrap_or_else(|e| e.into_inner()).save(e, true), |a, _| a.home.reload(a)); })]),
             Some((_, Card::Title(x, k))) => a.vod.menu_of(a, x, k, at),
-            None => {}
+            Some((_, Card::Multi)) | None => {}
         }
     }
 
     /// For tests.
     pub fn state(&self, a: &Rc<App>) -> String {
         let w = a.win();
-        let name = |c: &Card| match c { Card::Channel(c, p) => format!("{}{}", p.as_ref().map_or(String::new(), |p| format!("{} on ", p.title)), c.name), Card::CatchUp(c, e) => format!("{} from {}", e.title, c.name), Card::Title(x, _) => x.name.clone() };
+        let name = |c: &Card| match c { Card::Channel(c, p) => format!("{}{}", p.as_ref().map_or(String::new(), |p| format!("{} on ", p.title)), c.name), Card::CatchUp(c, e) => format!("{} from {}", e.title, c.name), Card::Title(x, _) => x.name.clone(), Card::Multi => "Create Your Own Multi-Watch".into() };
         format!(" home=[{}] at={},{} on=[{}] told=[{} / {} / {} / {} / {}] empty=[{}]", self.rows.borrow().iter().map(|r| format!("{}: {}", r.title, r.cards.iter().take(3).map(name).collect::<Vec<_>>().join("|"))).collect::<Vec<_>>().join(" ; "), w.get_home_row(), w.get_home_col(),
             self.at(a).map(|x| name(&x.1)).unwrap_or_default(), w.get_home_line(), w.get_home_title(), w.get_home_note(), w.get_home_hint(), w.get_home_about(), w.get_home_empty())
     }

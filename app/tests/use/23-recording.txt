@@ -189,7 +189,7 @@ wait 500
 key Enter
 expect Download
 shot film.png
-key Right Right Right Enter
+key Right Right Right Right Enter
 expect toast=[Downloading 
 expect recording=true
 key Ctrl+7

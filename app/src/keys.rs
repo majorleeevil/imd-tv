@@ -78,6 +78,7 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
     if ctrl && c == ',' { a.go(Page::Settings); return true; }
     if ctrl && let Some(i) = c.to_digit(10).filter(|i| *i <= 7) { let p = TABS[i as usize]; if tabs(a).contains(&p) { a.go(p); } return true; }
     if ctrl { return false; }
+    if w.get_multi() { if is(Key::F11) { a.multi.wide(a); return true; } return a.multi.key(a, g, c); }
     if a.play.anything() {
         match c { 'm' => { a.play.mute(a); return true; } '+' | '=' => { a.play.louder(a, 5); return true; } '-' => { a.play.louder(a, -5); return true; } _ => {} }
         if is(Key::F11) || c == 'f' { a.play.full(a, !w.get_full()); return true; }
@@ -163,7 +164,7 @@ fn arrow(a: &Rc<App>, key: &str) {
     match crate::settings::arrow(&a.settings(), key) {
         "CHANNEL_PREV" => a.play.zap(a, -1), "CHANNEL_NEXT" => a.play.zap(a, 1),
         "WATCHED_BACK" => { a.play.watched(a, -1); } "WATCHED_FORWARD" => { a.play.watched(a, 1); }
-        "GUIDE" => over(Zone::Main), "CHANNEL_LIST" => a.play.osd_open(a, crate::Osd::Guide), "CATEGORIES" => over(Zone::Rail), "INFO" => a.play.open_osd(a), "SETTINGS" => a.go(Page::Settings), "RECORDINGS" => a.go(Page::Recordings), "MULTI_WATCH" => a.say("Multi-Watch isn't in the desktop app yet"),
+        "GUIDE" => over(Zone::Main), "CHANNEL_LIST" => a.play.osd_open(a, crate::Osd::Guide), "CATEGORIES" => over(Zone::Rail), "INFO" => a.play.open_osd(a), "SETTINGS" => a.go(Page::Settings), "RECORDINGS" => a.go(Page::Recordings), "MULTI_WATCH" => if let Some(w) = a.play.for_multi() { a.multi.add(a, w); },
         _ => {}
     }
 }

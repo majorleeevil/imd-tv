@@ -1,0 +1,125 @@
+import { Theme, Look } from "theme.slint";
+import { Words, BackButton, GlassPanel } from "widgets.slint";
+import { ListView } from "std-widgets.slint";
+
+// In 1.5's units. `seen`: there is a picture. `bare`: the main one in the corner layout, `over`: one lying on it. `done`: how far its programme is, below 0 for none.
+export struct MultiTile { x: float, y: float, w: float, h: float, slot: int, name: string, trouble: string, seen: bool, waiting: bool, sound: bool, bare: bool, over: bool, framed: bool, named: bool, add: bool, done: float }
+export enum MultiRowKind { watch, heading, category, channel }
+// A channel: `name` over what is on (`title`), and the minutes left of it.
+export struct MultiRow { kind: MultiRowKind, title: string, name: string, left: string, chosen: bool, off: bool }
+
+component Turning inherits Rectangle {
+    Image { width: 100%; height: 100%; source: @image-url("icons/player/spinner.svg"); transform-rotation: mod(animation-tick() / 0.9s, 1) * 360deg; }
+}
+
+// 1.5's MultiWatchScreen.kt.
+export component MultiView inherits Rectangle {
+    in property <length> u;
+    in property <[MultiTile]> tiles;
+    in property <[image]> pictures;
+    in property <int> at;
+    in property <bool> hint;
+    in property <bool> panel;
+    in property <bool> active; // no menu or question over it
+    in property <[MultiRow]> rows;
+    in property <int> at-row;
+    callback pressed(int, length, length);
+    callback menu(int, length, length);
+    callback leave;
+    callback chosen(int);
+    callback turned(int);
+    callback closed;
+    public function show(from: float, to: float) { if (from * u + list.content-y < 0px) { list.content-y = -from * u; } else if (to * u + list.content-y > list.visible-height) { list.content-y = max(-from * u, list.visible-height - to * u); } }
+    property <bool> mouse;
+    background: black;
+    clip: true;
+    for t[i] in tiles: Rectangle {
+        property <bool> here: active && !panel && i == at;
+        x: t.x * u; y: t.y * u; width: t.w * u; height: t.h * u;
+        accessible-role: button; accessible-label: t.add ? "Add a Channel" : t.name; accessible-item-selected: i == at; accessible-action-default => { root.pressed(i, self.absolute-position.x, self.absolute-position.y); }
+        Rectangle { border-radius: t.bare ? 0px : 10 * u; background: t.add ? (here || touch.has-hover ? #2A3560 : #1B2244) : #111111; }
+        if t.add: Rectangle {
+            Words { u: root.u; y: parent.height / 2 - 34 * u; width: 100%; height: 40 * u; text: "+"; size: 34; color: white; horizontal-alignment: center; }
+            Words { u: root.u; y: parent.height / 2 + 8 * u; width: 100%; height: 20 * u; text: "Add a Channel"; size: 14; color: white; horizontal-alignment: center; }
+        }
+        if t.seen: Image { width: 100%; height: 100%; source: pictures[t.slot]; image-fit: fill; }
+        // The picture's corners can't be cut, so the page is laid over them.
+        if t.seen && !t.bare && !t.over: Rectangle { x: -6 * u; y: -6 * u; width: parent.width + 12 * u; height: parent.height + 12 * u; border-width: 6 * u; border-radius: 16 * u; border-color: black; }
+        if t.waiting: Turning { width: 28 * u; height: 28 * u; }
+        if t.trouble != "": Words { u: root.u; x: 12 * u; width: parent.width - 24 * u; height: parent.height; text: t.trouble; size: 12; color: white; wrap: word-wrap; horizontal-alignment: center; }
+        if !t.bare && !t.add && t.named: Rectangle {
+            x: 8 * u; y: parent.height - self.height - 8 * u; width: min(parent.width - 16 * u, max(t.done >= 0 ? 136 * u : 0px, word.preferred-width + (t.sound ? 38 : 16) * u)); height: (t.done >= 0 ? 27 : 22) * u; border-radius: 8 * u; background: #00000099;
+            word := Words { u: root.u; x: 8 * u; y: 3 * u; width: parent.width - (t.sound ? 38 : 16) * u; height: 16 * u; text: t.name; size: 12; color: white; }
+            if t.sound: Image { x: parent.width - 24 * u; y: 4 * u; width: 14 * u; height: 14 * u; source: @image-url("icons/player/sound.svg"); }
+            if t.done >= 0: Rectangle { x: 8 * u; y: 22 * u; width: 120 * u; height: 2 * u; background: #FFFFFF40; Rectangle { x: 0; width: parent.width * t.done; background: white; } }
+        }
+        if here && !t.bare: Rectangle { border-radius: 10 * u; border-width: (t.framed ? 1.5 : 3) * u; border-color: t.framed ? #FFFFFFB3 : white; }
+        touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.pressed(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); }
+            moved => { root.mouse = true; away.restart(); }
+            changed mouse-x => { root.mouse = true; away.restart(); }
+            pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+        }
+    }
+    away := Timer { interval: 3s; running: root.mouse; triggered => { root.mouse = false; } }
+    if hint: Rectangle {
+        y: parent.height - self.height - 14 * u; width: said.preferred-width + 24 * u; height: 24 * u; border-radius: 10 * u; background: #00000099;
+        said := Words { u: root.u; x: 12 * u; width: self.preferred-width; height: 100%; text: "Enter or a click on a tile › Add Channel · Esc to leave"; size: 11; color: white; overflow: clip; }
+    }
+    if mouse && !panel: Rectangle { x: 16 * u; y: 14 * u; width: out.width; height: out.height; border-radius: 15 * u; background: #000000B3; out := BackButton { u: root.u; x: 0; y: 0; clicked => { root.leave(); } } }
+
+    // 1.5's MultiPicker.kt.
+    if panel: Rectangle {
+        background: #00000099;
+        TouchArea { clicked => { root.closed(); } }
+    }
+    Rectangle {
+        visible: panel;
+        x: parent.width - self.width - 28 * u; y: 24 * u; width: min(330 * u, parent.width - 40 * u); height: parent.height - 48 * u; border-radius: 18 * u; clip: true;
+        background: Theme.look == Look.liquid ? Theme.deep : Theme.cell.with-alpha(0.96); border-width: 1 * u; border-color: #FFFFFF40;
+        if Theme.look == Look.liquid: GlassPanel { u: root.u; round: 18 * u; width: 100%; height: 100%; }
+        TouchArea { }
+        Words { u: root.u; x: 18 * u; y: 18 * u; width: parent.width - 52 * u; height: 23 * u; text: "Create Your Own Multi-Watch"; size: 18; font-weight: 600; color: white; }
+        Words { u: root.u; x: 18 * u; y: 41 * u; width: parent.width - 36 * u; height: 16 * u; text: "Choose up to 4 channels"; size: 12; color: #FFFFFFBF; }
+        Rectangle {
+            x: parent.width - 34 * u; y: 14 * u; width: 28 * u; height: 28 * u; border-radius: 14 * u; background: cross.has-hover ? #FFFFFF33 : transparent; accessible-role: button; accessible-label: "Close"; accessible-action-default => { root.closed(); }
+            Words { u: root.u; width: 100%; height: 100%; text: "✕"; size: 14; color: white; horizontal-alignment: center; overflow: clip; }
+            cross := TouchArea { mouse-cursor: pointer; clicked => { root.closed(); } }
+        }
+        list := ListView {
+            x: 18 * u; y: 69 * u; width: parent.width - 32 * u; height: max(0px, parent.height - 87 * u);
+            for r[i] in rows: Rectangle {
+                property <bool> here: active && panel && i == at-row;
+                height: (r.kind == MultiRowKind.watch ? 52 : r.kind == MultiRowKind.heading ? 26 : r.kind == MultiRowKind.category ? 42 : r.left == "" ? 56 : 70) * u;
+                if r.kind == MultiRowKind.heading: Words { u: root.u; x: 0; y: 2 * u; width: 100%; height: 16 * u; text: r.title; size: 12; color: #FFFFFFBF; }
+                if r.kind != MultiRowKind.heading: Rectangle {
+                    property <color> ink: here && r.kind != MultiRowKind.category ? black : white;
+                    x: 0; y: 0; width: parent.width - 4 * u; height: parent.height - 8 * u; border-radius: 10 * u;
+                    background: r.kind == MultiRowKind.category ? (here || on.has-hover ? #FFFFFF33 : transparent) : here ? white : on.has-hover ? #FFFFFF40 : r.kind == MultiRowKind.watch ? #FFFFFF33 : #FFFFFF1F;
+                    accessible-role: button; accessible-label: r.kind == MultiRowKind.channel ? r.name + ", " + r.title + (r.chosen ? ", chosen" : "") : r.title; accessible-item-selected: here; accessible-action-default => { root.chosen(i); }
+                    on := TouchArea { mouse-cursor: r.kind == MultiRowKind.category ? MouseCursor.default : MouseCursor.pointer; clicked => { root.chosen(i); } }
+                    if r.kind == MultiRowKind.watch: Words { u: root.u; width: 100%; height: 100%; text: r.title; size: 15; font-weight: 500; color: ink; horizontal-alignment: center; }
+                    if r.kind == MultiRowKind.category: Rectangle {
+                        Words { u: root.u; x: 34 * u; width: parent.width - 68 * u; height: 100%; text: r.title; size: 14; font-weight: 500; color: white; horizontal-alignment: center; }
+                        for by in [-1, 1]: Rectangle {
+                            x: by < 0 ? 0px : parent.width - self.width; width: 34 * u; accessible-role: button; accessible-label: by < 0 ? "Category before" : "Next category"; accessible-action-default => { root.turned(by); }
+                            Words { u: root.u; width: 100%; height: 100%; text: by < 0 ? "◀" : "▶"; size: 14; color: step.has-hover ? Theme.accent : white; horizontal-alignment: center; overflow: clip; }
+                            step := TouchArea { mouse-cursor: pointer; clicked => { root.turned(by); } }
+                        }
+                    }
+                    if r.kind == MultiRowKind.channel: Rectangle {
+                        opacity: r.off ? 0.5 : 1;
+                        Words { u: root.u; x: 12 * u; y: 7 * u; width: parent.width - 58 * u; height: 14 * u; text: r.name; size: 11; color: ink.with-alpha(0.7); }
+                        Words { u: root.u; x: 12 * u; y: 22 * u; width: parent.width - 58 * u; height: 18 * u; text: r.title; size: 14; font-weight: 500; color: ink; }
+                        if r.left != "": Words { u: root.u; x: 12 * u; y: 41 * u; width: parent.width - 58 * u; height: 14 * u; text: r.left; size: 11; color: ink.with-alpha(0.7); }
+                        Rectangle {
+                            x: parent.width - 38 * u; width: 26 * u; height: 26 * u; border-radius: 13 * u; border-width: 1.5 * u; border-color: ink; background: r.chosen ? ink : transparent;
+                            Words { u: root.u; width: 100%; height: 100%; text: r.chosen ? "✓" : "+"; size: 14; color: !r.chosen ? ink : here ? white : black; horizontal-alignment: center; overflow: clip; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

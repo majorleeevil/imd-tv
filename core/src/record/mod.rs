@@ -67,6 +67,8 @@ pub trait Host: Send + Sync + 'static {
     fn limit(&self, provider: i64) -> Option<i64>;
     /// Whose stream the player holds.
     fn watching(&self) -> Option<i64>;
+    /// How many of `provider`'s streams it holds: more than one in Multi-Watch.
+    fn watched(&self, provider: i64) -> i64 { (self.watching() == Some(provider)) as i64 }
     fn stop_player(&self);
     fn prompt(&self, p: Prompt);
     fn channel(&self, id: i64) -> Option<Channel>;
@@ -306,7 +308,7 @@ impl<H: Host> Recordings<H> {
     fn in_use(&self, r: &RecordingRow) -> (i64, i64) {
         let me = self.connection(r);
         let others = lock(&self.running).values().filter(|l| l.row.provider_id == r.provider_id && l.row.id != r.id).map(|l| self.connection(&l.row)).filter(|c| *c != me).collect::<HashSet<_>>().len() as i64;
-        let w = (self.host.watching() == Some(r.provider_id)) as i64;
+        let w = self.host.watched(r.provider_id);
         (others + w, w)
     }
     /// The recording that holds the connection a stream of `provider` needs, and all that must stop to free it.

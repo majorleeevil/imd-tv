@@ -2,6 +2,7 @@
 use crate::{CompLine, CompPick, EventLine, EventMark, FormLine, GameCard, GamePane, GameRow, HeroGame, MatchPage, MatchTeam, OrderLine, Page, PitchPlayer, SportsPart, StatLine, SubPlayer, TableKind, TableLine, TeamLine, TeamPick, WatchChip, WatchRow, Zone,
     keys::{self, Go}, live::put, ui::{App, Do, Form, Row, app, button, clock, field, info, item, switch, text}, vod::{Lines, model}};
 use chrono::{Days, Local, NaiveDate, TimeZone, Timelike};
+use crate::play::What;
 use imd_core::{lists::ChannelItem, now_ms, search, settings::Settings, sports::{*, names::{driver_team, same_team}, parse::{here, kit_colours, lineup}, watch::{self, OnTv}}};
 use slint::{Color, Image, Model, ModelRc, Timer, TimerMode, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, time::Duration};
@@ -476,7 +477,7 @@ impl Sports {
             _ => String::new(),
         };
         let started = g.state != GameState::Pre;
-        let mut c = GamePane { shown: true, video, framed: !s.sports_preview_fade, label: label.into(), league: g.league_name.as_str().into(), league_logo: self.badge(a, g.league_logo.as_ref(), 64), home: g.home.short.as_str().into(), away: g.away.short.as_str().into(),
+        let mut c = GamePane { shown: true, multi: tv.is_some() && !s.on("simpleMode"), video, framed: !s.sports_preview_fade, label: label.into(), league: g.league_name.as_str().into(), league_logo: self.badge(a, g.league_logo.as_ref(), 64), home: g.home.short.as_str().into(), away: g.away.short.as_str().into(),
             home_logo: self.badge(a, g.home.logo.as_ref(), 128), away_logo: self.badge(a, g.away.logo.as_ref(), 128), middle: middle(&g, &s).into(), detail: if started { g.detail.as_str().into() } else { "".into() }, live: g.state == GameState::In, ..Default::default() };
         if started && g.league.sport == Sport::Cricket { c.long = true; c.middle = format!("{}\n{}", g.home.short_score(), g.away.short_score()).into(); }
         if let Some(r) = &g.race {
@@ -503,7 +504,8 @@ impl Sports {
         let n = self.sections.borrow().len() as i32;
         if r >= 3 { if n == 0 { self.spot_quiet(a, 0, 1) } else { let r = r.min(n + 2); self.spot_quiet(a, r, c.min(self.row_len(a, r) - 1).max(0)) } }
         else if r == 1 { self.spot_quiet(a, 1, c.min(4 + self.has_late(&a.settings()) as i32)) }
-        else if r == 2 && c == 1 && self.pane.borrow().is_none() { self.spot_quiet(a, 2, 0) }
+        else if r == 2 && c > 0 && self.pane.borrow().is_none() { self.spot_quiet(a, 2, 0) }
+        else if r == 2 && c == 2 && !a.win().get_sports_pane().multi { self.spot_quiet(a, 2, 1) }
     }
     fn spot_quiet(&self, a: &Rc<App>, r: i32, c: i32) { let w = a.win(); w.set_spot_row(r); w.set_spot_col(c); }
     fn row_len(&self, a: &Rc<App>, r: i32) -> i32 { self.sections.borrow().get((r - 3).max(0) as usize).map_or(0, |s| s.1.len().min(self.across(a)) as i32) }
@@ -523,7 +525,7 @@ impl Sports {
     }
     fn rested(&self, a: &Rc<App>, r: i32, c: i32) {
         self.rest.stop();
-        if !a.settings().sports_focus_preview || r < 2 || (r, c) == (2, 1) { return; }
+        if !a.settings().sports_focus_preview || r < 2 || r == 2 && c > 0 { return; }
         self.rest.start(TimerMode::SingleShot, REST, move || if let Some(a) = app() {
             let me = &a.sports;
             if !me.on_games(&a) || me.at(&a) != (r, c) || a.win().get_menu() || a.win().get_dialog() || a.win().get_full() { return; }
@@ -544,6 +546,7 @@ impl Sports {
         let Some(p) = self.pane.borrow().clone() else { return };
         match p.tv.filter(|t| t.live_at(now_ms())) { Some(t) => { self.given.set(Some(t.channel.id)); a.play.live(a, t.channel, true) } None => self.open_game(a, p.game) }
     }
+    pub fn add_pane(&self, a: &Rc<App>) { let c = self.pane.borrow().as_ref().and_then(|p| p.tv.clone()).filter(|t| t.live_at(now_ms())); if let Some(t) = c { a.multi.add(a, What::Live(t.channel)); } }
     pub fn open_hero(&self, a: &Rc<App>) { self.spot(a, 2, 0); if let Some(g) = self.hero_game(a) { self.open_game(a, g); } }
     pub fn hero_step(&self, a: &Rc<App>, by: i32) {
         let w = a.win();
@@ -589,6 +592,8 @@ impl Sports {
     fn menu_of(&self, a: &Rc<App>, g: Game, at: (f32, f32)) {
         let of = |f: fn(&Sports, &Rc<App>, Game)| { let g = g.clone(); move |a: &Rc<App>| f(&a.sports, a, g.clone()) };
         let mut l: Vec<(String, bool, Do)> = vec![item("Preview", false, of(|m, a, g| m.preview(a, g, true))), item("Stats / All Streams", false, of(|m, a, g| m.open_game(a, g))), item("Choose Channels", false, of(|m, a, g| m.choose(a, g)))];
+        // The channel showing it now; one that isn't on yet says so in the preview.
+        if !a.settings().on("simpleMode") { l.insert(2, item("Add to Multi-Watch", false, of(|m, a, g| m.look(a, g.clone(), move |a, on| match on.into_iter().next().filter(|t| t.live_at(now_ms())) { Some(t) => a.multi.add(a, What::Live(t.channel)), None => a.sports.preview(a, g, true) })))); }
         // A session has every team in it: those are followed on Favourite Teams.
         if g.race.is_none() { for x in [&g.home, &g.away] {
             let (mine, sport, id, name) = (follows(&a.settings().sports_teams, &g, x), g.league.sport, x.id.clone(), x.name.clone());
@@ -972,9 +977,10 @@ impl Sports {
             (Go::Up | Go::Down, 2) if c == 0 && (0..self.boxed.borrow().len() as i32).contains(&(w.get_sports_hero() + if g == Go::Up { -1 } else { 1 })) => self.hero_step(a, if g == Go::Up { -1 } else { 1 }),
             (Go::Up | Go::PageUp, 2) => self.spot(a, 1, w.get_sports_day()),
             (Go::Down | Go::PageDown, 2) => if rows > 0 { go(3, 0) },
+            (Go::Left, 2) if c == 2 => go(2, 1),
             (Go::Left, 2) => go(2, 0),
-            (Go::Right, 2) => if pane { go(2, 1) },
-            (Go::Enter | Go::Other(' '), 2) => if c == 1 { self.open_pane(a) } else { self.open_hero(a) },
+            (Go::Right, 2) => if pane { go(2, if c > 0 && w.get_sports_pane().multi { 2 } else { 1 }) },
+            (Go::Enter | Go::Other(' '), 2) => if c == 2 { self.add_pane(a) } else if c == 1 { self.open_pane(a) } else { self.open_hero(a) },
             (Go::Menu, 2) => { let u = w.get_u(); self.hero_menu(a, (300.0 * u, 200.0 * u)) }
             (Go::Up, 3) => { w.invoke_top_games(); go(2, 0) }
             (Go::Up, _) => to_row(r - 1),

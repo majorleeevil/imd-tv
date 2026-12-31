@@ -40,6 +40,7 @@ fn state(w: &MainWindow) -> String {
     }
     if matches!(w.get_page(), crate::Page::Movies | crate::Page::Series) && let Some(a) = crate::ui::app() { s += &a.vod.state(&a); }
     if w.get_page() == crate::Page::Sports && let Some(a) = crate::ui::app() { s += &a.sports.state(&a); }
+    if w.get_multi() && let Some(a) = crate::ui::app() { s += &a.multi.state(&a); }
     if w.get_menu() { s += &format!(" menu=[{}: {}]", w.get_menu_title(), w.get_menu_items().iter().map(|i| i.text.to_string()).collect::<Vec<_>>().join("|")); }
     if w.get_dialog() { s += &format!(" dialog=[{}: {}] at={}", w.get_dialog_title(), rows(w.get_dialog_rows()), w.get_dialog_current()); }
     if w.get_page() == crate::Page::Settings { s += &format!(" tabs=[{}]", w.get_tabs().iter().map(|t| t.name.to_string()).collect::<Vec<_>>().join("|")); s += &format!(" settings=[{}{}: {}] at={}", w.get_section_path().iter().map(|p| p.to_string()).collect::<Vec<_>>().join(" › "), "", rows(w.get_settings()), w.get_settings_current()); }
@@ -102,12 +103,12 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
             // A reminder for the guide's channel, SECONDS from now.
             "due" => if let Some(a) = crate::ui::app() && let Some(c) = a.live.at(a.win().get_guide_current()) { crate::record::due(&a, c.id, rest.parse().unwrap_or(0)); },
             "say" => tell(state(&w)),
-            // The video's own pixels, twice: not all one colour, and not the same.
+            // The video's own pixels (in Multi-Watch those of the tile in place 1 to 4), twice: not all one colour, and not the same.
             "picture" => {
                 if trying.replace(Instant::now()).is_some() { looks.push(imd_player::looked()); }
-                if looks.len() < 2 { imd_player::look(); w.window().request_redraw(); until = Instant::now() + Duration::from_millis(500); return; }
+                if looks.len() < 2 { imd_player::look(rest.parse().unwrap_or(0)); w.window().request_redraw(); until = Instant::now() + Duration::from_millis(500); return; }
                 let (a, b) = (looks.pop().unwrap_or_default(), looks.pop().unwrap_or_default());
-                if moving(&a, &b) { tell("ok   picture".into()); } else { tell("FAIL picture: black or still".into()); failed.set(true); }
+                if moving(&a, &b) { tell(format!("ok   {step}")); } else { tell(format!("FAIL {step}: black or still")); failed.set(true); }
             }
             "moves" => {
                 let part = || w.window().take_snapshot().ok().and_then(|p| image::RgbaImage::from_raw(p.width(), p.height(), p.as_bytes().to_vec())).map_or(vec![], |i| {

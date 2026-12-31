@@ -23,7 +23,7 @@ static EXTRA: LazyLock<Map<String, Value>> = LazyLock::new(|| serde_json::from_s
         "titleSize": "LARGE", "epgTextSize": "MEDIUM", "descScrollSec": 3, "logoSize": "MEDIUM", "logoEven": false, "logoLeft": false, "vodTitleSize": "LARGE", "dateFormat": "DM",
         "topMenuOrder": [], "topMenuNames": {}, "topMenuHidden": [], "topMenuStyle": "ICON_NAME", "topMenuDim": "LIGHT", "topMenuOpenOnHighlight": false, "autoHideMenu": false,
         "theme": "CELESTIAL_GLASS", "themeLooks": {}, "appFont": "", "themeColour": "DEFAULT", "themeDark": false, "customColours": "", "dpadKeys": "", "zapLeftRight": false, "backLastChannel": false,
-        "homeOn": true, "homeHidden": [], "homeOrder": [], "homeChannels": "", "homeSportCats": [],
+        "multiLayout": "TILES", "multiFrame": false, "multiAddTile": true, "multiNames": true, "homeOn": true, "homeHidden": [], "homeOrder": [], "homeChannels": "", "homeSportCats": [],
         "tmdbOn": false, "tmdbTag": true, "tmdbDetails": false, "introDb": false, "vodTrending": false, "vodAutoLibrary": false, "vodAutoLibraryAll": true,
         "showOverlayRecents": true, "channelAudioDelays": "", "backToFullScreen": false, "backToCategories": false, "railOpenOnFocus": false,
         "recordingOn": false, "recordButtons": true, "startEarlyMin": 2, "endLateMin": 5, "keepAwake": true, "oneDownload": false, "timeshiftMinutes": 0, "liveDir": "", "reminderSwitch": false, "recordDir": "", "serverUpdateHours": 24, "onlineSubs": "OFF", "externalPlayer": false, "externalPlayerPath": "", "serverUpdateOnStart": false

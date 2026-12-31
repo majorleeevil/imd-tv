@@ -32,10 +32,29 @@ key Esc
 expect full=false
 expect page=Sports
 expect pane=[video Watch Full Screen
+# Its channel in Multi-Watch, from the button beside it and from the game's menu
+key Right
+expect spot=2,2
+key Enter
+expect multi=[
+expect Channel 5
+expect (sound) ok
+key Esc
+pick Close Multi-Watch
+refuse multi=[
+expect pane=[video Watch Full Screen
+expect opening=false
+key Left Down Menu
+pick Add to Multi-Watch
+expect Channel 5
+key Esc
+pick Close Multi-Watch
+expect pane=[video Watch Full Screen
+key Up Right
 # The next game's menu: its team followed, then not
 key Down Right Menu
-expect menu=[Cardiff v Preston: Preview|Stats / All Streams|Choose Channels|Add Cardiff City to Favourites|Add Preston North End to Favourites]
-key Down Down Down Enter
+expect menu=[Cardiff v Preston: Preview|Stats / All Streams|Add to Multi-Watch|Choose Channels|Add Cardiff City to Favourites|Add Preston North End to Favourites]
+key Down Down Down Down Enter
 expect [Cardiff City v Preston North End Kick-off in
 key Menu
 expect Remove Cardiff City from Favourites

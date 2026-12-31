@@ -9,6 +9,7 @@ mod keys;
 mod live;
 mod look;
 mod more;
+mod multi;
 mod outside;
 mod page;
 mod play;
@@ -96,6 +97,7 @@ fn connect(w: &MainWindow) {
     on!(on_sports_hero_step, |a, by| a.sports.hero_step(a, by));
     on!(on_sports_hero_pointed, |a| a.sports.point(a, 2, 0));
     on!(on_sports_hero_menu, |a, x, y| a.sports.hero_menu(a, (x, y)));
+    on!(on_sports_add_pane, |a| a.sports.add_pane(a));
     on!(on_sports_open_pane, |a| a.sports.open_pane(a));
     on!(on_sports_pane_pointed, |a| a.sports.point(a, 2, 1));
     on!(on_sports_open_game, |a, r, c| a.sports.click_game(a, r, c));
@@ -153,9 +155,15 @@ fn connect(w: &MainWindow) {
     on!(on_cross_to, |a, p| keys::cross_to(a, p));
     on!(on_cross_open, |a, i| keys::cross_open(a, i));
     on!(on_cross_step, |a, by| { keys::key(a, &char::from(if by < 0 { slint::platform::Key::UpArrow } else { slint::platform::Key::DownArrow }).to_string(), false, false); });
+    on!(on_multi_pressed, |a, i, x, y| a.multi.click(a, i, (x, y)));
+    on!(on_multi_menu, |a, i, x, y| a.multi.menu(a, i, Some((x, y))));
+    on!(on_multi_leave, |a| a.multi.ask_leave(a));
+    on!(on_multi_chosen, |a, i| a.multi.choose(a, i));
+    on!(on_multi_turned, |a, by| a.multi.turn(a, by));
+    on!(on_multi_closed, |a| a.multi.close_panel(a));
     on!(on_tick, |a| a.seconds());
     on!(on_text_pressed, |a, i| match i { 0 => keys::categories(a), 1 => a.live.enter(a, a.win().get_guide_current(), a.live.focus()), 2 => a.live.channel_menu(a, a.win().get_guide_current(), a.live.focus(), (200.0, 200.0)), _ => keys::to_top(a) });
-    on!(on_resized, |a| { a.live.sized(a); page(&a.win()); });
+    on!(on_resized, |a| { a.live.sized(a); a.multi.draw(a); page(&a.win()); });
 }
 
 fn page(w: &MainWindow) {
@@ -206,12 +214,14 @@ fn run() -> Result<ExitCode, String> {
 
     let broken = Rc::new(std::cell::RefCell::new(None));
     let b = broken.clone();
-    attach(&w, &player, |w| {
+    let main = player.clone();
+    attach(&w, move |at| if at == 0 { Some(main.clone()) } else { app()?.multi.player(at - 1) }, |w, at| {
+        if at > 0 { let (a, s) = (app()?, w.window().size()); return Some((video_rect((s.width, s.height), Some(a.multi.place(&a, at - 1)?), w.window().scale_factor())?, true)); }
         if !w.get_video() { return None; }
         let s = w.window().size();
         let hole = if w.get_full() { None } else if w.get_preview() { Some((w.get_preview_x(), w.get_preview_y(), w.get_preview_w(), w.get_preview_h())) } else { return None };
         Some((video_rect((s.width, s.height), hole, w.window().scale_factor())?, !w.get_full() && w.get_inset()))
-    }, |w, p| w.set_video_picture(p), move |e| { *b.borrow_mut() = Some(e); let _ = slint::quit_event_loop(); }).map_err(no_opengl)?;
+    }, |w, at, p| if at == 0 { w.set_video_picture(p) } else if let Some(a) = app() { a.multi.picture(at - 1, p) }, move |e| { *b.borrow_mut() = Some(e); let _ = slint::quit_event_loop(); }).map_err(no_opengl)?;
 
     let (width, height) = (e.number("window-w", 1280.0) as f32, e.number("window-h", 760.0) as f32);
     w.window().set_size(slint::LogicalSize::new(width.clamp(640.0, 7680.0), height.clamp(420.0, 4320.0)));
@@ -222,6 +232,7 @@ fn run() -> Result<ExitCode, String> {
     a.pages.begin(&a);
     a.play.begin(&a);
     a.home.begin(&a);
+    a.multi.begin(&a);
     // Left by a run that was cut short.
     let _ = std::fs::remove_dir_all(feed::folder(&a.settings()));
     a.rec.begin(&a);
@@ -237,7 +248,7 @@ fn run() -> Result<ExitCode, String> {
     if !selftest::on() && !std::env::args().any(|a| a == "--no-updates") { a.update(false, true); }
 
     let (tick, minute, due) = (Timer::default(), Timer::default(), Timer::default());
-    tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a); a.rec.tick(&a); });
+    tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a); a.multi.tick(&a); a.rec.tick(&a); });
     let mut last = 0;
     minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } if let Some(a) = app() { a.sports.tick(&a); a.rec.remind(&a); a.measure(); } });
     due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false) });
@@ -249,7 +260,8 @@ fn run() -> Result<ExitCode, String> {
 
     if let Some(a) = app() {
         let s = w.window().size().to_logical(w.window().scale_factor());
-        if !w.get_full() && !w.window().is_maximized() { e.keep("window-w", s.width); e.keep("window-h", s.height); }
+        if !w.get_full() && !w.get_multi_full() && !w.window().is_maximized() { e.keep("window-w", s.width); e.keep("window-h", s.height); }
+        a.multi.quit();
         a.play.quit(&a);
         e.rec().quit();
     }

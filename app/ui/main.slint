@@ -15,11 +15,12 @@ import "inter.ttf";
 import "roboto.ttf";
 import "dosis.ttf";
 import "bedstead.otf";
+import { MultiView, MultiTile, MultiRow, MultiRowKind } from "multi.slint";
 import { Tiles, Controls, Playing, OsdButton, OsdCard, UpRow, Osd } from "player.slint";
 
 export { Theme, Look, Grid, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing, OsdButton, OsdCard, UpRow, Osd }
 export { SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine }
-export { HitRow, HitKind, Hit, RecLine }
+export { HitRow, HitKind, Hit, RecLine, MultiTile, MultiRow, MultiRowKind }
 
 export enum Zone { top, rail, main }
 // Where something is.
@@ -36,7 +37,7 @@ export component MainWindow inherits Window {
     default-font-size: 14px;
     // The video is drawn before this. Until there is one, a hole would show the desktop.
     background: video ? transparent : Theme.deep;
-    full-screen: full;
+    full-screen: full || multi-full;
 
     in-out property <Page> page: live;
     in-out property <Zone> zone: main;
@@ -123,6 +124,11 @@ export component MainWindow inherits Window {
     in property <string> number;
     in property <string> player-clock;
 
+    // Multi-Watch, over everything but questions and menus
+    in property <bool> multi; in property <bool> multi-full; in property <[MultiTile]> multi-tiles; in property <[image]> multi-pictures; in property <int> multi-at; in property <bool> multi-hint;
+    in property <bool> multi-panel; in property <[MultiRow]> multi-rows; in property <int> multi-row;
+    callback multi-pressed(int, length, length); callback multi-menu(int, length, length); callback multi-leave; callback multi-chosen(int); callback multi-turned(int); callback multi-closed;
+
     // On top of everything
     in property <bool> dialog;
     in property <string> dialog-title;
@@ -145,7 +151,7 @@ export component MainWindow inherits Window {
     property <bool> sports: page == Page.sports;
     property <bool> home: page == Page.home;
     property <bool> on-live: page == Page.live;
-    out property <bool> preview: !full && ((on-live && !retro && !cross && !tiled) || home || (column && !sports) || (sports && sports-pane.video && !game-open));
+    out property <bool> preview: !full && !multi && ((on-live && !retro && !cross && !tiled) || home || (column && !sports) || (sports && sports-pane.video && !game-open));
     // The faded picture in the corner and one with round corners are seen through the page; the others lie on it.
     out property <bool> framed: on-live && (friend || Theme.look == Look.liquid || (Theme.look == Look.glass && !preview-fade));
     out property <bool> inset: !sports && !framed && (column || (on-live && Theme.look != Look.glass));
@@ -221,7 +227,7 @@ export component MainWindow inherits Window {
     // The category list lies over the guide while it is used, or beside it.
     property <bool> beside: rail-docked && !narrow && (friend || Theme.look == Look.glass || Theme.look == Look.stream || Theme.look == Look.liquid);
     out property <float> guide-minutes: guide.minutes;
-    property <bool> chrome: !full || guide-over;
+    property <bool> chrome: (!full && !multi) || guide-over;
     property <bool> films: page == Page.movies || page == Page.series;
     property <bool> listed: zone == Zone.rail && (on-live || (films && !details)); // Celestial Q's column has the categories
 
@@ -232,7 +238,7 @@ export component MainWindow inherits Window {
     callback preview-clicked;
     callback poster-open(int, int); callback poster-menu(int, int, length, length); callback poster-pointed(int, int); callback posters-sized; callback vod-searched; callback vod-leave(int);
     callback details-pressed(int); callback more-open(int); callback more-menu(int, length, length); callback season-chosen(int); callback episode-open(int, int); callback episode-menu(int, int, length, length); callback categories; callback details-back; callback person-open(int); callback over-open(int); callback over-menu(int, length, length);
-    callback sports-open-part(int); callback sports-open-day(int); callback sports-open-hero; callback sports-hero-step(int); callback sports-hero-pointed; callback sports-hero-menu(length, length); callback sports-open-pane; callback sports-pane-pointed;
+    callback sports-open-part(int); callback sports-open-day(int); callback sports-open-hero; callback sports-hero-step(int); callback sports-hero-pointed; callback sports-hero-menu(length, length); callback sports-open-pane; callback sports-add-pane; callback sports-pane-pointed;
     callback sports-open-game(int, int); callback sports-game-pointed(int, int); callback sports-game-menu(int, int, length, length); callback sports-slide(int, int);
     callback sports-pick-league(int); callback sports-drop-team(int); callback sports-pick-team(int, int); callback sports-pick-comp(int, int); callback sports-pick-table; callback sports-setting(int, int); callback sports-sized;
     callback game-chip(int, int); callback game-back;
@@ -287,6 +293,7 @@ export component MainWindow inherits Window {
     public function guide-page() -> int { return tiled ? tiles.page : guide.page; }
     public function show-up(i: int) { controls-view.show-up(i); }
     public function reach-up(i: int) { controls-view.reach-up(i); }
+    public function show-multi-row(from: float, to: float) { multi-view.show(from, to); }
     public function take-keys() { keys.focus(); }
     public function type-search() { search-view.take(); }
 
@@ -399,7 +406,7 @@ export component MainWindow inherits Window {
             leagues: sports-leagues; league: sports-league; mine: sports-mine; teams: sports-teams; teams-note: sports-teams-note; teams-empty: sports-teams-empty; comps: sports-comps; comps-h: sports-comps-h;
             table-league: sports-table-league; table: sports-table; table-empty: sports-table-empty; bold: sports-bold; settings: sports-settings; settings-current <=> sports-settings-current;
             open-part(i) => { root.sports-open-part(i); } open-day(i) => { root.sports-open-day(i); } open-hero => { root.sports-open-hero(); } hero-step(by) => { root.sports-hero-step(by); } hero-pointed => { root.sports-hero-pointed(); } hero-menu(x, y) => { root.sports-hero-menu(x, y); }
-            open-pane => { root.sports-open-pane(); } pane-pointed => { root.sports-pane-pointed(); } open-game(r, c) => { root.sports-open-game(r, c); } game-pointed(r, c) => { root.sports-game-pointed(r, c); } game-menu(r, c, x, y) => { root.sports-game-menu(r, c, x, y); } slide(r, by) => { root.sports-slide(r, by); }
+            open-pane => { root.sports-open-pane(); } add-pane => { root.sports-add-pane(); } pane-pointed => { root.sports-pane-pointed(); } open-game(r, c) => { root.sports-open-game(r, c); } game-pointed(r, c) => { root.sports-game-pointed(r, c); } game-menu(r, c, x, y) => { root.sports-game-menu(r, c, x, y); } slide(r, by) => { root.sports-slide(r, by); }
             pick-league(i) => { root.sports-pick-league(i); } drop-team(i) => { root.sports-drop-team(i); } pick-team(r, c) => { root.sports-pick-team(r, c); } pick-comp(r, c) => { root.sports-pick-comp(r, c); } pick-table => { root.sports-pick-table(); }
             setting-chosen(i, by) => { root.sports-setting(i, by); } sized => { root.sports-sized(); }
         }
@@ -526,6 +533,11 @@ export component MainWindow inherits Window {
             woke => { root.woke(); } clicked => { root.video-clicked(); } back => { root.back(); } pressed(id, x, y) => { root.osd-pressed(id, x, y); } seek(v) => { root.seek(v); } volume(v) => { root.volume(v); }
             leave-full => { root.full-wanted(false); } wheel(n) => { root.wheel(n); } menu(x, y) => { root.player-menu(x, y); }
             open-cards(on) => { root.osd-open(on ? Osd.cards : Osd.buttons); } open-guide(on) => { root.osd-open(on ? Osd.guide : Osd.buttons); } card(i) => { root.osd-card(i); } card-menu(i, x, y) => { root.osd-card-menu(i, x, y); } up-pick(i) => { root.osd-pick(i); } play-next => { root.play-next(); }
+        }
+
+        multi-view := MultiView {
+            visible: multi; u: root.u; width: 100%; height: 100%; tiles: multi-tiles; pictures: multi-pictures; at: multi-at; hint: multi-hint; panel: multi-panel; active: multi && !dialog && !menu; rows: multi-rows; at-row: multi-row;
+            pressed(i, x, y) => { root.multi-pressed(i, x, y); } menu(i, x, y) => { root.multi-menu(i, x, y); } leave => { root.multi-leave(); } chosen(i) => { root.multi-chosen(i); } turned(by) => { root.multi-turned(by); } closed => { root.multi-closed(); }
         }
 
         if dialog: Rectangle {

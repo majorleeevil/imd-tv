@@ -38,7 +38,7 @@ fn when(start: i64, stop: i64, now: i64, s: &Settings) -> String {
 }
 /// How high a row is, in 1.5's units.
 fn height(l: &Line, many: bool) -> f32 {
-    let tiles = if l.items.is_empty() { 31.0 } else { match l.kind { HitKind::Channel | HitKind::Now => 139.0, HitKind::Programme => 122.0, HitKind::Title => if many { 237.0 } else { 221.0 } } };
+    let tiles = if l.items.is_empty() { 31.0 } else { match l.kind { HitKind::Channel | HitKind::Now | HitKind::Multi => 139.0, HitKind::Programme => 122.0, HitKind::Title => if many { 237.0 } else { 221.0 } } };
     (if l.group.is_empty() { 0.0 } else { 42.0 }) + 34.0 + tiles
 }
 

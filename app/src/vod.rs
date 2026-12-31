@@ -1,5 +1,5 @@
 //! Films and series, as 1.5's VodScreens.kt has them: a row of posters for each category, one category as a grid, and a title's own page.
-use crate::{Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{Entry, Folds, Part, category_items, put}, play::episode_name, ui::{App, Do, app, item}};
+use crate::{Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{Entry, Folds, Part, category_items, put}, play::{What, episode_name}, ui::{App, Do, app, item}};
 use imd_core::{db::rows::ProgressRow, lists::{self, RailItem, Selection, VodItem}, model::*, names::search_match::query_words, search, settings::Settings};
 use slint::{Image, Model, ModelNotify, ModelRc, ModelTracker, Timer, TimerMode, VecModel};
 use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
@@ -17,7 +17,7 @@ struct Shelf { entry: Entry, title: String, items: Vec<VodItem>, read: bool, old
 
 /// What the server says about one title.
 #[derive(Default)]
-struct Detail { backdrop: Option<String>, plot: String, genre: String, credits: String, secs: i64, height: Option<i64>, episodes: Arc<Vec<Episode>>, /** Trakt had some of its episodes watched. */ marked: bool, trouble: String, /** A film with several links to pick from. */ choose: bool }
+struct Detail { backdrop: Option<String>, plot: String, genre: String, credits: String, secs: i64, height: Option<i64>, episodes: Arc<Vec<Episode>>, /** Trakt had some of its episodes watched. */ marked: bool, trouble: String, /** A film with several links to pick from. */ choose: bool, /** One that Multi-Watch can play. */ apart: bool }
 
 /// The title whose page is open.
 /// `like`: of its category; `over`: what was opened over the page.
@@ -102,6 +102,8 @@ fn facts(x: &VodItem, d: Option<&Detail>, tmdb: Option<f64>, page: bool) -> Vec<
 pub fn model<T: Clone + 'static>(l: Vec<T>) -> ModelRc<T> { ModelRc::from(Rc::new(VecModel::from(l))) }
 fn places(l: &[&Option<String>]) -> Vec<String> { l.iter().filter_map(|p| p.as_ref().filter(|p| !p.is_empty()).cloned()).collect() }
 
+/// A link of its own, as a download needs: 1.5's `canDownload`.
+fn apart(link: &str) -> bool { link.starts_with("http") || link.starts_with("stalker://") }
 impl Vod {
     pub fn begin(&self, a: &Rc<App>) {
         let w = a.win();
@@ -420,6 +422,7 @@ impl Vod {
             if k == Kind::Movie {
                 let Some(m) = e.film(id)? else { return Ok(o) };
                 let d = e.film_detail(&m).unwrap_or_else(|e| { log::info!("no film details: {e}"); None }).unwrap_or_default();
+                o.apart = m.stream_url.as_deref().is_some_and(apart);
                 o.choose = m.stream_url.as_deref().is_some_and(|u| u.starts_with(imd_core::source::stremio::PLAY));
                 (o.backdrop, o.height, o.secs) = (d.backdrop, d.height, d.duration_secs.or(m.duration_secs).unwrap_or(0));
                 (o.plot, o.genre) = (d.plot.or(m.plot).unwrap_or_default(), d.genre.or(m.genre).unwrap_or_default());
@@ -571,6 +574,7 @@ impl Vod {
             l.push(("More Like This".into(), Rc::new(move |a| a.vod.open_over(a, Over::Titles { name: "More Like This".into(), items: Some(similar.clone()), at: 0 }))));
         }
         if d.as_ref().is_some_and(|d| d.choose) { let x = x.clone(); l.push(("Choose Source".into(), Rc::new(move |a| a.vod.choose_source(a, x.clone(), k, None)))); }
+        if k == Kind::Movie && !a.settings().on("simpleMode") && d.as_ref().is_some_and(|d| d.apart) { let what = What::Title { item: x.clone(), kind: k, episode: None, episodes: Default::default() }; l.push(("Add to Multi-Watch".into(), Rc::new(move |a| a.multi.add(a, what.clone())))); }
         if k == Kind::Movie && a.rec.on(a) { let x = x.clone(); l.push(("Download".into(), Rc::new(move |a| a.rec.download(a, x.clone(), k, None)))); }
         w.set_details_buttons(model(l.iter().map(|b| b.0.as_str().into()).collect()));
         if w.get_details_row() == 0 { w.set_details_col(w.get_details_col().min(l.len() as i32 - 1)); }
@@ -833,6 +837,7 @@ impl Vod {
         l.push(item(if done { "Mark Unwatched" } else { "Mark Watched" }, false, move |a| a.vod.mark(a, vec![id.clone()], !done)));
         l.push(item("Watched up to Here", false, move |a| a.vod.mark(a, up_to.clone(), true)));
         l.push(item("Mark Season Watched", false, move |a| a.vod.mark(a, season.clone(), true)));
+        if !a.settings().on("simpleMode") && apart(&ep.stream_url) { let what = What::Title { item: y.clone(), kind: k, episode: Some(ep.clone()), episodes: Default::default() }; l.push(item("Add to Multi-Watch", false, move |a| a.multi.add(a, what.clone()))); }
         if a.settings().on("externalPlayer") { let (y, ep) = (y.clone(), ep.clone()); l.push(item("External Player", false, move |a| crate::outside::title(a, y.clone(), k, Some(ep.clone()), 0))); }
         if a.rec.on(a) { l.push(item("Download", false, move |a| a.rec.download(a, y.clone(), k, Some(ep.clone())))); }
         a.open_menu(&title, at, l);

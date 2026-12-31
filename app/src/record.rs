@@ -39,8 +39,12 @@ impl record::Host for Host {
         let text = |s: &Option<String>| s.clone().unwrap_or_default();
         XtreamSource::new(&p.url, text(&p.username), text(&p.password), p.stream_format, e.http.clone(), p.user_agent.clone()).max_connections()
     }
-    fn watching(&self) -> Option<i64> { self.e.upgrade().map(|e| e.watching.load(Ordering::Relaxed)).filter(|p| *p != 0) }
+    fn watching(&self) -> Option<i64> { let e = self.e.upgrade()?; Some(e.watching.load(Ordering::Relaxed)).filter(|p| *p != 0).or_else(|| tiled(&e).first().copied()) }
+    fn watched(&self, provider: i64) -> i64 { self.e.upgrade().map_or(0, |e| (e.watching.load(Ordering::Relaxed) == provider) as i64 + tiled(&e).iter().filter(|p| **p == provider).count() as i64) }
     fn stop_player(&self) { if let Some(e) = self.e.upgrade() { e.watching.store(0, Ordering::Relaxed); }
+        let (tell, tiles) = std::sync::mpsc::channel();
+        crate::ui::post(move |a| { let _ = tell.send(if a.multi.open(a) { let l = a.multi.hush(a); a.multi.leave(a, false, false); l } else { vec![] }); });
+        for t in tiles.recv_timeout(Duration::from_secs(2)).unwrap_or_default() { let _ = t.recv_timeout(Duration::from_secs(2)); }
         // Its connection is closed before the recording opens one: many logins allow one.
         let ((done, closed), (tell, kept)) = (std::sync::mpsc::channel(), std::sync::mpsc::channel());
         crate::ui::post(move |a| if a.play.recorded() { let _ = done.send(()); } else { a.play.stop(a); let _ = tell.send(a.play.closing()); a.player.closed(done); });
@@ -62,6 +66,7 @@ impl record::Host for Host {
             .map(|h| Hit { channel: h.channel.id, p: record::Programme { title: h.title, desc: h.desc, episode_num: h.episode_num, start: h.start, stop: h.stop } }).collect())
     }
 }
+fn tiled(e: &Engine) -> std::sync::MutexGuard<'_, Vec<i64>> { e.tiled.lock().unwrap_or_else(|e| e.into_inner()) }
 fn channels(e: &Engine, ids: &[i64]) -> Result<Vec<ChannelItem>> { lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), ids, &e.settings()) }
 fn channel(c: &ChannelItem, s: &imd_core::settings::Settings) -> Channel { Channel { id: c.id, provider_id: c.provider_id, name: c.name.clone(), logo: logos::shown_all(&c.logos, &s.logo_order).into_iter().next() } }
 
