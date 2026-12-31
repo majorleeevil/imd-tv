@@ -111,7 +111,9 @@ fn run() -> Result<ExitCode, String> {
     let no_opengl = |e: String| format!("{NO_OPENGL}\n({e})");
     slint::BackendSelector::new().require_opengl().select().map_err(|e| no_opengl(e.to_string()))?;
     let w = MainWindow::new().map_err(|e| no_opengl(e.to_string()))?;
-    let secrets = if std::env::args().any(|a| a == "--session-secrets") { Secrets::session() } else { Secrets::system() };
+    let secrets = if std::env::args().any(|a| a == "--session-secrets") { Secrets::session() }
+        // Tests that close the app and open it again, without touching the person's key store.
+        else if arg("--script").is_some() && std::env::args().any(|a| a == "--test-secrets") { Secrets::with_key(&[7; 32]) } else { Secrets::system() };
     let e = Arc::new(Engine::open(&dir, &cache_dir(), secrets).map_err(|e| e.to_string())?);
     // The player tells of every step; the screen hears once for a burst.
     static TOLD: AtomicBool = AtomicBool::new(false);

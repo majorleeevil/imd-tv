@@ -171,6 +171,8 @@ impl Surface {
 pub fn attach<C: ComponentHandle + 'static>(component: &C, player: &Player, place: impl Fn(&C) -> Option<Rect> + 'static, mut on_error: impl FnMut(String) + 'static) -> Result<(), String> {
     let (weak, player) = (component.as_weak(), player.clone());
     let mut broken = false;
+    let again = weak.clone();
+    let _ = player.redraw.set(Box::new(move || { let _ = again.upgrade_in_event_loop(|c| c.window().request_redraw()); }));
     component.window().set_rendering_notifier(move |state, api| {
         // The window can already be gone by now, and mpv has to let go while OpenGL is still there.
         if let RenderingState::RenderingTeardown = state {

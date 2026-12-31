@@ -159,7 +159,7 @@ impl Live {
         let w = a.win();
         let was = self.at(w.get_guide_current()).map(|c| c.id);
         *self.rows.borrow_mut() = l.iter().enumerate().map(|(i, c)| (c.id, i)).collect();
-        let playing = a.play.channel();
+        let playing = a.play.aimed();
         let at = if new { playing } else { was }.and_then(|id| self.rows.borrow().get(&id).copied()).unwrap_or(0);
         let empty = l.is_empty();
         *self.channels.borrow_mut() = Rc::new(l);
@@ -417,11 +417,17 @@ impl Live {
         a.open_menu(&e.title, at, l);
     }
 
+    /// `c` was found by number or search: its category opens when it isn't in the open list, so up and down go on from it.
+    pub fn find(&self, a: &Rc<App>, c: &ChannelItem) {
+        if let Some(i) = self.row_of(c.id) { if a.win().get_full() { self.select(a, i); } return; }
+        let i = self.entries.borrow().iter().position(|e| e.as_ref().is_some_and(|e| e.provider == c.provider_id && Some(e.sel) == c.category_id.map(Selection::Category)));
+        if let Some(i) = i { self.open(a, i as i32); }
+    }
     /// The channel `by` rows on from the one playing, in the open list.
     pub fn beside(&self, a: &Rc<App>, by: i32) -> Option<ChannelItem> {
         let n = self.channels.borrow().len() as i32;
         if n == 0 { return None; }
-        let at = a.play.channel().and_then(|id| self.row_of(id)).map_or(a.win().get_guide_current(), |i| (i + by).rem_euclid(n));
+        let at = a.play.aimed().and_then(|id| self.row_of(id)).map_or(a.win().get_guide_current(), |i| (i + by).rem_euclid(n));
         self.select(a, at);
         self.at(at)
     }

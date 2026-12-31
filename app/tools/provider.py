@@ -43,13 +43,13 @@ def api(action, q):
     if action == "get_vod_streams":
         return [{"num": i, "name": f"Film {i}: The Harbour", "stream_id": i, "stream_icon": f"{base()}/img/poster/{i}.png", "rating": str(i % 10), "added": str(1_700_000_000 + i), "category_id": str(i % 3 + 1), "container_extension": "mp4", "year": str(1980 + i % 45)} for i in range(1, args.films + 1)]
     if action == "get_vod_info":
-        return {"info": {"plot": "A boat comes back to a harbour that everyone thought was closed.", "genre": "Drama", "director": "A. Person", "cast": "One, Two, Three", "duration_secs": 180}, "movie_data": {"stream_id": int(q["vod_id"][0]), "name": f"Film {q['vod_id'][0]}", "container_extension": "mp4"}}
+        return {"info": {"plot": "A boat comes back to a harbour that everyone thought was closed.", "genre": "Drama", "director": "A. Person", "cast": "One, Two, Three", "duration_secs": 600}, "movie_data": {"stream_id": int(q["vod_id"][0]), "name": f"Film {q['vod_id'][0]}", "container_extension": "mp4"}}
     if action == "get_series_categories": return cats(["Crime", "Children"])
     if action == "get_series":
         return [{"num": i, "name": f"Series {i}: Night Shift", "series_id": i, "cover": f"{base()}/img/poster/{i + 500}.png", "plot": "They work while others sleep.", "genre": "Crime", "rating": "7", "last_modified": "1700000000", "category_id": str(i % 2 + 1)} for i in range(1, args.films // 4 + 2)]
     if action == "get_series_info":
         i = int(q["series_id"][0])
-        return {"info": {"name": f"Series {i}", "plot": "They work while others sleep.", "genre": "Crime"}, "episodes": {str(s): [{"id": str(i * 1000 + s * 100 + e), "episode_num": e, "title": f"Part {e}", "season": s, "container_extension": "mp4", "info": {"duration_secs": 180, "plot": f"What happened on night {e}."}} for e in range(1, 7)] for s in (1, 2)}}
+        return {"info": {"name": f"Series {i}", "plot": "They work while others sleep.", "genre": "Crime"}, "episodes": {str(s): [{"id": str(i * 1000 + s * 100 + e), "episode_num": e, "title": f"Part {e}", "season": s, "container_extension": "mp4", "info": {"duration_secs": 600, "plot": f"What happened on night {e}."}} for e in range(1, 7)] for s in (1, 2)}}
     return []
 
 
@@ -110,7 +110,7 @@ class Handler(streams.Handler):
             if p[1:3] != [USER, PASS]: return self.send(b"", code=403)
             n = int(p[-1].split(".")[0])
             if p[0] in ("movie", "series"): return self.file(self.server.film, "video/mp4")
-            if p[0] == "timeshift": return self.file(os.path.join(self.server.folder, f"{n % 4}.ts"), "video/mp2t")
+            if p[0] == "timeshift": return self.file(self.server.film, "video/mp4")
             fault = FAULTS.get(n)
             if fault == "missing": return self.send_error(404)
             if fault == "refused": return self.send_error(403)
@@ -141,7 +141,7 @@ if __name__ == "__main__":
         film = os.path.join(folder, "film.mp4")
         if not os.path.exists(film):
             subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=25", "-f", "lavfi", "-i", "sine=frequency=220", "-f", "lavfi", "-i", "sine=frequency=880",
-                "-t", "180", "-map", "0", "-map", "1", "-map", "2", "-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=fre", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "faststart", film], check=True)
+                "-t", "600", "-map", "0", "-map", "1", "-map", "2", "-metadata:s:a:0", "language=eng", "-metadata:s:a:1", "language=fre", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "faststart", film], check=True)
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
         server.daemon_threads = True
         server.folder, server.film, server.guide = folder, film, guide()

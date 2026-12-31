@@ -28,7 +28,6 @@ impl Pages {
         let w = a.win();
         w.set_section(i);
         w.set_section_title(SECTIONS[i as usize].into());
-        w.set_settings_typing(-1);
         w.set_settings(self.form.show(vec![]));
         self.load(a, true);
     }
@@ -268,7 +267,7 @@ fn save_form(a: &Rc<App>, f: &Fields) {
     if let Some(o) = &old && *o == (ProviderRow { name: o.name.clone(), ..p.clone() }) { return a.alter(move |e| e.providers.update(&p)); }
     let g = f.clone();
     // Nothing is kept of a playlist that couldn't be loaded; one being edited goes back to how it was.
-    FAILED.set(Some(Rc::new(move |a| ask_form(a, &g, "Nothing was saved."))));
+    FAILED.set(Some(Rc::new(move |a, why| ask_form(a, &g, &format!("{}. Nothing was saved.", why.trim_end_matches('.'))))));
     let undo = old.clone();
     a.job(move |e| match &old { Some(_) => e.providers.update(&p).map(|_| p.id), None => e.providers.add(&p) }, move |a, r| match r {
         Err(e) => a.say(e.to_string()),
@@ -295,7 +294,7 @@ fn load_new(a: &Rc<App>, id: i64, undo: Option<ProviderRow>) {
         a.close_dialogs();
         let failed = FAILED.take();
         match r {
-            Err(e) => { a.data_changed(); if let Some(f) = failed { f(a); } a.say(e.to_string()); }
+            Err(e) => { a.data_changed(); if let Some(f) = failed { f(a, &e.to_string()); } }
             Ok(()) => {
                 a.data_changed();
                 if new { a.go(Page::Live); }
@@ -306,7 +305,7 @@ fn load_new(a: &Rc<App>, id: i64, undo: Option<ProviderRow>) {
     });
 }
 // Kept on this thread: what was typed isn't sent about.
-thread_local! { static FAILED: RefCell<Option<Rc<dyn Fn(&Rc<App>)>>> = const { RefCell::new(None) }; }
+thread_local! { static FAILED: RefCell<Option<Rc<dyn Fn(&Rc<App>, &str)>>> = const { RefCell::new(None) }; }
 fn sentence(t: &str) -> String { let mut c = t.chars(); c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect::<String>() + "…") }
 
 // --- The other pages ---

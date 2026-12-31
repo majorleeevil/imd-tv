@@ -1,0 +1,23 @@
+expect guide=0/13
+size 640 420
+wait 500
+shot small-live.png
+key Left
+wait 300
+shot small-rail.png
+key Right
+key Ctrl+2
+wait 800
+shot small-films.png
+key Enter
+wait 800
+shot small-film.png
+key Ctrl+,
+wait 500
+shot small-settings.png
+key Ctrl+f
+type news
+wait 1000
+shot small-search.png
+size 1280 760
+quit

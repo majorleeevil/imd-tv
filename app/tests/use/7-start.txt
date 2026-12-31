@@ -1,0 +1,27 @@
+# Leaves a locked channel as the last one, to be played at the next start: 8 goes on from here.
+expect guide=0/13
+key 1 4
+expect now=[14 
+expect opening=false
+key Down
+right 340 410
+expect menu=[Channel 14
+key End
+key Esc
+key Ctrl+,
+wait 300
+key Home Down Down Down Down Down Down Down
+key Right Enter
+type 1234
+key Enter
+expect toast=[PIN set
+key Ctrl+1
+wait 300
+right 340 410
+expect Lock channel
+key End Enter
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+refuse dialog=
+quit

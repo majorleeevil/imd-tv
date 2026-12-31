@@ -30,6 +30,8 @@ impl Secrets {
     /// A key that is gone when the app closes.
     pub fn session() -> Self { Self { cipher: Aes256Gcm::new_from_slice(&random::<32>()).expect("32 bytes"), persistent: false } }
 
+    pub fn with_key(k: &[u8; 32]) -> Self { Self { cipher: Aes256Gcm::new_from_slice(k).expect("32 bytes"), persistent: true } }
+
     pub fn encrypt(&self, s: &str) -> Result<String> {
         if s.is_empty() { return Ok(String::new()); }
         let iv: [u8; 12] = random();

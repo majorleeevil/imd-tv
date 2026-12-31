@@ -70,7 +70,7 @@ export component Details inherits Rectangle {
     callback back;
     background: Theme.page;
     public function show(i: int) { form.show(i); }
-    Button { x: 16px; y: 14px; text: "‹ Back"; clicked => { root.back(); } }
+    Button { x: 16px; y: 14px; width: 92px; text: "‹ Back"; clicked => { root.back(); } }
     Image { x: 24px; y: 66px; width: min(220px, root.width * 0.22); height: self.width * 1.5; source: picture; image-fit: cover; }
     Rectangle {
         x: min(220px, root.width * 0.22) + 52px; y: 60px; width: root.width - self.x - 24px; height: root.height - 76px;

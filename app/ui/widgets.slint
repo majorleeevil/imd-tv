@@ -10,6 +10,7 @@ export component Button inherits Rectangle {
     in property <bool> enabled: true;
     callback clicked;
     min-width: label.preferred-width + 28px;
+    horizontal-stretch: 0;
     height: 34px;
     border-radius: 8px;
     background: current ? Theme.focus : strong ? Theme.accent : touch.has-hover && enabled ? Theme.light : Theme.cell;
@@ -80,7 +81,7 @@ export component Form inherits Rectangle {
     callback cancelled;
     callback leave(int);
     // Set from outside when a row should take the typing.
-    in property <int> typing: -1;
+    in-out property <int> typing: -1;
     in-out property <length> content-y <=> list.content-y;
     public function show(row: int) {
         if (row * 56px + list.content-y < 0px) { list.content-y = -row * 56px; }
@@ -106,12 +107,12 @@ export component Form inherits Rectangle {
                 accessible-action-default => { if (press) { root.current = i; root.chosen(row.id, 0); } }
                 if row.kind == RowKind.header: Label { x: 12px; height: 100%; text: row.title; font-size: 17px; font-weight: 700; color: Theme.accent; }
                 if press: VerticalLayout {
-                    x: 14px; width: parent.width - 28px - (row.kind == RowKind.button && row.value == "" ? 0px : 200px); height: 100%;
+                    x: 14px; width: parent.width - 28px - (row.kind == RowKind.button && row.value == "" ? 0px : 260px); height: 100%;
                     alignment: center; spacing: 2px;
                     Label { text: row.title; font-size: 15px; font-weight: 600; color: ink; }
                     if row.note != "": Label { text: row.note; font-size: 12px; color: ink.with-alpha(0.7); }
                 }
-                if row.kind == RowKind.choice || (row.kind == RowKind.button && row.value != ""): Label { x: parent.width - 204px; width: 190px; height: 100%; horizontal-alignment: right; text: row.kind == RowKind.choice ? "‹  " + row.value + "  ›" : row.value; color: ink; }
+                if row.kind == RowKind.choice || (row.kind == RowKind.button && row.value != ""): Label { x: parent.width - 264px; width: 250px; height: 100%; horizontal-alignment: right; text: row.kind == RowKind.choice ? "‹  " + row.value + "  ›" : row.value; color: ink; }
                 if row.kind == RowKind.switch: Rectangle {
                     x: parent.width - 58px; width: 44px; height: 24px; border-radius: 12px;
                     background: row.on ? Theme.accent : here ? Theme.on-focus.with-alpha(0.3) : Theme.panel;
@@ -130,7 +131,9 @@ export component Form inherits Rectangle {
                         cancelled => { root.cancelled(); }
                         leave(by) => { root.leave(by); }
                         property <bool> wanted: root.typing == i && root.active;
-                        changed wanted => { if (wanted) { self.take(); } }
+                        changed wanted => { if (wanted && !self.has-focus) { self.take(); } }
+                        // Clicked with the mouse.
+                        changed has-focus => { if (self.has-focus) { root.current = i; root.typing = i; } }
                         init => { if (wanted) { self.take(); } }
                     }
                 }

@@ -70,8 +70,8 @@ export component Guide inherits Rectangle {
         if (shift || abs(dx / 1px) > abs(dy / 1px)) { move-time((dx + dy) > 0px ? -30 : 30); return true; }
         return false;
     }
-    Label { x: 12px; height: 28px; width: name-w - 12px; text: day; color: Theme.muted; }
-    for t[i] in times: Label { x: name-w + grid-w * i / times.length; height: 28px; width: grid-w / times.length; text: t; color: Theme.muted; }
+    Label { x: 12px; y: 0; height: 28px; width: name-w - 12px; text: day; color: Theme.muted; }
+    for t[i] in times: Label { x: name-w + grid-w * i / times.length; y: 0; height: 28px; width: grid-w / times.length; text: t; color: Theme.muted; }
     list := ListView {
         y: 28px; height: max(0px, parent.height - 28px);
         for row[i] in rows: Rectangle {
@@ -140,7 +140,7 @@ export component Hero inherits Rectangle {
             Label { text: channel; color: Theme.muted; font-size: 15px; horizontal-stretch: 1; }
         }
         Label { text: title; font-size: 22px; font-weight: 700; }
-        Label { text: time + (stream != "" ? "    " + stream : ""); color: Theme.muted; }
+        Label { text: time + (time != "" && stream != "" ? "    " : "") + stream; color: Theme.muted; }
         if done >= 0: Rectangle { height: 4px; border-radius: 2px; background: Theme.cell; Rectangle { x: 0; width: parent.width * min(1, done); height: 100%; border-radius: 2px; background: Theme.accent; } }
         Text { text: about; color: Theme.text; font-size: 14px; wrap: word-wrap; overflow: elide; height: max(0px, root.height - 130px); }
     }

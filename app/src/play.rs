@@ -33,6 +33,8 @@ pub struct Play {
     now: RefCell<Option<Now>>,
     /// Counts what was asked for: a slow answer to an earlier one is dropped.
     asked: Cell<u64>,
+    /// The live channel asked for last, also when it was refused: up and down count from it, past a locked one.
+    aimed: Cell<Option<i64>>,
     /// The controls go away then.
     shown: Cell<Option<Instant>>,
     digits: RefCell<(String, Option<Instant>)>,
@@ -73,6 +75,8 @@ impl Play {
 
     /// The live channel playing or being opened.
     pub fn channel(&self) -> Option<i64> { match &self.now.borrow().as_ref()?.what { What::Live(c) => Some(c.id), _ => None } }
+    /// Where the channel before and after are counted from.
+    pub fn aimed(&self) -> Option<i64> { self.aimed.get().or_else(|| self.channel()) }
     pub fn anything(&self) -> bool { self.now.borrow().is_some() }
     pub fn is_live(&self) -> bool { self.channel().is_some() }
     pub fn stream_text(&self, _: &Rc<App>) -> String {
@@ -86,7 +90,7 @@ impl Play {
 
     fn set(&self, a: &Rc<App>, what: What) -> u64 {
         self.keep_place(a, false);
-        self.asked.set(self.asked.get() + 1);
+        self.asked.set(self.asked.get() + 1); self.aimed.set(None);
         let now = Instant::now();
         *self.status.borrow_mut() = Status::default();
         *self.now.borrow_mut() = Some(Now { what, play: 0, source: None, on: None, since: now, measured: false, counted: false, saved: now, again: None, trouble: String::new() });
@@ -114,6 +118,7 @@ impl Play {
         self.asked.set(self.asked.get() + 1);
         let asked = self.asked.get();
         let id = c.id;
+        self.aimed.set(Some(id));
         a.job(move |e| { let on = e.on_now(id, now_ms())?; let pin = !allowed && e.channel_needs_pin(id, on.as_ref().and_then(|p| p.age_rating), &format!("c{id}"))?; Ok::<_, imd_core::Error>((on, pin)) }, move |a, r| {
             let p = &a.play;
             if p.asked.get() != asked { return; }
@@ -131,6 +136,7 @@ impl Play {
     }
     fn open(&self, a: &Rc<App>, c: ChannelItem, on: Option<ProgrammeRow>, full: bool) {
         let id = c.id;
+        a.live.find(a, &c);
         let asked = self.set(a, What::Live(c));
         if let Some(n) = self.now.borrow_mut().as_mut() { n.on = on; }
         if full { self.full(a, true); } else if a.win().get_full() { self.wake(a); }
@@ -220,7 +226,7 @@ impl Play {
         match s.state {
             State::Playing if s.height > 0 => {
                 let first = { let mut n = self.now.borrow_mut(); let n = n.as_mut().unwrap(); n.trouble.clear(); (!std::mem::replace(&mut n.measured, true)).then(|| n.source.as_ref().map(|c| c.stream_url.clone())).flatten() };
-                if let Some(url) = first { let (h, f) = (s.height, s.fps.round() as i64); a.job(move |e| merge::learn(&e.db, &url, h, f), |a, r| { if let Err(e) = r { log::warn!("picture size not kept: {e}"); } a.live.hero(a); }); }
+                if let Some(url) = first { log::info!("picture after {} ms", self.now.borrow().as_ref().map_or(0, |n| n.since.elapsed().as_millis())); let (h, f) = (s.height, s.fps.round() as i64); a.job(move |e| merge::learn(&e.db, &url, h, f), |a, r| { if let Err(e) = r { log::warn!("picture size not kept: {e}"); } a.live.hero(a); }); }
             }
             State::Failed(w) => return self.lost(a, what, w),
             State::Ended => return self.ended(a, what),
@@ -285,7 +291,7 @@ impl Play {
     }
     pub fn stop(&self, a: &Rc<App>) {
         self.keep_place(a, false);
-        self.asked.set(self.asked.get() + 1);
+        self.asked.set(self.asked.get() + 1); self.aimed.set(None);
         *self.now.borrow_mut() = None;
         a.player.stop();
         self.full(a, false);

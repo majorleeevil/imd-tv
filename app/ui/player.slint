@@ -62,7 +62,7 @@ export component Controls inherits Rectangle {
     if number != "": Rectangle { x: parent.width - 150px; y: 30px; width: 120px; height: 56px; border-radius: 10px; background: Theme.panel; Label { width: 100%; height: 100%; horizontal-alignment: center; font-size: 30px; font-weight: 700; text: number; } }
     if shown: Rectangle {
         y: 0; height: 70px; background: @linear-gradient(180deg, #000000C0, #00000000);
-        Button { x: 16px; y: 14px; text: "‹ Back"; clicked => { root.back(); } }
+        Button { x: 16px; y: 14px; width: 92px; text: "‹ Back"; clicked => { root.back(); } }
         Label { x: 120px; y: 14px; width: parent.width - 240px; height: 34px; text: now.title; font-size: 18px; font-weight: 700; }
         Label { x: parent.width - 330px; width: 310px; y: 14px; height: 34px; horizontal-alignment: right; text: now.stream; color: Theme.muted; font-size: 13px; }
     }

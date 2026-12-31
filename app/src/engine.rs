@@ -246,7 +246,11 @@ impl Engine {
         for p in self.providers.in_order()?.into_iter().filter(|p| (p.enabled || Some(p.id) == active) && only.is_none_or(|o| o == p.id)) {
             if all && s.guide_kinds.contains(&GuideKind::OpenSource) && (Some(p.id) == active || s.open_guides_all)
                 && let Err(e) = importer::sync_share(&self.db, &self.http, p.id, &self.language) { log::warn!("open guide list: {e}"); }
-            let mut on = |g: importer::ImportProgress| say(format!("{} {} ({} of {})", if g.stage == importer::ImportStage::Downloading { "Guide:" } else { "Saving guide:" }, g.source, g.i, g.n));
+            let mut on = |g: importer::ImportProgress| {
+                // The playlist's own guide is in: shown now, not when the last of the open ones is.
+                if g.stage == importer::ImportStage::Downloading && g.i == 2 { match matcher::rematch(&self.db, p.id, &s) { Ok(_) => crate::ui::post(|a| a.data_changed()), Err(e) => log::warn!("guide not matched: {e}") } }
+                say(format!("{} {} ({} of {})", if g.stage == importer::ImportStage::Downloading { "Guide:" } else { "Saving guide:" }, g.source, g.i, g.n));
+            };
             let r = if all { importer::import(&self.db, &self.http, p.id, &s, &mut on)? } else { importer::import_overdue(&self.db, &self.http, p.id, &s, &mut on)? };
             if all || r.imported > 0 { say("Matching the guide".into()); matcher::rematch(&self.db, p.id, &s)?; changed = true; }
         }

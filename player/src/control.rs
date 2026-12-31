@@ -1,7 +1,7 @@
 //! mpv on its own threads. Nothing here waits: orders are queued, and what mpv does comes back as a [`Status`].
 use crate::rules::{Next, Rules};
 use libmpv2::{EndFileReason, Mpv, events::Event, mpv_end_file_reason, mpv_error};
-use std::{fmt, sync::{Arc, Mutex, atomic::{AtomicBool, AtomicU64, Ordering}, mpsc::{self, Receiver, RecvTimeoutError, Sender}}, time::{Duration, Instant}};
+use std::{fmt, sync::{Arc, Mutex, OnceLock, atomic::{AtomicBool, AtomicU64, Ordering}, mpsc::{self, Receiver, RecvTimeoutError, Sender}}, time::{Duration, Instant}};
 
 #[derive(Clone, Default, PartialEq)]
 pub struct Media {
@@ -73,7 +73,7 @@ fn header_list(headers: &[(String, String)]) -> String {
 }
 
 #[derive(Clone)]
-pub struct Player { pub(crate) mpv: &'static Mpv, orders: Sender<Order>, status: Arc<Mutex<Status>>, plays: Arc<AtomicU64>, wanted: Arc<AtomicBool> }
+pub struct Player { pub(crate) mpv: &'static Mpv, orders: Sender<Order>, status: Arc<Mutex<Status>>, plays: Arc<AtomicU64>, wanted: Arc<AtomicBool>, /** Has the window drawn again; what was asked for first waits for that. */ pub(crate) redraw: Arc<OnceLock<Box<dyn Fn() + Send + Sync>>> }
 
 impl Player {
     /// `on_change` is called from another thread whenever [`Player::status`] has something new.
@@ -99,12 +99,12 @@ impl Player {
         let spawn = |name: &str, f: Box<dyn FnOnce() + Send>| std::thread::Builder::new().name(name.into()).spawn(f).map_err(|e| e.to_string());
         spawn("mpv events", Box::new(move || listen(mpv, &out)))?;
         spawn("mpv control", Box::new(move || Control { mpv, status: tell, on_change: Box::new(on_change), now: None, begun: 0, asked: 0, volume: 100, options: Options::default(), ready, clock: Instant::now() }.run(inbox)))?;
-        Ok(Player { mpv, orders, status, plays: Default::default(), wanted: Default::default() })
+        Ok(Player { mpv, orders, status, plays: Default::default(), wanted: Default::default(), redraw: Default::default() })
     }
 
     fn order(&self, o: Order) { let _ = self.orders.send(o); }
     /// Plays instead of what plays now, whose connection is closed first. Gives the number its [`Status`] will have.
-    pub fn play(&self, m: Media) -> u64 { let id = self.plays.fetch_add(1, Ordering::Relaxed) + 1; self.wanted.store(true, Ordering::Relaxed); self.order(Order::Play(id, m)); id }
+    pub fn play(&self, m: Media) -> u64 { let id = self.plays.fetch_add(1, Ordering::Relaxed) + 1; self.wanted.store(true, Ordering::Relaxed); self.order(Order::Play(id, m)); if let Some(f) = self.redraw.get() { f(); } id }
     /// Something was asked for, so there has to be somewhere to draw it.
     pub(crate) fn wants_surface(&self) -> bool { self.wanted.load(Ordering::Relaxed) }
     pub(crate) fn surface(&self, there: bool) { self.order(Order::Surface(there)) }

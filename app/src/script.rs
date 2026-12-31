@@ -46,7 +46,7 @@ fn shot(w: &MainWindow, file: &str) {
 pub fn run(w: &MainWindow, file: &str, failed: Rc<Cell<bool>>) -> Timer {
     let mut steps: VecDeque<String> = std::fs::read_to_string(file).unwrap_or_else(|e| { println!("FAIL {file}: {e}"); failed.set(true); "quit".into() }).lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty() && !l.starts_with('#')).collect();
     let (weak, timer) = (w.as_weak(), Timer::default());
-    // `expect` waits up to ten seconds for what it looks for.
+    // `expect` waits up to six seconds for what it looks for.
     let (mut until, mut trying) = (Instant::now(), None::<Instant>);
     timer.start(TimerMode::Repeated, Duration::from_millis(60), move || {
         let Some(w) = weak.upgrade() else { return };
@@ -71,7 +71,7 @@ pub fn run(w: &MainWindow, file: &str, failed: Rc<Cell<bool>>) -> Timer {
                 let s = state(&w);
                 if s.contains(rest) != (what == "expect") {
                     let since = *trying.get_or_insert_with(Instant::now);
-                    if since.elapsed() < Duration::from_secs(10) { return; }
+                    if since.elapsed() < Duration::from_secs(6) { return; }
                     println!("FAIL {step}\n     {s}");
                     failed.set(true);
                 } else { println!("ok   {step}"); }

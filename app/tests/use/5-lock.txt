@@ -1,0 +1,99 @@
+expect guide=0/13
+key Ctrl+,
+wait 300
+key Home Down Down Down Down Down Down Down
+expect settings=[Parental controls: A PIN keeps
+key Right
+key Enter
+expect dialog=[Choose a PIN
+type 12
+key Enter
+expect toast=[Use 4 to 8 digits
+key Enter
+type 1234
+key Enter
+expect toast=[PIN set
+shot parental.png
+expect Ask for the PIN=Once, until the app closes
+key Home Down Down Down Down Down
+key Right
+expect dialog=[Enter the PIN
+key Right
+type 9999
+key Enter
+expect isn't the PIN
+type 1234
+key Enter
+expect Ask for the PIN=For each programme
+key Right
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+expect Ask for the PIN=Every time
+key Ctrl+1
+wait 300
+right 100 337
+key Down Down Down Down Down
+expect menu=[Adults
+key Enter
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+refuse dialog=
+wait 500
+shot locked.png
+# A locked channel by every way in: its number, its category, search, past programmes
+key 6
+expect dialog=[Enter the PIN
+expect video=false
+key Esc
+refuse dialog=
+expect video=false
+key Ctrl+f
+type channel 13
+expect results=[Channels
+key Down
+key Enter
+expect dialog=[Enter the PIN
+key Esc
+expect video=false
+key Ctrl+1
+click 100 337
+expect guide=1/8
+key Down
+key Enter
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+expect playing=2
+expect opening=false
+key Enter
+expect full=true
+key Down
+expect dialog=[Enter the PIN
+shot pin-over.png
+key Esc
+# Past the locked one, not back to it
+key Down
+expect dialog=[Enter the PIN
+key Esc
+expect guide=4/8
+key s
+expect video=false
+# Films
+key Ctrl+2
+expect posters=26
+right 100 147
+key Down Down
+expect Lock category
+key Enter
+type 1234
+key Enter
+wait 500
+click 100 147
+expect posters=27
+key Enter
+expect dialog=[Enter the PIN
+key Esc
+refuse details=
+quit
