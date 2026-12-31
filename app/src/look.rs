@@ -206,6 +206,8 @@ pub fn tabs(s: &Settings) -> Vec<(usize, Page)> {
     order(s).into_iter().map(|i| (i, TABS[i].2)).filter(|(i, p)| match p { Page::Settings => true, Page::Sports | Page::Recordings if s.on("simpleMode") => false, Page::Home => s.on("homeOn") && has_home(look(s)), Page::Movies | Page::Series if !s.vod_tabs => false, Page::Sports if !s.sports_tab => false, Page::Recordings if !s.on("recordingOn") => false, _ => !hidden.iter().any(|h| h == TABS[*i].0) }).collect()
 }
 
+/// Channel Tiles are Glass's and its kin's.
+pub fn tiled(s: &Settings) -> bool { s.on("channelTiles") && glassy(look(s)) }
 pub fn apply(a: &Rc<App>) {
     let (w, s) = (a.win(), a.settings());
     let t = w.global::<Theme>();
@@ -250,6 +252,7 @@ pub fn apply(a: &Rc<App>) {
     let header = if glassy(l) { s.word("headerSize") } else { "LARGE" };
     w.set_header_size(match header { "MEDIUM" => 1, "SMALL" => 2, _ => 0 });
     w.set_header_shift(shift(header));
+    w.set_tiled(tiled(&s));
     w.set_preview_fade(s.on("previewFade"));
     w.set_menu_dim(s.word("topMenuDim") == "STRONG");
     w.set_menu_hides(s.on("autoHideMenu"));

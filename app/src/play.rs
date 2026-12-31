@@ -569,8 +569,8 @@ impl Play {
         // Left behind live it plays on in the corner.
         if !on && self.shift().is_some() { self.stop_scan(a); self.hold(a, false); }
         if on { a.close_menu(); w.invoke_take_keys(); self.draw(a); }
-        // Celestial Retro has no picture beside its guide.
-        else if self.anything() && w.get_page() == crate::Page::Live && a.look() == crate::Look::Retro { self.stop(a); }
+        // Celestial Retro and Channel Tiles have no picture beside their channels.
+        else if self.anything() && w.get_page() == crate::Page::Live && (a.look() == crate::Look::Retro || crate::look::tiled(&a.settings())) { self.stop(a); }
         // Only live has a picture outside full screen.
         else if a.win().get_page() == crate::Page::Home && self.is_live() { a.home.reload(a); }
         else if self.anything() && (!self.is_live() || w.get_page() == crate::Page::Search) { self.stop(a); } else { a.sports.back(a); }

@@ -15,7 +15,7 @@ import "inter.ttf";
 import "roboto.ttf";
 import "dosis.ttf";
 import "bedstead.otf";
-import { Controls, Playing, OsdButton, OsdCard, UpRow, Osd } from "player.slint";
+import { Tiles, Controls, Playing, OsdButton, OsdCard, UpRow, Osd } from "player.slint";
 
 export { Theme, Look, Grid, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing, OsdButton, OsdCard, UpRow, Osd }
 export { SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine }
@@ -57,6 +57,7 @@ export component MainWindow inherits Window {
     in property <[RailRow]> rail-rows;
     in-out property <int> rail-current;
     in property <bool> rail-docked;
+    in property <bool> tiled; // channels as tiles in place of the guide
     in property <string> category;
     in property <[GuideRow]> guide-rows;
     in property <[string]> guide-times;
@@ -144,7 +145,7 @@ export component MainWindow inherits Window {
     property <bool> sports: page == Page.sports;
     property <bool> home: page == Page.home;
     property <bool> on-live: page == Page.live;
-    out property <bool> preview: !full && ((on-live && !retro && !cross) || home || (column && !sports) || (sports && sports-pane.video && !game-open));
+    out property <bool> preview: !full && ((on-live && !retro && !cross && !tiled) || home || (column && !sports) || (sports && sports-pane.video && !game-open));
     // The faded picture in the corner and one with round corners are seen through the page; the others lie on it.
     out property <bool> framed: on-live && (friend || Theme.look == Look.liquid || (Theme.look == Look.glass && !preview-fade));
     out property <bool> inset: !sports && !framed && (column || (on-live && Theme.look != Look.glass));
@@ -259,7 +260,8 @@ export component MainWindow inherits Window {
     callback cross-to(Page); callback cross-open(int); callback cross-step(int);
 
     public function show-rail(i: int) { rail.show(i); }
-    public function show-guide(i: int) { guide.show(i); }
+    public function show-guide(i: int) { if (tiled) { tiles.show(i); } else { guide.show(i); } }
+    out property <int> across: tiled ? tiles.across : 1;
     public function show-posters(r: int) { vod.show(r); }
     public function type-vod() { if (game) { title-folder.type-search(); } else { vod.type-search(); } }
     public function show-over(from: float, to: float) { over-page.show(from, to); }
@@ -282,7 +284,7 @@ export component MainWindow inherits Window {
     public function show-home(from: float, to: float) { home-view.show(from, to); }
     public function top-hits() { search-view.top(); }
     public function show-dialog-row(i: int) { dialog-form.show(i); }
-    public function guide-page() -> int { return guide.page; }
+    public function guide-page() -> int { return tiled ? tiles.page : guide.page; }
     public function show-up(i: int) { controls-view.show-up(i); }
     public function reach-up(i: int) { controls-view.reach-up(i); }
     public function take-keys() { keys.focus(); }
@@ -297,7 +299,7 @@ export component MainWindow inherits Window {
         if chrome: Image { width: 100%; height: 100%; source: page-picture; image-fit: fill; opacity: guide-over ? 0.72 : 1; }
 
         Rectangle {
-            visible: chrome && on-live && !bars && !game;
+            visible: chrome && on-live && !bars && !game && !tiled;
             if chrome && Theme.look == Look.stream && !pictured && hero-logo.width > 0: Logo { x: parent.width - 260 * u; y: 60 * u + (head-h - 180 * u) / 2; width: 200 * u; height: 120 * u; source: hero-logo; }
             if chrome && Theme.look == Look.liquid: Rectangle {
                 GlassPanel { u: root.u; x: 24 * u; y: 80 * u; width: preview-x - 44 * u; height: head-h - 68 * u; }
@@ -486,17 +488,26 @@ export component MainWindow inherits Window {
             u: root.u; x: 0; y: 0; height: 100%; tabs: root.tabs; page: root.page; tab: root.tab; active: zone == Zone.top && !dialog && !menu; hides: menu-hides; chosen(p) => { root.go(p); }
         }
 
+        tiles-name := Words {
+            visible: chrome && on-live && tiled; u: root.u; x: (narrow ? 32 : 312) * u; y: 76 * u; width: root.width - self.x - 24 * u; height: 17 * u; text: (narrow ? "◀ " : "") + category; size: 13; color: Theme.muted;
+            TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
+        }
+        tiles := Tiles {
+            visible: tiles-name.visible; u: root.u; x: tiles-name.x; y: 94 * u; width: root.width - self.x - 24 * u; height: max(0px, parent.height - self.y);
+            channels: self.visible ? osd-up : []; current: guide-current; active: zone == Zone.main && !dialog && !menu; empty: guide-empty;
+            chosen(i) => { root.guide-play(i, false); } menu(i, x, y) => { root.guide-menu(i, -1, x, y); }
+        }
         // Over the guide: anywhere else closes it.
         if chrome && rail.over && !column && Theme.look != Look.plus && zone == Zone.rail && !bars: TouchArea { clicked => { root.categories(); } scroll-event(e) => { return accept; } }
         if chrome && Theme.look == Look.liquid && rail.visible: GlassPanel { u: root.u; clear: rail.docked; round: rail.over ? 0px : 16 * u; x: rail.x; y: rail.y; width: rail.width; height: rail.height; }
         rail := Rail {
             property <bool> blade: xcube && films && !details;
-            property <bool> docked: (on-live && beside) || blade;
+            property <bool> docked: (on-live && (tiled ? !narrow : beside)) || blade;
             property <bool> over: !docked && (on-live || (films && !details));
             property <bool> plain: Theme.look == Look.q; // in the column
             visible: chrome && (docked || (over && zone == Zone.rail && !(on-live && Theme.look == Look.plus))) && !retro && !game;
             u: root.u;
-            x: blade ? page-x + 30 * root.u : xcube ? page-x + 8 * root.u : plain ? 20 * root.u : docked ? page-x + 24 * root.u - (friend ? 24 * root.u : 0px) : friend ? page-x - 8 * root.u : 0px; y: blade ? 246 * root.u : xcube ? 14 * root.u : plain ? 267 * root.u : docked ? (friend ? at-guide.y : at-guide.y - 18 * root.u) : 0px;
+            x: blade ? page-x + 30 * root.u : xcube ? page-x + 8 * root.u : plain ? 20 * root.u : docked ? page-x + 24 * root.u - (friend ? 24 * root.u : 0px) : friend ? page-x - 8 * root.u : 0px; y: blade ? 246 * root.u : xcube ? 14 * root.u : plain ? 267 * root.u : docked ? (tiled && !blade ? 80 * root.u : friend ? at-guide.y : at-guide.y - 18 * root.u) : 0px;
             width: (blade ? 300 : plain ? 204 : 260) * root.u; height: parent.height - self.y - (blade ? 44 * root.u : xcube ? 14 * root.u : docked ? 12 * root.u : 0px);
             pad: plain ? 0px : over ? 20 * root.u : 12 * root.u; top-pad: plain ? 0px : over ? 72 * root.u : 12 * root.u;
             background: plain || blade || Theme.look == Look.liquid ? transparent : over ? Theme.panel : #2F4EA459;

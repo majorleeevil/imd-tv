@@ -291,6 +291,16 @@ fn main(a: &Rc<App>, g: Go, c: char) -> bool {
             let at = w.get_guide_current();
             let last = a.live.channels.borrow().len() as i32 - 1;
             if last > 0 && a.settings().on("wrapChannelList") && (g == Go::Up && at == 0 || g == Go::Down && at == last) { a.live.select(a, if at == 0 { last } else { 0 }); return true; }
+            if w.get_tiled() && matches!(g, Go::Up | Go::Down | Go::Left | Go::Right) {
+                let n = w.get_across();
+                match g {
+                    Go::Up if at < n => to_top(a),
+                    Go::Left if at % n == 0 => categories(a),
+                    Go::Right if at % n == n - 1 => {}
+                    _ => { let i = at + match g { Go::Up => -n, Go::Down => n, Go::Left => -1, _ => 1 }; if i <= last { a.live.select(a, i); } else if at / n < last / n { a.live.select(a, last); } }
+                }
+                return true;
+            }
             if g == Go::Up && at == 0 { if a.look() == Look::Plus { categories(a) } else { to_top(a) } return true; }
             if let Some(i) = moved(g, at, a.live.channels.borrow().len() as i32, w.invoke_guide_page()) { a.live.select(a, i); return true; }
             match g {

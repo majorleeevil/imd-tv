@@ -140,7 +140,7 @@ impl Live {
         });
     }
     /// Rows drawn again, with what is known.
-    pub fn redraw(&self) { let at: Vec<usize> = { let (g, r) = (self.guide.borrow(), self.rows.borrow()); g.held.keys().filter_map(|id| r.get(id).copied()).collect() }; for i in at { self.model.notify.row_changed(i); } }
+    pub fn redraw(&self) { let at: Vec<usize> = { let (g, r) = (self.guide.borrow(), self.rows.borrow()); g.held.keys().filter_map(|id| r.get(id).copied()).collect() }; let up = crate::ui::app().filter(|a| a.win().get_tiled()); for i in at { self.model.notify.row_changed(i); if let Some(a) = &up { a.play.up.notify.row_changed(i); } } }
 
     /// The category list again, then the list that was open.
     pub fn reload(&self, a: &Rc<App>) {
@@ -372,7 +372,7 @@ impl Live {
         w.set_guide_current(i);
         w.invoke_show_guide(i);
         self.hero(a);
-        if a.settings().on("autoplayOnScroll") && a.look() != crate::Look::Retro && w.get_page() == crate::Page::Live && !w.get_full() {
+        if a.settings().on("autoplayOnScroll") && a.look() != crate::Look::Retro && !w.get_tiled() && w.get_page() == crate::Page::Live && !w.get_full() {
             // Once the highlight rests.
             thread_local! { static REST: Timer = Timer::default(); }
             REST.with(|t| t.start(slint::TimerMode::SingleShot, Duration::from_millis(600), || if let Some(a) = crate::ui::app() {
@@ -391,7 +391,7 @@ impl Live {
         match p {
             Some(p) if p.stop <= now && p.id != 0 && c.archive_days.is_some_and(|d| a.settings().catch_up_on && now - p.start < d * 86_400_000) => a.play.catch_up(a, c, p, 0),
             Some(p) if p.start > now || p.stop <= now => self.about(a, &c, &p),
-            _ => { let s = a.settings(); a.play.live(a, c, a.look() == crate::Look::Retro || s.on("okFullScreen") || s.on("autoplayOnScroll")) }
+            _ => { let s = a.settings(); a.play.live(a, c, a.look() == crate::Look::Retro || a.win().get_tiled() || s.on("okFullScreen") || s.on("autoplayOnScroll")) }
         }
     }
     pub fn about(&self, a: &Rc<App>, c: &ChannelItem, p: &ProgrammeRow) {
@@ -435,7 +435,7 @@ impl Live {
         let fav = self.favourites.borrow().contains(&id);
         let entry = self.entry.borrow().clone().filter(|_| a.win().get_page() == crate::Page::Live);
         // The guide is on screen: rows can be picked up in it.
-        let grid = entry.is_some() && (!a.win().get_full() || a.win().get_guide_over());
+        let grid = entry.is_some() && !a.win().get_tiled() && (!a.win().get_full() || a.win().get_guide_over());
         { let c = c.clone(); l.push(item("Watch full screen", false, move |a| a.play.live(a, c.clone(), true))); }
         if let Some(p) = p {
             l.extend(a.rec.programme_items(a, &c, &p, at));

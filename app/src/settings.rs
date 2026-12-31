@@ -421,7 +421,7 @@ fn appearance_live(s: &Settings) -> Vec<Row> {
         choice("Header Size", "A smaller header makes the guide taller, with more channels", SIZES.map(|x| x.1.to_string()).to_vec(), sizes.iter().position(|x| *x == s.word("headerSize")).unwrap_or(0), move |a, i| a.change(|s| look::set_header(s, sizes[i]))),
         on(s, "Preview Fade", "Blend the preview into the background; off shows it as a framed box", "previewFade"),
         flag("Keep Categories on the Left", "Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it", s.rail_docked, |s, v| s.rail_docked = v),
-        later("Channel Tiles", "Live TV shows big tiles beside the category list instead of the guide", ""),
+        on(s, "Channel Tiles", "Live TV shows big tiles beside the category list instead of the guide", "channelTiles"),
         on(s, "Multi-Line Names", "Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide", "multiLineGuide"),
         header("Channel Names"),
         one(s, "Channel Name Width", "How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top", "channelWidth", &FOUR_SIZES),

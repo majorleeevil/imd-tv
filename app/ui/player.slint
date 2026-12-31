@@ -282,3 +282,49 @@ export component Controls inherits Rectangle {
         then := Words { u: root.u; x: 94 * u; y: who.y + 42 * u; width: parent.width - 110 * u; height: 17 * u; text: now.next; size: 13; color: #FFFFFFB3; }
     }
 }
+
+// Appearance › Live TV › Channel Tiles: the category's channels as big tiles (TileGuideScreen.kt).
+export component Tiles inherits Rectangle {
+    in property <length> u;
+    in property <[UpRow]> channels;
+    in property <int> current;
+    in property <bool> active;
+    in property <string> empty;
+    // Four on 1.5's screen, more where there is room.
+    out property <int> across: max(1, Math.floor((root.width + 12 * u) / (159 * u) + 0.02));
+    out property <int> page: max(1, Math.floor(list.visible-height / row-h)) * across;
+    callback chosen(int); callback menu(int, length, length);
+    property <length> row-h: 147 * u;
+    property <length> tile-w: (root.width - (across - 1) * 12 * u) / across;
+    public function show(i: int) {
+        if (Math.floor(i / across) * row-h + list.content-y < 0px) { list.content-y = -Math.floor(i / across) * row-h; }
+        else if ((Math.floor(i / across) + 1) * row-h + list.content-y > list.visible-height) { list.content-y = min(0px, list.visible-height - (Math.floor(i / across) + 1) * row-h); }
+    }
+    list := ListView {
+        y: 6 * u; height: max(0px, parent.height - 6 * u);
+        for r in Math.ceil(channels.length / across): Rectangle {
+            height: row-h;
+            for c in min(across, channels.length - r * across): Rectangle {
+                property <int> i: r * across + c;
+                property <UpRow> channel: channels[i];
+                property <bool> here: active && i == current;
+                property <bool> on: channel.done >= 0;
+                property <color> ink: here ? Theme.on-focus : white;
+                x: c * (tile-w + 12 * u); y: 0; width: tile-w; height: 135 * u; border-radius: 10 * u; clip: true;
+                background: here ? Theme.focus : touch.has-hover ? #FFFFFF40 : #FFFFFF26; border-width: 1 * u; border-color: here ? Theme.focus : #FFFFFF33;
+                accessible-role: button; accessible-label: channel.name; accessible-item-selected: here; accessible-action-default => { root.chosen(i); }
+                // The logo keeps its dark backing on a highlighted tile: many are white.
+                Rectangle { x: 10 * u; y: 10 * u; width: parent.width - 20 * u; height: 66 * u; border-radius: 6 * u; background: here ? #1B2244E6 : #1B224433; Logo { x: 6 * u; y: 6 * u; width: parent.width - 12 * u; height: parent.height - 12 * u; source: channel.logo; } }
+                // With no programme to show, a long name has both lines.
+                Words { u: root.u; x: 10 * u; y: 82 * u; width: parent.width - 20 * u; height: (on ? 18 : 36) * u; text: channel.name; size: 15; font-weight: 600; color: ink; wrap: on ? no-wrap : word-wrap; vertical-alignment: top; }
+                if on: Words { u: root.u; x: 10 * u; y: 101 * u; width: parent.width - 20 * u; height: 16 * u; text: channel.title; size: 12; color: ink.with-alpha(0.75); }
+                if on: Rectangle { x: 10 * u; y: 122 * u; width: parent.width - 20 * u; height: 3 * u; background: ink.with-alpha(0.2); Rectangle { x: 0; width: parent.width * min(1, channel.done); background: ink; } }
+                touch := TouchArea {
+                    mouse-cursor: pointer; clicked => { root.chosen(i); }
+                    pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+                }
+            }
+        }
+    }
+    if channels.length == 0: Words { u: root.u; y: 60 * u; width: 100%; horizontal-alignment: center; text: empty; size: 14; wrap: word-wrap; }
+}
