@@ -534,7 +534,7 @@ pub mod tests {
         let x = playlist_of(&t(ProviderType::Xtream, " http://tv.example:8080/ ", " me ", "p w "), None).unwrap();
         assert_eq!((x.name.as_str(), x.url.as_str(), x.username.as_deref(), x.password.as_deref(), x.enabled), ("tv.example", "http://tv.example:8080", Some("me"), Some("p w "), true));
         for bad in [t(ProviderType::Xtream, "tv.example", "a", "b"), t(ProviderType::Xtream, "http://h", "", "b"), t(ProviderType::Stalker, "http://h", "00:1A", ""), t(ProviderType::M3u, "ftp://h/x", "", ""), t(ProviderType::M3u, "", "", "")] { assert!(playlist_of(&bad, None).is_err(), "{}", bad.url); }
-        assert_eq!(playlist_of(&t(ProviderType::M3u, "/tmp/my tv.m3u", "", ""), None).unwrap().name, "my tv");
+        assert_eq!(playlist_of(&t(ProviderType::M3u, std::env::temp_dir().join("my tv.m3u").to_str().unwrap(), "", ""), None).unwrap().name, "my tv");
         // Editing keeps what the form doesn't show.
         let old = ProviderRow { id: 7, name_strip: "UK".into(), username: Some("00:1A:79:12:34:56".into()), password: Some("s1\ndev1".into()), ..Default::default() };
         let e = playlist_of(&t(ProviderType::Stalker, "http://h/c", "00:1a:79:12:34:57", "s2"), Some(&old)).unwrap();
