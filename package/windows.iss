@@ -27,6 +27,8 @@ Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 Source: "..\target\release\imd-tv.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\target\mpv\libmpv-2.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"
+Source: "..\NOTICE"; DestDir: "{app}"
+Source: "..\target\THIRD-PARTY.txt"; DestDir: "{app}"
 Source: "..\app\ui\*-OFL.txt"; DestDir: "{app}"
 
 [Icons]

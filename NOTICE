@@ -1,0 +1,35 @@
+IMD TV for Windows, macOS and Linux
+Copyright (C) 2026-2027 Jonathan Whittall
+Licensed under the GNU General Public License, version 3 or later (see LICENSE).
+Source code: https://github.com/majorleeevil/imd-tv, in desktop/
+
+The packages also contain the following.
+
+mpv, as the library libmpv: plays the video
+Copyright (C) the mpv developers
+GNU General Public License, version 2 or later. Source code: https://github.com/mpv-player/mpv
+
+FFmpeg: reads and decodes video and sound for mpv
+Copyright (C) the FFmpeg developers
+GNU General Public License, version 2 or later, as built here. Source code: https://ffmpeg.org/download.html
+
+mpv, FFmpeg and the libraries they use (among them libass, FreeType, HarfBuzz and FriBidi) are not changed. Each system's
+package has them as built by, and with the full source code, build steps and licences from:
+  Windows        https://github.com/shinchiro/mpv-winbuild-cmake, the release named in
+                 .github/workflows/desktop.yml
+  macOS          Homebrew: https://formulae.brew.sh/formula/mpv and https://formulae.brew.sh/formula/ffmpeg
+  Linux          Ubuntu 24.04: https://packages.ubuntu.com/source/noble/mpv and https://packages.ubuntu.com/source/noble/ffmpeg
+If you can't find the source code of any of them there, write to support@imd-tv.com.
+
+Slint: draws the app's screens
+Copyright (C) SixtyFPS GmbH
+Used under the GNU General Public License, version 3. Source code: https://github.com/slint-ui/slint
+
+The other Rust libraries, each with its own licence: see THIRD-PARTY.txt in the package.
+
+Fonts: Dosis, Inter, Roboto and Bedstead
+Dosis: Copyright 2011 The Dosis Project Authors (https://github.com/googlefonts/dosis-vf)
+Inter: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Roboto: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
+SIL Open Font License, version 1.1: see the files ending in -OFL.txt
+Bedstead: public domain (CC0), by Ben Harris and others: https://bjh21.me.uk/bedstead/

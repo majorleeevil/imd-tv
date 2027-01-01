@@ -22,7 +22,8 @@ $env:RUSTFLAGS = "-C target-feature=+crt-static -L native=$((Resolve-Path target
 $env:PATH += ";$((Resolve-Path target\mpv).Path)"
 cargo test --release --workspace
 cargo build --release -p imd-tv
-Compress-Archive -Force target\release\imd-tv.exe, target\mpv\libmpv-2.dll, package\TESTING.md, LICENSE, app\ui\*-OFL.txt dist\IMD-TV-windows.zip
+cmd /c "python package\licences.py > target\THIRD-PARTY.txt"
+Compress-Archive -Force target\release\imd-tv.exe, target\mpv\libmpv-2.dll, LICENSE, NOTICE, target\THIRD-PARTY.txt, app\ui\*-OFL.txt dist\IMD-TV-windows.zip
 $version = (cargo pkgid -p imd-tv) -replace '.*[#@]'
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" package\windows.iss
 Get-ChildItem dist

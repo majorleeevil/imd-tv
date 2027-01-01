@@ -38,6 +38,7 @@ codesign --force --deep -s - "$app"
 out=target/macos
 rm -rf "$out"
 mkdir -p "$out"
-cp -R "$app" package/TESTING.md LICENSE app/ui/*-OFL.txt "$out/"
+python3 package/licences.py > "$out/THIRD-PARTY.txt"
+cp -R "$app" LICENSE NOTICE app/ui/*-OFL.txt "$out/"
 ditto -c -k "$out" dist/IMD-TV-macos-arm64.zip
 ls -l dist
