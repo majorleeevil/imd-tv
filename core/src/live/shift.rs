@@ -310,7 +310,7 @@ mod tests {
         let n = std::sync::atomic::AtomicUsize::new(0);
         let web = Server::new(move |p, _| match (p, n.fetch_add(1, Relaxed)) { ("/no.ts", _) => Answer::status(404), (_, 0) => Answer::status(409), (_, 1) => Answer::status(500), _ => vec![0x47; 5_000].into() });
         let d = tempfile::tempdir().unwrap();
-        let go = |p: &str, is_hls| Shift::new(&d.path().join("x"), 1, 1 << 30, &Http::new(), StreamRequest { url: format!("{}{p}", web.base), headers: vec![], manifest_type: None, keys: vec![] }, is_hls, None);
+        let go = |p: &str, is_hls| Shift::new(&d.path().join(&p[1..]), 1, 1 << 30, &Http::new(), StreamRequest { url: format!("{}{p}", web.base), headers: vec![], manifest_type: None, keys: vec![] }, is_hls, None);
         let s = go("/a.ts", false);
         assert_eq!(take(&s.open(), 5_000).unwrap(), vec![0x47; 5_000]);
         s.close().wait();
@@ -325,7 +325,7 @@ mod tests {
             p => p.as_bytes().to_vec().into(),
         });
         let d = tempfile::tempdir().unwrap();
-        let go = |p: &str| Shift::new(&d.path().join("x"), 1, 1 << 30, &Http::new(), StreamRequest { url: format!("{}{p}", web.base), headers: vec![], manifest_type: None, keys: vec![] }, true, None);
+        let go = |p: &str| Shift::new(&d.path().join(&p[1..]), 1, 1 << 30, &Http::new(), StreamRequest { url: format!("{}{p}", web.base), headers: vec![], manifest_type: None, keys: vec![] }, true, None);
         let s = go("/a.m3u8");
         assert_eq!(take(&s.open(), 12).unwrap(), b"/s27/s28/s29");
         s.close().wait();

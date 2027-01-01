@@ -28,14 +28,14 @@ pub fn prepare(e: &Engine, dir: &Path) -> imd_core::Result<()> {
     let mut l = String::from("#EXTM3U\n");
     let first = dir.join("clip.y4m");
     clip(&first)?;
-    // Each its own name for the one file: the same address twice is the same channel.
+    // Each its own name for the one file: the same address twice is the same channel. With /movie/ in it, it is a film: no backslashes.
     for (d, group, name, many) in [("live", "Group", "Test channel ", 60), ("movie", "Films", "Test film ", 40), ("series", "Series", "Test series S01E0", 8)] {
         fs::create_dir_all(dir.join(d))?;
         for n in 1..=many {
             let file = dir.join(d).join(format!("{n}.y4m"));
             fs::hard_link(&first, &file)?;
             let (group, number) = if d == "live" { (format!("{group} {}", (n - 1) / 20 + 1), format!(" tvg-chno=\"{n}\"")) } else { (group.into(), String::new()) };
-            let _ = writeln!(l, "#EXTINF:-1{number} group-title=\"{group}\",{name}{n}\n{}", file.display());
+            let _ = writeln!(l, "#EXTINF:-1{number} group-title=\"{group}\",{name}{n}\n{}", file.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/"));
         }
     }
     let file = dir.join("playlist.m3u");
