@@ -80,7 +80,7 @@ class CountriesTest {
 
     @Test fun seenAmongFilms() = categories(
         "QC - FILMS VIEILLE" to "lang:French", "SUOMEN ELOKUVAT" to "lang:Finnish", "VIAPLAY ÍSLANDS KVIKMYNDIR" to "lang:Icelandic", "NORDIC FILM 2022 & OLD" to "region:Nordic", "DE - BOLLYWOOD" to "DE",
-        "BE - DOCU-MOVIES (NL)" to "lang:Dutch", "EN - ITALIAN SUB ENG" to "GB", "ASIA MOVIES (MULTI-SUBS)" to null, "MARVEL MOVIES (MULTI)" to null, "NORGE BARN" to "NO", "DANSKE FILM" to "lang:Danish",
+        "BE - DOCU-MOVIES (NL)" to "lang:Dutch", "EN - ITALIAN SUB ENG" to "GB", "ASIA MOVIES (MULTI-SUBS)" to null, "MARVEL MOVIES (MULTI)" to null, "NORGE BARN" to "NO", "DANSKE FILM" to "lang:Danish", "⁴ᴷ ³⁸⁴⁰ᴾ ᴰᴼᴸᴮʸ ᴬᵁᴰᴵᴼ افلام عربية" to "script:Arab",
     )
 
     /** A country after another's code that speaks the same. */

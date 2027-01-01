@@ -191,7 +191,7 @@ private fun prefixed(name: String): Pair<String, String>? {
 private val TOPICS: Map<String, List<String>> = mapOf("HR" to listOf("HORSE"), "CS" to listOf("CHRISTMAS"), "CL" to listOf("CHAMPIONS"), "CR" to listOf("CARIBBEAN"), "SP" to listOf("SPORT"), "SD" to listOf(""))
 
 /** Says how good the picture is, not what's in the category. */
-private val QUALITY = setOf("SD", "HD", "FHD", "QHD", "UHD", "4K", "8K", "RAW", "HEVC", "H265", "VIP", "GOLD", "PREMIUM", "TV", "60FPS", "50FPS", "3840P", "F")
+private val QUALITY = setOf("SD", "HD", "FHD", "QHD", "UHD", "4K", "8K", "RAW", "HEVC", "H265", "VIP", "GOLD", "PREMIUM", "TV", "60FPS", "50FPS", "3840P", "F", "DOLBY", "AUDIO", "VISION")
 
 /** Codes that are no other word, so they count with nothing between them and the rest: "UK SPORTS". */
 private val PLAIN_CODES = setOf("UK", "GB", "USA", "UAE", "KSA", "EXYU")
@@ -234,7 +234,7 @@ fun detectCategory(name: String): String? {
     val language = languageWord(words)
     val place = if (events) null else words.indices.firstNotNullOfOrNull { placeNamed(words, it) }?.first
     if (place != null && (language == null || COUNTRIES[place]?.language == language)) return place
-    return language?.let { "lang:$it" } ?: dominantScript(s)
+    return language?.let { "lang:$it" } ?: dominantScript(words.filter { it !in QUALITY }.joinToString(" "))
 }
 
 /** What of a region the words name: one of its languages or countries, else the region. */

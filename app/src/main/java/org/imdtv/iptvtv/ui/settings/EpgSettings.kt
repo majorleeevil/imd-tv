@@ -146,9 +146,10 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
         val langs by vm.languages.collectAsState()
         val countries = langs.flatMap { it.countries }.filter { it.shown && it.country != null }.distinctBy { it.country }.sortedBy { it.label }
         val all = stringResource(R.string.set_a_auto_guide_all)
+        val res = androidx.compose.ui.platform.LocalContext.current.resources
         ChoiceRow(stringResource(R.string.set_a_auto_guide_country), stringResource(R.string.set_a_auto_guide_country_expl),
             (listOf("") + countries.mapNotNull { it.country } + s.autoGuideCountry).distinct(), s.autoGuideCountry,
-            { v -> if (v.isEmpty()) all else org.imdtv.iptvtv.data.catalogue.countryLabel(v) }, default = "") { v -> vm.update { it.copy(autoGuideCountry = v) } }
+            { v -> if (v.isEmpty()) all else org.imdtv.iptvtv.ui.countryName(v, res) }, default = "") { v -> vm.update { it.copy(autoGuideCountry = v) } }
     }
     SettingsHeading(R.string.set_h_updates)
     SettingRow(stringResource(R.string.set_a_update_now), if (waiting != null) org.imdtv.iptvtv.ui.live.guideWaitText(waiting!!).trim() else if (updating) vm.guideProgress.collectAsState().value?.let { guideProgressText(it) } ?: stringResource(R.string.set_a_updating_guide) else guideStatus(sources, s.guidesOff) ?: stringResource(R.string.set_a_download_guide),
