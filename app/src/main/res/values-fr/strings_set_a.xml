@@ -215,7 +215,7 @@
     <string name="set_a_partly">En partie</string>
     <string name="set_a_channel_row_hint">OK pour afficher/masquer · OK long pour déplacer</string>
     <string name="set_a_match_tv_language">Adapter à la langue de la TV</string>
-    <string name="set_a_match_tv_language_expl">Affiche uniquement les catégories %1$s et celles sans langue ; masque le reste</string>
+    <string name="set_a_match_tv_language_expl">Affiche uniquement les catégories en %1$s et celles sans langue ; masque le reste</string>
     <string name="set_a_strip_remove">Préfixes ou suffixes à supprimer</string>
     <string name="set_a_strip_remove_expl">Séparés par des virgules, p. ex. UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Préfixes ou suffixes à renommer</string>

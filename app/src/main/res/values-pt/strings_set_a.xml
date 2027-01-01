@@ -215,7 +215,7 @@
     <string name="set_a_partly">Parcial</string>
     <string name="set_a_channel_row_hint">OK para mostrar/ocultar · manter OK para mover</string>
     <string name="set_a_match_tv_language">Corresponder ao idioma da TV</string>
-    <string name="set_a_match_tv_language_expl">Mostrar só categorias de %1$s e as sem idioma; ocultar as restantes</string>
+    <string name="set_a_match_tv_language_expl">Mostrar só categorias em %1$s e as sem idioma; ocultar as restantes</string>
     <string name="set_a_strip_remove">Prefixos ou sufixos a remover</string>
     <string name="set_a_strip_remove_expl">Separados por vírgulas, por ex.: UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Prefixos ou sufixos a renomear</string>

@@ -5,8 +5,8 @@ import org.imdtv.iptvtv.R
 import org.imdtv.iptvtv.data.catalogue.languageOf
 import java.util.Locale
 
-/** languageOf's English name ("German", "Nordic", "Other"), in the app's language. */
-internal fun languageName(english: String, res: Resources): String {
+/** languageOf's English name ("German", "Nordic", "Other"), in the app's language. [inText]: as in the middle of a sentence ("français"). */
+internal fun languageName(english: String, res: Resources, inText: Boolean = false): String {
     val locale = res.configuration.locales[0]
     return when (english) {
         "Other" -> res.getString(R.string.pl_other)
@@ -15,7 +15,7 @@ internal fun languageName(english: String, res: Resources): String {
         "Latin America" -> Locale("", "419").getDisplayCountry(locale)
         "Africa" -> Locale("", "002").getDisplayCountry(locale)
         "Asia" -> Locale("", "142").getDisplayCountry(locale)
-        else -> ISO_LANGUAGES[english]?.getDisplayLanguage(locale)?.replaceFirstChar { it.titlecase(locale) } ?: english
+        else -> ISO_LANGUAGES[english]?.getDisplayLanguage(locale)?.replaceFirstChar { if (inText) it.toString() else it.titlecase(locale) } ?: english
     }
 }
 private val ISO_LANGUAGES: Map<String, Locale> by lazy { Locale.getISOLanguages().map { Locale(it) }.associateBy { it.getDisplayLanguage(Locale.ENGLISH) } + ("Filipino" to Locale("fil")) + ("Norwegian" to Locale("no")) }

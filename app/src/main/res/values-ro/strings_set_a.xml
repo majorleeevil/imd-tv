@@ -215,7 +215,7 @@
     <string name="set_a_partly">Parțial</string>
     <string name="set_a_channel_row_hint">OK pentru afișare/ascundere · ține apăsat OK pentru a muta</string>
     <string name="set_a_match_tv_language">Potrivește limba TV</string>
-    <string name="set_a_match_tv_language_expl">Afișează doar categoriile %1$s și pe cele fără limbă; le ascunde pe restul</string>
+    <string name="set_a_match_tv_language_expl">Afișează doar categoriile în %1$s și pe cele fără limbă; le ascunde pe restul</string>
     <string name="set_a_strip_remove">Prefixe sau sufixe de eliminat</string>
     <string name="set_a_strip_remove_expl">Separate prin virgulă, ex. UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Prefixe sau sufixe de redenumit</string>

@@ -502,7 +502,7 @@ private fun ManageChannelsPage(vm: SettingsViewModel, first: FocusRequester, onC
 @Composable
 private fun LanguagesPage(vm: SettingsViewModel, first: FocusRequester) {
     val res = LocalContext.current.resources
-    val tv = languageName(vm.tvLanguage, res)
+    val tv = languageName(vm.tvLanguage, res, inText = true)
     val langs by vm.languages.collectAsState()
     val s by vm.settings.collectAsState()
     val listed = remember { HashSet<String>() } // a row just used up stays till the page is left: the highlight is on it
