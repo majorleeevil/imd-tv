@@ -9,3 +9,5 @@ SIL Open Font License, version 1.1: https://openfontlicense.org
 Celestial Stream theme picture (app/src/main/res/drawable-nodpi/theme_preview_celestial_stream.webp)
 Contains cropped stills from Big Buck Bunny and Caminandes, (c) Blender Foundation (https://studio.blender.org/films/)
 Creative Commons Attribution: https://creativecommons.org/licenses/by/3.0/
+
+The desktop app, and mpv, FFmpeg and the other software in its packages: see desktop/NOTICE

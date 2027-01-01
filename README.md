@@ -432,6 +432,7 @@ Ten themes, all with the same fast guide:
 |---|---|---|
 | Android TV / Google TV | Downloader code `7573990` | Install the free Downloader app from the Play Store, enter the code, allow installs. |
 | Android TV / Google TV | [imd-tv.apk](https://github.com/majorleeevil/imd-tv/releases/latest/download/imd-tv.apk) | Always the newest version. Sideload with adb or a USB drive. |
+| Windows, macOS, Linux (beta) | [On your computer](#on-your-computer-beta) | The same app for a PC or Mac, with mouse and keyboard. |
 | All versions | [Releases](https://github.com/majorleeevil/imd-tv/releases) | Every version with its change notes. |
 
 <details>
@@ -457,6 +458,27 @@ Requires Android TV / Google TV **7.1 or newer**, or a Fire TV on Fire OS 6 or n
 3. Open IMD TV and add your Xtream login, M3U link or Stalker portal.
 
 </details>
+
+### On your computer (beta)
+
+IMD TV also runs on Windows, macOS and Linux, with the same guide, themes, Movies & Series, SportsHub, Multi-Watch and
+recording as on the TV, and mouse and keyboard control. Restore a backup from your TV box or follow it, and your playlists
+come along.
+
+| System | Download | Notes |
+|---|---|---|
+| Windows 10 or 11 | [IMD-TV-Setup.exe](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-Setup.exe) | If Windows says "unknown publisher": **More info › Run anyway**. Without installing: [zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-windows.zip). |
+| Mac, Apple silicon, macOS 15 or newer | [IMD-TV-macos-arm64.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-macos-arm64.zip) | Unzip, move IMD TV to Applications and open it. If it's blocked: System Settings › Privacy & Security › **Open Anyway**. |
+| Ubuntu 24.04, Mint 22, Debian 13 or newer | [.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-amd64.deb) | `sudo apt install ./IMD-TV-amd64.deb` |
+| Fedora, openSUSE Tumbleweed | [.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.rpm) | `sudo dnf install ./IMD-TV-x86_64.rpm`, or `sudo zypper install --allow-unsigned-rpm ./IMD-TV-x86_64.rpm` |
+| Arch, CachyOS, Manjaro | [.pkg.tar.zst](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.pkg.tar.zst) | `sudo pacman -U IMD-TV-x86_64.pkg.tar.zst` |
+| Any other Linux as new as those | [.AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.AppImage) | Make it executable and open it. Nothing is installed. |
+
+It tells you when there's a new version and updates itself, if you say so.
+
+It's a beta: it has had little use on real PCs and Macs so far, so please [report](https://github.com/majorleeevil/imd-tv/issues)
+what goes wrong, with your system and graphics card. It needs a graphics driver with OpenGL. If it doesn't open, update the
+driver; in a virtual machine, turn on 3D acceleration. Backup to Google Drive and Widevine channels are only on Android TV.
 
 ## Known limitations
 
@@ -522,7 +544,7 @@ Questions or problems: join the [Discord](https://discord.gg/NBFDxWsFPS) for hel
 <details>
 <summary><b>Build from source</b></summary>
 
-You need JDK 17 and the Android SDK (platform 35), or Android Studio.
+The desktop app has [its own page](desktop/README.md). For the Android app you need JDK 17 and the Android SDK (platform 35), or Android Studio.
 
 ```sh
 ./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk

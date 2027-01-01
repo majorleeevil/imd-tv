@@ -1,5 +1,5 @@
-# Started by hand. Shows that the app builds on each system and gives a package to try; it can't show that the picture is right.
-name: Packages
+# Started by hand: tests the desktop app on each system and makes its packages (see desktop/README.md).
+name: Desktop packages
 on: workflow_dispatch
 permissions:
   contents: read
@@ -13,17 +13,18 @@ jobs:
           - { os: windows-2025, name: windows }
           - { os: macos-15, name: macos }
     runs-on: ${{ matrix.os }}
+    defaults: { run: { working-directory: desktop } }
     steps:
       - uses: actions/checkout@v4
       - if: matrix.name == 'linux'
         run: sudo apt-get update && sudo apt-get install -y libmpv-dev libfontconfig1-dev libxkbcommon-dev libdbus-1-dev libxkbcommon-x11-0
       - if: matrix.name == 'windows'
         shell: pwsh
-        run: ./package/windows.ps1 -MpvUrl '${{ vars.MPV_WINDOWS_URL }}' -MpvSha256 '${{ vars.MPV_WINDOWS_SHA256 }}'
+        run: ./package/windows.ps1 -MpvUrl 'https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261210/mpv-dev-x86_64-20261210-git-afd386480c.7z' -MpvSha256 '9f7cb0c52e4e1297aa5ab2e33fe59273b81646a8d93b9361042d8d4c875d3af5'
       - if: matrix.name != 'windows'
         run: ./package/${{ matrix.name }}.sh
       - uses: actions/upload-artifact@v4
         with:
           name: imd-tv-${{ matrix.name }}
-          path: dist/
+          path: desktop/dist/
           if-no-files-found: error
