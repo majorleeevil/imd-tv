@@ -48,6 +48,7 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import org.imdtv.iptvtv.R
 import org.imdtv.iptvtv.data.backup.Backup
+import org.imdtv.iptvtv.data.catalogue.countryKey
 import org.imdtv.iptvtv.data.catalogue.languageOf
 import org.imdtv.iptvtv.data.catalogue.matchesLanguage
 import org.imdtv.iptvtv.data.catalogue.tvLanguage
@@ -73,6 +74,10 @@ internal fun languageOptions(countries: List<CountryCount>, tv: String): List<La
     .map { LanguageOption(it.key, it.value) }
     .sortedWith(compareBy<LanguageOption>({ it.language == "Other" }, { it.language != tv }).thenByDescending { it.channels })
 
+/** The countries by channels; a language without one is one chip, whatever gave it. [LanguageOption.language] is its countryKey here. */
+internal fun countryOptions(countries: List<CountryCount>): List<LanguageOption> = countries.groupBy { countryKey(it.country) }
+    .map { (key, list) -> LanguageOption(key.orEmpty(), list) }.sortedByDescending { it.channels }
+
 /** Select or clear a language: all its countries, unless they all are already. */
 internal fun toggled(selected: Set<String?>, countries: List<CountryCount>): Set<String?> =
     countries.mapTo(HashSet()) { it.country }.let { if (selected.containsAll(it)) selected - it else selected + it }
@@ -87,7 +92,7 @@ fun CountriesScreen(state: FormState, onDone: (shown: Set<String?>?, matchTv: Bo
     val res = LocalContext.current.resources
     var selected by remember { mutableStateOf(countries.filter { !it.hidden }.mapTo(HashSet()) { it.country } as Set<String?>) }
     val languages = remember { languageOptions(countries, tvLanguage()) }
-    val sorted = remember { countries.sortedByDescending { it.channels } }
+    val sorted = remember { countryOptions(countries) }
     val names = remember(locale) { languages.associate { it.language to languageName(it.language, res) } }
     val tv = remember { countries.map { it.country }.filterTo(HashSet()) { matchesLanguage(it, tvLanguage()) } as Set<String?> }
     var matched by remember { mutableStateOf(false) }
@@ -131,8 +136,7 @@ fun CountriesScreen(state: FormState, onDone: (shown: Set<String?>?, matchTv: Bo
             Title(R.string.pl_countries)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sorted.forEach { o ->
-                    val code = o.country
-                    Chip(remember(locale) { countryName(code, res) }, o.channels, code in selected) { selected = toggled(selected, listOf(o)) }
+                    Chip(remember(locale) { countryName(o.language, res) }, o.channels, o.countries.all { it.country in selected }) { selected = toggled(selected, o.countries) }
                 }
             }
         }

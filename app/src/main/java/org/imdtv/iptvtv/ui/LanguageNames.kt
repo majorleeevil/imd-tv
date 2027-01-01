@@ -20,13 +20,11 @@ internal fun languageName(english: String, res: Resources): String {
 }
 private val ISO_LANGUAGES: Map<String, Locale> by lazy { Locale.getISOLanguages().map { Locale(it) }.associateBy { it.getDisplayLanguage(Locale.ENGLISH) } + ("Filipino" to Locale("fil")) + ("Norwegian" to Locale("no")) }
 
-/** A category's country as detectCategory stores it, in the app's language; one that is only a language, alphabet or region by that. */
+/** A category's country as detectCategory stores it, in the app's language; one that is only a language or region by that. */
 internal fun countryName(code: String?, res: Resources): String {
-    val locale = res.configuration.locales[0]
     return when {
-        code?.startsWith("script:") == true -> Locale.Builder().setScript(code.removePrefix("script:")).build().getDisplayScript(locale)
         // "AR|" is every Arab country's, and Kurdistan has no code of its own.
-        code == null || ':' in code || code == "SA" || code == "KU" -> languageName(languageOf(code), res)
-        else -> Locale("", code).getDisplayCountry(locale)
+        code.isNullOrEmpty() || ':' in code || code == "SA" || code == "KU" -> languageName(languageOf(code?.ifEmpty { null }), res)
+        else -> Locale("", code).getDisplayCountry(res.configuration.locales[0])
     }
 }

@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.ui.countryName
 import org.imdtv.iptvtv.ui.languageName
 import org.imdtv.iptvtv.data.repo.inPlaylistOrder
 import org.imdtv.iptvtv.R
@@ -40,6 +41,7 @@ import org.imdtv.iptvtv.data.backup.listBackups
 import org.imdtv.iptvtv.data.backup.needsLogin
 import org.imdtv.iptvtv.data.backup.readBackup
 import org.imdtv.iptvtv.data.backup.writeBackup
+import org.imdtv.iptvtv.data.catalogue.countryKey
 import org.imdtv.iptvtv.data.catalogue.countryLabel
 import org.imdtv.iptvtv.data.catalogue.displayName
 import org.imdtv.iptvtv.data.catalogue.languageOf
@@ -61,19 +63,19 @@ import org.imdtv.iptvtv.work.EpgRefreshWorker
 
 data class CategoryRow(val category: CategoryEntity, val count: Int)
 /** [idle]: shown, and switching it off would hide nothing. [partly]: shown, some of its categories not. */
-data class CountryRow(val country: String?, val label: String, val shown: Boolean, val idle: Boolean = false, val categories: Int = 0, val partly: Boolean = false)
+data class CountryRow(val country: String?, val label: String, val shown: Boolean, val idle: Boolean = false, val categories: Int = 0, val partly: Boolean = false, val codes: List<String?> = listOf(country))
 data class LanguageRow(val language: String, val countries: List<CountryRow>)
 
 /** The TV's language first, then A–Z as [name]d ("Other" last), each with its countries; a country is shown when any of its categories is. */
-internal fun languageRows(cats: List<CategoryEntity>, tv: String = "", name: (String) -> String = { it }): List<LanguageRow> = cats.groupBy { it.country }
+internal fun languageRows(cats: List<CategoryEntity>, tv: String = "", country: (String?) -> String = ::countryLabel, name: (String) -> String = { it }): List<LanguageRow> = cats.groupBy { countryKey(it.country) }
     .map { (code, list) ->
         // No country: the row hides live categories only, so it goes by those; with none it is there just to bring back films and series when all are hidden.
         val live = list.filter { it.kind == Kind.LIVE }
-        if (code != null || live.isNotEmpty()) (if (code == null) live else list).let { l -> CountryRow(code, countryLabel(code), l.any { !it.hidden }, categories = l.size, partly = l.any { it.hidden } && l.any { !it.hidden }) }
-        else list.any { !it.hidden }.let { CountryRow(null, countryLabel(null), shown = it, idle = it, categories = list.size) }
+        if (code != null || live.isNotEmpty()) (if (code == null) live else list).let { l -> CountryRow(code, country(code), l.any { !it.hidden }, categories = l.size, partly = l.any { it.hidden } && l.any { !it.hidden }, codes = l.map { it.country }.distinct()) }
+        else list.any { !it.hidden }.let { CountryRow(null, country(null), shown = it, idle = it, categories = list.size) }
     }
     .groupBy { languageOf(it.country) }
-    .map { (lang, list) -> LanguageRow(lang, list.sortedBy { it.label }) }
+    .map { (lang, list) -> LanguageRow(lang, list.sortedWith(compareBy({ ":" in it.country.orEmpty() }, { it.label }))) }
     .sortedWith(compareBy({ it.language == "Other" }, { it.language != tv }, { name(it.language) }))
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -284,7 +286,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { moveLock.withLock { categoryRepo.moveChannel(cat, ch.id, delta) } }
     }
 
-    val languages: StateFlow<List<LanguageRow>> = perProvider(emptyList()) { p -> c.db.categoryDao().observeAllKinds(p).map { l -> getApplication<Application>().resources.let { r -> languageRows(l, tvLanguage) { languageName(it, r) } } } }
+    val languages: StateFlow<List<LanguageRow>> = perProvider(emptyList()) { p -> c.db.categoryDao().observeAllKinds(p).map { l -> getApplication<Application>().resources.let { r ->
+        languageRows(l, tvLanguage, { if (it?.startsWith("lang:") == true) r.getString(R.string.lang_no_country) else countryName(it, r) }) { languageName(it, r) } } }.flowOn(Dispatchers.Default) }
 
     val tvLanguage: String = tvLanguage()
 

@@ -1,6 +1,5 @@
 package org.imdtv.iptvtv.ui.settings
 
-import org.imdtv.iptvtv.ui.countryName
 import org.imdtv.iptvtv.ui.languageName
 import androidx.compose.ui.platform.LocalContext
 import org.imdtv.iptvtv.ui.onSwipe
@@ -506,30 +505,39 @@ private fun LanguagesPage(vm: SettingsViewModel, first: FocusRequester) {
     val tv = languageName(vm.tvLanguage, res)
     val langs by vm.languages.collectAsState()
     val s by vm.settings.collectAsState()
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SwitchRow(stringResource(R.string.set_a_match_tv_language), stringResource(R.string.set_a_match_tv_language_expl, tv),
-            s.matchTvLanguage, Modifier.focusRequester(first).padding(bottom = 12.dp)) { vm.setMatchTvLanguage(it) }
+    val listed = remember { HashSet<String>() } // a row just used up stays till the page is left: the highlight is on it
+    val rows = remember(langs) { langs.filter { l -> (l.language in listed || l.countries.any { !it.idle }).also { if (it) listed += l.language } }
+        .flatMap { l -> listOf(l to null) + if (l.countries.size > 1) l.countries.map { l to it } else emptyList() } }
+    val list = rememberLazyListState()
+    // Lazy: a big playlist has over a hundred rows, which took seconds to open. `first` goes on the first row on screen, as on the provider categories.
+    @Composable fun at(i: Int) = if (i == list.firstVisibleItemIndex) Modifier.focusRequester(first) else Modifier
+    LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        item(key = "match") { SwitchRow(stringResource(R.string.set_a_match_tv_language), stringResource(R.string.set_a_match_tv_language_expl, tv),
+            s.matchTvLanguage, at(0).padding(bottom = 12.dp)) { vm.setMatchTvLanguage(it) } }
         // #278: categories shown by hand since: the switch, already on, had nothing to do.
-        if (s.matchTvLanguage) SettingRow(stringResource(R.string.set_a_match_again), stringResource(R.string.set_a_match_again_expl, tv), null, Modifier.padding(bottom = 12.dp)) { vm.setMatchTvLanguage(true) }
-        if (langs.isEmpty()) Text(stringResource(R.string.set_a_no_categories), fontSize = 15.sp, color = LocalTheme.current.colors.muted)
-        val listed = remember { HashSet<String>() } // a row just used up stays till the page is left: the highlight is on it
-        langs.filter { l -> (l.language in listed || l.countries.any { !it.idle }).also { if (it) listed += l.language } }.forEach { l ->
+        if (s.matchTvLanguage) item(key = "again") { SettingRow(stringResource(R.string.set_a_match_again), stringResource(R.string.set_a_match_again_expl, tv), null, at(1).padding(bottom = 12.dp)) { vm.setMatchTvLanguage(true) } }
+        if (rows.isEmpty()) item(key = "none") { Text(stringResource(R.string.set_a_no_categories), fontSize = 15.sp, color = LocalTheme.current.colors.muted) }
+        itemsIndexed(rows, key = { _, (l, c) -> l.language + "|" + c?.country }) { i, (l, c) ->
+            val m = at(i + if (s.matchTvLanguage) 2 else 1)
+            if (c != null) {
+                SwitchRow(c.label, pluralStringResource(R.plurals.lang_n_categories, c.categories, c.categories) + if (c.partly) " · " + stringResource(R.string.set_a_partly) else "", c.shown, m.padding(start = 32.dp)) {
+                    vm.setCountriesShown(c.codes, it)
+                }
+                return@itemsIndexed
+            }
             val shown = l.countries.count { it.shown }
             val some = shown > 0 && l.countries.any { !it.shown || it.partly }
             val value = stringResource(if (some) R.string.set_a_partly else if (shown > 0) R.string.set_a_shown else R.string.set_a_hidden)
             val n = l.countries.sumOf { it.categories }
             val one = l.countries.singleOrNull()
             val name = languageName(l.language, res)
-            val country = when { one?.country == null -> if (one == null) pluralStringResource(R.plurals.set_a_n_countries, l.countries.size, l.countries.size) else stringResource(R.string.lang_other_expl)
-                else -> countryName(one.country, res).takeIf { it != name } }
-            SettingRow(name, listOfNotNull(country, pluralStringResource(R.plurals.lang_n_categories, n, n)).joinToString(" · "), value) {
-                vm.setCountriesShown(l.countries.map { it.country }, shown != l.countries.size)
+            val about = when {
+                one == null -> l.countries.count { ":" !in it.country!! }.let { pluralStringResource(R.plurals.set_a_n_countries, it, it) }
+                one.country == null -> stringResource(R.string.lang_other_expl)
+                else -> one.label.takeIf { ":" !in one.country && it != name }
             }
-            if (l.countries.size > 1) l.countries.forEach { c ->
-                val title = if (c.country!!.startsWith("lang:")) stringResource(R.string.lang_no_country) else countryName(c.country, res)
-                SwitchRow(title, pluralStringResource(R.plurals.lang_n_categories, c.categories, c.categories) + if (c.partly) " · " + stringResource(R.string.set_a_partly) else "", c.shown, Modifier.padding(start = 32.dp)) {
-                    vm.setCountriesShown(listOf(c.country), it)
-                }
+            SettingRow(name, listOfNotNull(about, pluralStringResource(R.plurals.lang_n_categories, n, n)).joinToString(" · "), value, m) {
+                vm.setCountriesShown(l.countries.flatMap { it.codes }, shown != l.countries.size)
             }
         }
     }

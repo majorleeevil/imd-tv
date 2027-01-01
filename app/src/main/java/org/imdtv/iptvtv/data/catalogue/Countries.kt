@@ -150,7 +150,7 @@ private val LANGUAGE_WORDS: Map<String, String> = buildMap {
     fun own(language: String, words: String) = words.split(' ').forEach { put(it, language) }
     own("French", "FRANÇAIS FRANCAIS FRANÇAISE FRANCAISE VOSTFR"); own("German", "DEUTSCH DEUTSCHE DEUTSCHER DEUTSCHES"); own("Spanish", "ESPAÑOL ESPANOL ESPAÑOLA ESPANOLA CASTELLANO LATINO LATIN TELEMUNDO UNIVISION UNIMAS")
     own("Italian", "ITALIANO ITALIANA ITALIANI ITALIANE"); own("Portuguese", "PORTUGUÊS PORTUGUES DUBLADO DUBLADOS LEGENDADO LEGENDADOS"); own("Dutch", "NEDERLANDS NEDERLANDSE VLAAMS VLAAMSE FLEMISH")
-    own("Polish", "POLSKI POLSKIE"); own("Turkish", "TÜRK TURK TÜRKÇE TURKCE"); own("Persian", "FARSI"); own("Albanian", "SHQIP"); own("Swedish", "SVENSK SVENSKA"); own("Norwegian", "NORSK NORSKE")
+    own("Polish", "POLSKI POLSKIE"); own("Turkish", "TÜRK TURK TÜRKÇE TURKCE TURKSIH"); own("Russian", "RUSSAIN"); own("Persian", "FARSI"); own("Albanian", "SHQIP"); own("Swedish", "SVENSK SVENSKA"); own("Norwegian", "NORSK NORSKE")
     own("Danish", "DANSK DANSKE"); own("Finnish", "SUOMEN SUOMALAISET"); own("Icelandic", "ÍSLANDS ÍSLENSKT ÍSLENSKAR"); own("Romanian", "ROMÂNESC ROMANESC ROMÂNEȘTI ROMANESTI"); own("Serbian", "SRPSKI SRPSKE"); own("Croatian", "HRVATSKI HRVATSKE"); own("Hungarian", "MAGYAR")
     own("Czech", "ČESKY ČESKÉ CESKY CESKE"); own("Hindi", "BOLLYWOOD"); own("Telugu", "TELEGU TOLLYWOOD"); own("Tamil", "KOLLYWOOD"); own("Punjabi", "PANJABI"); own("Bengali", "BANGLA BANGAL BENGAL")
     own("Filipino", "TAGALOG PINOY"); own("Chinese", "MANDARIN CANTONESE"); own("Azerbaijani", "AZERI")
@@ -264,7 +264,7 @@ private val COUNTRY_NAMES: Map<String, String> = COUNTRIES.entries.filter { it.k
 private val PLACES: Map<String, String> = COUNTRY_NAMES + mapOf(
     "EX YU" to "region:Ex-Yugoslavia", "BALKAN" to "region:Ex-Yugoslavia", "BALKANS" to "region:Ex-Yugoslavia", "NORDIC" to "region:Nordic", "SCANDINAVIA" to "region:Nordic", "SCANDINAVIAN" to "region:Nordic",
     "LATIN AMERICA" to "region:Latin America", "AMERICA LATINA" to "region:Latin America", "AMÉRICA LATINA" to "region:Latin America", "LATAM" to "region:Latin America",
-    "AFRICA" to "region:Africa", "AFRICAN" to "region:Africa", "ASIA" to "region:Asia", "ASIAN" to "region:Asia", "SURINAME" to "lang:Dutch", "DOMINICANA" to "DO", "EMIRATES" to "AE", "SAUDI" to "SA", "IRAQI" to "IQ", "ALGERIE" to "DZ", "ALGÉRIE" to "DZ", "VENEZULA" to "VE", "ETHOPIA" to "ET",
+    "AFRICA" to "region:Africa", "AFRICAN" to "region:Africa", "ASIA" to "region:Asia", "ASIAN" to "region:Asia", "SURINAME" to "lang:Dutch", "DOMINICANA" to "DO", "QUÉBEC" to "lang:French", "QUEBEC" to "lang:French", "BULGARIYA" to "BG", "EMIRATES" to "AE", "SAUDI" to "SA", "IRAQI" to "IQ", "ALGERIE" to "DZ", "ALGÉRIE" to "DZ", "VENEZULA" to "VE", "ETHOPIA" to "ET",
 )
 
 /** The country or region whose name is at [at], the longest one, and that name. */
@@ -306,6 +306,9 @@ fun languageOf(country: String?): String = when {
     country.startsWith("lang:") -> country.removePrefix("lang:")
     else -> COUNTRIES[country]?.language ?: "Other"
 }
+
+/** What is listed as one: a language given without a country, whatever gave it ("AR|", Arabic letters, "ARABIC"). */
+fun countryKey(country: String?): String? = if (country == "SA" || country != null && (country.startsWith("lang:") || country.startsWith("script:"))) "lang:" + languageOf(country) else country
 
 /** ISO codes of the countries whose language is [language] ("English" → GB, US, CA, AU, IE, NZ). */
 fun countriesOfLanguage(language: String): Set<String> = COUNTRIES.filterValues { it.language == language && it.guides }.keys

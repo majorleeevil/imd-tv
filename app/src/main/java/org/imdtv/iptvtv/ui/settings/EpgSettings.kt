@@ -147,8 +147,9 @@ fun EpgGroupRows(vm: SettingsViewModel, first: Modifier, sourcesOpener: Modifier
         val countries = langs.flatMap { it.countries }.filter { it.shown && it.country != null }.distinctBy { it.country }.sortedBy { it.label }
         val all = stringResource(R.string.set_a_auto_guide_all)
         val res = androidx.compose.ui.platform.LocalContext.current.resources
+        val chosen = org.imdtv.iptvtv.data.catalogue.countryKey(s.autoGuideCountry)!!
         ChoiceRow(stringResource(R.string.set_a_auto_guide_country), stringResource(R.string.set_a_auto_guide_country_expl),
-            (listOf("") + countries.mapNotNull { it.country } + s.autoGuideCountry).distinct(), s.autoGuideCountry,
+            (listOf("") + countries.mapNotNull { it.country } + chosen).distinct(), chosen,
             { v -> if (v.isEmpty()) all else org.imdtv.iptvtv.ui.countryName(v, res) }, default = "") { v -> vm.update { it.copy(autoGuideCountry = v) } }
     }
     SettingsHeading(R.string.set_h_updates)

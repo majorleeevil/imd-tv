@@ -8,6 +8,7 @@ import org.imdtv.iptvtv.data.db.ChannelFromProvider
 import org.imdtv.iptvtv.data.db.MovieFromProvider
 import org.imdtv.iptvtv.data.db.SeriesFromProvider
 import org.imdtv.iptvtv.data.catalogue.detectCategory
+import org.imdtv.iptvtv.data.catalogue.countryKey
 import org.imdtv.iptvtv.data.catalogue.languageOf
 import org.imdtv.iptvtv.data.catalogue.matchesLanguage
 import org.imdtv.iptvtv.data.db.AppDatabase
@@ -218,12 +219,12 @@ class CatalogueSync(
         val language = keepLanguage()
         // Every kind's: films that load after the channels (Stalker) keep to the countries picked meanwhile. Not the ones now detected as another.
         val settled = dao.allKinds(providerId).filter { it.country != null && it.country == detectCategory(it.name) }
-        val byCountry = settled.groupBy { it.country }
+        val byCountry = settled.groupBy { countryKey(it.country) }
         val byLanguage = settled.groupBy { languageOf(it.country) }
         /** As its country is on the Languages & Countries page (else its language): off stays off, all on stays on; otherwise by the TV's language. */
         fun hides(country: String?): Boolean {
             if (country == null) return false
-            val same = byCountry[country] ?: byLanguage[languageOf(country)].orEmpty()
+            val same = byCountry[countryKey(country)] ?: byLanguage[languageOf(country)].orEmpty()
             if (same.isNotEmpty() && same.all { it.hidden }) return true
             return language != null && !matchesLanguage(country, language) && (same.isEmpty() || same.any { it.hidden })
         }

@@ -27,5 +27,10 @@ class LanguageRowsTest {
         assertEquals(listOf(2 to true), rows[2].countries.map { it.categories to it.partly })
     }
 
+    @Test fun aLanguageWithoutACountryIsOneRow() {
+        val rows = languageRows(listOf(cat(Kind.LIVE, "SA", false), cat(Kind.LIVE, "script:Arab", true), cat(Kind.LIVE, "LB", false)))
+        assertEquals(listOf(listOf("LB"), listOf("SA", "script:Arab")), rows.single().countries.map { it.codes }.sortedBy { it.size })
+    }
+
     @Test fun aCountryGoesByEveryKind() = assertEquals(listOf("GB" to true), rows(cat(Kind.LIVE, "GB", true), cat(Kind.MOVIE, "GB", false)))
 }

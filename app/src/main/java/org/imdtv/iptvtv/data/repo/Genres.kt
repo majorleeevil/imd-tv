@@ -63,9 +63,10 @@ data class AutoRow(val id: Long, val name: String, val category: String?, val co
 fun autoGenres(rows: List<AutoRow>, country: String, home: String?): List<RailItem> {
     val byCategory = HashMap<String, Genre?>()
     val found = HashMap<Genre, MutableList<Pair<Long, String?>>>()
+    val only = org.imdtv.iptvtv.data.catalogue.countryKey(country) // a language: its countries too ("AR|" and "AR| LEBANON")
     for (r in rows) {
         val from = r.country ?: org.imdtv.iptvtv.data.catalogue.detectCountry(r.name)
-        if (country.isNotEmpty() && from != country) continue
+        if (only?.startsWith("lang:") == true) { if (org.imdtv.iptvtv.data.catalogue.languageOf(from) != only.removePrefix("lang:")) continue } else if (country.isNotEmpty() && from != country) continue
         val guide = r.guideGenre?.let { g -> Genre.entries.find { it.name == g } }
         val genre = genreOf(r.name) ?: guide?.takeIf { it != Genre.ENTERTAINMENT } ?: r.category?.let { c -> byCategory.getOrPut(c) { genreOf(c) } } ?: guide ?: continue
         found.getOrPut(genre) { ArrayList() } += r.id to from
