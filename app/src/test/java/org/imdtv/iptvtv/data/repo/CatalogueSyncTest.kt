@@ -144,17 +144,48 @@ class CatalogueSyncTest {
     @Test
     fun newCategoriesFollowTvLanguageExistingKeepTheirState() = runTest {
         val p = db.insertTestProvider()
-        val src = FakeSource(liveCats = listOf(live("1", "AR| News")))
+        val src = FakeSource(liveCats = listOf(live("1", "AR| News"), live("5", "AR| Films")))
         sync.sync(p, src) // setting off: shown
+        db.categoryDao().update(liveCat(p, "5").copy(hidden = true))
         val matching = CatalogueSync(db, keepLanguage = { "English" })
 
-        src.liveCats = listOf(live("1", "AR| News"), live("2", "AR| Kids"), live("3", "UK| Kids"), live("4", "Sports"))
+        src.liveCats = listOf(live("1", "AR| News"), live("5", "AR| Films"), live("2", "AR| Kids"), live("3", "UK| Kids"), live("4", "Sports"))
         matching.sync(p, src)
 
         assertFalse(liveCat(p, "1").hidden)
         assertTrue(liveCat(p, "2").hidden)
         assertFalse(liveCat(p, "3").hidden)
         assertFalse(liveCat(p, "4").hidden)
+    }
+
+    private suspend fun hiddenAfter(before: List<Pair<String, Boolean>>, new: List<String>, language: String?): List<String> {
+        val p = db.insertTestProvider()
+        val src = FakeSource(liveCats = before.map { live(it.first, it.first) })
+        sync.sync(p, src)
+        before.filter { it.second }.forEach { db.categoryDao().update(liveCat(p, it.first).copy(hidden = true)) }
+        src.liveCats = (before.map { it.first } + new).map { live(it, it) }
+        CatalogueSync(db, keepLanguage = { language }).sync(p, src)
+        return new.filter { liveCat(p, it).hidden }
+    }
+
+    /** As the Languages & Countries page shows them: a country switched off stays off, one switched on stays on. */
+    @Test fun newCategoriesFollowTheirCountry() = runTest {
+        assertEquals("switched off by hand", listOf("PL| Kids"), hiddenAfter(listOf("PL| News" to true, "UK| News" to false), listOf("PL| Kids", "UK| Kids", "DE| Kids"), null))
+        assertEquals("one of several hidden", emptyList<String>(), hiddenAfter(listOf("PL| News" to true, "PL| Sport" to false), listOf("PL| Kids"), null))
+        assertEquals("a country new to the playlist follows its language", listOf("AT| News"), hiddenAfter(listOf("DE| News" to true), listOf("AT| News"), null))
+        assertEquals("another language switched on by hand", listOf("DE| Kids"), hiddenAfter(listOf("PL| News" to false, "PL| Sport" to false, "DE| News" to true), listOf("PL| Kids", "DE| Kids"), "English"))
+        assertEquals("only some of it: the TV's language decides", listOf("PL| Kids"), hiddenAfter(listOf("PL| News" to false, "PL| Sport" to true), listOf("PL| Kids"), "English"))
+        assertEquals("nothing says what these are in", emptyList<String>(), hiddenAfter(listOf("Movies" to true), listOf("Sports"), "English"))
+    }
+
+    /** Hidden as another language, and now known to be the TV's. */
+    @Test fun aCategoryNowKnownToBeTheTvsLanguageIsShown() = runTest {
+        val p = db.insertTestProvider()
+        val src = FakeSource(liveCats = listOf(live("1", "UK| UKRAINE"), live("2", "UA| News"), live("3", "UK| Adult")))
+        sync.sync(p, src)
+        db.categoryDao().update(liveCat(p, "1").copy(country = "GB", hidden = true)); db.categoryDao().update(liveCat(p, "3").copy(hidden = true))
+        CatalogueSync(db, keepLanguage = { "Ukrainian" }).sync(p, src)
+        assertEquals(listOf(false, false, true), listOf("1", "2", "3").map { liveCat(p, it).hidden })
     }
 
     @Test

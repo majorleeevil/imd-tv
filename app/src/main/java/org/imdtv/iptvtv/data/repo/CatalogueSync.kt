@@ -7,7 +7,8 @@ import androidx.room.withTransaction
 import org.imdtv.iptvtv.data.db.ChannelFromProvider
 import org.imdtv.iptvtv.data.db.MovieFromProvider
 import org.imdtv.iptvtv.data.db.SeriesFromProvider
-import org.imdtv.iptvtv.data.catalogue.detectCountry
+import org.imdtv.iptvtv.data.catalogue.detectCategory
+import org.imdtv.iptvtv.data.catalogue.languageOf
 import org.imdtv.iptvtv.data.catalogue.matchesLanguage
 import org.imdtv.iptvtv.data.db.AppDatabase
 import org.imdtv.iptvtv.data.db.CategoryEntity
@@ -215,22 +216,34 @@ class CatalogueSync(
         }
         val existing = dao.byRemoteIds(providerId, kind).associateBy { it.remoteId }
         val language = keepLanguage()
-        // Films that load after the channels (Stalker) keep to the countries picked meanwhile.
-        val leftOut = if (kind == Kind.LIVE || existing.isNotEmpty()) emptySet() else dao.all(providerId, Kind.LIVE).filter { it.country != null }.groupBy { it.country }.filterValues { l -> l.all { it.hidden } }.keys
+        // Every kind's: films that load after the channels (Stalker) keep to the countries picked meanwhile. Not the ones now detected as another.
+        val settled = dao.allKinds(providerId).filter { it.country != null && it.country == detectCategory(it.name) }
+        val byCountry = settled.groupBy { it.country }
+        val byLanguage = settled.groupBy { languageOf(it.country) }
+        /** As its country is on the Languages & Countries page (else its language): off stays off, all on stays on; otherwise by the TV's language. */
+        fun hides(country: String?): Boolean {
+            if (country == null) return false
+            val same = byCountry[country] ?: byLanguage[languageOf(country)].orEmpty()
+            if (same.isNotEmpty() && same.all { it.hidden }) return true
+            return language != null && !matchesLanguage(country, language) && (same.isEmpty() || same.any { it.hidden })
+        }
+        fun ruledOut(name: String) = hideRules.any { it.containsMatchIn(name) }
         var nextOrder = (existing.values.maxOfOrNull { it.sortOrder } ?: -1) + 1
         var newlyHidden = 0
         val unique = incoming.distinctBy { it.remoteId }
         val rows = unique.map { c ->
             existing[c.remoteId]?.let { e ->
-                val country = detectCountry(c.name)
+                val country = detectCategory(c.name)
                 // Newly detected as another language (a country added to the list, a renamed category): hide it like a new one.
                 // A category whose detection didn't change keeps the user's own Shown/Hidden choice.
-                val nowForeign = language != null && country != e.country && !e.hidden && matchesLanguage(e.country, language) && !matchesLanguage(country, language)
+                val nowForeign = language != null && country != e.country && !e.hidden && matchesLanguage(e.country, language) && !matchesLanguage(country, language) && hides(country)
+                // And the other way: hidden as another language, now the TV's.
+                val nowMine = language != null && country != null && country != e.country && e.hidden && !matchesLanguage(e.country, language) && matchesLanguage(country, language) && !ruledOut(c.name) && !hides(country)
                 if (nowForeign) newlyHidden++
-                e.copy(name = c.name, country = country, hidden = e.hidden || nowForeign)
+                e.copy(name = c.name, country = country, hidden = (e.hidden || nowForeign) && !nowMine)
             } ?: run {
-                val country = detectCountry(c.name)
-                val hidden = hideRules.any { it.containsMatchIn(c.name) } || (language != null && !matchesLanguage(country, language)) || country in leftOut
+                val country = detectCategory(c.name)
+                val hidden = ruledOut(c.name) || hides(country)
                 if (hidden) newlyHidden++
                 CategoryEntity(providerId = providerId, kind = kind, remoteId = c.remoteId, name = c.name,
                     sortOrder = nextOrder++, hidden = hidden, country = country)

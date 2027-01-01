@@ -216,7 +216,6 @@
     <string name="set_a_channel_row_hint">OK zum Ein-/Ausblenden · OK halten zum Verschieben</string>
     <string name="set_a_match_tv_language">An TV-Sprache anpassen</string>
     <string name="set_a_match_tv_language_expl">Nur %1$s-Kategorien und solche ohne Sprache zeigen; den Rest ausblenden</string>
-    <string name="set_a_every_category_as">Jede als %1$s erkannte Kategorie</string>
     <string name="set_a_strip_remove">Zu entfernende Präfixe oder Suffixe</string>
     <string name="set_a_strip_remove_expl">Kommagetrennt, z. B. UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Umzubenennende Präfixe oder Suffixe</string>

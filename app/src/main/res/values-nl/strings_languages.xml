@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_nordic">Scandinavië</string>
+    <string name="lang_ex_yugoslavia">Ex-Joegoslavië</string>
+    <string name="lang_other_expl">Namen waaruit geen taal blijkt</string>
+    <string name="lang_no_country">Zonder land</string>
+    <plurals name="lang_n_categories">
+        <item quantity="one">%d categorie</item>
+        <item quantity="other">%d categorieën</item>
+    </plurals>
+</resources>

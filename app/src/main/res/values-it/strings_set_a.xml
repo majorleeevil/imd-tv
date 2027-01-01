@@ -216,7 +216,6 @@
     <string name="set_a_channel_row_hint">OK per mostrare/nascondere · tieni premuto OK per spostare</string>
     <string name="set_a_match_tv_language">Adatta alla lingua della TV</string>
     <string name="set_a_match_tv_language_expl">Mostra solo le categorie in %1$s e quelle senza lingua; nascondi le altre</string>
-    <string name="set_a_every_category_as">Ogni categoria rilevata come %1$s</string>
     <string name="set_a_strip_remove">Prefissi o suffissi da rimuovere</string>
     <string name="set_a_strip_remove_expl">Separati da virgole, ad es. UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Prefissi o suffissi da rinominare</string>

@@ -223,7 +223,6 @@
     <string name="set_a_channel_row_hint">OKで表示/非表示 · OK長押しで移動</string>
     <string name="set_a_match_tv_language">TVの言語に合わせる</string>
     <string name="set_a_match_tv_language_expl">%1$sのカテゴリと言語不明のカテゴリのみ表示し、それ以外は非表示にします</string>
-    <string name="set_a_every_category_as">%1$sと判定されたすべてのカテゴリ</string>
     <string name="set_a_strip_remove">削除する接頭辞・接尾辞</string>
     <string name="set_a_strip_remove_expl">カンマ区切り (例: UK|, US |, 4K:)</string>
     <string name="set_a_strip_rename">置換する接頭辞・接尾辞</string>

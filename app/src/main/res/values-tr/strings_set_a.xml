@@ -216,7 +216,6 @@
     <string name="set_a_channel_row_hint">Göster/gizle için OK · taşımak için OK\'a basılı tutun</string>
     <string name="set_a_match_tv_language">TV diliyle eşleştir</string>
     <string name="set_a_match_tv_language_expl">Yalnızca %1$s kategorilerini ve dili olmayanları göster; kalanını gizle</string>
-    <string name="set_a_every_category_as">%1$s olarak algılanan tüm kategoriler</string>
     <string name="set_a_strip_remove">Kaldırılacak ön ekler veya son ekler</string>
     <string name="set_a_strip_remove_expl">Virgülle ayırın, örn. UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Yeniden adlandırılacak ön ekler veya son ekler</string>

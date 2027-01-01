@@ -311,7 +311,7 @@ class SportsViewModel(app: Application) : AndroidViewModel(app) {
         /** 0 = the TV's country, 1 = its language, 2 = elsewhere. */
         suspend fun place(ch: ChannelEntity): Int {
             val cat = ch.categoryId?.let { id -> categoryNames.getOrPut(id) { c.db.categoryDao().get(id)?.name } }
-            val country = org.imdtv.iptvtv.data.catalogue.detectCountry(ch.name) ?: cat?.let { org.imdtv.iptvtv.data.catalogue.detectCountry(it) }
+            val country = org.imdtv.iptvtv.data.catalogue.detectCountry(ch.name) ?: cat?.let { org.imdtv.iptvtv.data.catalogue.detectCategory(it) }
             return when { country != null && country == home -> 0; org.imdtv.iptvtv.data.catalogue.languageOf(country) == lang -> 1; else -> 2 }
         }
         // TV before radio; the game as the only fixture named; then on now (not a show starting in 10 min); then the TV's country, language; then start.

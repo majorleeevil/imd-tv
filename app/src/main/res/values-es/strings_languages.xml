@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_nordic">Nórdicos</string>
+    <string name="lang_ex_yugoslavia">Ex-Yugoslavia</string>
+    <string name="lang_other_expl">Nombres que no indican el idioma</string>
+    <string name="lang_no_country">Sin país</string>
+    <plurals name="lang_n_categories">
+        <item quantity="one">%d categoría</item>
+        <item quantity="other">%d categorías</item>
+    </plurals>
+</resources>

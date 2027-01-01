@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.ui.languageName
 import org.imdtv.iptvtv.data.repo.inPlaylistOrder
 import org.imdtv.iptvtv.R
 import android.util.Log
@@ -59,21 +60,21 @@ import org.imdtv.iptvtv.data.settings.GuideKind
 import org.imdtv.iptvtv.work.EpgRefreshWorker
 
 data class CategoryRow(val category: CategoryEntity, val count: Int)
-/** [idle]: shown, and switching it off would hide nothing. */
-data class CountryRow(val country: String?, val label: String, val shown: Boolean, val idle: Boolean = false)
+/** [idle]: shown, and switching it off would hide nothing. [partly]: shown, some of its categories not. */
+data class CountryRow(val country: String?, val label: String, val shown: Boolean, val idle: Boolean = false, val categories: Int = 0, val partly: Boolean = false)
 data class LanguageRow(val language: String, val countries: List<CountryRow>)
 
-/** Languages A–Z ("Other" last), each with its countries; a country is shown when any of its categories is. */
-internal fun languageRows(cats: List<CategoryEntity>): List<LanguageRow> = cats.groupBy { it.country }
+/** The TV's language first, then A–Z as [name]d ("Other" last), each with its countries; a country is shown when any of its categories is. */
+internal fun languageRows(cats: List<CategoryEntity>, tv: String = "", name: (String) -> String = { it }): List<LanguageRow> = cats.groupBy { it.country }
     .map { (code, list) ->
         // No country: the row hides live categories only, so it goes by those; with none it is there just to bring back films and series when all are hidden.
         val live = list.filter { it.kind == Kind.LIVE }
-        if (code != null || live.isNotEmpty()) CountryRow(code, countryLabel(code), (if (code == null) live else list).any { !it.hidden })
-        else list.any { !it.hidden }.let { CountryRow(null, countryLabel(null), shown = it, idle = it) }
+        if (code != null || live.isNotEmpty()) (if (code == null) live else list).let { l -> CountryRow(code, countryLabel(code), l.any { !it.hidden }, categories = l.size, partly = l.any { it.hidden } && l.any { !it.hidden }) }
+        else list.any { !it.hidden }.let { CountryRow(null, countryLabel(null), shown = it, idle = it, categories = list.size) }
     }
     .groupBy { languageOf(it.country) }
     .map { (lang, list) -> LanguageRow(lang, list.sortedBy { it.label }) }
-    .sortedWith(compareBy({ it.language == "Other" }, { it.language }))
+    .sortedWith(compareBy({ it.language == "Other" }, { it.language != tv }, { name(it.language) }))
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
@@ -283,7 +284,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { moveLock.withLock { categoryRepo.moveChannel(cat, ch.id, delta) } }
     }
 
-    val languages: StateFlow<List<LanguageRow>> = perProvider(emptyList()) { p -> c.db.categoryDao().observeAllKinds(p).map(::languageRows) }
+    val languages: StateFlow<List<LanguageRow>> = perProvider(emptyList()) { p -> c.db.categoryDao().observeAllKinds(p).map { l -> getApplication<Application>().resources.let { r -> languageRows(l, tvLanguage) { languageName(it, r) } } } }
 
     val tvLanguage: String = tvLanguage()
 

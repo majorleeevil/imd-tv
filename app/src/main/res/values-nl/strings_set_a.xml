@@ -216,7 +216,6 @@
     <string name="set_a_channel_row_hint">OK om te tonen/verbergen · houd OK ingedrukt om te verplaatsen</string>
     <string name="set_a_match_tv_language">TV-taal volgen</string>
     <string name="set_a_match_tv_language_expl">Toon alleen categorieën in de taal %1$s en zonder taal; verberg de rest</string>
-    <string name="set_a_every_category_as">Elke categorie herkend als %1$s</string>
     <string name="set_a_strip_remove">Voor- of achtervoegsels om te verwijderen</string>
     <string name="set_a_strip_remove_expl">Gescheiden door komma\'s, bijv. UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Voor- of achtervoegsels om te hernoemen</string>

@@ -43,6 +43,7 @@ object AppLanguage {
     fun wrap(base: Context): Context = if (Build.VERSION.SDK_INT >= 33) base else localized(base, get(base))
 
     private fun localized(base: Context, tag: String): Context {
+        org.imdtv.iptvtv.data.catalogue.appLocale = if (tag.isEmpty()) null else Locale.forLanguageTag(tag)
         val locale = if (tag.isEmpty()) LocaleList.getDefault()[0] ?: Locale.getDefault() else Locale.forLanguageTag(tag)
         return base.createConfigurationContext(Configuration(base.resources.configuration).apply { setLocale(locale) })
     }

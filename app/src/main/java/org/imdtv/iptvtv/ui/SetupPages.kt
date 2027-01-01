@@ -1,5 +1,6 @@
 package org.imdtv.iptvtv.ui
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,7 +48,6 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import org.imdtv.iptvtv.R
 import org.imdtv.iptvtv.data.backup.Backup
-import org.imdtv.iptvtv.data.catalogue.countryLabel
 import org.imdtv.iptvtv.data.catalogue.languageOf
 import org.imdtv.iptvtv.data.catalogue.matchesLanguage
 import org.imdtv.iptvtv.data.catalogue.tvLanguage
@@ -77,10 +77,6 @@ internal fun languageOptions(countries: List<CountryCount>, tv: String): List<La
 internal fun toggled(selected: Set<String?>, countries: List<CountryCount>): Set<String?> =
     countries.mapTo(HashSet()) { it.country }.let { if (selected.containsAll(it)) selected - it else selected + it }
 
-/** languageOf's English name, in the app's language. */
-private fun languageName(english: String, locale: Locale): String =
-    Locale.getISOLanguages().firstOrNull { Locale(it).getDisplayLanguage(Locale.ENGLISH) == english }?.let { Locale(it).getDisplayLanguage(locale).replaceFirstChar { c -> c.titlecase(locale) } } ?: english
-
 /** A new playlist's languages and countries: the ones switched off are hidden. [onDone] also gets whether the TV's language was matched (the setting of that name). Back goes to Continue, then on. */
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -88,11 +84,11 @@ fun CountriesScreen(state: FormState, onDone: (shown: Set<String?>?, matchTv: Bo
     val countries = state.countries ?: return
     val colors = LocalTheme.current.colors
     val locale = LocalConfiguration.current.locales[0]
-    val other = stringResource(R.string.pl_other)
+    val res = LocalContext.current.resources
     var selected by remember { mutableStateOf(countries.filter { !it.hidden }.mapTo(HashSet()) { it.country } as Set<String?>) }
     val languages = remember { languageOptions(countries, tvLanguage()) }
     val sorted = remember { countries.sortedByDescending { it.channels } }
-    val names = remember(locale) { languages.associate { it.language to if (it.language == "Other") other else languageName(it.language, locale) } }
+    val names = remember(locale) { languages.associate { it.language to languageName(it.language, res) } }
     val tv = remember { countries.map { it.country }.filterTo(HashSet()) { matchesLanguage(it, tvLanguage()) } as Set<String?> }
     var matched by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
@@ -118,7 +114,7 @@ fun CountriesScreen(state: FormState, onDone: (shown: Set<String?>?, matchTv: Bo
         Heading(stringResource(R.string.pl_countries_title), stringResource(R.string.pl_countries_expl))
         // Above the chips, so a long list never has to be crossed. Up from any chip lands on Continue.
         FlowRow(Modifier.focusProperties { enter = { if (it == FocusDirection.Up) next else FocusRequester.Default } }.focusGroup().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (tv.isNotEmpty()) PillButton(stringResource(R.string.set_a_match_tv_language) + " (" + languageName(tvLanguage(), locale) + ")", Modifier.focusRequester(first)) { selected = tv; matched = true; runCatching { next.requestFocus() } }
+            if (tv.isNotEmpty()) PillButton(stringResource(R.string.set_a_match_tv_language) + " (" + languageName(tvLanguage(), res) + ")", Modifier.focusRequester(first)) { selected = tv; matched = true; runCatching { next.requestFocus() } }
             PillButton(stringResource(R.string.pl_continue), Modifier.focusRequester(next).onFocusChanged { onNext = it.isFocused }) { if (selected.isNotEmpty()) done() }
             PillButton(stringResource(R.string.pl_select_all)) { selected = countries.mapTo(HashSet()) { it.country } }
             PillButton(stringResource(R.string.pl_select_none)) { selected = emptySet() }
@@ -136,9 +132,7 @@ fun CountriesScreen(state: FormState, onDone: (shown: Set<String?>?, matchTv: Bo
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sorted.forEach { o ->
                     val code = o.country
-                    // "lang:" has no country of its own: named by its language, as more than one can be listed.
-                    val name = when { code == null -> other; code.startsWith("lang:") -> names.getValue(languageOf(code)); ':' in code -> countryLabel(code); else -> Locale("", code).getDisplayCountry(locale) }
-                    Chip(name, o.channels, code in selected) { selected = toggled(selected, listOf(o)) }
+                    Chip(remember(locale) { countryName(code, res) }, o.channels, code in selected) { selected = toggled(selected, listOf(o)) }
                 }
             }
         }

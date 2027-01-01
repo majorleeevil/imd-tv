@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_nordic">北欧</string>
+    <string name="lang_ex_yugoslavia">旧ユーゴスラビア</string>
+    <string name="lang_other_expl">名前から言語がわからないもの</string>
+    <string name="lang_no_country">国の指定なし</string>
+    <plurals name="lang_n_categories">
+        <item quantity="other">%dカテゴリ</item>
+    </plurals>
+</resources>

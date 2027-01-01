@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_nordic">Țările nordice</string>
+    <string name="lang_ex_yugoslavia">Fosta Iugoslavie</string>
+    <string name="lang_other_expl">Nume care nu indică limba</string>
+    <string name="lang_no_country">Fără țară</string>
+    <plurals name="lang_n_categories">
+        <item quantity="one">%d categorie</item>
+        <item quantity="few">%d categorii</item>
+        <item quantity="other">%d de categorii</item>
+    </plurals>
+</resources>

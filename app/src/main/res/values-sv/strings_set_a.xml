@@ -216,7 +216,6 @@
     <string name="set_a_channel_row_hint">OK för att visa/dölja · håll in OK för att flytta</string>
     <string name="set_a_match_tv_language">Matcha tv-språk</string>
     <string name="set_a_match_tv_language_expl">Visa bara kategorier på %1$s och de utan språk; dölj resten</string>
-    <string name="set_a_every_category_as">Alla kategorier som identifierats som %1$s</string>
     <string name="set_a_strip_remove">Prefix eller suffix att ta bort</string>
     <string name="set_a_strip_remove_expl">Kommaseparerade, t.ex. UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Prefix eller suffix att byta namn på</string>

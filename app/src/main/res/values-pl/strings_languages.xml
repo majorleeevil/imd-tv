@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_nordic">Kraje nordyckie</string>
+    <string name="lang_ex_yugoslavia">Była Jugosławia</string>
+    <string name="lang_other_expl">Nazwy, które nie wskazują języka</string>
+    <string name="lang_no_country">Bez kraju</string>
+    <plurals name="lang_n_categories">
+        <item quantity="one">%d kategoria</item>
+        <item quantity="few">%d kategorie</item>
+        <item quantity="many">%d kategorii</item>
+        <item quantity="other">%d kategorii</item>
+    </plurals>
+</resources>

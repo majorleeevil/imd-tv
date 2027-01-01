@@ -216,7 +216,6 @@
     <string name="set_a_channel_row_hint">OK για εμφάνιση/απόκρυψη · κρατήστε OK για μετακίνηση</string>
     <string name="set_a_match_tv_language">Γλώσσα όπως της τηλεόρασης</string>
     <string name="set_a_match_tv_language_expl">Εμφάνιση μόνο κατηγοριών %1$s και όσων δεν έχουν γλώσσα· απόκρυψη των υπολοίπων</string>
-    <string name="set_a_every_category_as">Κάθε κατηγορία που εντοπίστηκε ως %1$s</string>
     <string name="set_a_strip_remove">Πρόθεμα ή επίθεμα προς αφαίρεση</string>
     <string name="set_a_strip_remove_expl">Χωρισμένα με κόμμα, π.χ. UK|, US |, 4K:</string>
     <string name="set_a_strip_rename">Πρόθεμα ή επίθεμα προς μετονομασία</string>

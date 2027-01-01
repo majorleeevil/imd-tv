@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_nordic">Σκανδιναβικά</string>
+    <string name="lang_ex_yugoslavia">Πρώην Γιουγκοσλαβία</string>
+    <string name="lang_other_expl">Ονόματα που δεν δείχνουν γλώσσα</string>
+    <string name="lang_no_country">Χωρίς χώρα</string>
+    <plurals name="lang_n_categories">
+        <item quantity="one">%d κατηγορία</item>
+        <item quantity="other">%d κατηγορίες</item>
+    </plurals>
+</resources>

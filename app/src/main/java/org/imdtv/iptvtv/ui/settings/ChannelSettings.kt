@@ -1,5 +1,8 @@
 package org.imdtv.iptvtv.ui.settings
 
+import org.imdtv.iptvtv.ui.countryName
+import org.imdtv.iptvtv.ui.languageName
+import androidx.compose.ui.platform.LocalContext
 import org.imdtv.iptvtv.ui.onSwipe
 import org.imdtv.iptvtv.data.repo.RailEntry
 import androidx.compose.ui.res.stringResource
@@ -499,24 +502,32 @@ private fun ManageChannelsPage(vm: SettingsViewModel, first: FocusRequester, onC
 
 @Composable
 private fun LanguagesPage(vm: SettingsViewModel, first: FocusRequester) {
+    val res = LocalContext.current.resources
+    val tv = languageName(vm.tvLanguage, res)
     val langs by vm.languages.collectAsState()
     val s by vm.settings.collectAsState()
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SwitchRow(stringResource(R.string.set_a_match_tv_language), stringResource(R.string.set_a_match_tv_language_expl, vm.tvLanguage),
+        SwitchRow(stringResource(R.string.set_a_match_tv_language), stringResource(R.string.set_a_match_tv_language_expl, tv),
             s.matchTvLanguage, Modifier.focusRequester(first).padding(bottom = 12.dp)) { vm.setMatchTvLanguage(it) }
         // #278: categories shown by hand since: the switch, already on, had nothing to do.
-        if (s.matchTvLanguage) SettingRow(stringResource(R.string.set_a_match_again), stringResource(R.string.set_a_match_again_expl, vm.tvLanguage), null, Modifier.padding(bottom = 12.dp)) { vm.setMatchTvLanguage(true) }
+        if (s.matchTvLanguage) SettingRow(stringResource(R.string.set_a_match_again), stringResource(R.string.set_a_match_again_expl, tv), null, Modifier.padding(bottom = 12.dp)) { vm.setMatchTvLanguage(true) }
         if (langs.isEmpty()) Text(stringResource(R.string.set_a_no_categories), fontSize = 15.sp, color = LocalTheme.current.colors.muted)
         val listed = remember { HashSet<String>() } // a row just used up stays till the page is left: the highlight is on it
         langs.filter { l -> (l.language in listed || l.countries.any { !it.idle }).also { if (it) listed += l.language } }.forEach { l ->
             val shown = l.countries.count { it.shown }
-            val value = when (shown) { l.countries.size -> stringResource(R.string.set_a_shown); 0 -> stringResource(R.string.set_a_hidden); else -> stringResource(R.string.set_a_partly) }
-            val explanation = if (l.countries.size == 1) l.countries[0].label else pluralStringResource(R.plurals.set_a_n_countries, l.countries.size, l.countries.size)
-            SettingRow(l.language, explanation, value) {
+            val some = shown > 0 && l.countries.any { !it.shown || it.partly }
+            val value = stringResource(if (some) R.string.set_a_partly else if (shown > 0) R.string.set_a_shown else R.string.set_a_hidden)
+            val n = l.countries.sumOf { it.categories }
+            val one = l.countries.singleOrNull()
+            val name = languageName(l.language, res)
+            val country = when { one?.country == null -> if (one == null) pluralStringResource(R.plurals.set_a_n_countries, l.countries.size, l.countries.size) else stringResource(R.string.lang_other_expl)
+                else -> countryName(one.country, res).takeIf { it != name } }
+            SettingRow(name, listOfNotNull(country, pluralStringResource(R.plurals.lang_n_categories, n, n)).joinToString(" · "), value) {
                 vm.setCountriesShown(l.countries.map { it.country }, shown != l.countries.size)
             }
             if (l.countries.size > 1) l.countries.forEach { c ->
-                SwitchRow(c.label, stringResource(R.string.set_a_every_category_as, c.label), c.shown, Modifier.padding(start = 32.dp)) {
+                val title = if (c.country!!.startsWith("lang:")) stringResource(R.string.lang_no_country) else countryName(c.country, res)
+                SwitchRow(title, pluralStringResource(R.plurals.lang_n_categories, c.categories, c.categories) + if (c.partly) " · " + stringResource(R.string.set_a_partly) else "", c.shown, Modifier.padding(start = 32.dp)) {
                     vm.setCountriesShown(listOf(c.country), it)
                 }
             }

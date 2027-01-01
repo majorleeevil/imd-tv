@@ -20,5 +20,12 @@ class LanguageRowsTest {
         assertEquals("hidden by an older version: the way back", listOf("GB" to true, null to false), rows(cat(Kind.LIVE, "GB", false), cat(Kind.MOVIE, null, true)))
     }
 
+    @Test fun theTvsLanguageFirstThenByItsNameOtherLast() {
+        val cats = listOf(cat(Kind.LIVE, null, false), cat(Kind.LIVE, "DE", false), cat(Kind.LIVE, "FR", true), cat(Kind.LIVE, "GB", false), cat(Kind.MOVIE, "GB", true))
+        val rows = languageRows(cats, "French") { if (it == "German") "Allemand" else if (it == "English") "Anglais" else it }
+        assertEquals(listOf("French", "German", "English", "Other"), rows.map { it.language })
+        assertEquals(listOf(2 to true), rows[2].countries.map { it.categories to it.partly })
+    }
+
     @Test fun aCountryGoesByEveryKind() = assertEquals(listOf("GB" to true), rows(cat(Kind.LIVE, "GB", true), cat(Kind.MOVIE, "GB", false)))
 }

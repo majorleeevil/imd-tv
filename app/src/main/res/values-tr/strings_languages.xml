@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lang_nordic">İskandinav ülkeleri</string>
+    <string name="lang_ex_yugoslavia">Eski Yugoslavya</string>
+    <string name="lang_other_expl">Adından dili anlaşılmayanlar</string>
+    <string name="lang_no_country">Ülkesiz</string>
+    <plurals name="lang_n_categories">
+        <item quantity="one">%d kategori</item>
+        <item quantity="other">%d kategori</item>
+    </plurals>
+</resources>

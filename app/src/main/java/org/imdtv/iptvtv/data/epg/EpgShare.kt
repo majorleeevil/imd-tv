@@ -20,7 +20,7 @@ fun parseEpgShareIndex(html: String): Map<String, List<String>> =
 
 /** Our category country → epgshare01's code. SA (our Arabic tag) is left out at the user's request. */
 fun epgShareCode(country: String?): String? = when {
-    country == null || country.startsWith("script:") || country.startsWith("lang:") || country == "SA" -> null
+    country == null || ':' in country || country == "SA" -> null
     country == "GB" -> "UK"
     else -> country
 }

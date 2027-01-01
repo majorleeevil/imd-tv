@@ -26,7 +26,8 @@ val LOGO_REGIONS = setOf("international", "caribbean", "world-africa", "world-as
 private val FOLDER_OF = LOGO_FOLDERS.flatMap { (f, cs) -> cs.map { it to f } }.toMap()
 
 /** The folder of a detectCountry code; null for none, a script or a language. */
-fun logoFolderOf(country: String?): String? = FOLDER_OF[country]
+fun logoFolderOf(country: String?): String? = FOLDER_OF[country] ?: REGION_FOLDERS[country]
+private val REGION_FOLDERS = mapOf("region:Ex-Yugoslavia" to "serbia", "region:Nordic" to "nordic", "region:Latin America" to "mexico", "region:Africa" to "world-africa", "region:Asia" to "world-asia")
 
 /**
  * "Automatic": the TV's country, the playlists' countries and the international channels. [upgraded]: people who had
