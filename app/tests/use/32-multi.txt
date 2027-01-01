@@ -7,7 +7,7 @@ expect playing=0
 key f
 expect full=true
 expect opening=false
-expect buttons=[Settings|Add to Multi-Watch|
+expect buttons=[Previous Channel|Next Channel|Settings|Add to Multi-Watch|
 key Menu
 pick Add to Multi-Watch
 expect multi=[7  UK: Channel 7 FHD

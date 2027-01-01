@@ -5,8 +5,8 @@ use rusqlite::{Connection, Row};
 use serde_json::Value;
 use std::collections::HashMap;
 
-/// Folders and programs of this computer: no other box has them.
-const OWN: [&str; 3] = ["recordDir", "liveDir", "externalPlayerPath"];
+/// Folders, programs and keys of this computer: no other box has them.
+const OWN: [&str; 4] = ["shortcuts", "recordDir", "liveDir", "externalPlayerPath"];
 
 /// `with_progress`: for a follower from before 1.3, which doesn't ask for the watch history.
 pub fn snapshot(providers: &Providers, s: &Settings, with_progress: bool) -> Result<Snapshot> {

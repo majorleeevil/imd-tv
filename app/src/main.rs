@@ -19,6 +19,7 @@ mod search;
 mod selftest;
 mod servers;
 mod settings;
+mod shortcuts;
 mod sports;
 mod system;
 mod tr;

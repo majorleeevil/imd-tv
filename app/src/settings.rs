@@ -521,14 +521,12 @@ fn keyboard(s: &Settings) -> Vec<Row> {
     }
     let back = if s.on("backToFullScreen") { 2 } else if s.on("backToCategories") { 1 } else { 0 };
     l.extend([
-        on(s, "Back Goes to Last Channel", "In full screen Live TV, Esc flips between the last two channels. F or a double click leaves full screen", "backLastChannel"),
+        on(s, "Back Goes to Last Channel", "In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen", "backLastChannel"),
         header("TV Guide"),
         choice("Back in TV Guide", "What Esc does in the live TV guide while a channel is playing", ["Go to the Menu", "Go to the Categories", "Go to Full Screen"].map(String::from).to_vec(), back, |a, i| a.change(|s| { s.set("backToFullScreen", i == 2); s.set("backToCategories", i == 1); })),
         on(s, "Open Categories as You Move", "Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter", "railOpenOnFocus"),
-        header("Keys"),
-        info("F or F11: full screen. G: the guide over the picture. S: stop. M: sound off. + and −: volume. Space: pause (live TV too, with Live Pause on; the comma and full stop rewind and fast-forward it). C: sound, subtitles and picture. 0 to 9: channel number."),
-        info("Ctrl+1 to Ctrl+6: Live, Movies, Series, SportsHub, Search, Settings. Ctrl+F or /: search. Ctrl+Q: close the app. The menu key or a right click: what can be done to a channel, film or category."),
     ]);
+    l.extend(crate::shortcuts::rows(s));
     l
 }
 

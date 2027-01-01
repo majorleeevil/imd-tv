@@ -71,9 +71,9 @@ expect video=true
 key Enter
 expect full=true
 key Enter
-expect buttons=[Record Now|Stop Recording|Settings
+expect buttons=[Record Now|Stop Recording|Previous Channel|Next Channel|Settings
 shot osd.png
-key Left Left Enter
+key Home Enter
 expect dialog=[Record Channel 14?: Recording needs your only connection
 key Enter
 expect recording=true

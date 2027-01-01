@@ -22,13 +22,13 @@ picture
 wait 12000
 # The buttons start on Pause; it holds the picture
 key Enter
-expect buttons=[Rewind|Pause|Fast-forward|Go to Live|Settings
-expect osd=Buttons/1
+expect buttons=[Previous Channel|Rewind|Pause|Fast-forward|Next Channel|Go to Live|Settings
+expect osd=Buttons/2
 wait 300
 shot live.png
 key Enter
 expect paused=true
-expect buttons=[Rewind|Play|
+expect buttons=[Previous Channel|Rewind|Play|
 wait 1500
 shot paused.png
 key Esc
@@ -42,7 +42,7 @@ picture
 expect behind=[]
 # Back with the bar: 30 s is more than is kept, so the oldest
 key Enter
-expect osd=Buttons/1
+expect osd=Buttons/2
 key Up
 expect osd=Bar
 key Left
@@ -54,8 +54,8 @@ wait 700
 shot bar.png
 picture
 # Down to the buttons, and to live
-key Down Right Right
-expect osd=Buttons/3
+key Down Right Right Right
+expect osd=Buttons/5
 key Enter
 expect behind=[]
 expect opening=false

@@ -66,12 +66,17 @@ pub fn key(a: &Rc<App>, text: &str, ctrl: bool, shift: bool) -> bool {
         return true;
     }
     if w.get_dialog() {
+        if crate::shortcuts::pressed(a, text, ctrl) { return true; }
         if g == Go::Back { a.cancel_dialog(); return true; }
         a.dialog_key(g);
         return true;
     }
-    let c = if let Go::Other(c) = g { c.to_ascii_lowercase() } else { '\0' };
     if a.live.carrying() { a.live.carry(a, g, |at, len| moved(g, at, len, w.invoke_guide_page())); return true; }
+    // Page up and down go through the list while that is open over the picture.
+    let over = w.get_full() && !w.get_guide_over() && !w.get_multi() && a.play.spot() != crate::Osd::Guide;
+    let Some((text, ctrl)) = (if g == Go::Menu { Some((text.into(), ctrl)) } else { crate::shortcuts::usual(&a.settings(), text, ctrl, over) }) else { return false };
+    let Some(g) = go_of(&text, shift) else { return false };
+    let c = if let Go::Other(c) = g { c.to_ascii_lowercase() } else { '\0' };
     let is = |k: Key| text.starts_with(char::from(k));
     if ctrl && c == 'q' { if a.rec.may_close(a) { let _ = slint::quit_event_loop(); } return true; }
     if ctrl && c == 'f' || is(Key::F3) { a.go(Page::Search); return true; }

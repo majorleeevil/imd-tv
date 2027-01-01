@@ -869,6 +869,7 @@ impl Play {
         if to == Osd::Guide { a.win().invoke_show_up(self.at.get()); }
         self.draw(a);
     }
+    pub fn spot(&self) -> Osd { self.spot.get() }
     fn button(&self, id: i32, name: &str, icon: &str) -> OsdButton { OsdButton { id, name: tr(name).into(), icon: picture(icon), size: 46, ..Default::default() } }
     fn sound(&self) -> OsdButton { let m = self.muted.get(); self.button(SOUND, if m { "Sound On" } else { "Sound Off" }, if m { "muted" } else { "sound" }) }
     fn buttons(&self, a: &Rc<App>) -> Vec<OsdButton> {
@@ -879,12 +880,18 @@ impl Play {
                 l.push(OsdButton { red: true, ..self.button(RECORD, "Record Now", "record") });
                 l.push(OsdButton { off: !on, ..self.button(END, "Stop Recording", "stop") });
             }
-            if let Some((behind, _)) = self.behind() {
+            l.push(self.button(DOWN, "Previous Channel", "down"));
+            let shift = self.behind();
+            if shift.is_some() {
                 let (paused, scan) = (self.status.borrow().paused, self.scan.get());
                 let turn = |id, name, icon, dir: i32| if scan * dir > 0 { OsdButton { id, name: SharedString::from(tr(name)), text: format!("{}x", scan.abs()).into(), size: 46, ..Default::default() } } else { self.button(id, name, icon) };
                 l.push(turn(REWIND, "Rewind", "rewind", -1));
                 l.push(OsdButton { size: 56, ..self.button(PAUSE, if paused { "Play" } else { "Pause" }, if paused { "play" } else { "pause" }) });
                 l.push(turn(FASTER, "Fast-forward", "forward", 1));
+            }
+            l.push(self.button(UP, "Next Channel", "up"));
+            if let Some((behind, _)) = shift {
+                let paused = self.status.borrow().paused;
                 // Always there, greyed at live, so the row doesn't move under the keys.
                 l.push(OsdButton { id: TO_LIVE, name: tr("Go to Live").into(), text: "LIVE".into(), size: 46, off: !(paused || behind >= shift::AT_LIVE), ..Default::default() });
             }
@@ -911,6 +918,7 @@ impl Play {
     pub fn press(&self, a: &Rc<App>, id: i32, at: (f32, f32)) {
         match id {
             PAUSE => self.pause(a), BACK => self.skip(a, -1), FORWARD => self.skip(a, 1), SOUND => self.mute(a), LEAVE => self.full(a, false),
+            DOWN => self.zap(a, -1), UP => self.zap(a, 1),
             MENU => self.menu(a, at), TRACKS => self.tracks(a, at),
             MULTI => if let Some(w) = self.for_multi() { a.multi.add(a, w); }, REWIND => self.scan(a, -1), FASTER => self.scan(a, 1), TO_LIVE => self.go_live(a),
             RECORD => if let Some(c) = self.live_item() && a.rec.of(c.id).is_none() { a.rec.now(a, &c); },
@@ -1014,6 +1022,8 @@ const REWIND: i32 = 11;
 const FASTER: i32 = 12;
 const TO_LIVE: i32 = 13;
 const MULTI: i32 = 14;
+const DOWN: i32 = 15;
+const UP: i32 = 16;
 const ASPECTS: [(VideoAspect, &str); 4] = [(VideoAspect::Auto, "Auto"), (VideoAspect::Wide, "16:9"), (VideoAspect::Standard, "4:3"), (VideoAspect::Fill, "Fill")];
 fn delay_text(ms: i64) -> String { if ms > 0 { format!("+{ms} ms") } else { format!("{ms} ms") } }
 /// How far the Next Episode button's shade is: it comes 25 seconds before the end, not in anything under two minutes.
@@ -1027,6 +1037,7 @@ fn picture(name: &str) -> Image {
             "ring-back" => include_bytes!("../ui/icons/player/ring-back.svg"), "ring-forward" => include_bytes!("../ui/icons/player/ring-forward.svg"),
             "subtitles" => include_bytes!("../ui/icons/player/subtitles.svg"), "shape" => include_bytes!("../ui/icons/player/shape.svg"), "leave" => include_bytes!("../ui/icons/player/leave.svg"),
             "sound" => include_bytes!("../ui/icons/player/sound.svg"), "muted" => include_bytes!("../ui/icons/player/muted.svg"),
+            "up" => include_bytes!("../ui/icons/player/channel-up.svg"), "down" => include_bytes!("../ui/icons/player/channel-down.svg"),
             "rewind" => include_bytes!("../ui/icons/player/rewind.svg"), "forward" => include_bytes!("../ui/icons/player/forward.svg"),
             "multi" => include_bytes!("../ui/icons/player/multi.svg"), "record" => include_bytes!("../ui/icons/player/record.svg"), "stop" => include_bytes!("../ui/icons/player/stop.svg"), _ => include_bytes!("../ui/icons/settings.svg"),
         };

@@ -19,14 +19,14 @@ expect opening=false
 wait 12000
 # Enter: the buttons, on Settings
 key Enter
-expect osd=Buttons/0 controls=true
-expect buttons=[Settings|Add to Multi-Watch|Sound Off|Leave Full Screen]
+expect osd=Buttons/2 controls=true
+expect buttons=[Previous Channel|Next Channel|Settings|Add to Multi-Watch|Sound Off|Leave Full Screen]
 expect tools=[]
 shot live.png
 key Right Right Enter
 expect Add to Multi-Watch|Sound On|
 key Enter Left Left
-expect osd=Buttons/0
+expect osd=Buttons/2
 # Down: the recent channels
 expect cards=[7  UK: Channel 7
 key Down

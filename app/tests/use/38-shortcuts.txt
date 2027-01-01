@@ -1,0 +1,97 @@
+# The channel buttons in the player, and keys chosen in Settings
+size 1280 760
+key Enter
+expect opening=false
+key Enter
+expect full=true
+key Enter
+expect osd=Buttons/2
+shot buttons.png
+key Left Enter
+expect guide=1/13
+expect opening=false
+# The buttons stay for another press
+expect osd=Buttons/1
+key Home Enter
+expect guide=0/13
+expect opening=false
+size 700 460
+wait 300
+shot buttons-small.png
+size 1280 760
+key Ctrl+,
+wait 300
+section Keyboard
+expect Full Screen=F  ·  F11
+shot keyboard.png
+# F goes to the sound, full screen keeps F11
+pick Sound On or Off
+expect dialog=[Sound On or Off: 
+shot ask.png
+key F
+refuse dialog=
+expect Sound On or Off=F
+expect Full Screen=F11
+expect No longer the key for: Full Screen
+# A key of the lists is refused there, but not for what only works full screen
+pick Stop
+key PageUp
+expect That key moves through the lists
+expect dialog=[Stop
+key Esc
+refuse dialog=
+expect Stop=S
+pick Next Channel
+key j
+expect Next Channel=J
+pick Recordings
+key Ctrl+k
+expect Recordings=Ctrl+K
+pick Stop
+pick No Key
+expect Stop=None
+shot changed.png
+key Ctrl+1
+wait 300
+key Ctrl+7
+wait 300
+expect page=Live
+key Enter
+expect playing=0
+expect video=true
+key f
+expect full=false
+key F11
+expect full=true
+expect opening=false
+key Enter
+expect |Sound On|
+key f
+expect |Sound Off|
+key Esc
+key PageDown
+wait 500
+expect guide=0/13
+key j
+expect guide=1/13
+expect opening=false
+key s
+wait 300
+expect full=true
+key F11
+expect full=false
+# In the guide J is nobody's, and Page Down still moves
+key Home j
+wait 300
+expect guide=0/13
+key PageDown
+refuse guide=0/13
+key Ctrl+k
+expect page=Recordings
+key Ctrl+,
+wait 300
+section Keyboard
+pick Reset Shortcuts
+expect Full Screen=F  ·  F11
+expect Stop=S
+expect Next Channel=Page Down
