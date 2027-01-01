@@ -78,7 +78,7 @@ fn read(http: &Http, sign: &dyn Fn(&str) -> String, cache: &Path, from: &str) ->
         let f = Path::new(from);
         // Playlists can name anything: only pictures the user put on this computer, which have full paths.
         // Not another computer's (Windows would sign in to it), and not a device, which has no end.
-        if !f.is_absolute() || from.starts_with("\\\\") || from.starts_with("//") || !std::fs::metadata(f).ok()?.is_file() { return None; }
+        if !imd_player::on_this_computer(from) || !std::fs::metadata(f).ok()?.is_file() { return None; }
         let mut b = Vec::new();
         std::fs::File::open(f).ok()?.take(BIGGEST + 1).read_to_end(&mut b).ok()?;
         return (b.len() as u64 <= BIGGEST).then_some(b);

@@ -8,6 +8,8 @@ pub struct Media {
     /// With the login filled in.
     pub url: String,
     pub headers: Vec<(String, String)>,
+    /// The user's own file, which may be in a folder on another computer. Never set for what a playlist names.
+    pub own: bool,
     pub live: bool,
     /// Where to begin, in seconds.
     pub start: f64,
@@ -22,9 +24,12 @@ pub struct Media {
 /// A subtitle file of its own: its address, what it is called and its language as the server says it ("eng", "en").
 #[derive(Clone, Debug, PartialEq)]
 pub struct SideFile { pub url: String, pub title: Option<String>, pub language: Option<String> }
-fn decryption(k: &[(String, String)]) -> String {
-    let Some(first) = k.first() else { return String::new() };
-    format!("cenc_decryption_key={},cenc_decryption_keys={}", first.1, k.iter().map(|(i, k)| format!("{i}={k}")).collect::<Vec<_>>().join(":"))
+fn stream_options(k: &[(String, String)]) -> String {
+    // A stream from the web can name files too, here or on another computer.
+    // shortcut: an .m3u8 on this computer can't play the files beside it either; when somebody has such films.
+    let no_files = "protocol_blacklist=file";
+    let Some(first) = k.first() else { return no_files.into() };
+    format!("{no_files},cenc_decryption_key={},cenc_decryption_keys={}", first.1, k.iter().map(|(i, k)| format!("{i}={k}")).collect::<Vec<_>>().join(":"))
 }
 /// A command mpv does when it can: this one may wait for a server.
 fn later(mpv: &Mpv, name: &str, args: &[&str]) {
@@ -95,11 +100,19 @@ pub struct Options {
 
 enum Order { Play(u64, Media), Stop, Pause(bool), To(f64), By(f64), Volume(i64), Mute(bool), Audio(i64), Subtitle(Option<i64>), Options(Options), Speed(f64), Stats(bool), Begun(i64), Shown, /** `true`: without an error. */ Over(bool), Tracks, Said(Why), Surface(bool), /** Says when nothing is open. */ Closed(Sender<()>), Quit(Sender<()>) }
 
+/// A full path on this computer. Windows signs in to another one as soon as a file there is opened, so a playlist may not name any.
+pub fn on_this_computer(path: &str) -> bool {
+    if cfg!(windows) { on_a_drive(path) } else { path.starts_with('/') && !path.starts_with("//") }
+}
+/// Only `C:\` and its like: Windows has many spellings for another computer.
+fn on_a_drive(path: &str) -> bool { matches!(path.as_bytes(), [d, b':', b'/' | b'\\', ..] if d.is_ascii_alphabetic()) }
+
 /// Addresses mpv may open: it has others of its own that read files or start programs.
 pub fn allowed(url: &str) -> bool {
     match url.split_once("://") {
+        Some((s, path)) if cfg!(windows) && s.eq_ignore_ascii_case("file") => on_a_drive(path.strip_prefix('/').unwrap_or(path)),
         Some((s, _)) => ["http", "https", "rtmp", "rtmps", "rtsp", "rtp", "udp", "mms", "mmsh", "srt", "file"].iter().any(|a| a.eq_ignore_ascii_case(s)),
-        None => std::path::Path::new(url).is_absolute(),
+        None => on_this_computer(url),
     }
 }
 /// mpv's list of headers: commas and backslashes in one are escaped, and a line break would start another.
@@ -226,7 +239,7 @@ impl Control {
         let t = self.clock.elapsed();
         match o {
             Order::Play(id, media) => {
-                let ok = media.feed.is_some() || allowed(&media.url);
+                let ok = media.feed.is_some() || allowed(&media.url) || media.own && std::path::Path::new(&media.url).is_absolute();
                 self.now = Some(Now { id, rules: Rules::new(media.live, t), media, shown: false, again: None, why: Why::NoAnswer, paused: false, stuck: false, sent: None });
                 let _ = self.mpv.set_property("speed", 1.0);
                 *self.status.lock().unwrap() = Status { play: id, state: State::Opening, ..Default::default() };
@@ -280,7 +293,7 @@ impl Control {
         self.set("http-header-fields", &header_list(&others));
         // The first also stands in for a stream that names no key id.
         // shortcut: DASH only, FFmpeg has no such option for HLS; when a playlist has ClearKey over HLS.
-        self.set("demuxer-lavf-o", &decryption(&keys));
+        self.set("demuxer-lavf-o", &stream_options(&keys));
         self.set("start", &if start > 0.0 { format!("+{start:.3}") } else { "none".into() });
         let paused = self.now.as_ref().is_some_and(|n| n.paused);
         self.set("pause", if paused { "yes" } else { "no" });
@@ -407,6 +420,12 @@ mod tests {
         for ok in ["http://h/1.ts", "HTTPS://h/x", "rtsp://h", "udp://@239.0.0.1:1234", std::env::temp_dir().join("film.mkv").to_str().unwrap(), "file:///x.ts"] { assert!(allowed(ok), "{ok}"); }
         for no in ["av://lavfi:testsrc", "edl://x", "memory://x", "fd://0", "smb://h/x", "appending://x", "relative.ts", "-", "lua://x"] { assert!(!allowed(no), "{no}"); }
     }
+    #[test] fn a_playlist_cannot_name_another_computer() {
+        for ok in [r"C:\films\a.mkv", "d:/films/a.mkv"] { assert!(on_a_drive(ok), "{ok}"); }
+        for no in [r"\\host\share\a.ts", "//host/share/a.ts", r"\/host/share/a.ts", r"/\host\share\a.ts", r"\\?\UNC\host\share\a.ts", r"\\.\pipe\a", r"\??\UNC\host\a.ts", "C:a.ts", ""] { assert!(!on_a_drive(no) && !(cfg!(windows) && allowed(no)), "{no}"); }
+        #[cfg(windows)] for no in ["file://host/share/a.ts", "file:////host/share/a.ts", "FILE:///%5C%5Chost/share/a.ts", r"file:///\\host\share\a.ts"] { assert!(!allowed(no), "{no}"); }
+        #[cfg(windows)] assert!(allowed("file:///C:/films/a.ts"));
+    }
     #[test] fn headers_cannot_run_into_each_other() {
         assert_eq!(header_list(&[("Referer".into(), "http://a/?b=1,2".into()), ("X".into(), "a\r\nEvil: 1\\".into())]), "Referer: http://a/?b=1\\,2,X: aEvil: 1\\\\");
     }
@@ -431,6 +450,17 @@ mod tests {
                     let at = format!("http://{}", c.local_addr().unwrap());
                     let list = if path == "/radio.pls" { format!("[playlist]\nFile1={at}/cut\nFile2={at}/live\nNumberOfEntries=2\nVersion=2\n") } else { format!("#EXTM3U\n#EXTINF:-1,One\n{at}/live\n") };
                     let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{list}", if path == "/radio.pls" { "audio/x-scpls" } else { "audio/x-mpegurl" }, list.len()).as_bytes());
+                    return;
+                }
+                if path.starts_with("/list/") { // a stream whose one piece is at the address in the rest
+                    let t = format!("#EXTM3U\n#EXT-X-TARGETDURATION:9\n#EXTINF:9,\n{}\n#EXT-X-ENDLIST\n", &path[6..]);
+                    let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: application/vnd.apple.mpegurl\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{t}", t.len()).as_bytes());
+                    return;
+                }
+                if path == "/piece.ts" {
+                    let t = include_bytes!("../tests/piece.ts");
+                    let _ = c.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: video/mp2t\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", t.len()).as_bytes());
+                    let _ = c.write_all(t);
                     return;
                 }
                 if path == "/beside.srt" {
@@ -476,6 +506,16 @@ mod tests {
         let st = until(&p, "the subtitles", |s| s.subtitles.len() == 2);
         // They load side by side, so either may come first in the list.
         assert_eq!(st.subtitles.iter().filter(|t| t.on).map(|t| t.title.as_deref()).collect::<Vec<_>>(), [Some("eng")]);
+    }
+    #[test] fn a_stream_cannot_open_files() {
+        let (s, p) = (server(), player());
+        let piece = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/piece.ts").replace('\\', "/");
+        let list = |piece: &str| Media { url: format!("{}/list/{piece}", s.base), ..Default::default() };
+        p.play(list(&format!("{}/piece.ts", s.base)));
+        until(&p, "a stream from the web", |s| s.state == State::Playing);
+        let id = p.play(list(&format!("file:///{}", piece.trim_start_matches('/'))));
+        let st = until(&p, "the refusal", |s| s.play == id && matches!(s.state, State::Playing | State::Failed(..)));
+        assert!(st.state != State::Playing, "{st:?}");
     }
     #[test] fn plays_pauses_changes_and_stops_with_one_connection() {
         let (s, p) = (server(), player());

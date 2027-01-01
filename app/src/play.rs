@@ -173,7 +173,7 @@ impl Play {
         let Some(url) = r.location.clone() else { return };
         self.set(a, What::Recording(Box::new(r.clone())));
         self.holds(a, 0);
-        let play = a.player.play(self.media(url, a.e.rec().server_headers(&r), r.position_ms as f64 / 1000.0));
+        let play = a.player.play(Media { own: r.server_id.is_none(), ..self.media(url, a.e.rec().server_headers(&r), r.position_ms as f64 / 1000.0) });
         if let Some(n) = self.now.borrow_mut().as_mut() { n.play = play; }
         self.full(a, true);
     }
