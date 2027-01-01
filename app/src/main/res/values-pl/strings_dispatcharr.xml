@@ -4,9 +4,9 @@
     <string name="dis_key_refused">Serwer Dispatcharr odrzucił klucz API</string>
     <string name="dis_no_recordings">Ten użytkownik Dispatcharr nie może zarządzać nagraniami</string>
     <string name="dis_unreachable">Nie można połączyć się z serwerem Dispatcharr</string>
-    <string name="dis_key_hint">Potrzebny do nagrywania na serwerze. Utwórz go w Dispatcharr: twój użytkownik › API key.</string>
-    <string name="dis_ready">Gotowe: ten serwer nagrywa kanały tej playlisty. Kanały innych playlist nagrywane są na tym urządzeniu.</string>
-    <string name="dis_box_records">Nagrania tej playlisty są robione na tym urządzeniu. Dodaj klucz API, aby nagrywać na serwerze</string>
+    <string name="dis_key_hint">Potrzebny do nagrywania na serwerze. Utwórz go w Dispatcharr: Twój użytkownik › API key.</string>
+    <string name="dis_ready">Gotowe: serwer będzie nagrywał kanały z tej playlisty. Pozostałe playlisty nagrywane są na tym urządzeniu.</string>
+    <string name="dis_box_records">Nagrania z tej playlisty zapisywane są na tym urządzeniu. Dodaj klucz API, aby nagrywać na serwerze</string>
     <string name="dis_gone">Tego nagrania nie ma już na serwerze</string>
     <string name="dis_stopped_server">Zatrzymane na serwerze</string>
     <string name="dis_failed_server">Nieudane na serwerze</string>

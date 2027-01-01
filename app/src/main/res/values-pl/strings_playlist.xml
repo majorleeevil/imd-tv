@@ -5,7 +5,7 @@
     <string name="pl_enter_remote">Wpisz pilotem</string>
     <string name="pl_loading_title">Wczytywanie playlisty</string>
     <string name="pl_updating_title">Aktualizowanie: %1$s</string>
-    <string name="pl_loading_expl">Duże playlisty mogą wczytywać się kilka minut. Potem w tle wczytuje się przewodnik TV.</string>
+    <string name="pl_loading_expl">Duże playlisty mogą się wczytywać kilka minut. Przewodnik TV pobierze się potem w tle.</string>
     <string name="pl_continue_background">Kontynuuj w tle</string>
     <string name="pl_connect">Łączenie z dostawcą</string>
     <string name="pl_download">Pobieranie playlisty</string>
@@ -29,7 +29,7 @@
     <string name="pl_updated_title">Zaktualizowano playlistę</string>
     <string name="pl_hidden">Kategorie ukryte przez Twoje ustawienia: %1$s</string>
     <string name="pl_skipped">Wpisy, których nie udało się odczytać: %1$s</string>
-    <string name="pl_logos_expl">Włączone lub nie i z jakich krajów</string>
+    <string name="pl_logos_expl">Włączanie logo i wybór krajów</string>
     <string name="pl_logos_use">Używaj logo open source</string>
     <string name="pl_logos_use_expl">Logo kanałów z kolekcji tv-logos. Każde jest pobierane przy pierwszym wyświetleniu</string>
     <string name="pl_logos_auto_expl">Kraje z Twoich playlist i kraj telewizora</string>
@@ -44,8 +44,8 @@
     <string name="pl_region_middle_east">Bliski Wschód</string>
     <string name="pl_restore_backup">Przywróć kopię</string>
     <string name="pl_sync_follower">Synchronizuj jako podrzędne</string>
-    <string name="pl_restore_expl">Wybierz kopię zapasową. Dane logowania nigdy nie są w niej zapisywane, więc trzeba je podać.</string>
-    <string name="pl_follow_expl">Na urządzeniu do skopiowania otwórz Ustawienia › Kopia zapasowa &amp; synchronizacja › Synchronizacja i ustaw rolę nadrzędną. Potem wybierz je tutaj.</string>
+    <string name="pl_restore_expl">Wybierz kopię zapasową. Dane logowania nie są w niej zapisywane, więc trzeba je będzie podać.</string>
+    <string name="pl_follow_expl">Na urządzeniu głównym otwórz Ustawienia › Kopia zapasowa i synchronizacja › Synchronizacja i ustaw rolę na Główny. Potem wybierz je tutaj.</string>
     <string name="pl_restoring_title">Przywracanie: %1$s</string>
     <string name="pl_copying_title">Kopiowanie: %1$s</string>
     <string name="pl_restored_title">Kopia przywrócona</string>
@@ -68,13 +68,13 @@
     <string name="pl_yes_cancel">Tak, anuluj</string>
     <string name="pl_theme_title">Wybierz motyw</string>
     <string name="pl_theme_expl">Wygląd aplikacji. Naciśnij OK na motywie, aby go użyć; zmienisz go w dowolnym momencie w Ustawienia › Wygląd.</string>
-    <string name="pl_theme_desc_celestial_glass">Domyślny. Głęboko niebieski przewodnik z logo kanałów, szczegółami programu u góry i odtwarzanym kanałem w prawym górnym rogu.</string>
+    <string name="pl_theme_desc_celestial_glass">Domyślny. Ciemnoniebieski przewodnik z logo kanałów, opisem programu u góry i podglądem na żywo w prawym górnym rogu.</string>
     <string name="pl_theme_desc_celestial_q">Menu i podgląd na żywo po lewej, informacje o programie u góry i przewodnik poniżej.</string>
-    <string name="pl_theme_desc_celestial_plus">Przewodnik z kartami kategorii u góry i jaskrawym żółtym podświetleniem.</string>
-    <string name="pl_theme_desc_celestial_retro">Klasyczny przewodnik na całą szerokość, prosty i łatwy do czytania.</string>
-    <string name="pl_theme_desc_tv_friend">Boczne menu, podgląd w lewym górnym rogu i przewodnik poniżej, z kategoriami po lewej.</string>
-    <string name="pl_theme_desc_teletext">Blokowe strony teletekstu z przewodnikiem i kolorowym paskiem Fastext.</string>
-    <string name="pl_theme_desc_liquid_glass">Matowe szklane panele na miękkich, kolorowych kształtach.</string>
-    <string name="pl_theme_desc_xcube">Strony ułożone jak karty na jasnozielonym tle; przełączaj je bocznie.</string>
+    <string name="pl_theme_desc_celestial_plus">Przewodnik z kartami kategorii u góry i jasnym, żółtym podświetleniem.</string>
+    <string name="pl_theme_desc_celestial_retro">Klasyczny, czytelny przewodnik na całą szerokość ekranu.</string>
+    <string name="pl_theme_desc_tv_friend">Boczne menu, podgląd w lewym górnym rogu, kategorie po lewej i przewodnik poniżej.</string>
+    <string name="pl_theme_desc_teletext">Styl klasycznej telegazety z przewodnikiem i kolorowym paskiem Fastext.</string>
+    <string name="pl_theme_desc_liquid_glass">Matowe szklane panele na tle miękkich, kolorowych kształtów.</string>
+    <string name="pl_theme_desc_xcube">Strony ułożone jak karty na jasnozielonym tle; przełączaj się między nimi na boki.</string>
     <string name="pl_theme_desc_gamestation">Faliste tło w stylu konsoli, z folderami kanałów i podglądem.</string>
 </resources>

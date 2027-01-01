@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="live_all_hidden">Wszystkie kategorie telewizji na żywo są ukryte. Pokaż je ponownie w Ustawienia › Kanały &amp; kategorie.</string>
+    <string name="live_all_hidden">Wszystkie kategorie telewizji na żywo są ukryte. Pokaż je ponownie w Ustawienia › Kanały i kategorie.</string>
     <string name="live_badge_live">"  NA ŻYWO"</string>
     <string name="live_cancel">Anuluj</string>
     <string name="live_categories_header">KATEGORIE</string>
-    <string name="live_err_cant_play">Nie można odtworzyć: %1$s: %2$s</string>
-    <string name="live_err_drm">Błąd DRM (%1$s): licencja lub klucze zostały odrzucone albo to urządzenie nie obsługuje tego DRM</string>
+    <string name="live_err_cant_play">Nie można odtworzyć %1$s: %2$s</string>
+    <string name="live_err_drm">Błąd DRM (%1$s): odrzucona licencja lub klucze albo brak obsługi tego DRM na urządzeniu</string>
     <string name="live_err_no_stream_link">Portal nie podał linku do strumienia</string>
     <string name="live_err_unsupported_format">Nieobsługiwany format strumienia</string>
     <string name="live_err_no_video">Serwer nie wysłał obrazu wideo</string>
@@ -29,9 +29,9 @@
     <string name="live_menu_add_to_title">Dodaj %1$s do</string>
     <string name="live_menu_aspect">Proporcje obrazu: %1$s</string>
     <string name="live_menu_cancel_recording">Anuluj nagrywanie</string>
-    <string name="live_menu_catchup">Oglądanie wstecz</string>
+    <string name="live_menu_catchup">Archiwum TV</string>
     <string name="live_menu_from_start">Oglądaj od początku</string>
-    <string name="live_menu_catchup_on">Oglądanie wstecz: %1$s</string>
+    <string name="live_menu_catchup_on">Archiwum na %1$s</string>
     <string name="live_menu_category_name">Nazwa kategorii</string>
     <string name="live_menu_category_title">%1$s  ·  %2$d z %3$d</string>
     <string name="live_menu_change_logo">Zmień logo</string>
@@ -51,9 +51,9 @@
     <string name="live_menu_sort_manual">Ręcznie</string>
     <string name="live_menu_sort_once">Sortuj A–Z jednorazowo</string>
     <string name="live_sort_confirm_title">Usunąć Twoją kolejność kanałów?</string>
-    <string name="live_sort_confirm_body">Przeniesiono kanały w tej kategorii. Zmiana sortowania usunie Twoją kolejność.</string>
+    <string name="live_sort_confirm_body">W tej kategorii ustawiono własną kolejność kanałów. Zmiana sortowania ją usunie.</string>
     <string name="live_manual_confirm_title">Sortować ręcznie?</string>
-    <string name="live_manual_confirm_body">Przeniesienie kanału ustawia sortowanie tej kategorii na Ręcznie. Zaczyna od aktualnie widocznej kolejności.</string>
+    <string name="live_manual_confirm_body">Przeniesienie kanału przełączy sortowanie tej kategorii na ręczne, zaczynając od obecnej kolejności.</string>
     <string name="live_menu_new_category">Nowa kategoria</string>
     <string name="live_menu_new_category_item">Nowa kategoria</string>
     <string name="live_menu_no_guide_channel">Brak przewodnika dla tego kanału</string>
@@ -68,11 +68,11 @@
     <string name="live_reminder_title">Przypomnienie</string>
     <string name="live_reminder_body">%1$s zaczyna się o %2$s na %3$s</string>
     <string name="live_reminder_dismiss">Odrzuć</string>
-    <string name="live_menu_record_on">Nagraj: %1$s</string>
+    <string name="live_menu_record_on">Nagraj na %1$s</string>
     <string name="live_menu_remove_from_group">Usuń z kategorii %1$s</string>
     <string name="live_menu_rename">Zmień nazwę</string>
     <string name="live_menu_rename_channel">Zmień nazwę kanału</string>
-    <string name="live_menu_rename_hint">Nazwa (puste = nazwa od dostawcy)</string>
+    <string name="live_menu_rename_hint">Nazwa (puste przywraca nazwę od dostawcy)</string>
     <string name="live_menu_stop_recording">Zatrzymaj nagrywanie</string>
     <string name="live_menu_subtitles_off">Napisy: wył.</string>
     <string name="live_menu_subtitles_on">Napisy: wł.</string>
@@ -98,7 +98,7 @@
     <string name="live_ping_offline">offline</string>
     <string name="live_press_left">"  Przytrzymaj w lewo, aby zobaczyć kategorie  |  Przytrzymaj w prawo, aby wrócić na górę"</string>
     <string name="live_press_left_catch_up">"  W lewo, aby zobaczyć kategorie  |  Przytrzymaj w lewo, aby oglądać archiwum  |  Przytrzymaj w prawo, aby wrócić na górę"</string>
-    <string name="live_press_select">Naciśnij SELECT, aby zobaczyć</string>
+    <string name="live_press_select">Naciśnij OK, aby zobaczyć</string>
     <string name="live_rail_favourites">★ Ulubione</string>
     <string name="live_rail_move_hint">Góra/Dół przenosi · OK upuszcza · Wstecz anuluje</string>
     <string name="live_rail_recent">Ostatnio oglądane</string>
@@ -149,21 +149,18 @@
     <string name="live_parental_forgot">Nie pamiętasz PIN-u? Użyj słowa zapasowego</string>
     <string name="live_parental_use_pin">Użyj PIN-u</string>
     <string name="live_menu_number_hint">Nowy numer</string>
-    <string name="live_number_taken">Kanał %1$d jest przypisany do: %2$s. Jeśli naciśniesz Potwierdź, kanał %2$s zostanie przeniesiony na %3$d.</string>
+    <string name="live_number_taken">Numer %1$d jest już przypisany do kanału %2$s. Po potwierdzeniu %2$s zostanie przeniesiony na %3$d.</string>
     <string name="live_parental_locked">%1$s jest zablokowany przez kontrolę rodzicielską.</string>
-    <string name="live_parental_locked_app">Aplikacja została zamknięta od ostatniego wpisania PIN-u.</string>
+    <string name="live_parental_locked_app">Od ostatniego wpisania PIN-u aplikacja została zamknięta.</string>
     <string name="live_parental_locked_ok">Naciśnij OK, aby wpisać PIN.</string>
     <string name="live_menu_audio_sync">Synchronizacja dźwięku: %1$s</string>
     <string name="live_menu_audio_sync_settings">Jak w Ustawieniach (%1$s)</string>
-    <!-- #65 Multi-Watch, #69 startup crash -->
+    <!-- #65 Multi-Watch -->
     <string name="multi_add">Dodaj do Multi-Watch</string>
     <string name="multi_remove">Usuń z Multi-Watch</string>
     <string name="multi_hint">OK na kafelku › Dodaj kanał · Wstecz, aby wyjść</string>
     <string name="multi_add_channel">Dodaj kanał</string>
     <string name="multi_locked">Zablokowany</string>
-    <string name="crash_title">IMD TV zatrzymała się podczas uruchamiania. Skopiuj poniższe szczegóły do zgłoszenia na GitHubie.</string>
-    <string name="crash_copy">Kopiuj</string>
-    <string name="crash_open_anyway">Otwórz mimo to</string>
     <string name="live_picker_now">Teraz: %1$s</string>
     <string name="multi_layout_pip">Obraz w obrazie</string>
     <string name="multi_layout_grid">Kafelki</string>
@@ -205,5 +202,5 @@
     <string name="live_menu_timed">Nagraj o ustalonej godzinie</string>
     <string name="live_menu_timed_start">Rozpocznij nagrywanie o</string>
     <string name="live_menu_timed_length">Od %1$s nagrywaj przez</string>
-    <string name="live_reminder_switching">Przełączy o %1$s</string>
+    <string name="live_reminder_switching">Przełączy na kanał o %1$s</string>
 </resources>

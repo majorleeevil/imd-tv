@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IMD TV</string>
+    <!-- Shown only when the app crashed within 30 s of starting last time (#69). -->
+    <string name="crash_title">IMD TV zatrzymał się podczas uruchamiania. Skopiuj poniższe szczegóły do zgłoszenia na GitHubie.</string>
+    <string name="crash_copy">Kopiuj</string>
+    <string name="crash_open_anyway">Otwórz mimo to</string>
+</resources>
