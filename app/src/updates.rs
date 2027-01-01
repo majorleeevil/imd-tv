@@ -4,10 +4,13 @@ use imd_core::{Error, Result, http::{Http, Req}, now_ms};
 use sha2::{Digest, Sha256};
 use std::{cell::Cell, fs, io::{Read, Write}, path::{Path, PathBuf}, process::Command, rc::Rc, sync::{Mutex, atomic::{AtomicI64, Ordering::Relaxed}}};
 
-const LATEST: &str = "https://api.github.com/repos/majorleeevil/imd-tv-desktop/releases/latest";
-const PAGE: &str = "https://github.com/majorleeevil/imd-tv-desktop/releases/latest";
+/// The TV app's releases are here too, and TV boxes update to the one GitHub calls the latest: this app's are never
+/// published as that, and are told apart by their tag.
+const RELEASES: &str = "https://api.github.com/repos/majorleeevil/imd-tv/releases?per_page=100";
+const TAG: &str = "desktop-v";
+const PAGE: &str = "https://github.com/majorleeevil/imd-tv/releases";
 /// Files come from nowhere else.
-const FILES: &str = "https://github.com/majorleeevil/imd-tv-desktop/releases/download/";
+const FILES: &str = "https://github.com/majorleeevil/imd-tv/releases/download/desktop-v";
 const DAY: i64 = 24 * 3_600_000;
 const BIGGEST: u64 = 1 << 30;
 
@@ -40,17 +43,21 @@ impl Way {
 #[derive(Clone, Debug, PartialEq)]
 struct Update { version: String, notes: Vec<String>, /** Address and SHA-256; none when the person fetches it. */ file: Option<(String, String)> }
 
-/// `tag` ("v0.2.0") is newer than `now` ("0.1.0"). A beta ("0.2.0-beta1") is offered the finished one.
+/// `tag` ("0.2.0") is newer than `now` ("0.1.0"). A beta ("0.2.0-beta1") is offered the finished one.
 fn newer(tag: &str, now: &str) -> bool {
-    let parts = |v: &str| { let mut p = v.trim().trim_start_matches(['v', 'V']).split('-').next().unwrap_or("").split('.').map(|n| n.parse().unwrap_or(0)).collect::<Vec<u64>>(); p.resize(4, 0); p };
+    let parts = |v: &str| { let mut p = v.trim().split('-').next().unwrap_or("").split('.').map(|n| n.parse().unwrap_or(0)).collect::<Vec<u64>>(); p.resize(4, 0); p };
     let (a, b) = (parts(tag), parts(now));
     if a != b { a > b } else { now.contains('-') && !tag.contains('-') }
 }
-/// What GitHub says of the latest release, if it is newer and has this system's file.
+/// The newest of the releases GitHub lists, if it is newer than this one and has this system's file.
 fn read(json: &[u8], now: &str, way: &Way) -> Result<Option<Update>> {
     let j: serde_json::Value = serde_json::from_slice(json)?;
-    let tag = j["tag_name"].as_str().ok_or_else(|| Error::data("No version in the answer"))?;
-    if !newer(tag, now) { return Ok(None); }
+    let all = j.as_array().ok_or_else(|| Error::data("No releases in the answer"))?;
+    let mut best = None;
+    for r in all.iter().filter(|r| r["draft"] != true && r["prerelease"] != true) {
+        if let Some(v) = r["tag_name"].as_str().and_then(|t| t.strip_prefix(TAG)) && newer(v, best.map_or(now, |b: (&str, _)| b.0)) { best = Some((v, r)); }
+    }
+    let Some((version, j)) = best else { return Ok(None) };
     let file = match way.file() {
         None => None,
         Some(name) => {
@@ -61,11 +68,11 @@ fn read(json: &[u8], now: &str, way: &Way) -> Result<Option<Update>> {
         }
     };
     let notes = j["body"].as_str().unwrap_or("").lines().map(str::trim).filter_map(|l| l.strip_prefix("- ").or_else(|| l.strip_prefix("* "))).take(8).map(|l| l.replace("**", "")).collect();
-    Ok(Some(Update { version: tag.trim_start_matches(['v', 'V']).into(), notes, file }))
+    Ok(Some(Update { version: version.into(), notes, file }))
 }
 fn ask_github(http: &Http) -> Result<Option<Update>> {
     let r = Req { strict: true, headers: &[("Accept", "application/vnd.github+json")], ..Default::default() };
-    read(&http.get(LATEST, &r)?.bytes(4 << 20)?, env!("CARGO_PKG_VERSION"), &Way::here())
+    read(&http.get(RELEASES, &r)?.bytes(4 << 20)?, env!("CARGO_PKG_VERSION"), &Way::here())
 }
 
 /// Into `to`, and only whole and as GitHub has it.
@@ -214,15 +221,15 @@ mod tests {
     use imd_core::http::testing::{Answer, Server};
 
     #[test] fn which_is_newer() {
-        for (tag, now) in [("v0.2.0", "0.1.0"), ("v0.10.0", "0.9.9"), ("1.0", "0.9.9"), ("v0.2.0", "0.2.0-beta1")] { assert!(newer(tag, now), "{tag} {now}"); }
-        for (tag, now) in [("v0.1.0", "0.1.0"), ("v0.1", "0.1.0"), ("v0.0.9", "0.1.0"), ("v0.2.0-beta1", "0.2.0"), ("nonsense", "0.1.0")] { assert!(!newer(tag, now), "{tag} {now}"); }
+        for (tag, now) in [("0.2.0", "0.1.0"), ("0.10.0", "0.9.9"), ("1.0", "0.9.9"), ("0.2.0", "0.2.0-beta1")] { assert!(newer(tag, now), "{tag} {now}"); }
+        for (tag, now) in [("0.1.0", "0.1.0"), ("0.1", "0.1.0"), ("0.0.9", "0.1.0"), ("0.2.0-beta1", "0.2.0"), ("nonsense", "0.1.0")] { assert!(!newer(tag, now), "{tag} {now}"); }
     }
     #[test] fn only_this_projects_files_with_a_sum_are_taken() {
         let way = Way::Package("deb".into());
-        let of = |name: &str, url: &str, sum: &str| read(serde_json::json!({ "tag_name": "v9.0.0", "body": "## New\n- One **thing**\ntext\n* Two", "assets": [{ "name": name, "browser_download_url": url, "digest": sum }] }).to_string().as_bytes(), "0.1.0", &way);
-        let (url, sum) = (format!("{FILES}v9.0.0/IMD-TV-amd64.deb"), format!("sha256:{}", "A".repeat(64)));
+        let of = |name: &str, url: &str, sum: &str| read(serde_json::json!([{ "tag_name": "v99.0.0", "assets": [{ "name": name, "browser_download_url": url, "digest": sum }] }, { "tag_name": "desktop-v8.0.0" }, { "tag_name": "desktop-v10.0.0", "prerelease": true }, { "tag_name": "desktop-v9.0.0", "body": "## New\n- One **thing**\ntext\n* Two", "assets": [{ "name": name, "browser_download_url": url, "digest": sum }] }]).to_string().as_bytes(), "0.1.0", &way);
+        let (url, sum) = (format!("{FILES}9.0.0/IMD-TV-amd64.deb"), format!("sha256:{}", "A".repeat(64)));
         assert_eq!(of("IMD-TV-amd64.deb", &url, &sum).unwrap(), Some(Update { version: "9.0.0".into(), notes: vec!["One thing".into(), "Two".into()], file: Some((url.clone(), "a".repeat(64))) }));
-        assert!(of("IMD-TV-amd64.deb", "https://github.com/someone/else/releases/download/x.deb", &sum).is_err() && of("IMD-TV-amd64.deb", &url, "").is_err());
+        assert!(of("IMD-TV-amd64.deb", "https://github.com/majorleeevil/imd-tv/releases/download/v9.0.0/x.deb", &sum).is_err() && of("IMD-TV-amd64.deb", &url, "").is_err());
         assert_eq!(of("other.deb", &url, &sum).unwrap(), None, "not built for this system yet");
     }
     #[test] fn a_damaged_download_is_thrown_away() {

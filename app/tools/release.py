@@ -6,7 +6,7 @@ release.py FOLDER [PORT]   the files of FOLDER are the release's; the app's --we
 import hashlib, json, os, sys
 
 NAMES = ("IMD-TV-Setup.exe", "IMD-TV-x86_64.AppImage", "IMD-TV-amd64.deb", "IMD-TV-x86_64.rpm", "IMD-TV-x86_64.pkg.tar.zst", "IMD-TV-macos-arm64.zip")
-REPO = "majorleeevil/imd-tv-desktop/releases/"
+REPO = "majorleeevil/imd-tv/releases"
 
 
 def data(name, folder):
@@ -17,11 +17,11 @@ def data(name, folder):
 
 def answer(path, folder=None):
     """The body for {host}/{path}, or None."""
-    if path == "api.github.com/repos/" + REPO + "latest":
+    if path.split("?")[0] == "api.github.com/repos/" + REPO:
         files = [(n, d) for n in NAMES if (d := data(n, folder)) is not None]
-        return json.dumps({"tag_name": "v9.9.9", "body": "## New\n- Updates from inside the app\n- Smoother **scrolling**", "assets": [
-            {"name": n, "browser_download_url": f"https://github.com/{REPO}download/v9.9.9/{n}", "digest": "sha256:" + hashlib.sha256(d).hexdigest()} for n, d in files]}).encode()
-    start = "github.com/" + REPO + "download/v9.9.9/"
+        return json.dumps([{"tag_name": "v99.0.0", "body": "- The TV app", "assets": []}, {"tag_name": "desktop-v9.9.9", "body": "## New\n- Updates from inside the app\n- Smoother **scrolling**", "assets": [
+            {"name": n, "browser_download_url": f"https://github.com/{REPO}/download/desktop-v9.9.9/{n}", "digest": "sha256:" + hashlib.sha256(d).hexdigest()} for n, d in files]}]).encode()
+    start = "github.com/" + REPO + "/download/desktop-v9.9.9/"
     return data(path[len(start):], folder) if path.startswith(start) and path[len(start):] in NAMES else None
 
 
