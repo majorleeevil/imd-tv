@@ -6,13 +6,15 @@ use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 use std::{cell::RefCell, collections::{HashMap, HashSet}, io::Read, path::{Path, PathBuf}, sync::{Arc, Condvar, Mutex}, time::Duration};
 
 /// Pictures held in memory, in bytes.
-const HELD: usize = 48 << 20;
+const HELD: usize = 128 << 20;
 /// More waiting than this and the oldest are dropped: they have scrolled past.
 const WAITING: usize = 120;
 const ON_DISK: u64 = 200 << 20;
 const BIGGEST: u64 = 12 << 20;
 
 type Size = (u32, u32);
+/// A poster. Its corners are cut off here: PosterCard would need a layer of its own on the graphics card for each, which shows when scrolling.
+pub const POSTER: Size = (300, 450);
 type Pixels = SharedPixelBuffer<Rgba8Pixel>;
 /// Several places to look, best first.
 type Key = (Vec<String>, Size);
@@ -89,14 +91,28 @@ fn read(http: &Http, sign: &dyn Fn(&str) -> String, cache: &Path, from: &str) ->
     Some(bytes)
 }
 
-fn shrink(bytes: &[u8], (w, h): Size) -> Option<Pixels> {
+fn shrink(bytes: &[u8], size: Size) -> Option<Pixels> {
+    let (w, h) = size;
     let mut r = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().ok()?;
     let mut l = image::Limits::default();
     (l.max_image_width, l.max_image_height, l.max_alloc) = (Some(8000), Some(8000), Some(200 << 20));
     r.limits(l);
     let i = r.decode().ok()?;
-    let i = if i.width() > w || i.height() > h { i.thumbnail(w, h) } else { i }.into_rgba8();
+    let shape = |i: image::DynamicImage| { let (iw, ih) = (i.width(), i.height()); let (cw, ch) = (iw.min(ih * w / h).max(1), ih.min(iw * h / w).max(1)); i.crop_imm((iw - cw) / 2, (ih - ch) / 2, cw, ch) };
+    let i = if size == POSTER { shape(i) } else { i };
+    let mut i = if i.width() > w || i.height() > h { i.thumbnail(w, h) } else { i }.into_rgba8();
+    if size == POSTER { round(&mut i); }
     Some(Pixels::clone_from_slice(i.as_raw(), i.width(), i.height()))
+}
+
+/// Cuts the corners off, as round as a card's: 6 of its 110 across.
+fn round(i: &mut image::RgbaImage) {
+    let (w, h, r) = (i.width(), i.height(), i.width() as f32 * 6.0 / 110.0);
+    let n = (r.ceil() as u32).min(w / 2).min(h / 2);
+    for y in 0..n { for x in 0..n {
+        let inside = (r - (r - x as f32 - 0.5).hypot(r - y as f32 - 0.5) + 0.5).clamp(0.0, 1.0);
+        for (x, y) in [(x, y), (w - 1 - x, y), (x, h - 1 - y), (w - 1 - x, h - 1 - y)] { let p = i.get_pixel_mut(x, y); p[3] = (p[3] as f32 * inside) as u8; }
+    } }
 }
 
 /// The oldest copies go once there are too many.
@@ -117,6 +133,14 @@ mod tests {
         assert_eq!((p.width(), p.height()), (100, 50));
         assert_eq!(shrink(&png(10, 10), (100, 100)).unwrap().width(), 10);
         assert!(shrink(b"not a picture", (9, 9)).is_none());
+    }
+    #[test] fn a_poster_has_its_shape_and_round_corners() {
+        for (w, h) in [(600, 900), (600, 600), (1000, 400), (40, 60), (1, 1)] {
+            let p = shrink(&png(w, h), POSTER).unwrap();
+            let (pw, ph, b) = (p.width(), p.height(), p.as_bytes());
+            assert!((pw as f32 / ph as f32 - 2.0 / 3.0).abs() < 0.03 || w == 1, "{w}x{h}: {pw}x{ph}");
+            if w > 1 { assert!(b[3] < 128 && b[b.len() - 1] < 128 && b[(ph / 2 * pw + pw / 2) as usize * 4 + 3] == 255); }
+        }
     }
     #[test] fn reads_a_file_but_not_a_relative_one() {
         let d = std::env::temp_dir().join(format!("imdtv-img-{}", std::process::id()));

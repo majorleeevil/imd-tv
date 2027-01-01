@@ -46,6 +46,7 @@ export component Tabs inherits Rectangle {
     in property <bool> active;
     callback chosen(int); callback menu(int, length, length);
     clip: true;
+    property <bool> dragged; // since the button went down: letting go then chooses nothing
     list := Flickable {
         interactive: false; content-width: max(self.width, all.preferred-width + 48 * u); content-height: self.height;
         all := HorizontalLayout {
@@ -60,9 +61,13 @@ export component Tabs inherits Rectangle {
                 if !open && !row.header && i + 1 != current: Rectangle { x: parent.width - 1px; y: parent.height / 4; width: 1px; height: parent.height / 2; background: #FFFFFF66; }
                 name := Words { u: root.u; x: 14 * u; width: parent.width - 28 * u; height: 100%; horizontal-alignment: center; text: (row.locked ? "🔒 " : "") + row.text; size: 13; font-weight: 600; color: here ? Theme.on-focus : open ? white : #FFFFFFD9; }
                 touch := TouchArea {
-                    mouse-cursor: row.header ? default : pointer; clicked => { if (!row.header) { root.chosen(i); } }
+                    mouse-cursor: row.header ? default : pointer; clicked => { if (!row.header && !dragged) { root.chosen(i); } }
+                    // The tab moves along, so the mouse stays where it was on it.
+                    moved => {
+                        if (self.pressed && (dragged || abs((self.mouse-x - self.pressed-x) / 1px) > 6)) { dragged = true; list.content-x = min(0px, max(list.width - list.content-width, list.content-x + self.mouse-x - self.pressed-x)); }
+                    }
                     scroll-event(e) => { list.content-x = min(0px, max(list.width - list.content-width, list.content-x + e.delta-x + e.delta-y)); return accept; }
-                    pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down && !row.header) { root.menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+                    pointer-event(e) => { if (e.kind == PointerEventKind.down) { dragged = false; } if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down && !row.header) { root.menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
                 }
                 // Kept in sight, with some of the one beside it.
                 function seen() {

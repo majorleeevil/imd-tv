@@ -408,7 +408,7 @@ impl Rec {
                 a.ask(&format!("Record {channel}?"), vec![info("Recording needs your only connection, so watching will stop."), button("Record", "", "", move |a| { a.close_dialog(); let r = (*row).clone(); a.rec.act(a, move |e| e.rec().record_instead(r)); }), button("Cancel", "", "", |a| a.close_dialog())]);
             }
             Prompt::Resume { id, title } => { a.ask(&format!("Download of {title} was interrupted. Resume?"), vec![button("Resume Download", "", "", move |a| { a.close_dialog(); a.rec.act(a, move |e| e.rec().resume(id)); }), button("Not Now", "", "", |a| a.close_dialog())]); }
-            Prompt::Scheduled { title, start, over } => a.say(format!("Scheduled {title}, {} {}{}", day(start), clock(start, &s), if over { ". It overlaps more recordings than your playlist allows at once." } else { "" })),
+            Prompt::Scheduled { title, start, over } => a.say(format!("Scheduled {title}, {} {}{}", day(start), clock(start, &s), if over { format!(". {}", tr("It overlaps more recordings than your playlist allows at once.")) } else { String::new() })),
             Prompt::Notice { text, leave } => { if leave && a.win().get_full() { a.play.full(a, false); } a.say(text); }
         }
     }
@@ -416,7 +416,7 @@ impl Rec {
     pub fn may_close(&self, a: &Rc<App>) -> bool {
         let l = a.e.rec().running();
         if l.is_empty() { return true; }
-        a.confirm("Stop recording and close?", &format!("{} being recorded or downloaded. What was saved so far is kept.", match &l[..] { [r] => format!("{} is", r.title), l => format!("{} things are", l.len()) }), "Close", |_| { let _ = slint::quit_event_loop(); });
+        a.confirm("Stop recording and close?", &match &l[..] { [r] => format!("{} is being recorded or downloaded. What was saved so far is kept.", r.title), l => format!("{} things are being recorded or downloaded. What was saved so far is kept.", l.len()) }, "Close", |_| { let _ = slint::quit_event_loop(); });
         false
     }
 

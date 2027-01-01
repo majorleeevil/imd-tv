@@ -3,7 +3,8 @@
 
 words.py /path/to/imd-tv-1.5
 Each line is the English text, a tab and the translation; {1}, {2}… stand for what is filled in. Texts of this app that 1.5
-doesn't have stay in English; -v lists them (with some that are never shown).
+doesn't have come from tools/own/<code>.txt, written the same way; what is in neither stays in English, and -v lists it (with
+some that is never shown).
 """
 import collections, glob, os, re, sys, xml.etree.ElementTree as ET
 
@@ -45,10 +46,13 @@ for d in sorted(glob.glob(res + "values-*")):
     for k in sorted(wanted):
         t = theirs.get(k) or theirs.get(k.removesuffix(" one"))
         if t and t != en[k]: lines.setdefault(en[k], t)
+    for l in open(f"{here}/tools/own/{code}.txt"):
+        a, b = (x.replace("\\n", "\n") for x in l.rstrip("\n").split("\t"))
+        lines.setdefault(a, b)
     with open(f"{here}/lang/{code}.txt", "w") as f:
         for a, b in sorted(lines.items()): f.write(a.replace("\n", "\\n") + "\t" + b.replace("\n", "\\n") + "\n")
     print(code, len(lines))
-have = {key(v) for v in en.values() if v}
+have = {key(v) for v in en.values() if v} | {key(a) for a in lines}
 if "-v" in sys.argv:
     for t in sorted(texts):
         if len(t) > 2 and t[0].isupper() and re.search("[a-z]", t) and not re.search(r"SELECT|UPDATE |INSERT|DELETE |[_/]|\.(svg|slint)$", t) and key(re.sub(r"\{[a-z_0-9.:]*\}", "{}", t)) not in have: print("   ", t)

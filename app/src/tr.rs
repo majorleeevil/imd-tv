@@ -94,7 +94,7 @@ mod tests {
     #[test]
     fn texts_are_looked_up() {
         for (code, _, words, _) in &LANGS[1..] {
-            assert!(words.lines().count() > 900, "{code}");
+            assert!(words.lines().count() > 1400, "{code}");
             for (en, to) in words.lines().map(|l| l.split_once('\t').unwrap()) {
                 let gaps = |t: &str| { let mut g = split(t).1; g.sort(); g.dedup(); g };
                 assert!(gaps(to).iter().all(|g| gaps(en).contains(g)), "{code}: {en} / {to}");

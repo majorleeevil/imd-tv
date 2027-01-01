@@ -1,0 +1,624 @@
+1 Season	1 シーズン
+1. On the other box, open IMD TV › Settings › Backup & Sync › Sync.	1. もう一方の端末で IMD TV › 設定 › バックアップと同期 › 同期 を開きます。
+2. Set Role to Follower, then choose Turn On and OK.	2. 役割をフォロワーにして、オンにする、OK の順に選びます。
+3. Still on the other box, choose Master, then pick this computer from the list.	3. 続けてその端末でマスターを選び、一覧からこのパソコンを選びます。
+4 to 8 digits	4~8 桁の数字
+4. A six-digit code appears here. Type it on the other box and choose Pair.	4. ここに 6 桁のコードが表示されます。もう一方の端末に入力し、ペアリングを選びます。
+A .zip file of pictures named like your channels	チャンネルと同じ名前の画像が入った .zip ファイル
+A ClearKey key is neither hex nor base64	ClearKey のキーが 16 進数でも base64 でもありません
+A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it.	PIN を設定すると、ロックしたカテゴリ、チャンネル、番組は PIN なしでは見られません。金庫ではないため、このパソコンのファイルを使える人は回避できます。
+A backup saved by IMD TV on a TV box	テレビ端末の IMD TV が保存したバックアップ
+A media server has to load something	メディアサーバーは何かを読み込む必要があります
+A playlist has to load something	プレイリストは何かを読み込む必要があります
+A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open	フォロー中のチームの試合の 5 分前に通知します。その場合、アプリを開いている間はスコアを取得します
+A recording is using this playlist's connection	録画がこのプレイリストの接続を使用中です
+A to Z	A から Z
+About this programme	この番組について
+Add a playlist	プレイリストを追加
+Add a playlist first.	先にプレイリストを追加してください。
+Add a playlist to start: Settings › Playlists & Servers	プレイリストを追加して始めましょう: 設定 › プレイリストとサーバー
+Add channels by right-clicking them in the guide. Move up and Move down there change their order.	番組表でチャンネルを右クリックして追加します。そこの「上へ移動」と「下へ移動」で順番を変えられます。
+Add channels to it from their menu	チャンネルのメニューから追加できます
+Added. Update the guide to read it	追加しました。読み込むには番組表を更新してください
+Address, login and name	アドレス、ログイン、名前
+Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved	再生の横に ↗ ボタン、メニューに外部プレーヤーを追加し、映画、エピソード、ライブチャンネルを別の動画アプリで開けるようにします。続きの位置は保存されません
+Adults	アダルト
+Afghanistan	アフガニスタン
+Aired	放送済み
+Albania	アルバニア
+Algeria	アルジェリア
+Also in the player, under Sound and subtitles	プレーヤーの「音声と字幕」にもあります
+Another App	別のアプリ
+Another app can't play this	別のアプリではこれを再生できません
+Another channel	別のチャンネル
+Another channel, or one of your guides	別のチャンネル、または番組表のひとつ
+Arabic	アラビア語
+Armenia	アルメニア
+As the guide	番組表のとおり
+Asking for its playlists	プレイリストを問い合わせ中
+Aspect Ratio	アスペクト比
+At least 4 letters	4 文字以上
+Australia	オーストラリア
+Austria	オーストリア
+Azerbaijan	アゼルバイジャン
+Back in	戻るまで
+Back to the menu	メニューに戻る
+Backup	バックアップ
+Backup word set	バックアップの合言葉を設定済み
+Bahrain	バーレーン
+Bangladesh	バングラデシュ
+Belarus	ベラルーシ
+Belgium	ベルギー
+Bolivia	ボリビア
+Bosnia and Herzegovina	ボスニア・ヘルツェゴビナ
+Brazil	ブラジル
+Bulgaria	ブルガリア
+Bulgarian	ブルガリア語
+By hand	手動
+Can't reach {1} from this computer	このパソコンから {1} に接続できません
+Canada	カナダ
+Cast	出演者
+Category before	前のカテゴリ
+Channels go back to their other logos.	チャンネルは元の別のロゴに戻ります。
+Channels shown	表示中のチャンネル
+Channels with no guide whose name looks like an event (it has "vs", "PPV", "Event" or a time, e.g. "ESPN+ 07: Duke vs UNC 7:00 PM") show that name as the programme	番組表がなく、名前がイベントのようなチャンネル("vs"、"PPV"、"Event"、時刻を含むもの。例: "ESPN+ 07: Duke vs UNC 7:00 PM")は、その名前を番組として表示します
+Chile	チリ
+China	中国
+Choose a PIN	PIN を決める
+Choose one, then press its new key. The arrows, Enter, Esc, the numbers and the menu key always do the same.	ひとつ選んで、新しいキーを押してください。矢印、Enter、Esc、数字、メニューキーの働きは変わりません。
+Choose up to 4 channels	チャンネルを 4 つまで選択
+Clear	消去
+Clear guide data?	番組表のデータを消去しますか?
+Clear watch history?	視聴履歴を消去しますか?
+Close the App	アプリを閉じる
+Code	コード
+Colombia	コロンビア
+Competition	大会
+Competitions	大会
+Copied from the TV box	テレビ端末からコピーしました
+Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master.	このネットワークの IMD TV 端末からプレイリスト、お気に入り、カテゴリ、設定をコピーします。端末で 設定 › バックアップと同期 › 同期 を開き、役割をマスターにしてください。
+Copy once	1 回だけコピー
+Copy the box's playlists and settings now	端末のプレイリストと設定を今すぐコピー
+Copying from the TV box	テレビ端末からコピー中
+Costa Rica	コスタリカ
+Couldn't be loaded: {1}	読み込めませんでした: {1}
+Couldn't connect to {1}	{1} に接続できませんでした
+Couldn't copy that picture	その画像をコピーできませんでした
+Couldn't reach the network share	ネットワーク共有に接続できませんでした
+Couldn’t connect to Trakt.	Trakt に接続できませんでした。
+Counts channels by their place in the category instead of the playlist's numbers. The number keys follow it	プレイリストの番号ではなく、カテゴリ内の順番でチャンネルに番号を付けます。数字キーもこれに従います
+Croatia	クロアチア
+Croatian	クロアチア語
+Cuba	キューバ
+Cyprus	キプロス
+Czech	チェコ語
+Czechia	チェコ
+Danish	デンマーク語
+Delete “{1}”?	「{1}」を削除しますか?
+Denmark	デンマーク
+Disconnect	接続を解除
+Disconnect Trakt?	Trakt との接続を解除しますか?
+Dispatcharr's network access settings block this computer (Settings › Network Access › M3U/EPG)	Dispatcharr のネットワークアクセス設定がこのパソコンをブロックしています(Settings › Network Access › M3U/EPG)
+Dominican Republic	ドミニカ共和国
+Downloading	ダウンロード中
+Dutch	オランダ語
+Ecuador	エクアドル
+Edit playlist	プレイリストを編集
+Egypt	エジプト
+El Salvador	エルサルバドル
+English	英語
+Enter a number from 1 to 99999	1 から 99999 までの数字を入力してください
+Enter checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.	Enter でもう一度確認します。この製品は TMDB API を使用していますが、TMDB による推奨や認定を受けたものではありません。
+Enter or a click merges {1} into it	Enter またはクリックで {1} をそこに統合
+Enter or a click on a tile › Add Channel	Enter またはタイルをクリック › チャンネルを追加
+Enter six letters and digits, such as #E5A00D	#E5A00D のように英数字 6 文字を入力してください
+Enter the MAC address as six pairs, like 00:1A:79:12:34:56	MAC アドレスを 00:1A:79:12:34:56 のように 6 組で入力してください
+Enter the PIN	PIN を入力
+Enter the backup word	バックアップの合言葉を入力
+Enter the full address, starting with http:// or https://	http:// または https:// から始まる完全なアドレスを入力してください
+Enter the username and password	ユーザー名とパスワードを入力してください
+Enter to drop, or click its new place	Enter で確定、または新しい場所をクリック
+Episode {1}	エピソード {1}
+Esc to cancel	Esc でキャンセル
+Esc to leave	Esc で終了
+Estonia	エストニア
+Estonian	エストニア語
+Ethiopia	エチオピア
+Every category is hidden. Settings brings them back.	すべてのカテゴリが非表示です。設定で元に戻せます。
+Every shortcut back to its usual key	すべてのショートカットをいつものキーに戻します
+Failed — couldn't save to the folder: {1}	失敗 — フォルダに保存できませんでした: {1}
+Failed — no catch-up for this programme	失敗 — この番組に見逃し配信はありません
+Failed — no stream link	失敗 — ストリームのリンクがありません
+Failed — the channel didn't start	失敗 — チャンネルが始まりませんでした
+Failed — the channel didn't start{1}	失敗 — チャンネルが始まりませんでした{1}
+Failed — {1}	失敗 — {1}
+Fast-forward Live TV	ライブテレビを早送り
+Final	決勝
+Find	探す
+Find a guide	番組表を探す
+Finished	終了
+Finland	フィンランド
+Finnish	フィンランド語
+Follow it	フォローする
+For catch-up that plays the wrong part of a programme	見逃し配信で番組の違う部分が再生されるときに
+For events named after what is on	放送内容がチャンネル名になっているイベント用
+Forward	進む
+Four are chosen already	すでに 4 つ選ばれています
+France	フランス
+Free and open source software. It comes with no warranty	無料のオープンソースソフトウェアです。保証はありません
+French	フランス語
+From your account on the subtitle site. Kept on this computer only, not in backups	字幕サイトのアカウントのものです。このパソコンにのみ保存され、バックアップには含まれません
+Georgia	ジョージア
+German	ドイツ語
+Germany	ドイツ
+Go full screen after this long without a key or a click in the TV guide	番組表でキーもクリックもない状態がこの時間続いたら全画面にします
+Go to link.stremio.com on your phone or computer, sign in and enter this code.	スマートフォンかパソコンで link.stremio.com を開き、サインインしてこのコードを入力してください。
+Greece	ギリシャ
+Greek	ギリシャ語
+Guatemala	グアテマラ
+Guide	番組表
+Guide Time Offset	番組表の時差
+Guide addresses	番組表のアドレス
+Haiti	ハイチ
+Hebrew	ヘブライ語
+Hidden. Settings › Channels & Categories › Categories brings it back	非表示です。設定 › チャンネルとカテゴリ › カテゴリ で元に戻せます
+Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back	非表示です。設定 › チャンネルとカテゴリ › チャンネル › チャンネルを管理 で元に戻せます
+Hide Every {1} Category	すべてのカテゴリを非表示: {1}
+Hide this category	このカテゴリを非表示
+Hides every category that isn't {1} again	{1} 以外のカテゴリをすべてもう一度非表示にします
+Hindi	ヒンディー語
+Honduras	ホンジュラス
+Hong Kong	中華人民共和国香港特別行政区
+How far Left jumps back in movies, series and catch-up. Default: 5 s.	映画、シリーズ、見逃し配信で左キーが戻る長さ。初期値: 5 秒。
+How far Right jumps in movies, series and catch-up. Default: 15 s.	映画、シリーズ、見逃し配信で右キーが進む長さ。初期値: 15 秒。
+How long the channel info stays on screen in full screen, after a key, the mouse or a channel change	キー、マウス、チャンネル変更のあと、全画面でチャンネル情報を表示しておく時間
+How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more	番組表に一度に表示するチャンネルの行数。多いほど行が低く、文字が小さくなります。大きいウィンドウならさらに入ります
+How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top	番組表でチャンネル名に使う幅。残りは番組に使います。「大」と「特大」では上部のロゴの横にチャンネル名も表示します
+How to copy	コピーの方法
+Hungarian	ハンガリー語
+Hungary	ハンガリー
+I forgot the PIN	PIN を忘れた
+IMD TV for Linux, Windows and macOS	Linux、Windows、macOS 用の IMD TV
+IMD TV is already open.	IMD TV はすでに開いています。
+IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV には OpenGL が必要ですが、このパソコンのグラフィックドライバーは対応していません。
+Iceland	アイスランド
+In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen	全画面のライブテレビでは、Esc で直前の 2 つのチャンネルを切り替えます。全画面キーかダブルクリックで全画面を終了します
+In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.	映画、シリーズ、見逃し配信で、操作ボタンが隠れているときに左右キーですぐにスキップします。オフ: 先に操作ボタンを表示します。Enter では常に表示します。
+In the list of playlists	プレイリストの一覧
+In use	使用中
+India	インド
+Indonesia	インドネシア
+Indonesian	インドネシア語
+Iran	イラン
+Iraq	イラク
+Ireland	アイルランド
+Israel	イスラエル
+It has {1} playlist. Playlists here with the same address take its settings; others stay.	プレイリストが {1} 件あります。同じアドレスのプレイリストはその設定を受け取り、ほかはそのまま残ります。
+It has {1} playlists. Playlists here with the same address take its settings; others stay.	プレイリストが {1} 件あります。同じアドレスのプレイリストはその設定を受け取り、ほかはそのまま残ります。
+It keeps what it copied, but no longer follows this computer.	コピーしたものは残りますが、このパソコンのフォローは終わります。
+It may also need a serial number and a device ID. Copy them from the app or box where the portal works.	シリアル番号とデバイス ID も必要な場合があります。ポータルが動作しているアプリや端末からコピーしてください。
+It overlaps more recordings than your playlist allows at once.	プレイリストで同時にできる数を超える録画と重なっています。
+It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add.	再生に mpv と FFmpeg、画面に Slint、ほかに SQLite と tv-logo プロジェクトのロゴを使用しています。IMD TV はチャンネルを提供しません。追加したプレイリストを再生します。
+Italian	イタリア語
+Italy	イタリア
+Its channels open first	このプレイリストのチャンネルを最初に開きます
+Its channels stay in the playlist.	チャンネルはプレイリストに残ります。
+Its channels stay in their own categories.	チャンネルはそれぞれのカテゴリに残ります。
+Its channels, favourites, your categories and guide links are removed.	チャンネル、お気に入り、自分のカテゴリ、番組表との関連付けが削除されます。
+Its file is deleted too.	ファイルも削除されます。
+Its films, series and watch progress are removed.	その映画、シリーズ、視聴の進み具合が削除されます。
+Its followers keep what they copied, and have to be paired again to follow it later.	フォロワーはコピーしたものを保持します。後でまたフォローするには、もう一度ペアリングが必要です。
+Its guide goes too	番組表も削除されます
+Its name, then Enter	名前を入力して Enter
+Its programmes come with the next guide update	番組は次回の番組表更新で届きます
+Ivory Coast	コートジボワール
+Jamaica	ジャマイカ
+Japan	日本
+Japanese	日本語
+Jordan	ヨルダン
+Kazakhstan	カザフスタン
+Keep a favourite team's game in the favourites box after full time	お気に入りチームの試合を、試合終了後もお気に入り欄に残します
+Keep at the bottom	一番下に固定
+Keep at the top	一番上に固定
+Keep the Computer Awake While Recording	録画中はパソコンをスリープさせない
+Keep with the others	ほかと同じ並びにする
+Keeps the channel you are watching on this computer (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when the disk is nearly full.	見ているチャンネルをこのパソコンに保存し(HD で 1 時間約 4 GB)、一時停止や巻き戻しができるようにします。次に開くチャンネルから、MPEG-TS (.ts) と HLS (.m3u8) のチャンネルで使えます。ディスクの空きがほとんどないときは、保存する量を減らすか、保存しません。
+Kenya	ケニア
+Keyboard	キーボード
+Korean	韓国語
+Kosovo	コソボ
+Kuwait	クウェート
+Last copied {1} {2}	最終コピー: {1} {2}
+Last synced {1} {2}	最終同期: {1} {2}
+Latvia	ラトビア
+Leave Full Screen	全画面を終了
+Leave empty for the address	空欄にするとアドレスを使います
+Leave it out	含めない
+Leave out the =	= は入れないでください
+Lebanon	レバノン
+Left for categories	左でカテゴリ
+Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide	番組表でチャンネル名と番組名を 2 行に折り返します。行を高くする必要があります(番組表のチャンネル数を少なく)
+Libya	リビア
+Lithuania	リトアニア
+Live TV shows big tiles beside the category list instead of the guide	ライブテレビで、番組表の代わりにカテゴリ一覧の横に大きなタイルを表示します
+Live pause can't keep this channel	ライブ一時停止はこのチャンネルを保存できません
+Loading	読み込み中
+Loading the playlist	プレイリストを読み込み中
+Lock a category or a channel from its menu: right-click it.	カテゴリやチャンネルは、右クリックのメニューからロックできます。
+Lock category	カテゴリをロック
+Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller	番組表の上部のロゴ。上部が「中」だと各サイズが少し小さくなり、「小」だと「中」までになります。「小」は番組表のロゴも小さくします
+Logo pack	ロゴパック
+Look	見た目
+Look again	もう一度探す
+Look for sport in this category	このカテゴリでスポーツを探す
+Looking for sources	ソースを検索中
+Looking on this network	このネットワークを検索中
+Looks for a new version when the app opens	アプリを開いたときに新しいバージョンを確認します
+Looks for masters on this network	このネットワークでマスターを探します
+Luxembourg	ルクセンブルク
+Malaysia	マレーシア
+Malta	マルタ
+Match Desktop Language	パソコンの言語に合わせる
+Matching the guide	番組表を照合中
+Menu	メニュー
+Menu key or right-click to watch in UHD	メニューキーまたは右クリックで UHD 視聴
+Mexico	メキシコ
+Missed — the app wasn't open	録画できず — アプリが開いていませんでした
+Moldova	モルドバ
+Montenegro	モンテネグロ
+More of	同じグループ:
+Morocco	モロッコ
+Move Down	下へ移動
+Move Up	上へ移動
+Move down	下へ移動
+Move up	上へ移動
+Moves every programme of this guide	この番組表のすべての番組をずらします
+Moves the sound earlier (−) or later (+) to match the picture	映像に合うように音声を早く(−)または遅く(+)します
+Moves this channel's programmes	このチャンネルの番組をずらします
+Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter	矢印キーでカテゴリに移ると、Enter を押さなくてもすぐに番組表にチャンネルを表示します
+Nepal	ネパール
+Netherlands	オランダ
+New Zealand	ニュージーランド
+Next category	次のカテゴリ
+Nigeria	ナイジェリア
+No Key	キーなし
+No channels here	チャンネルはありません
+No connection	接続なし
+No episodes	エピソードはありません
+No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.	フォロワーはまだいません。もう一方の端末で役割をフォロワーにし、マスターを選んでからこのパソコンを選んでください。
+No guide	番組表なし
+No guide with a name like that	その名前の番組表はありません
+No guide, by choice	番組表なし(手動で選択)
+No longer the key for	次のキーではなくなります:
+No recordings yet. Right-click a channel in the guide to record it.	録画はまだありません。番組表でチャンネルを右クリックすると録画できます。
+No subtitles	字幕なし
+No video app was found. Pick one in Settings › Movies & Series › Player App	動画アプリが見つかりません。設定 › 映画とシリーズ › 再生アプリ で選んでください
+None found. The box and this computer must be on the same network, with sync open on the box.	見つかりませんでした。端末とこのパソコンは同じネットワークにあり、端末で同期を開いている必要があります。
+Normal	標準
+North Macedonia	北マケドニア
+Norway	ノルウェー
+Norwegian	ノルウェー語
+Not Here Yet	ここではまだ使えません
+Not in the desktop app yet	デスクトップアプリではまだ使えません
+Not paired with a TV box	テレビ端末とペアリングされていません
+Not supported	非対応
+Nothing copied yet	まだ何もコピーしていません
+Off: kept, but not shown or updated	オフ: 保存したまま、表示も更新もしません
+Oman	オマーン
+On This Computer	このパソコン
+On time	時間どおり
+On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories	オン: すべてのプレイリストを番組表のカテゴリの下に表示します。オフ: このプレイリストのカテゴリだけ
+One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews	チャンネルで Enter を 1 回押すか 1 回クリックすると、すぐに全画面になります。オフの場合、1 回目はプレビューです
+Open	開く
+Open Recordings	録画を開く
+Open a Page	ページを開く
+Open the Page	ページを開く
+Open the app when the computer starts	パソコンの起動時にアプリを開く
+Open the last live channel when the app starts	アプリの起動時に最後のライブチャンネルを開く
+Open {1} in your browser	ブラウザーで {1} を開いてください
+Opening in {1}	{1} で開いています
+Optional	任意
+Optional: XMLTV, with spaces between	任意: XMLTV。複数は空白で区切ります
+Options	オプション
+Other boxes can't follow this computer: {1}	ほかの端末はこのパソコンをフォローできません: {1}
+Other boxes copy this computer	ほかの端末がこのパソコンをコピーします
+PIN set	PIN を設定済み
+Pair with {1} again	{1} ともう一度ペアリングしてください
+Paired	ペアリング済み
+Pakistan	パキスタン
+Panama	パナマ
+Paraguay	パラグアイ
+Persian	ペルシア語
+Peru	ペルー
+Philippines	フィリピン
+Pick a category to show or hide its channels. To move a channel, right-click it in the guide.	カテゴリを選んで、チャンネルの表示と非表示を切り替えます。チャンネルを移動するには、番組表で右クリックします。
+Pick a guide	番組表を選ぶ
+Pick another kind of logo under Channel Logos first	先に「チャンネルロゴ」で別の種類のロゴを選んでください
+Pick by itself	自動で選ぶ
+Pick its program file	プログラムファイルを選ぶ
+Pick the channel it is merged into	統合先のチャンネルを選ぶ
+Picture Shape	映像の形
+Picture: {1}	映像: {1}
+Play or Pause	再生または一時停止
+Player App	再生アプリ
+Playlist address	プレイリストのアドレス
+Playlist's order	プレイリストの順
+Playlists and guides	プレイリストと番組表
+Playlists come from the TV box this app follows. Change them there.	プレイリストは、このアプリがフォローしているテレビ端末のものです。変更はそちらで行ってください。
+Playlists it doesn't have are removed here, then both go their own way	端末にないプレイリストはここから削除され、その後はそれぞれ別々になります
+Plex gave no code	Plex からコードが届きませんでした
+Poland	ポーランド
+Polish	ポーランド語
+Portal address	ポータルのアドレス
+Portugal	ポルトガル
+Portuguese	ポルトガル語
+Press Enter to view	Enter で視聴
+Press the new key, by itself or with Ctrl.	新しいキーを、そのままか Ctrl と一緒に押してください。
+Preview the focused channel after a short pause; when off, press Enter or click to preview	選択中のチャンネルを少し待ってからプレビューします。オフの場合は Enter またはクリックでプレビューします
+Programmes the guide gives no age rating need the PIN too.	番組表に年齢制限の情報がない番組にも PIN が必要になります。
+Puts every Appearance setting back to its default.	外観の設定をすべて初期値に戻します。
+Qatar	カタール
+Reading the backup	バックアップを読み込み中
+Ready: this server records this playlist's channels. Other playlists' channels record on this computer.	準備完了: このプレイリストのチャンネルはこのサーバーが録画します。ほかのプレイリストのチャンネルはこのパソコンで録画します。
+Recently watched channels, and where every film and episode was left.	最近見たチャンネルと、すべての映画とエピソードの続きの位置。
+Record live channels from the guide (right-click a channel)	番組表からライブチャンネルを録画します(チャンネルを右クリック)
+Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.	別のチャンネルを見ながら録画するには、プロバイダーの接続が 2 つ必要です。Xtream のログインは上限をアプリに伝えますが、M3U プレイリストは伝えません。HD の 1 時間で約 2 GB 使います。録画の時刻にはアプリを開いておく必要があり、閉じていると録画できません。
+Recordings of this playlist are made on this computer. Add an API key to record on the server	このプレイリストの録画はこのパソコンで行います。サーバーで録画するには API キーを追加してください
+Reminder set: {1} at {2}	リマインダーを設定しました: {1}、{2}
+Remove from Recently Watched	最近見たチャンネルから削除
+Remove your logo pack?	ロゴパックを削除しますか?
+Reset Appearance?	外観をリセットしますか?
+Reset Shortcuts	ショートカットをリセット
+Resting on a game switches the preview to it. Off: right-click a game and choose Preview.	試合の上で止まると、プレビューがその試合に切り替わります。オフ: 試合を右クリックして「プレビュー」を選びます。
+Resting on a tab with the arrow keys opens it, without pressing Enter. Search and Settings still need Enter	矢印キーでタブの上に止まると、Enter を押さなくても開きます。検索と設定は Enter が必要です
+Restore a backup	バックアップを復元
+Restore it	復元する
+Restore this backup?	このバックアップを復元しますか?
+Restored	復元しました
+Restoring	復元中
+Resume	続きから再生
+Rewind Live TV	ライブテレビを巻き戻し
+Right for later programmes	右で後の番組
+Romania	ルーマニア
+Romanian	ルーマニア語
+Russia	ロシア
+Russian	ロシア語
+Saving from catch-up	見逃し配信から保存中
+Saving guide	番組表を保存中
+Scheduled {1}, {2}	予約済み: {1}、{2}
+Search everything	すべてを検索
+Searching	検索中
+Senegal	セネガル
+Serbia	セルビア
+Serial number	シリアル番号
+Set	設定済み
+Shortcuts	ショートカット
+Show Every {1} Category	すべてのカテゴリを表示: {1}
+Show and hide channels, by category	カテゴリごとにチャンネルの表示と非表示を切り替えます
+Show and hide the playlist's categories	プレイリストのカテゴリの表示と非表示を切り替えます
+Shows each movie's and series' TMDB score on its poster and page	映画とシリーズの TMDB スコアをポスターとページに表示します
+Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it	ウィンドウの幅が十分なら、番組表の横にカテゴリ一覧を常に表示します。最初の列から左キーで移動できます
+Shows the picture's size and rate, and the sound's kind, in the player	プレーヤーに映像のサイズとレート、音声の種類を表示します
+Shows which playlist the guide is from, under the clock	番組表がどのプレイリストのものかを時計の下に表示します
+Signs out on this computer. Your history stays on Trakt.	このパソコンでサインアウトします。履歴は Trakt に残ります。
+Singapore	シンガポール
+Sleep timer: playing stops in 1 minute	スリープタイマー: あと 1 分で再生を停止します
+Slovak	スロバキア語
+Slovakia	スロバキア
+Slovenia	スロベニア
+Somalia	ソマリア
+Sound Off	音声をオフ
+Sound On	音声をオン
+Sound On or Off	音声のオンとオフ
+Sound and Subtitles	音声と字幕
+Sound off	音声オフ
+Sound on	音声オン
+Sound, Subtitles and Picture	音声、字幕、映像
+Sound: {1}	音声: {1}
+South Africa	南アフリカ
+South Korea	韓国
+Space	スペース
+Spain	スペイン
+Spanish	スペイン語
+Specials	スペシャル
+Speed	速度
+Speed: {1}	速度: {1}
+Sport On Now on Home	ホームに放送中のスポーツを表示
+SportsHub needs at least one sport	SportsHub にはスポーツが少なくとも 1 つ必要です
+Sri Lanka	スリランカ
+Stalker portal	Stalker ポータル
+Start again	最初からやり直す
+Started	開始済み
+Started at {1}	{1} に開始
+Starts	開始
+Stop	停止
+Stop being the master?	マスターをやめますか?
+Stop following	フォローをやめる
+Stop following this box	この端末のフォローをやめる
+Stop following?	フォローをやめますか?
+Stop recording and close?	録画を停止して閉じますか?
+Stopped — {1}	停止 — {1}
+Stops the computer sleeping mid-recording; the screen may go dark	録画の途中でパソコンがスリープしないようにします。画面は暗くなることがあります
+Stremio gave no code	Stremio からコードが届きませんでした
+Stremio: no add-on answered	Stremio: 応答したアドオンがありません
+Subtitle Language	字幕の言語
+Subtitles show only when there are some in this language	この言語の字幕があるときだけ表示します
+Subtitles: {1}	字幕: {1}
+Sudan	スーダン
+Sweden	スウェーデン
+Swedish	スウェーデン語
+Switch on at least one library	ライブラリを少なくとも 1 つオンにしてください
+Switched On	オン
+Switzerland	スイス
+Syria	シリア
+TMDB didn't answer	TMDB が応答しませんでした
+TV Guide over the Picture	映像の上に番組表
+TV boxes	テレビ端末
+TV boxes, iPhones and iPads on this network can copy this computer	このネットワークのテレビ端末、iPhone、iPad がこのパソコンをコピーできます
+Taiwan	台湾
+Teams	チーム
+Thai	タイ語
+Thailand	タイ
+That can't be used here	ここでは使えません
+That category is gone	そのカテゴリはなくなりました
+That channel is no longer in the playlist	そのチャンネルはプレイリストにもうありません
+That code wasn't accepted	そのコードは受け付けられませんでした
+That film is no longer in the playlist	その映画はプレイリストにもうありません
+That film isn't in the playlist	その映画はプレイリストにありません
+That is no longer on the server	それはサーバーにもうありません
+That is no longer on the share	それは共有にもうありません
+That isn't a web address	それはウェブアドレスではありません
+That isn't the PIN	PIN が違います
+That isn't the backup word	バックアップの合言葉が違います
+That key moves through the lists. Pick another	そのキーは一覧の移動に使います。別のキーを選んでください
+That playlist is gone	そのプレイリストはなくなりました
+That series isn't in the playlist	そのシリーズはプレイリストにありません
+The TV box's message couldn't be read: pair with it again	テレビ端末からのメッセージを読めませんでした: もう一度ペアリングしてください
+The add-ons have no details for that	アドオンにその詳細はありません
+The answer couldn't be read	応答を読み取れませんでした
+The answer couldn't be read (line {1}, column {2})	応答を読み取れませんでした({1} 行目、{2} 列目)
+The answer was far bigger than expected	応答が想定よりはるかに大きすぎました
+The app is closing	アプリを閉じています
+The app starts in Favourites instead of the last category	最後のカテゴリではなく、お気に入りからアプリを始めます
+The app's database had a problem: {1}	アプリのデータベースに問題が発生しました: {1}
+The app's database is damaged	アプリのデータベースが壊れています
+The app's language; System Default follows the computer	アプリの言語。「システム設定に従う」はパソコンに合わせます
+The backup has no login for it.	バックアップにこのプレイリストのログイン情報はありません。
+The backup has no logins. {1} playlists need one.	バックアップにログイン情報はありません。{1} 件のプレイリストで必要です。
+The best match by name	名前が最も近いもの
+The connection was lost	接続が切れました
+The countries in your playlists and this computer's country	プレイリストに含まれる国と、このパソコンの国
+The episodes couldn't be read. {1}	エピソードを読み取れませんでした。{1}
+The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back.	保存先のファイルが壊れています。別の場所に移し、そのファイルなしでアプリを始めます。テレビ端末のバックアップから、プレイリスト、お気に入り、設定を戻せます。
+The game before	前の試合
+The guide file is damaged or was cut short	番組表ファイルが壊れているか途中で切れています
+The guide file is in an encoding this app can't read	番組表ファイルの文字コードはこのアプリでは読めません
+The guide has no past programmes for this channel	このチャンネルの過去の番組は番組表にありません
+The guide is empty	番組表は空です
+The guide says nothing more about it.	番組表にこれ以上の情報はありません。
+The guide stays empty until the next update.	次回の更新まで番組表は空のままです。
+The key hints in the TV guide and on Home	番組表とホームに出るキーのヒント
+The licence server refused (HTTP {1})	ライセンスサーバーが拒否しました(HTTP {1})
+The login couldn't be encrypted, so it wasn't saved	ログイン情報を暗号化できなかったため、保存しませんでした
+The message couldn't be encrypted	メッセージを暗号化できませんでした
+The next game	次の試合
+The playlist file couldn't be opened	プレイリストファイルを開けませんでした
+The playlist is ready. Its guide is loading.	プレイリストの準備ができました。番組表を読み込んでいます。
+The playlist wasn't added. {1}	プレイリストは追加されませんでした。{1}
+The playlist's name	プレイリストの名前
+The portal kept sending the app elsewhere	ポータルがアプリを別の場所へ転送し続けました
+The portal stopped accepting this login. Check the MAC address.	ポータルがこのログインを受け付けなくなりました。MAC アドレスを確認してください。
+The provider didn't answer. Enter tries again.	プロバイダーが応答しませんでした。Enter でもう一度試します。
+The server answered with error {1}	サーバーがエラー {1} を返しました
+The server doesn't have this any more	これはサーバーにもうありません
+The server gave no code	サーバーからコードが届きませんでした
+The server gave no recording	サーバーから録画が届きませんでした
+The server has no share of that name	サーバーにその名前の共有はありません
+The server isn't answering	サーバーが応答していません
+The server refused it: the login may have ended, or too many devices are watching	サーバーに拒否されました: ログインの期限が切れたか、視聴中の端末が多すぎる可能性があります
+The server refused the login	サーバーがログインを拒否しました
+The server sent a web page instead of the playlist	サーバーがプレイリストではなくウェブページを送ってきました
+The server sent an empty playlist, so nothing was changed	サーバーが空のプレイリストを送ってきたため、何も変更していません
+The server stopped answering	サーバーが応答しなくなりました
+The server's answer to the sign-in couldn't be read	サインインに対するサーバーの応答を読み取れませんでした
+The video app they open in	開くときに使う動画アプリ
+The wrong code was typed too often	間違ったコードの入力が多すぎます
+This Computer's ({1})	このパソコンの設定({1})
+This app becomes a copy: playlists it doesn't have are removed here	このアプリはコピーになります: 端末にないプレイリストはここから削除されます
+This app can't open that kind of address	このアプリはその種類のアドレスを開けません
+This app can't use these yet: {1}	このアプリでまだ使えないもの: {1}
+This app follows {1}. {2}.	このアプリは {1} をフォローしています。{2}。
+This can't be downloaded	これはダウンロードできません
+This channel doesn't say which keys it needs	このチャンネルは必要なキーを示していません
+This channel is protected with Widevine, which this app can't play	このチャンネルは Widevine で保護されており、このアプリでは再生できません
+This channel isn't on the server now	このチャンネルは現在サーバーにありません
+This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.	このパソコンにはパスワードを安全に保管する場所(キーリング)がないため、アプリを閉じるたびにプレイリストへのサインインが必要です。
+This computer has no place to keep passwords safely (a keyring), so servers have to be signed in to again after the app closes.	このパソコンにはパスワードを安全に保管する場所(キーリング)がないため、アプリを閉じるたびにサーバーへのサインインが必要です。
+This computer isn't in the list? Its firewall may be in the way: let IMD TV{1} through on your home network.	一覧にこのパソコンがありませんか? ファイアウォールが原因かもしれません。家庭のネットワークで IMD TV{1} を許可してください。
+This playlist gives no link for past programmes	このプレイリストには過去の番組のリンクがありません
+This playlist has no other category	このプレイリストにほかのカテゴリはありません
+Time Offset	時差
+To move a category, right-click it in the category list.	カテゴリを移動するには、カテゴリ一覧で右クリックします。
+To pause live TV, switch on Live Pause: Settings › Recording & Live Pause	ライブテレビを一時停止するには、ライブ一時停止をオンにしてください: 設定 › 録画とライブ一時停止
+Track {1}	トラック {1}
+Trakt gave no code	Trakt からコードが届きませんでした
+Trakt gave no sign-in	Trakt にサインインできませんでした
+Tunisia	チュニジア
+Turkey	トルコ
+Turkish	トルコ語
+Type	種類
+Type or paste an XMLTV guide URL	XMLTV 番組表の URL を入力または貼り付け
+Type part of a name	名前の一部を入力
+Type this code on {1} to let it copy this computer's playlists, logins and settings	{1} でこのコードを入力すると、このパソコンのプレイリスト、ログイン、設定をコピーできます
+Ukraine	ウクライナ
+United Arab Emirates	アラブ首長国連邦
+United Kingdom	イギリス
+United States	アメリカ合衆国
+Unlock category	カテゴリのロックを解除
+Update Everything Now	今すぐすべて更新
+Update the playlist to load it	読み込むにはプレイリストを更新してください
+Updated	更新しました
+Updated from Trakt	Trakt から更新しました
+Updating from Trakt	Trakt から更新中
+Uruguay	ウルグアイ
+Use 4 to 8 digits	4~8 桁の数字にしてください
+Use at least 4 letters	4 文字以上にしてください
+Use the PIN	PIN を使う
+Usual Key	いつものキー
+Venezuela	ベネズエラ
+Vietnam	ベトナム
+Volume	音量
+Volume Down	音量を下げる
+Volume Up	音量を上げる
+Volume {1}	音量 {1}
+Watch in UHD: {1}	UHD で視聴: {1}
+What Esc does in the live TV guide while a channel is playing	チャンネルの再生中に、ライブテレビの番組表で Esc を押したときの動作
+What it recorded is kept	録画済みの部分は保存されます
+What to do on the other box	もう一方の端末での操作
+What was copied stays, and playlists can be changed here again.	コピーしたものは残り、プレイリストはまたここで変更できます。
+Where live pause keeps the channel: {1}	ライブ一時停止がチャンネルを保存する場所: {1}
+Where new episodes are looked for	新しいエピソードを探す場所
+With	共演
+With none picked, the categories named like “Sport”	何も選ばない場合は「Sport」のような名前のカテゴリ
+Write each as find=replace	それぞれを「検索=置換」の形で入力します
+Yemen	イエメン
+Your Teams (Click One to Remove It)	自分のチーム(クリックで削除)
+Your playlists couldn't be read	プレイリストを読み取れませんでした
+Your playlists, settings and log are in {1}	プレイリスト、設定、ログは {1} にあります
+hidden	非表示
+http://… or the full path of a file	http://… またはファイルの完全なパス
+not loaded yet	未読み込み
+picked by hand	手動で選択
+switched off	オフ
+updated {1}	更新: {1}
+{1} can't be found. Check the address and your internet connection	{1} が見つかりません。アドレスとインターネット接続を確認してください
+{1} can't be used: {2}	{1} を使用できません: {2}
+{1} channels	{1} チャンネル
+{1} didn't answer in time	{1} が時間内に応答しませんでした
+{1} has a security certificate that can't be trusted	{1} のセキュリティ証明書は信頼できません
+{1} is being recorded or downloaded. What was saved so far is kept.	{1} を録画またはダウンロード中です。ここまで保存した分は残ります。
+{1} is blocked on your network, probably by an ad blocker	{1} はお使いのネットワークでブロックされています。広告ブロッカーが原因かもしれません
+{1} is merged into {2}	{1} を {2} に統合しました
+{1} kept sending the app elsewhere	{1} がアプリを別の場所へ転送し続けました
+{1} logos read, {2} channels matched	ロゴ {1} 個を読み込み、{2} チャンネルと一致
+{1} movies, {2} series	映画 {1} 本、シリーズ {2} 本
+{1} no longer allows this computer: pair with it again	{1} はこのパソコンを許可しなくなりました: もう一度ペアリングしてください
+{1} no longer exist in the playlists	{1} 件はプレイリストにもうありません
+{1} sent an answer the app couldn't read	{1} の応答をアプリが読み取れませんでした
+{1} starts at {2} on {3}	{1} は {2} に開始({3})
+{1} things are being recorded or downloaded. What was saved so far is kept.	{1} 件を録画またはダウンロード中です。ここまで保存した分は残ります。
+{1} things were restored.	{1} 件を復元しました。
+{1} things were restored{2}.	{1} 件を復元しました{2}。
+{1} v {2} starts at {3}	{1} 対 {2} は {3} に開始
+{1} v {2} starts at {3} on {4}	{1} 対 {2} は {3} に開始({4})
+{1}, {2} channels, {3}	{1}、{2} チャンネル、{3}
+{1}. Nothing was saved.	{1}。何も保存していません。
+{1}. Recordings another IMD TV saves there are listed too	{1}。別の IMD TV がそこに保存した録画も一覧に出ます
+• A follower becomes a copy of this computer: it takes its playlists, favourites, categories and settings. Playlists that aren't here are removed from it.	• フォロワーはこのパソコンのコピーになります。プレイリスト、お気に入り、カテゴリ、設定を受け取り、ここにないプレイリストはフォロワーから削除されます。
+• Changes made on a follower are replaced at its next sync. What you watch is shared both ways.	• フォロワーで行った変更は、次の同期で置き換えられます。視聴の記録は双方向で共有されます。
+• Logins are sent only to boxes you pair, on this network.	• ログイン情報は、このネットワークでペアリングした端末にだけ送られます。
+• This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours.	• このパソコンの電源が入っていて、IMD TV が開いている必要があります。フォロワーは次に IMD TV を開いたとき、または 6 時間以内に変更を受け取ります。
+↑ ↓ to move	↑ ↓ で移動
+↑ ↓ to pick a channel	↑ ↓ でチャンネルを選択
+→ for the top	→ で先頭へ
+↗  External Player	↗  外部プレーヤー

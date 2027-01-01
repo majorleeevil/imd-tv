@@ -1,20 +1,36 @@
   Guide update failed; trying again at {1}	  Guideuppdateringen misslyckades; nytt försök kl. {1}
+1 Season	1 säsong
 1 row	1 rad
+1. On the other box, open IMD TV › Settings › Backup & Sync › Sync.	1. Öppna IMD TV › Inställningar › Säkerhetskopia & synk › Synk på den andra boxen.
 12A and up	12A och uppåt
 13:05 instead of 1.05pm	13:05 i stället för 1.05 pm
 15 and up	15 och uppåt
 18 only	Endast 18
 2 rows	2 rader
+2. Set Role to Follower, then choose Turn On and OK.	2. Ställ Roll på Följare och välj sedan Slå på och OK.
 24-Hour Clock	24-timmarsklocka
+3. Still on the other box, choose Master, then pick this computer from the list.	3. Välj Huvudbox på den andra boxen och sedan den här datorn i listan.
+4 to 8 digits	4 till 8 siffror
+4. A six-digit code appears here. Type it on the other box and choose Pair.	4. En sexsiffrig kod visas här. Skriv den på den andra boxen och välj Para ihop.
+A .zip file of pictures named like your channels	En .zip-fil med bilder som heter som dina kanaler
 A Box	En box
+A ClearKey key is neither hex nor base64	En ClearKey-nyckel är varken hex eller base64
+A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it.	En PIN-kod gör att låsta kategorier, kanaler och program inte kan ses utan den. Den är inget kassaskåp: den som kommer åt datorns filer kan ta sig förbi den.
+A backup saved by IMD TV on a TV box	En säkerhetskopia som IMD TV sparat på en tv-box
 A category of the newest movies and series (by the date the playlist gives) after Continue Watching	En kategori med de nyaste filmerna och serierna (efter spellistans datum) efter Fortsätt titta
 A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	En kanal utan guide använder en med samma namn, t.ex. Sport HEVC använder Sport
 A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart	En färgad prick på varje kanals logotyp och vid spellistans namn, för att skilja dem åt
 A hex colour such as #E5A00D. Leave it empty for the theme's own	En hexfärg som #E5A00D. Lämna tomt för temats egen
+A media server has to load something	En medieserver måste ladda något
+A playlist has to load something	En spellista måste ladda något
+A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open	En ruta 5 minuter innan ett lag du följer spelar. Resultat hämtas då medan appen är öppen
+A recording is using this playlist's connection	En inspelning använder spellistans anslutning
 A smaller header makes the guide taller, with more channels	En mindre rubrik gör guiden högre, med fler kanaler
+A to Z	A till Ö
 A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide	En ▶ före namnet på kanalen som spelas, så att du hittar den igen efter att ha bläddrat i guiden
 API Key	API-nyckel
 About	Om
+About this programme	Om programmet
 About {1} GB free ≈ {2} HD	Cirka {1} GB ledigt ≈ {2} HD
 Above Provider Categories	Ovanför leverantörens kategorier
 Above and Below	Över och under
@@ -38,7 +54,12 @@ Add Source	Lägg till källa
 Add Stremio Account	Lägg till Stremio-konto
 Add a Channel	Lägg till en kanal
 Add a Keyword	Lägg till sökord
+Add a playlist	Lägg till en spellista
+Add a playlist first.	Lägg till en spellista först.
+Add a playlist to start: Settings › Playlists & Servers	Lägg till en spellista för att börja: Inställningar › Spellistor och servrar
 Add another Xtream, M3U, Dispatcharr or Stalker playlist	Lägg till en till Xtream-, M3U-, Dispatcharr- eller Stalker-spellista
+Add channels by right-clicking them in the guide. Move up and Move down there change their order.	Lägg till kanaler genom att högerklicka på dem i guiden. Flytta upp och Flytta ner där ändrar ordningen.
+Add channels to it from their menu	Lägg till kanaler från deras meny
 Add to Category	Lägg till i kategori
 Add to Favourites	Lägg till i Favoriter
 Add to Multi-Watch	Lägg till i Multi-Watch
@@ -47,12 +68,19 @@ Add {1} to Favourites	Lägg till {1} i favoriter
 Add, rename, time-shift or remove guide sources	Lägg till, byt namn på, tidsförskjut eller ta bort guidekällor
 Add, update and manage your playlists	Lägg till, uppdatera och hantera dina spellistor
 Add-on Address	Tilläggets adress
+Added. Update the guide to read it	Tillagd. Uppdatera guiden för att läsa in den
 Adding server…	Lägger till server…
+Address, login and name	Adress, inloggning och namn
 Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	Lägger till Alla sport, Alla nyheter, Alla barn och mer i listan, var och en samlar spellistans kategorier med det i namnet
 Adds a category with every channel of the categories you show (up to 5,000)	Lägger till en kategori med alla kanaler från kategorierna du visar (upp till 5 000)
 Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	Lägger till en kategori med favoriter du inte har sett klart. En serie kommer tillbaka när den får nya avsnitt.
+Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved	Lägger till en ↗-knapp bredvid Spela, och Extern spelare i menyerna, för att öppna filmer, avsnitt och livekanaler i en annan videoapp. Var du slutade sparas inte
 Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	Lägger till filmer och avsnitt du sett klart i din Trakt-historik, markerar det du sett på annat håll och visar din Trakt-bevakningslista
+Adults	Vuxna
 Africa (Other Countries)	Afrika (övriga länder)
+Aired	Sänt
+Albania	Albanien
+Algeria	Algeriet
 All	Alla
 All Categories	Alla kategorier
 All Channels	Alla kanaler
@@ -64,59 +92,87 @@ All Sports	Alla sport
 All as One List	Allt i en lista
 Allow {1}?	Tillåt {1}?
 Alphabetical	Alfabetiskt
+Also in the player, under Sound and subtitles	Även i spelaren, under Ljud och undertexter
 Always shown, so the menu can't lock you out	Visas alltid, så menyn inte låser ute dig
 American Football	Amerikansk fotboll
+Another App	En annan app
+Another app can't play this	En annan app kan inte spela det här
+Another channel	En annan kanal
+Another channel, or one of your guides	En annan kanal eller en av dina guider
 Any Channel	Alla kanaler
 Appearance	Utseende
 Appearance settings reset to default	Utseendeinställningarna har återställts till standard
+Arabic	Arabiska
+Armenia	Armenien
 As in Settings ({1})	Som i Inställningar ({1})
+As the guide	Som guiden
 Asia	Asien
 Asia (Other Countries)	Asien (övriga länder)
 Ask for a PIN before rated content or a locked category plays	Fråga efter PIN-kod innan åldersklassat innehåll eller en låst kategori spelas upp
 Ask for the PIN	Fråga efter PIN-kod
 Ask to Watch from the Start	Fråga om att titta från början
+Asking for its playlists	Frågar efter dess spellistor
+Aspect Ratio	Bildförhållande
 Aspect Ratio: {1}	Bildformat: {1}
+At least 4 letters	Minst 4 bokstäver
 Audio	Ljud
 Audio Sync	Ljudsynk
 Audio Sync: {1}	Ljudsynk: {1}
 Audio: {1}	Ljud: {1}
+Australia	Australien
 Australian Rules	Australisk fotboll
+Austria	Österrike
 Auto-Play Next Episode	Spela nästa avsnitt automatiskt
 Automatic	Automatisk
 Automatic Guide	Automatisk guide
 Automatic Library	Automatiskt bibliotek
 Autoplay While Scrolling	Spela automatiskt vid bläddring
+Azerbaijan	Azerbajdzjan
 BACK	TILLBAKA
 Back	Tillbaka
 Back Goes to Last Channel	Tillbaka går till senaste kanalen
 Back Through Watched Channels	Bakåt bland sedda kanaler
+Back in	Tillbaka i
 Back in TV Guide	Tillbaka i tv-guiden
+Back to the menu	Tillbaka till menyn
 Background Colour	Bakgrundsfärg
 Background colour of {1}	Bakgrundsfärg för {1}
+Backup	Säkerhetskopia
 Backup & Restore	Säkerhetskopiera & återställ
 Backup & Sync	Säkerhetskopia & synk
 Backup Word	Reservord
+Backup word set	Säkerhetskopians ord är inställt
 Backups and sync through your own Google Drive	Säkerhetskopior och synk via din egen Google Drive
 Baseball	Baseboll
 Basketball	Basket
 Before You Record	Innan du spelar in
 Before You Turn On Sync	Innan du slår på synk
+Belarus	Vitryssland
+Belgium	Belgien
 Below Provider Categories	Under leverantörens kategorier
 Blend the preview into the background; off shows it as a framed box	Tona in förhandsvisningen i bakgrunden; av visar den som en inramad ruta
 Borrow Guide from Similar Channels	Låna guide från liknande kanaler
+Bosnia and Herzegovina	Bosnien och Hercegovina
 Both	Båda
 Boxing	Boxning
+Brazil	Brasilien
 Browse Files…	Bläddra bland filer…
 Buffer Before Playing	Buffert före uppspelning
+Bulgaria	Bulgarien
+Bulgarian	Bulgariska
+By hand	För hand
 CATEGORIES	KATEGORIER
 Can't play {1}: {2}	Kan inte spela {1}: {2}
 Can't reach TMDB	Kan inte nå TMDB
 Can't reach {1} from this TV	Det går inte att nå {1} från den här tv:n
+Can't reach {1} from this computer	Kan inte nå {1} från den här datorn
+Canada	Kanada
 Cancel	Avbryt
 Cancel Recording	Avbryt inspelning
 Cancel Reminder	Avbryt påminnelse
 Capitalise Names	Namn med stor begynnelsebokstav
 Caribbean	Karibien
+Cast	Rollista
 Cast & Title Logos	Skådespelare och titellogotyper
 Cast: {1}	Skådespelare: {1}
 Catch-Up	Catch-up
@@ -132,6 +188,7 @@ Category	Kategori
 Category List	Kategorilista
 Category Name	Kategorinamn
 Category Name Clean-Up	Städa kategorinamn
+Category before	Föregående kategori
 Change Channel Number	Ändra kanalnummer
 Change Logo	Byt logotyp
 Change PIN	Ändra PIN-kod
@@ -152,18 +209,28 @@ Channel names written all in capitals show as “Sky Movies Action”; initials 
 Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	Kanal {1} är tilldelad {2}. Om du trycker på Bekräfta flyttas {2} till {3}.
 Channels	Kanaler
 Channels & Categories	Kanaler & kategorier
+Channels go back to their other logos.	Kanalerna får tillbaka sina andra logotyper.
 Channels in Guide	Kanaler i guiden
 Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	Kanaler i en kategori som bara skiljer sig med prefix / suffix, eller Channel 1 i stället för Channel One osv., visas som en enda kanal.
+Channels shown	Kanaler som visas
+Channels with no guide whose name looks like an event (it has "vs", "PPV", "Event" or a time, e.g. "ESPN+ 07: Duke vs UNC 7:00 PM") show that name as the programme	Kanaler utan guide vars namn ser ut som ett evenemang (med ”vs”, ”PPV”, ”Event” eller en tid, t.ex. ”ESPN+ 07: Duke vs UNC 7:00 PM”) visar namnet som program
 Check for Updates	Sök efter uppdateringar
 Checking your Plex account…	Kontrollerar ditt Plex-konto…
 Checking…	Kontrollerar…
+China	Kina
 Choose Channels	Välj kanaler
 Choose Source	Välj källa
 Choose a Backup Word	Välj ett reservord
 Choose a Box	Välj en box
+Choose a PIN	Välj en PIN-kod
+Choose one, then press its new key. The arrows, Enter, Esc, the numbers and the menu key always do the same.	Välj en och tryck sedan på den nya tangenten. Pilarna, Enter, Esc, siffrorna och menytangenten gör alltid samma sak.
+Choose up to 4 channels	Välj upp till 4 kanaler
 Choose up to {1} channels	Välj upp till {1} kanaler
+Clear	Rensa
 Clear Guide Data	Rensa guidedata
 Clear Watch History	Rensa tittarhistorik
+Clear guide data?	Rensa guidedata?
+Clear watch history?	Rensa tittarhistoriken?
 ClearKey channel without keys	ClearKey-kanal utan nycklar
 ClearKey key set without “{1}”	ClearKey-nyckeluppsättning utan “{1}”
 ClearKey key “{1}” is neither hex nor base64	ClearKey-nyckeln “{1}” är varken hex eller base64
@@ -172,11 +239,15 @@ Clock	Klocka
 Clock in Player	Klocka i spelaren
 Close	Stäng
 Close Multi-Watch	Stäng Multi-Watch
+Close the App	Stäng appen
+Code	Kod
 Code Shown on {1}	Kod som visas på {1}
 Code: {1}	Kod: {1}
 Colon in Times	Kolon i klockslag
 Comma-separated find=replace, e.g. 3840P=4K, RAW=	Kommaseparerade sök=ersätt, t.ex. 3840P=4K, RAW=
 Comma-separated, e.g. UK|, US |, 4K:	Kommaseparerade, t.ex. UK|, US |, 4K:
+Competition	Tävling
+Competitions	Tävlingar
 Confirm	Bekräfta
 Connect	Anslut
 Connect Trakt	Anslut Trakt
@@ -188,20 +259,38 @@ Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds
 Contact	Kontakt
 Continue	Fortsätt
 Continue Watching First	Fortsätt titta först
+Copied from the TV box	Kopierat från tv-boxen
+Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master.	Kopierar spellistor, favoriter, kategorier och inställningar från en IMD TV-box i nätverket. Öppna Inställningar › Säkerhetskopia & synk › Synk på boxen och ställ Roll på Huvudbox.
+Copy once	Kopiera en gång
+Copy the box's playlists and settings now	Kopiera boxens spellistor och inställningar nu
 Copy {1} to	Kopiera {1} till
+Copying from the TV box	Kopierar från tv-boxen
 Copying {1}	Kopierar {1}
 Couldn't add the server	Det gick inte att lägga till servern
+Couldn't be loaded: {1}	Kunde inte laddas: {1}
+Couldn't connect to {1}	Kunde inte ansluta till {1}
+Couldn't copy that picture	Bilden kunde inte kopieras
 Couldn't load the playlist: {1}	Kunde inte läsa in spellistan: {1}
+Couldn't reach the network share	Nätverksresursen kunde inte nås
 Couldn't reach the portal: {1}	Kunde inte nå portalen: {1}
 Couldn't reach {1}	Kunde inte nå {1}
 Couldn't save the backup: {1}	Kunde inte spara säkerhetskopian: {1}
+Couldn’t connect to Trakt.	Kunde inte ansluta till Trakt.
 Country	Land
+Counts channels by their place in the category instead of the playlist's numbers. The number keys follow it	Räknar kanaler efter deras plats i kategorin i stället för spellistans nummer. Siffertangenterna följer det
 Create Your Own Multi-Watch	Skapa din egen Multi-Watch
 Create a category of your own	Skapa en egen kategori
 Create, rename and delete your own categories	Skapa, byt namn på och ta bort egna kategorier
+Croatia	Kroatien
+Croatian	Kroatiska
+Cuba	Kuba
 Custom	Egen
+Cyprus	Cypern
+Czech	Tjeckiska
+Czechia	Tjeckien
 D	O
 DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	DRM-fel ({1}): licensen eller nycklarna nekades, eller så kan den här enheten inte spela denna DRM
+Danish	Danska
 Dark	Mörkt
 Dark uses near-black versions of the theme colour	Mörkt använder nästan svarta versioner av temafärgen
 Darts	Dart
@@ -217,16 +306,22 @@ Delete Playlist	Ta bort spellista
 Delete {1}?	Ta bort {1}?
 Delete {1}? Its channels, favourites, your categories and guide links are removed. OK to confirm.	Ta bort {1}? Dess kanaler, favoriter, dina kategorier och guidelänkar tas bort. OK för att bekräfta.
 Delete {1}? Its films, series and watch progress are removed. OK to confirm.	Ta bort {1}? Dess filmer, serier och tittarförlopp tas bort. OK för att bekräfta.
+Delete “{1}”?	Ta bort ”{1}”?
 Delete “{1}”? Its channels stay in their own categories	Ta bort “{1}”? Dess kanaler finns kvar i sina egna kategorier
+Denmark	Danmark
 Description Time to Scroll	Väntetid före rullning
 Dim Behind	Mörkare bakgrund
 Director	Regi
 Director & Producers	Regi och produktion
 Director: {1}	Regi: {1}
 Disable Parental Lock	Inaktivera föräldralås
+Disconnect	Koppla från
 Disconnect Trakt	Koppla från Trakt
+Disconnect Trakt?	Koppla från Trakt?
 Dismiss	Stäng
+Dispatcharr's network access settings block this computer (Settings › Network Access › M3U/EPG)	Dispatcharrs inställningar för nätverksåtkomst blockerar den här datorn (Settings › Network Access › M3U/EPG)
 Documentaries	Dokumentärer
+Dominican Republic	Dominikanska republiken
 Done	Klar
 Don’t Download	Ladda inte ner
 Down While Watching	Ned när du tittar
@@ -237,14 +332,18 @@ Download of {1} was interrupted. Resume?	Nedladdningen av {1} avbröts. Återupp
 Download the TV Guide Now	Ladda ner tv-guiden nu
 Download the guide after a playlist update	Ladda ner guiden efter en spellisteuppdatering
 Download the guide each time the app opens	Ladda ner guiden varje gång appen öppnas
+Downloading	Laddar ner
 Downloading {1}	Laddar ner {1}
 Downloading {1} ({2} of {3})	Hämtar {1} ({2} av {3})
 Downloading · {1}	Laddar ner · {1}
 Downloading… {1}%	Laddar ner… {1}%
+Dutch	Nederländska
 EPG Logos	EPG-logotyper
 EPG Sources	EPG-källor
 EPG Sources · {1}	EPG-källor · {1}
+Edit playlist	Redigera spellista
 Edit {1}	Redigera {1}
+Egypt	Egypten
 Email	E-post
 Emby Server Address	Emby-serverns adress
 Emby request failed: HTTP {1}	Emby-förfrågan misslyckades: HTTP {1}
@@ -253,30 +352,57 @@ End 5 min Earlier	Sluta 5 min tidigare
 End 5 min Later	Sluta 5 min senare
 End Late	Sluta senare
 Ends at {1}	Slutar {1}
+English	Engelska
+Enter a number from 1 to 99999	Ange ett nummer från 1 till 99999
+Enter checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.	Enter kontrollerar igen. Produkten använder TMDB:s API men är varken godkänd eller certifierad av TMDB.
 Enter it below as you would in the Emby app, for example http://192.168.1.10:8096.	Ange den nedan som i Emby-appen, till exempel http://192.168.1.10:8096.
 Enter it below as you would in the Jellyfin app, for example http://192.168.1.10:8096.	Ange den nedan som i Jellyfin-appen, till exempel http://192.168.1.10:8096.
+Enter or a click merges {1} into it	Enter eller ett klick slår ihop {1} med den
+Enter or a click on a tile › Add Channel	Enter eller ett klick på en ruta › Lägg till kanal
+Enter six letters and digits, such as #E5A00D	Ange sex bokstäver och siffror, som #E5A00D
+Enter the MAC address as six pairs, like 00:1A:79:12:34:56	Ange MAC-adressen som sex par, som 00:1A:79:12:34:56
+Enter the PIN	Ange PIN-koden
+Enter the backup word	Ange säkerhetskopians ord
+Enter the full address, starting with http:// or https://	Ange hela adressen, med början http:// eller https://
 Enter the share's username and password below. Leave both empty for a guest share.	Ange resursens användarnamn och lösenord nedan. Lämna båda tomma för en gästresurs.
+Enter the username and password	Ange användarnamn och lösenord
+Enter to drop, or click its new place	Enter för att släppa, eller klicka på den nya platsen
 Enter your Emby username and password below.	Ange ditt användarnamn och lösenord för Emby nedan.
 Enter your Jellyfin username and password below.	Ange ditt användarnamn och lösenord för Jellyfin nedan.
 Enter your Stremio email and password below.	Ange din e-postadress och ditt lösenord för Stremio nedan.
 Entertainment	Underhållning
 Entries that could not be read: {1}	Poster som inte kunde läsas: {1}
 Episode on Continue Watching Cards	Avsnitt på Fortsätt titta-korten
+Episode {1}	Avsnitt {1}
+Esc to cancel	Esc för att avbryta
+Esc to leave	Esc för att lämna
+Estonia	Estland
+Estonian	Estniska
+Ethiopia	Etiopien
 Europe	Europa
 Europe (Other Countries)	Europa (övriga länder)
 Even Logo Sizes	Jämnstora logotyper
 Event Channels: Name as Guide	Evenemangskanaler: namn som guide
 Every Time	Varje gång
 Every category detected as {1}	Alla kategorier som identifierats som {1}
+Every category is hidden. Settings brings them back.	Alla kategorier är dolda. Inställningar tar tillbaka dem.
 Every server on this Plex account is already added	Alla servrar på det här Plex-kontot har redan lagts till
+Every shortcut back to its usual key	Alla kortkommandon tillbaka till sina vanliga tangenter
 Expires {1}	Går ut {1}
 External Player	Extern spelare
 Fade the preview into the background, like the TV guide. Off: a framed box.	Tona ut förhandstitten mot bakgrunden, som TV-tablån. Av: en ram.
 Failed	Misslyckades
+Failed — couldn't save to the folder: {1}	Misslyckades — kunde inte spara i mappen: {1}
 Failed — couldn't save to {1}: {2}	Misslyckades — kunde inte spara till {1}: {2}
+Failed — no catch-up for this programme	Misslyckades — ingen catch-up för programmet
+Failed — no stream link	Misslyckades — ingen strömlänk
+Failed — the channel didn't start	Misslyckades — kanalen startade inte
 Failed — the channel didn't start (HTTP {1})	Misslyckades — kanalen startade inte (HTTP {1})
+Failed — the channel didn't start{1}	Misslyckades — kanalen startade inte{1}
+Failed — {1}	Misslyckades — {1}
 Failed: {1}	Misslyckades: {1}
 Fast-forward	Spola framåt
+Fast-forward Live TV	Snabbspola live-tv framåt
 Favourites	Favoriter
 Favourites and Recent Channels	Favoriter och senaste kanaler
 Favourites and Your Categories First	Favoriter och dina kategorier först
@@ -284,21 +410,35 @@ Favourites per Playlist	Favoriter per spellista
 Favourites show only the favourites of the playlist in use, not those of every playlist	Favoriter visar bara den använda spellistans favoriter, inte alla spellistors
 Fill	Fyll
 Films and episodes you save wait for each other instead of all downloading at once	Filmer och avsnitt du sparar väntar på varandra i stället för att laddas ner samtidigt
+Final	Slut
+Find	Sök
+Find a guide	Hitta en guide
+Finished	Avslutad
+Finnish	Finska
 First Priority	Första prioritet
+Follow it	Följ den
 Followed Games Only	Bara matcher du följer
 Followers	Följare
 Following {1}: changes made here are replaced at the next sync.	Följer {1}: ändringar som görs här ersätts vid nästa synk.
 Font	Typsnitt
 Football	Fotboll
 For Nuvio and other Stremio add-on users: no account needed	För Nuvio och andra som använder Stremio-tillägg: inget konto behövs
+For catch-up that plays the wrong part of a programme	För catch-up som spelar fel del av ett program
+For events named after what is on	För evenemang som heter efter det som visas
 Forget Master	Glöm huvudboxen
 Formula 1	Formel 1
+Forward	Framåt
 Forward Through Watched Channels	Framåt bland sedda kanaler
+Four are chosen already	Fyra är redan valda
 Fourth Priority	Fjärde prioritet
 Frame: Around the Picture	Ram: runt bilden
 Frame: Around the Tile	Ram: runt rutan
+France	Frankrike
 Free Space	Ledigt utrymme
+Free and open source software. It comes with no warranty	Fri programvara med öppen källkod. Den har ingen garanti
 Free and open source. Buy me a coffee if you'd like	Gratis och med öppen källkod. Bjud mig på en kaffe om du vill
+French	Franska
+From your account on the subtitle site. Kept on this computer only, not in backups	Från ditt konto på undertextsidan. Sparas bara på den här datorn, inte i säkerhetskopior
 From {1}, Record For	Från {1}, spela in i
 Full Screen	Helskärm
 Full Screen After	Helskärm efter
@@ -312,27 +452,40 @@ Game Reminders	Matchpåminnelser
 Games	Spel
 General	Allmänt
 Genres	Genrer
+Georgia	Georgien
+German	Tyska
+Germany	Tyskland
+Go full screen after this long without a key or a click in the TV guide	Gå till helskärm när det gått så här länge utan tangent eller klick i tv-guiden
 Go to Full Screen	Gå till helskärm
 Go to Live	Gå till live
+Go to link.stremio.com on your phone or computer, sign in and enter this code.	Gå till link.stremio.com på din telefon eller dator, logga in och ange koden.
 Go to the Categories	Gå till kategorierna
 Go to the Menu	Gå till menyn
 Graphite	Grafit
+Greece	Grekland
+Greek	Grekiska
 Green	Grön
 Guide Layout	Programguidelayout
 Guide Options	Guidealternativ
 Guide Options · {1}	Guidealternativ · {1}
+Guide Time Offset	Guidens tidsförskjutning
 Guide Time Offset · {1}	Tidsförskjutning för guiden · {1}
 Guide Time Offset: {1}	Tidsförskjutning för guiden: {1}
+Guide addresses	Guideadresser
 Guide for {1}	Guide för {1}
 Guide rows, header and titles	Guiderader, rubrik och titlar
 Guide times drift: scheduled recordings start this much earlier	Guidetider glider: schemalagda inspelningar startar så mycket tidigare
 Half-time	Halvtid
 Handball	Handboll
 Header Size	Rubrikstorlek
+Hebrew	Hebreiska
 Hidden	Dold
+Hidden. Settings › Channels & Categories › Categories brings it back	Dold. Inställningar › Kanaler & kategorier › Kategorier tar tillbaka den
+Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back	Dold. Inställningar › Kanaler & kategorier › Kanaler › Hantera kanaler tar tillbaka den
 Hide	Dölj
 Hide All	Dölj alla
 Hide Channel Names	Dölj kanalnamn
+Hide Every {1} Category	Dölj alla kategorier: {1}
 Hide Header Channels	Dölj rubrikkanaler
 Hide divider rows such as “#### CHANNEL ####”	Dölj avdelarrader som “#### KANAL ####”
 Hide or show the {1} ticked channel	Dölj eller visa den {1} markerade kanalen
@@ -340,44 +493,99 @@ Hide or show the {1} ticked channels	Dölj eller visa de {1} markerade kanalerna
 Hide scores, results, match events and recent form	Dölj ställningar, resultat, matchhändelser och senaste form
 Hide the Add Tile	Dölj rutan Lägg till
 Hide the Menu Until It's Used	Dölj menyn tills den används
+Hide this category	Dölj kategorin
+Hides every category that isn't {1} again	Döljer återigen alla kategorier som inte är {1}
 Hides every category that isn't {1} again, in every playlist	Döljer på nytt varje kategori som inte är {1}, i alla spellistor
 Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles	Döljer taggar som ”TOP -”, ”NF -” eller ”UK:” i början av film- och serietitlar
 Hold {1} to return to full screen	Håll in {1} för att återgå till helskärm
 Home	Hem
 Home Page	Startsida
+Hong Kong	Hongkong SAR
 How dates show next to the clock. Each choice shows today as an example	Hur datum visas bredvid klockan. Varje val visar dagens datum som exempel
 How each tab is drawn in the top menu	Hur varje flik visas i övre menyn
+How far Left jumps back in movies, series and catch-up. Default: 5 s.	Hur långt Vänster hoppar bakåt i filmer, serier och catch-up. Standard: 5 s.
+How far Right jumps in movies, series and catch-up. Default: 15 s.	Hur långt Höger hoppar framåt i filmer, serier och catch-up. Standard: 15 s.
 How long a long programme description waits before it scrolls	Hur länge en lång programbeskrivning väntar innan den rullar
 How long an unlock lasts	Hur länge en upplåsning gäller
+How long the channel info stays on screen in full screen, after a key, the mouse or a channel change	Hur länge kanalinfon visas i helskärm efter en tangent, musen eller ett kanalbyte
+How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more	Hur många kanalrader guiden visar samtidigt; fler rader är lägre med mindre text. Ett stort fönster rymmer fler
 How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	Hur många rader med affischer sidorna Filmer och Serier visar samtidigt; 2 rader ger mindre affischer
 How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	Hur mycket av strömmen som laddas innan uppspelningen startar, och igen efter ett avbrott. Mer ger färre avbrott men en långsammare start. Gäller från nästa kanal eller titel du startar.
+How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top	Hur mycket plats guiden ger kanalnamn; programmen får resten. Stor och Extra stor visar också kanalnamnet bredvid logotypen högst upp
 How much the picture behind the top menu is darkened	Hur mycket bilden bakom övre menyn mörkas
 How often every media server downloads its films and series again in the background	Hur ofta varje medieserver hämtar sina filmer och serier igen i bakgrunden
 How often every playlist downloads again in the background	Hur ofta varje spellista hämtas igen i bakgrunden
 How often the guide downloads in the background	Hur ofta guiden laddas ner i bakgrunden
 How the whole app looks	Hur hela appen ser ut
+How to copy	Så kopierar du
+Hungarian	Ungerska
+Hungary	Ungern
+I forgot the PIN	Jag har glömt PIN-koden
+IMD TV for Linux, Windows and macOS	IMD TV för Linux, Windows och macOS
+IMD TV is already open.	IMD TV är redan öppet.
+IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV behöver OpenGL, och datorns grafikdrivrutin erbjuder det inte.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV använder Trakt men är inte godkänd eller certifierad av Trakt.
 IMD TV {1} is available	IMD TV {1} finns
 Ice Hockey	Ishockey
+Iceland	Island
 Icon & Name	Ikon och namn
 Icon Only	Endast ikon
+In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen	I live-tv i helskärm växlar Esc mellan de två senaste kanalerna. Helskärmstangenten eller ett dubbelklick lämnar helskärm
+In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.	I filmer, serier och catch-up hoppar Vänster och Höger direkt när kontrollerna är dolda. Av: de visar kontrollerna först. Enter visar dem alltid.
 In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	I spellistornas serier, från IntroDB:s fria communitylista. IntroDB får veta vilket avsnitt du spelar.
+In the list of playlists	I listan med spellistor
+In use	Används
+India	Indien
+Indonesia	Indonesien
+Indonesian	Indonesiska
 Info Bar Stays For	Infofältet visas i
 Info Overlay	Informationsöverlägg
 International	Internationellt
 Invalid username or password	Ogiltigt användarnamn eller lösenord
+Iraq	Irak
+Ireland	Irland
+It has {1} playlist. Playlists here with the same address take its settings; others stay.	Den har {1} spellista. Spellistor här med samma adress får dess inställningar; andra stannar.
+It has {1} playlists. Playlists here with the same address take its settings; others stay.	Den har {1} spellistor. Spellistor här med samma adress får deras inställningar; andra stannar.
+It keeps what it copied, but no longer follows this computer.	Den behåller det den kopierat, men följer inte längre den här datorn.
+It may also need a serial number and a device ID. Copy them from the app or box where the portal works.	Det kan också behövas ett serienummer och ett enhets-ID. Kopiera dem från appen eller boxen där portalen fungerar.
+It overlaps more recordings than your playlist allows at once.	Den överlappar fler inspelningar än spellistan tillåter samtidigt.
+It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add.	Appen använder mpv och FFmpeg för uppspelning, Slint för skärmarna, SQLite och logotyper från projektet tv-logo. IMD TV ger inga kanaler: det spelar spellistorna du lägger till.
+Italian	Italienska
+Italy	Italien
+Its channels open first	Dess kanaler öppnas först
+Its channels stay in the playlist.	Dess kanaler stannar i spellistan.
+Its channels stay in their own categories.	Dess kanaler stannar i sina egna kategorier.
+Its channels, favourites, your categories and guide links are removed.	Dess kanaler, favoriter, dina kategorier och guidekopplingar tas bort.
+Its file is deleted too.	Filen tas också bort.
+Its films, series and watch progress are removed.	Dess filmer, serier och tittarförlopp tas bort.
+Its followers keep what they copied, and have to be paired again to follow it later.	Dess följare behåller det de kopierat och måste paras ihop igen för att följa den senare.
+Its guide goes too	Dess guide försvinner också
+Its name, then Enter	Namnet, sedan Enter
+Its programmes come with the next guide update	Dess program kommer med nästa guideuppdatering
+Ivory Coast	Côte d’Ivoire
+Japanese	Japanska
 Jellyfin Server Address	Jellyfin-serverns adress
 Jellyfin request failed: HTTP {1}	Jellyfin-förfrågan misslyckades: HTTP {1}
+Jordan	Jordanien
+Kazakhstan	Kazakstan
 Keep Categories on the Left	Kategorier alltid till vänster
 Keep It	Behåll
 Keep Recording	Fortsätt spela in
 Keep Watching	Fortsätt titta
+Keep a favourite team's game in the favourites box after full time	Behåller ett favoritlags match i favoritrutan efter slutsignalen
+Keep at the bottom	Håll längst ner
+Keep at the top	Håll högst upp
 Keep for Later	Spara till senare
+Keep the Computer Awake While Recording	Håll datorn vaken under inspelning
+Keep with the others	Håll med de andra
+Keeps the channel you are watching on this computer (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when the disk is nearly full.	Sparar kanalen du tittar på i datorn (cirka 4 GB i timmen i HD), så att du kan pausa och gå tillbaka. Fungerar med MPEG-TS- (.ts) och HLS-kanaler (.m3u8), från nästa kanal du öppnar. Sparar mindre, eller inget, när disken är nästan full.
 Key Invalid	Ogiltig nyckel
 Key Status	Nyckelstatus
+Keyboard	Tangentbord
 Kick-off	Avspark
 Kick-off in {1}	Avspark om {1}
 Kids	Barn
+Korean	Koreanska
 L	F
 LIVE Tag on the Preview	LIVE-märke på förhandsvisningen
 Language	Språk
@@ -385,17 +593,28 @@ Languages & Countries	Språk & länder
 Large	Stor
 Last 5	Senaste 5
 Last Channel on Start	Senaste kanal vid start
+Last copied {1} {2}	Senast kopierat: {1} {2}
 Last synced {1}	Senast synkad {1}
+Last synced {1} {2}	Senast synkat: {1} {2}
 Latency	Fördröjning
 Later	Senare
 Latin America (Other Countries)	Latinamerika (övriga länder)
+Latvia	Lettland
+Leave Full Screen	Lämna helskärm
 Leave Multi-Watch?	Lämna Multi-Watch?
+Leave empty for the address	Lämna tomt för adressen
 Leave empty for the usual name	Lämna tomt för det vanliga namnet
+Leave it out	Utelämna den
+Leave out the =	Utelämna =
 Leave {1} Out of the Restore	Utelämna {1} från återställningen
 Leaving out: {1}	Utelämnar: {1}
+Lebanon	Libanon
 Left While Watching	Vänster när du tittar
 Left and Right Skip	Vänster och Höger spolar
+Left for categories	Vänster för kategorier
+Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide	Låt kanalnamn och programtitlar brytas på 2 rader i guiden. Det kräver högre rader: få kanaler i guiden
 Libraries to Load from {1}	Bibliotek att läsa in från {1}
+Libya	Libyen
 Licence	Licens
 Light	Ljust
 Lines channel logos up on the left instead of centring them.	Placerar kanallogotyperna till vänster i stället för i mitten.
@@ -404,29 +623,46 @@ Lineups appear about an hour before kick-off.	Laguppställningar visas ungefär 
 Lineups due any minute	Startelvor när som helst
 Lineups in {1}	Startelvor om {1}
 Listed in Change sport	Finns i Byt sport
+Lithuania	Litauen
 Live Pause	Livepaus
 Live Pause and Rewind	Pausa och spola tillbaka live
 Live TV	Live-TV
 Live TV categories	Kategorier för live-tv
+Live TV shows big tiles beside the category list instead of the guide	Live-tv visar stora rutor bredvid kategorilistan i stället för guiden
+Live pause can't keep this channel	Livepaus kan inte spara den här kanalen
 Load {1} from This Media Server	Läs in {1} från den här medieservern
 Load {1} from This Playlist	Läs in {1} från den här spellistan
+Loading	Laddar
 Loading episodes…	Läser in avsnitt…
+Loading the playlist	Laddar spellistan
 Loads the libraries switched on above	Läser in biblioteken som är aktiverade ovan
 Lock Content Rated	Lås innehåll klassat
 Lock Content with No Rating	Lås innehåll utan åldersgräns
 Lock Settings	Lås inställningarna
+Lock a category or a channel from its menu: right-click it.	Lås en kategori eller en kanal från dess meny: högerklicka på den.
+Lock category	Lås kategori
 Locked	Låst
 Login failed: {1}	Inloggningen misslyckades: {1}
 Login for {1}	Inloggning för {1}
 Login rejected by server (HTTP {1})	Inloggningen nekades av servern (HTTP {1})
 Logo Only	Endast logotyp
 Logo for {1}	Logotyp för {1}
+Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller	Logotyp i guidens rubrik. Med rubriken Medel blir varje storlek lite mindre; med rubriken Liten stannar den på Medel. Liten gör också guidens logotyper mindre
+Logo pack	Logotypspaket
 Logos & Names	Logotyper & namn
 Logos on the Left	Logotyper till vänster
 Logos, name clean-up and header channels	Logotyper, namnstädning och rubrikkanaler
 Logos: {1}	Logotyper: {1}
+Look	Utseende
+Look again	Sök igen
+Look for sport in this category	Leta efter sport i kategorin
 Look in These Categories	Sök i de här kategorierna
+Looking for sources	Söker efter källor
+Looking on this network	Söker i nätverket
 Looking…	Söker…
+Looks for a new version when the app opens	Söker efter en ny version när appen öppnas
+Looks for masters on this network	Söker efter huvudboxar i nätverket
+Luxembourg	Luxemburg
 MAC Address	MAC-adress
 MOVIES	FILMER
 Make Main Picture	Gör till huvudbild
@@ -441,12 +677,16 @@ Mark Watched	Markera som sedd
 Mark the Playing Channel	Markera kanalen som spelas
 Master	Huvudbox
 Match Again Now	Filtrera igen nu
+Match Desktop Language	Som datorns språk
 Match Details	Matchdetaljer
 Match TV Language	Matcha tv-språk
 Matched {1} of {2} images	Matchade {1} av {2} bilder
+Matching the guide	Matchar guiden
 Media Servers	Medieservrar
 Medium	Medel
+Menu	Meny
 Menu & Top Bar	Meny & toppfält
+Menu key or right-click to watch in UHD	Menytangenten eller högerklick för att se i UHD
 Merge Across	Slå ihop över
 Merge Channel	Slå ihop kanal
 Merge Channels	Slå ihop kanaler
@@ -458,12 +698,24 @@ Merge only within each category, or also when the same channel is in different c
 Merge this playlist's duplicate channels	Slå ihop den här spellistans dubbletter
 Merged into {1}	Sammanslagna i {1}
 Merging	Sammanslagning
+Mexico	Mexiko
 Middle East	Mellanöstern
+Missed — the app wasn't open	Missad — appen var inte öppen
 Missing Guides	Saknade guider
+Moldova	Moldavien
 More Like This	Liknande
+More of	Mer av
+Morocco	Marocko
 Move	Flytta
+Move Down	Flytta ner
+Move Up	Flytta upp
+Move down	Flytta ner
 Move to Another Category	Flytta till en annan kategori
+Move up	Flytta upp
 Move {1} To	Flytta {1} till
+Moves every programme of this guide	Flyttar alla program i guiden i tid
+Moves the sound earlier (−) or later (+) to match the picture	Flyttar ljudet tidigare (−) eller senare (+) så att det passar bilden
+Moves this channel's programmes	Flyttar kanalens program i tid
 Movie categories	Filmkategorier
 Movies	Filmer
 Movies & Series	Filmer och serier
@@ -475,6 +727,7 @@ Movies and TV shows from a NAS or a computer's shared folder	Filmer och serier f
 Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	Filmer och serier letar även efter undertexter på den här sajten med din egen API-nyckel; de visas bland spelarens undertextval
 Movies and series from the add-ons on your Stremio account	Filmer och serier från tilläggen på ditt Stremio-konto
 Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	Om du flyttar en kanal ställs sorteringen för den här kategorin in på Manuell. Den utgår från ordningen som visas nu.
+Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter	När du går till en kategori med piltangenterna visas dess kanaler i guiden direkt, utan Enter
 Multi-Line Names	Flerradiga namn
 Music	Musik
 My Logo Pack	Mitt logotypspaket
@@ -484,51 +737,75 @@ Name + Logo	Namn + logotyp
 Name Only	Endast namn
 Navigation Hints	Navigeringstips
 Needs a TMDB key: Settings › Movies & Series › TMDB Ratings	Kräver en TMDB-nyckel: Inställningar › Filmer & serier › TMDB-betyg
+Netherlands	Nederländerna
 Network Share Address	Nätverksresursens adress
 New Category	Ny kategori
+New Zealand	Nya Zeeland
 New number	Nytt nummer
 News	Nyheter
 News and help	Nyheter och hjälp
 Next Channel	Nästa kanal
 Next Episode	Nästa avsnitt
+Next category	Nästa kategori
 Next: {1} {2}	Nästa: {1} {2}
+No Key	Ingen tangent
 No Stalker portal found at {1}	Ingen Stalker-portal hittades på {1}
 No Stremio add-on answered at that address	Inget Stremio-tillägg svarade på den adressen
 No category names change	Inga kategorinamn ändras
 No channel names change	Inga kanalnamn ändras
 No channel {1}	Ingen kanal {1}
 No channels found	Inga kanaler hittades
+No channels here	Inga kanaler här
+No connection	Ingen anslutning
+No episodes	Inga avsnitt
 No expiry date	Inget utgångsdatum
 No favourite teams yet: pick a league on the left, then a team.	Inga favoritlag än: välj en liga till vänster, sedan ett lag.
+No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.	Inga följare än. Ställ Roll på Följare på den andra boxen, välj sedan Huvudbox och den här datorn.
 No free connection: {1} is recording	Ingen ledig anslutning: {1} spelas in
 No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	Inga matcher för dina lag eller tävlingar den här dagen. Välj dem under Favoritlag och Favorittävlingar.
 No games on this day.	Inga matcher den här dagen.
+No guide	Ingen guide
 No guide for this channel	Ingen guide för den här kanalen
 No guide information	Ingen guideinformation
+No guide with a name like that	Ingen guide med ett sådant namn
+No guide, by choice	Ingen guide, enligt val
 No images in this zip	Inga bilder i zip-filen
+No longer the key for	Inte längre tangenten för
 No matches	Inga träffar
 No movies found	Inga filmer hittades
 No programmes found	Inga program hittades
+No recordings yet. Right-click a channel in the guide to record it.	Inga inspelningar än. Högerklicka på en kanal i guiden för att spela in den.
 No series found	Inga serier hittades
 No stats for this game yet.	Ingen statistik för den här matchen än.
+No subtitles	Inga undertexter
 No tables for this sport	Inga tabeller för den här sporten
+No video app was found. Pick one in Settings › Movies & Series › Player App	Ingen videoapp hittades. Välj en i Inställningar › Filmer och serier › Spelarapp
 No video files found on the share	Inga videofiler hittades på resursen
 None	Ingen
 None found	Inga hittades
+None found. The box and this computer must be on the same network, with sync open on the box.	Inget hittades. Boxen och datorn måste vara i samma nätverk, med synk öppen på boxen.
 None of the leagues or teams you follow play on this day	Ingen liga eller inget lag du följer spelar den här dagen
 None of these are in your playlists	Inget av dessa finns i dina spellistor
+North Macedonia	Nordmakedonien
+Norway	Norge
+Norwegian	Norska
+Not Here Yet	Finns inte här än
 Not Now	Inte nu
 Not Set	Inte angiven
 Not a readable backup file	Inte en läsbar säkerhetskopia
 Not copied: {1}	Inte kopierat: {1}
 Not downloaded	Inte nerladdad
 Not enough space to import this pack	Inte tillräckligt med utrymme för att importera paketet
+Not in the desktop app yet	Finns inte i datorappen än
 Not loaded from this media server	Inte inläst från den här medieservern
 Not on any of your channels right now	Visas inte på någon av dina kanaler just nu
+Not paired with a TV box	Inte ihopparad med en tv-box
+Not supported	Stöds inte
 Not synced yet	Inte synkad ännu
 Not updated yet	Inte uppdaterad ännu
 Nothing	Ingenting
 Nothing Here	Inget här
+Nothing copied yet	Inget kopierat än
 Nothing here yet. Channels, movies and series you watch show up here.	Inget här än. Kanaler, filmer och serier du tittar på visas här.
 Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.	Inget att visa här än. Om spellistan har filmer eller serier kan deras kategorier vara dolda i Inställningar.
 Number from 1 in Each Category	Numrera från 1 i varje kategori
@@ -539,36 +816,57 @@ OK · {1} · {2} programmes	OK · {1} · {2} program
 Off	Av
 Off hides both tabs, for live TV only. Playlists keep their movies and series	Av döljer båda flikarna, bara live-tv. Spellistorna behåller sina filmer och serier
 Off keeps it in the list but never downloads or uses it	Av behåller den i listan men laddar aldrig ner eller använder den
+Off: kept, but not shown or updated	Av: behålls, men visas eller uppdateras inte
 Off: no Home tab, and the app opens on Live TV.	Av: ingen Hem-flik, appen öppnas på Live-tv.
 On (Live TV Only)	På (endast live-tv)
 On (Universal)	På (överallt)
 On Now	Sänds nu
+On This Computer	På den här datorn
 On a phone or computer signed in to Jellyfin, open Settings › Quick Connect and enter this code.	Öppna Inställningar › Quick Connect på en mobil eller dator som är inloggad i Jellyfin och ange den här koden.
 On a phone or computer, open {1} and enter this code	Öppna {1} på en telefon eller dator och ange den här koden
 On or off, and which countries they come from	På eller av, och vilka länder de kommer från
+On time	I tid
 On your phone or computer, go to plex.tv/link and enter this code.	Gå till plex.tv/link på mobilen eller datorn och ange den här koden.
 On {1} at {2}	På {1} kl. {2}
 On: 11:20pm. Off: 11.20pm	På: 11:20pm. Av: 11.20pm
+On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories	På: alla spellistor visas under tv-guidens kategorier. Av: bara den här spellistans kategorier
 On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	På: varje spellista du använder får guider med öppen källkod, så uppdateringar tar längre tid. Av: bara spellistan som används.
 One Large	En stor
+One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews	Ett tryck på Enter eller ett klick på en kanal går direkt till helskärm; när det är av förhandsvisar det första
 Online Subtitles	Undertexter online
 Only direct links play: titles whose add-ons offer only torrents can't play here.	Bara direktlänkar spelas upp: titlar vars tillägg bara erbjuder torrents kan inte spelas upp här.
 Only this country's channels in the automatic guide	Bara det här landets kanaler i den automatiska guiden
 Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	Bara det som behövs för att titta: döljer SportsHub, Inspelningar, Multi-Watch och de flesta inställningar och menyer, utan uppdateringsmeddelanden. Av tar tillbaka allt.
+Open	Öppna
 Open Categories as You Move	Öppna kategorier när du flyttar dig
+Open Recordings	Öppna inspelningar
 Open Tabs on Highlight	Öppna flikar vid markering
+Open a Page	Öppna en sida
+Open the Page	Öppna sidan
+Open the app when the computer starts	Öppna appen när datorn startar
+Open the last live channel when the app starts	Öppna den senaste livekanalen när appen startar
+Open {1} in your browser	Öppna {1} i din webbläsare
 Open-Source Guide	Öppen källkod-guide
 Open-Source Guides for Every Playlist	Guider med öppen källkod för varje spellista
 Open-Source Logos	Öppen källkod-logotyper
 Open-source	Öppen källkod
 Opening Settings needs the PIN, so nobody else can change them.	För att öppna Inställningar krävs PIN-koden, så att ingen annan kan ändra dem.
 Opening a catch-up channel in full screen asks: live, or the programme from its start	När en kanal med catch-up öppnas i helskärm frågar appen: live, eller programmet från början
+Opening in {1}	Öppnas i {1}
+Optional	Valfritt
+Optional: XMLTV, with spaces between	Valfritt: XMLTV, med mellanslag emellan
+Options	Alternativ
 Order of movies and series in every category	Ordning på filmer och serier i varje kategori
 Other	Övrigt
 Other Playlists in the Category List	Andra spellistor i kategorilistan
+Other boxes can't follow this computer: {1}	Andra boxar kan inte följa den här datorn: {1}
+Other boxes copy this computer	Andra boxar kopierar den här datorn
 P	S
 PG and Up	PG och uppåt
 PIN	PIN-kod
+PIN set	PIN-kod inställd
+Pair with {1} again	Para ihop med {1} igen
+Paired	Ihopparad
 Paired with {1}	Ihopparad med {1}
 Parental Controls	Föräldrakontroll
 Partly	Delvis
@@ -576,14 +874,26 @@ Password	Lösenord
 Past Days to Keep	Tidigare dagar att spara
 Pause	Pausa
 Per Programme	Per program
+Persian	Persiska
+Philippines	Filippinerna
 Pick a Day · {1}	Välj dag · {1}
 Pick a Server	Välj en server
+Pick a category to show or hide its channels. To move a channel, right-click it in the guide.	Välj en kategori för att visa eller dölja dess kanaler. Högerklicka på en kanal i guiden för att flytta den.
+Pick a guide	Välj en guide
+Pick another kind of logo under Channel Logos first	Välj först en annan sorts logotyp under Kanallogotyper
+Pick by itself	Välj automatiskt
+Pick its program file	Välj programfilen
+Pick the channel it is merged into	Välj kanalen den slås ihop med
 Picture	Bild
 Picture & Sound	Bild och ljud
+Picture Shape	Bildform
 Picture in Picture	Bild i bild
+Picture: {1}	Bild: {1}
 Play	Spela
 Play from Start	Spela från början
+Play or Pause	Spela eller pausa
 Playback	Uppspelning
+Player App	Spelarapp
 Player Info	Spelarinfo
 Playing	Spelar upp
 Playlist	Spellista
@@ -591,44 +901,63 @@ Playlist Colours	Spellisternas färger
 Playlist Name	Playlistnamn
 Playlist Name in the Guide	Spellistans namn i guiden
 Playlist Name in the Player	Spellistans namn i spelaren
+Playlist address	Spellistans adress
 Playlist request failed: HTTP {1} {2}	Spellisteförfrågan misslyckades: HTTP {1} {2}
+Playlist's order	Spellistans ordning
 Playlists	Spellistor
 Playlists & Servers	Spellistor och servrar
+Playlists and guides	Spellistor och guider
+Playlists come from the TV box this app follows. Change them there.	Spellistorna kommer från tv-boxen som appen följer. Ändra dem där.
+Playlists it doesn't have are removed here, then both go their own way	Spellistor den inte har tas bort här, sedan går båda sin egen väg
 Plays this language when the film or episode has it	Spelar det här språket när filmen eller avsnittet har det
+Plex gave no code	Plex gav ingen kod
 Plex request failed: HTTP {1}	Plex-begäran misslyckades: HTTP {1}
 Plex, Jellyfin, Emby, Stremio and network folders	Plex, Jellyfin, Emby, Stremio och nätverksmappar
+Poland	Polen
+Polish	Polska
+Portal address	Portaladress
 Portal login failed: {1}	Portalinloggningen misslyckades: {1}
 Portal: {1}\nIt may also need this box's serial number and device ID. Copy them from the app or box where the portal works.	Portal: {1}\nDen kan också behöva serienummer och enhets-ID. Kopiera dem från appen eller boxen där portalen fungerar.
+Portuguese	Portugisiska
 Practice {1}	Träning {1}
 Prefixes or Suffixes to Remove	Prefix eller suffix att ta bort
 Prefixes or Suffixes to Rename	Prefix eller suffix att byta namn på
+Press Enter to view	Tryck på Enter för att titta
+Press the new key, by itself or with Ctrl.	Tryck på den nya tangenten, ensam eller med Ctrl.
 Press {1} on this channel for full screen	Tryck på {1} på kanalen för helskärm
 Press {1} to exit application	Tryck på {1} för att avsluta appen
 Press {1} to return to full screen	Tryck på {1} för att återgå till helskärm
 Preview	Förhandsgranska
 Preview Fade	Toning av förhandsvisning
 Preview on Focus	Förhandsvisning vid fokus
+Preview the focused channel after a short pause; when off, press Enter or click to preview	Förhandsvisa den markerade kanalen efter en kort paus; när det är av, tryck på Enter eller klicka
 Previous Channel	Föregående kanal
 Priority	Prioritet
 Programme Description	Programbeskrivning
+Programmes the guide gives no age rating need the PIN too.	Även program utan åldersgräns i guiden kräver PIN-koden.
 Pts	P
 Purple	Lila
 Put Back in Its Own Category	Lägg tillbaka i sin egen kategori
+Puts every Appearance setting back to its default.	Återställer alla utseendeinställningar till standard.
 Puts the Continue Watching row above Favourites	Lägger raden Fortsätt titta ovanför favoriterna
 QR Code for {1}	QR-kod för {1}
 Qualifying	Kval
 Questions and feedback	Frågor och feedback
 RECORDINGS	INSPELNINGAR
 Race	Lopp
+Reading the backup	Läser säkerhetskopian
+Ready: this server records this playlist's channels. Other playlists' channels record on this computer.	Klar: servern spelar in den här spellistans kanaler. Andra spellistors kanaler spelas in på datorn.
 Recent Channels in Info Bar	Senaste kanaler i infofältet
 Recently Added	Nyligen tillagda
 Recently Added Category	Kategorin Nyligen tillagt
 Recently Watched	Senast sedda
+Recently watched channels, and where every film and episode was left.	Nyligen sedda kanaler och var du slutade i varje film och avsnitt.
 Record	Spela in
 Record Buttons in the Player	Inspelningsknappar i spelaren
 Record Now	Spela in nu
 Record Series: {1}	Spela in serien: {1}
 Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	Spela in och Stoppa inspelning i livespelaren. Av döljer bara knapparna: inspelning från guiden och catch-up-nedladdningar fungerar fortfarande.
+Record live channels from the guide (right-click a channel)	Spela in livekanaler från guiden (högerklicka på en kanal)
 Record on {1}	Spela in {1}
 Record {1}	Spela in {1}
 Record {1}?	Spela in {1}?
@@ -636,6 +965,7 @@ Recorded	Inspelade
 Recording	Inspelning
 Recording & Live Pause	Inspelning och livepaus
 Recording needs your only connection, so watching will stop.	Inspelningen kräver din enda anslutning, så tittandet avbryts.
+Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.	Att spela in en kanal medan du ser en annan kräver två anslutningar från din leverantör. Xtream-inloggningar talar om gränsen för appen; M3U-spellistor gör det inte. En timme HD tar cirka 2 GB. Appen måste vara öppen när en inspelning ska börja: är den stängd missas inspelningen.
 Recording starts soon	Inspelningen startar snart
 Recording {1}	Spelar in {1}
 Recording {1} is using your only connection	Inspelningen av {1} använder din enda anslutning
@@ -646,10 +976,12 @@ Recording {1} — watching stopped	Spelar in {1} — tittandet avbröts
 Recording · ends {1}	Spelar in · slutar {1}
 Recording · {1}	Inspelning · {1}
 Recordings	Inspelningar
+Recordings of this playlist are made on this computer. Add an API key to record on the server	Inspelningar från spellistan görs på den här datorn. Lägg till en API-nyckel för att spela in på servern
 Records every new episode of a series, or every programme with your words in its title	Spelar in varje nytt avsnitt av en serie, eller varje program med dina ord i titeln
 Red	Röd
 Remind Me	Påminn mig
 Reminder	Påminnelse
+Reminder set: {1} at {2}	Påminnelse inställd: {1} kl. {2}
 Remove	Ta bort
 Remove Logo Pack	Ta bort logotypspaket
 Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	Tar bort senast sedda kanaler och Fortsätt titta, med återupptagningspunkter och sedd-markeringar, för alla spellistor
@@ -660,12 +992,14 @@ Remove downloaded programmes and automatic channel links	Ta bort nedladdade prog
 Remove from Continue Watching	Ta bort från Fortsätt titta
 Remove from Favourites	Ta bort från Favoriter
 Remove from Multi-Watch	Ta bort från Multi-Watch
+Remove from Recently Watched	Ta bort från Nyligen sedda
 Remove from {1}	Ta bort från {1}
 Remove or rename prefixes and suffixes in category names	Ta bort eller byt namn på prefix och suffix i kategorinamn
 Remove or rename prefixes and suffixes such as “UK|”	Ta bort eller byt namn på prefix och suffix som “UK|”
 Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names	Ta bort små och inringade bokstäver och symboler som ”ᴿᴬᵂ”, ”ⓋⒾⓅ” och ”◉” från kanalnamn
 Remove this media server from the app	Ta bort den här medieservern från appen
 Remove this playlist from the app	Ta bort den här spellistan från appen
+Remove your logo pack?	Ta bort ditt logotypspaket?
 Remove {1} from Favourites	Ta bort {1} från favoriter
 Remove {1}?	Ta bort {1}?
 Rename	Byt namn
@@ -674,21 +1008,37 @@ Rename “{1}”	Byt namn på “{1}”
 Rename…	Byt namn…
 Reset	Återställ
 Reset Appearance	Återställ utseende
+Reset Appearance?	Återställa utseendet?
+Reset Shortcuts	Återställ kortkommandon
 Reset Top Menu	Återställ övre menyn
 Resolution	Upplösning
+Resting on a game switches the preview to it. Off: right-click a game and choose Preview.	Stannar du på en match byter förhandsvisningen till den. Av: högerklicka på en match och välj Förhandsgranska.
+Resting on a tab with the arrow keys opens it, without pressing Enter. Search and Settings still need Enter	Stannar du på en flik med piltangenterna öppnas den utan Enter. Sök och Inställningar kräver fortfarande Enter
 Restore	Återställ
+Restore a backup	Återställ en säkerhetskopia
 Restore failed: {1}	Återställningen misslyckades: {1}
+Restore it	Återställ den
+Restore this backup?	Återställa säkerhetskopian?
+Restored	Återställd
 Restored {1} settings, skipped {2} that no longer exist	Återställde {1} inställningar, hoppade över {2} som inte längre finns
 Restored {1} settings, skipped {2} that no longer exist. Not restored: {3}	Återställde {1} inställningar, hoppade över {2} som inte längre finns. Inte återställt: {3}
+Restoring	Återställer
 Restoring {1}	Återställer {1}
 Restoring {1}…	Återställer {1}…
+Resume	Fortsätt
 Resume Download	Återuppta nedladdning
 Rewind	Spola bakåt
+Rewind Live TV	Spola tillbaka live-tv
 Right While Watching	Höger när du tittar
+Right for later programmes	Höger för senare program
+Romania	Rumänien
+Romanian	Rumänska
 Row {1} of {2} on Home	Rad {1} av {2} på Hem
 Rows and titles	Rader och titlar
 Rugby League	Rugby league
 Rugby Union	Rugby union
+Russia	Ryssland
+Russian	Ryska
 SEARCH	SÖK
 SERIES	SERIER
 SETTINGS	INSTÄLLNINGAR
@@ -700,40 +1050,52 @@ Save Recordings To	Spara inspelningar i
 Saved {1} to Downloads	Sparade {1} i Nedladdningar
 Saved {1} to the USB stick	Sparade {1} på USB-minnet
 Saved {1} to {2}	Sparade {1} i {2}
+Saving from catch-up	Sparar från catch-up
 Saving from catch-up · {1}	Sparar från catch-up · {1}
+Saving guide	Sparar guiden
 Saving {1} ({2} of {3})	Sparar {1} ({2} av {3})
 Scan with your phone to fill in the form there.\nOr enter this address manually:\n{1}\nThe phone must be on the same network as the TV.	Skanna med din telefon för att fylla i formuläret där.\nEller ange den här adressen manuellt:\n{1}\nTelefonen måste vara på samma nätverk som TV:n.
 Scan with your phone, or visit\n{1}	Skanna med mobilen, eller besök\n{1}
 Scheduled	Schemalagda
 Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.	Schemalagda inspelningar avbryts och pågående inspelning stoppas. Dina inspelningar sparas.
+Scheduled {1}, {2}	Schemalagd: {1}, {2}
 Scheduled {1}, {2} {3}	Schemalagd: {1}, {2} {3}
 Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	{1} schemalagt, {2} {3}. Det överlappar fler inspelningar än din spellista tillåter samtidigt.
 Score on Posters	Betyg på affischer
 Scores unavailable right now	Resultat är inte tillgängliga just nu
 Scotland	Skottland
 Search	Sök
+Search everything	Sök i allt
 Search {1}…	Sök i {1}…
 Search: {1}	Sök: {1}
+Searching	Söker
 Season {1}	Säsong {1}
 Second Half	Andra halvlek
 Second Priority	Andra prioritet
 Selected	Vald
 Selected: {1}	Valda: {1}
+Serbia	Serbien
+Serial number	Serienummer
 Series	Serier
 Series and Keywords	Serier och sökord
 Series categories	Serikategorier
 Server Address	Serveradress
 Server added	Servern har lagts till
 Servers	Servrar
+Set	Inställd
 Set Up a Follower	Ställ in en följare
 Settings	Inställningar
+Shortcuts	Kortkommandon
 Show	Visa
 Show All	Visa alla
 Show Channel Names	Visa kanalnamn
+Show Every {1} Category	Visa alla kategorier: {1}
 Show Movies & Series Tabs	Visa flikarna Filmer & Serier
 Show Ping	Visa ping
 Show SportsHub	Visa SportsHub
 Show What's New	Visa nyheter
+Show and hide channels, by category	Visa och dölj kanaler, per kategori
+Show and hide the playlist's categories	Visa och dölj spellistans kategorier
 Show in Top Menu	Visa i övre menyn
 Show live channels' subtitles (in the subtitle language) when the stream has them	Visa livekanalernas undertexter (på undertextspråket) när strömmen har dem
 Show on Home	Visa på Hem
@@ -749,14 +1111,19 @@ Shown	Visas
 Shown as “{1}”; empty uses the address	Visas som “{1}”; tomt använder adressen
 Shown on Home when it has something in it	Visas på Hem när den har innehåll
 Shows Continue Watching as landscape pictures instead of posters	Visar Fortsätt titta med liggande bilder i stället för affischer
+Shows each movie's and series' TMDB score on its poster and page	Visar TMDB-betyget för varje film och serie på affischen och sidan
 Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	Visar varje films och series TMDB-betyg på dess sida. Kräver en egen gratis TMDB-nyckel.
+Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it	Visar alltid kategorilistan bredvid guiden när fönstret är brett nog; Vänster från första kolumnen går in i den
 Shows the list of changes once after an update	Visar listan med ändringar en gång efter en uppdatering
 Shows the main actors and the title’s own logo on film and series pages.	Visar huvudrollsinnehavarna och titelns egen logotyp på film- och seriesidor.
+Shows the picture's size and rate, and the sound's kind, in the player	Visar bildens storlek och bildhastighet och ljudets typ i spelaren
 Shows what the programme is about in the live player	Visar i livespelaren vad programmet handlar om
 Shows which episode is next and how many are left on each series	Visar på varje serie vilket avsnitt som är näst och hur många som är kvar
+Shows which playlist the guide is from, under the clock	Visar vilken spellista guiden kommer från, under klockan
 Shows which playlist the playing channel is from, above the channel name	Visar ovanför kanalnamnet vilken spellista kanalen som spelas kommer från
 Sign in	Logga in
 Sign in to {1}	Logga in på {1}
+Signs out on this computer. Your history stays on Trakt.	Loggar ut på den här datorn. Din historik finns kvar på Trakt.
 Simple Mode	Enkelt läge
 Size of all text in the TV guide	Storlek på all text i guiden
 Size of channel names and programme titles	Storlek på kanalnamn och programtitlar
@@ -769,6 +1136,10 @@ Skip Recap	Hoppa över tillbakablick
 Skipped — you were watching	Hoppades över — du tittade
 Sleep Timer	Insomningstimer
 Sleep Timer: {1}	Insomningstimer: {1}
+Sleep timer: playing stops in 1 minute	Insomningstimer: uppspelningen stoppas om 1 minut
+Slovak	Slovakiska
+Slovakia	Slovakien
+Slovenia	Slovenien
 Small	Liten
 Sort By	Sortera efter
 Sort By…	Sortera efter…
@@ -776,86 +1147,198 @@ Sort manually?	Sortera manuellt?
 Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	Sorterar varje kanal i sport, film, nyheter, barn med mera efter namn och guide, ovanför leverantörens egna kategorier
 Sorts movies and series into Horror, Action, Comedy and more, using TMDB	Sorterar filmer och serier i Skräck, Action, Komedi och mer, med TMDB
 Sound	Ljud
+Sound Off	Ljud av
+Sound On	Ljud på
+Sound On or Off	Ljud på eller av
+Sound and Subtitles	Ljud och undertexter
+Sound off	Ljud av
+Sound on	Ljud på
+Sound, Subtitles and Picture	Ljud, undertexter och bild
+Sound: {1}	Ljud: {1}
 Source	Källa
 Sources	Källor
+South Africa	Sydafrika
+South Korea	Sydkorea
+Space	Mellanslag
+Spain	Spanien
+Spanish	Spanska
+Specials	Specialavsnitt
+Speed	Hastighet
+Speed: {1}	Hastighet: {1}
 Spoiler-Free	Spoilerfritt
+Sport On Now on Home	Sport just nu på Hem
 Sports	Sporter
+SportsHub needs at least one sport	SportsHub behöver minst en sport
 Sprint Qualifying	Sprintkval
+Stalker portal	Stalker-portal
 Standings	Tabell
 Starring	Rollista
 Start 5 min Earlier	Börja 5 min tidigare
 Start 5 min Later	Börja 5 min senare
 Start Early	Starta tidigare
 Start Recording At	Börja spela in kl.
+Start again	Börja om
 Start on Boot	Starta vid uppstart
 Start on First Favourite	Starta på första favoriten
+Started	Började
+Started at {1}	Började {1}
+Starts	Börjar
 Starts in {1}	Börjar om {1}
 Stats / All Streams	Statistik / Alla strömmar
 Stats for Geeks: Off	Statistik för nördar: Av
 Stats for Geeks: On	Statistik för nördar: På
+Stop	Stoppa
 Stop Downloading	Stoppa nedladdningen
 Stop Recording	Stoppa inspelning
 Stop Recording This	Sluta spela in detta
+Stop being the master?	Sluta vara huvudbox?
+Stop following	Sluta följa
+Stop following this box	Sluta följa boxen
 Stop following {1}	Sluta följa {1}
+Stop following?	Sluta följa?
+Stop recording and close?	Stoppa inspelningen och stäng?
 Stop recording?	Stoppa inspelningen?
 Stopped	Stoppad
+Stopped — {1}	Stoppad — {1}
+Stops the computer sleeping mid-recording; the screen may go dark	Hindrar datorn från att somna under en inspelning; skärmen kan slockna
 Storage	Lagring
 Stream Tags	Strömetiketter
 Stremio Add-ons	Stremio-tillägg
+Stremio gave no code	Stremio gav ingen kod
+Stremio: no add-on answered	Stremio: inget tillägg svarade
 Strong	Kraftig
 Style	Stil
 Subtitle Background	Bakgrund för undertexter
+Subtitle Language	Undertextspråk
 Subtitle Track	Undertextspår
 Subtitle Track: {1}	Undertextspår: {1}
 Subtitles	Undertexter
 Subtitles for movies and series that have them	Undertexter för filmer och serier som har dem
+Subtitles show only when there are some in this language	Undertexter visas bara när det finns några på språket
 Subtitles: Off	Undertexter: Av
 Subtitles: On	Undertexter: På
+Subtitles: {1}	Undertexter: {1}
 Support IMD TV	Stöd IMD TV
+Sweden	Sverige
+Swedish	Svenska
 Switch Channel on Reminders	Byt kanal vid påminnelser
+Switch on at least one library	Slå på minst ett bibliotek
+Switched On	Påslagen
 Switches to it at {1}	Byter kl. {1}
+Switzerland	Schweiz
 Sync	Synk
 Sync Now	Synka nu
 Sync failed ({1} answered {2})	Synken misslyckades ({1} svarade {2})
 Sync failed: {1}	Synken misslyckades: {1}
 Sync media servers each time the app opens, for new titles and watched status	Synka medieservrar varje gång appen öppnas, för nya titlar och visningsstatus
+Syria	Syrien
 System Default	Systemstandard
 TMDB API Key	TMDB API-nyckel
 TMDB Ratings	TMDB-betyg
+TMDB didn't answer	TMDB svarade inte
 TV GUIDE	TV-GUIDE
 TV Guide	TV-guide
 TV Guide (EPG)	TV-guide (EPG)
+TV Guide over the Picture	Tv-guiden över bilden
 TV Language ({1})	Tv-språk ({1})
+TV boxes	Tv-boxar
+TV boxes, iPhones and iPads on this network can copy this computer	Tv-boxar, iPhones och iPads i nätverket kan kopiera den här datorn
 Tabs & Layout	Flikar & layout
 Tabs, their order and names, and how the menu looks	Flikar, deras ordning och namn, och hur menyn ser ut
 Teal	Blågrön
+Teams	Lag
 Text Colour	Textfärg
 Text Size	Textstorlek
 Text Sizing	Textstorlek
+Thai	Thailändska
+That can't be used here	Det kan inte användas här
+That category is gone	Den kategorin finns inte längre
+That channel is no longer in the playlist	Kanalen finns inte längre i spellistan
+That code wasn't accepted	Koden godtogs inte
+That film is no longer in the playlist	Filmen finns inte längre i spellistan
+That film isn't in the playlist	Filmen finns inte i spellistan
+That is no longer on the server	Det finns inte längre på servern
+That is no longer on the share	Det finns inte längre på resursen
 That isn't a PNG, JPG or WEBP image	Det är inte en PNG-, JPG- eller WEBP-bild
+That isn't a web address	Det är ingen webbadress
+That isn't the PIN	Det är inte PIN-koden
+That isn't the backup word	Det är inte säkerhetskopians ord
+That key moves through the lists. Pick another	Den tangenten går igenom listorna. Välj en annan
+That playlist is gone	Spellistan finns inte längre
+That series isn't in the playlist	Serien finns inte i spellistan
 The API key or the API read access token from themoviedb.org › Settings › API (free account).	API-nyckeln eller API-läsåtkomsttoken från themoviedb.org › Inställningar › API (gratis konto).
 The File’s Own	Filens eget
 The SportsHub tab in the top menu. Scores are only fetched while it is open.	Fliken SportsHub i toppmenyn. Resultat hämtas bara medan den är öppen.
 The TMDB score in the corner of each poster	TMDB-betyget i hörnet på varje affisch
+The TV box's message couldn't be read: pair with it again	Tv-boxens meddelande kunde inte läsas: para ihop igen
 The Theme’s Own	Temats eget
 The add-on's link, ending in manifest.json	Tilläggets länk, slutar på manifest.json
+The add-ons have no details for that	Tilläggen har inga detaljer om det
 The add-ons on this Stremio account have no movie or series catalogs	Tilläggen på det här Stremio-kontot har inga film- eller serikataloger
+The answer couldn't be read	Svaret kunde inte läsas
+The answer couldn't be read (line {1}, column {2})	Svaret kunde inte läsas (rad {1}, kolumn {2})
+The answer was far bigger than expected	Svaret var mycket större än väntat
+The app is closing	Appen stängs
 The app is showing this media server	Appen visar den här medieservern
+The app starts in Favourites instead of the last category	Appen startar i Favoriter i stället för den senaste kategorin
+The app's database had a problem: {1}	Appens databas fick ett problem: {1}
+The app's database is damaged	Appens databas är skadad
+The app's language; System Default follows the computer	Appens språk; Systemstandard följer datorn
+The backup has no login for it.	Säkerhetskopian har ingen inloggning för den.
+The backup has no logins. {1} playlists need one.	Säkerhetskopian har inga inloggningar. {1} spellistor behöver en.
+The best match by name	Bästa träffen efter namn
 The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	Kanalerna är inlästa, men inte allt: {1}. Ett nytt försök görs vid nästa uppdatering. Om det fortsätter att misslyckas, stäng av Filmer eller Serier på spellistans sida i Inställningar.
 The clock and date at the top of the screen, and in the player	Klockan och datumet högst upp på skärmen och i spelaren
+The connection was lost	Anslutningen bröts
+The countries in your playlists and this computer's country	Länderna i dina spellistor och datorns land
 The dark box behind subtitles. Off shows white text with a black outline	Den mörka rutan bakom undertexter. Av: vit text med svart kontur
 The date beside the clock	Datumet bredvid klockan
+The episodes couldn't be read. {1}	Avsnitten kunde inte läsas. {1}
+The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back.	Filen de sparades i är skadad. Den har lagts åt sidan och appen börjar om utan den. En säkerhetskopia från en tv-box ger tillbaka spellistor, favoriter och inställningar.
+The game before	Föregående match
 The genres gather titles from every playlist in use	Genrerna samlar titlar från alla spellistor som används
+The guide file is damaged or was cut short	Guidefilen är skadad eller ofullständig
+The guide file is in an encoding this app can't read	Guidefilen har en kodning som appen inte kan läsa
+The guide has no past programmes for this channel	Guiden har inga tidigare program för kanalen
+The guide is empty	Guiden är tom
+The guide says nothing more about it.	Guiden säger inget mer om det.
+The guide stays empty until the next update.	Guiden är tom till nästa uppdatering.
+The key hints in the TV guide and on Home	Tangenttipsen i tv-guiden och på Hem
 The lettering used across the app	Bokstäverna i hela appen
+The licence server refused (HTTP {1})	Licensservern nekade (HTTP {1})
 The list only shows the leagues and teams you follow	Listan visar bara ligorna och lagen du följer
+The login couldn't be encrypted, so it wasn't saved	Inloggningen kunde inte krypteras, så den sparades inte
 The menu fades away and comes back when you move onto it, like an auto-hiding taskbar	Menyn tonas bort och kommer tillbaka när du flyttar dig till den, som en aktivitetsfält som döljs automatiskt
+The message couldn't be encrypted	Meddelandet kunde inte krypteras
+The next game	Nästa match
 The number of channels or titles beside each category name	Antalet kanaler eller titlar bredvid varje kategorinamn
+The playlist file couldn't be opened	Spellistefilen kunde inte öppnas
+The playlist is ready. Its guide is loading.	Spellistan är klar. Dess guide laddas.
+The playlist wasn't added. {1}	Spellistan lades inte till. {1}
 The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	Spellistans kategorier i tv-guiden i alfabetisk ordning. Dina kategorier, Favoriter och Nyligen sedda ligger kvar
+The playlist's name	Spellistans namn
+The portal kept sending the app elsewhere	Portalen skickade appen vidare gång på gång
+The portal stopped accepting this login. Check the MAC address.	Portalen godtar inte längre inloggningen. Kontrollera MAC-adressen.
+The provider didn't answer. Enter tries again.	Leverantören svarade inte. Enter försöker igen.
 The recently watched channel cards in the info bar over full-screen live TV	Korten med nyligen sedda kanaler i infofältet över live-TV i helskärm
 The red LIVE tag over the TV guide's preview picture	Det röda LIVE-märket över förhandsbilden i tv-guiden
+The server answered with error {1}	Servern svarade med fel {1}
+The server doesn't have this any more	Servern har inte det här längre
+The server gave no code	Servern gav ingen kod
+The server gave no recording	Servern gav ingen inspelning
+The server has no share of that name	Servern har ingen resurs med det namnet
+The server isn't answering	Servern svarar inte
+The server refused it: the login may have ended, or too many devices are watching	Servern nekade: inloggningen kan ha gått ut, eller så tittar för många enheter
+The server refused the login	Servern nekade inloggningen
+The server sent a web page instead of the playlist	Servern skickade en webbsida i stället för spellistan
+The server sent an empty playlist, so nothing was changed	Servern skickade en tom spellista, så inget ändrades
+The server stopped answering	Servern slutade svara
+The server's answer to the sign-in couldn't be read	Serverns svar på inloggningen kunde inte läsas
 The time at the top of the screen	Tiden högst upp på skärmen
 The update didn't install ({1}).	Uppdateringen installerades inte ({1}).
 The usual order, names and look	Vanlig ordning, vanliga namn och utseende
+The video app they open in	Videoappen de öppnas i
+The wrong code was typed too often	Fel kod har angetts för många gånger
 Theme	Tema
 Theme Colour	Temafärg
 Theme Mode	Temaläge
@@ -864,18 +1347,35 @@ Theme, colours, guide layout and clock back to their defaults	Tema, färger, gui
 They stay above the playlists in the category list, also when a playlist is closed	De ligger kvar ovanför spellistorna i kategorilistan, även när en spellista är stängd
 Third Priority	Tredje prioritet
 This Channel Only	Bara den här kanalen
+This Computer's ({1})	Datorns ({1})
 This Plex account has no servers	Det här Plex-kontot har inga servrar
+This app becomes a copy: playlists it doesn't have are removed here	Appen blir en kopia: spellistor den inte har tas bort här
+This app can't open that kind of address	Appen kan inte öppna den typen av adress
+This app can't use these yet: {1}	Appen kan inte använda det här än: {1}
+This app follows {1}. {2}.	Appen följer {1}. {2}.
 This backup was made by a newer version of the app	Den här säkerhetskopian skapades av en nyare version av appen
 This backup: {1} playlist(s) — {2} · settings (theme {3})	Den här säkerhetskopian: {1} spellista/spellistor — {2} · inställningar (tema {3})
+This can't be downloaded	Det här kan inte laddas ner
 This channel can't be recorded ({1})	Den här kanalen kan inte spelas in ({1})
+This channel doesn't say which keys it needs	Kanalen anger inte vilka nycklar den behöver
+This channel is protected with Widevine, which this app can't play	Kanalen är skyddad med Widevine, som appen inte kan spela
+This channel isn't on the server now	Kanalen finns inte på servern just nu
 This channel uses DRM ({1}) and can't be recorded	Den här kanalen använder DRM ({1}) och kan inte spelas in
+This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.	Datorn har ingen säker plats för lösenord (en nyckelring), så du måste logga in på spellistor igen när appen har stängts.
+This computer has no place to keep passwords safely (a keyring), so servers have to be signed in to again after the app closes.	Datorn har ingen säker plats för lösenord (en nyckelring), så du måste logga in på servrar igen när appen har stängts.
+This computer isn't in the list? Its firewall may be in the way: let IMD TV{1} through on your home network.	Finns datorn inte i listan? Brandväggen kan vara i vägen: släpp igenom IMD TV{1} i hemnätverket.
+This playlist gives no link for past programmes	Spellistan ger ingen länk för tidigare program
+This playlist has no other category	Spellistan har ingen annan kategori
 This rating and above needs the PIN	Den här klassningen och uppåt kräver PIN-koden
 This sport has no teams to follow.	Den här sporten har inga lag att följa.
 This week's most popular films and series on TMDB that your playlists have	Veckans populäraste filmer och serier på TMDB som dina spellistor har
 This zip could not be read	Zip-filen kunde inte läsas
 Tiles	Rutor
+Time Offset	Tidsförskjutning
 Time Offset · {1}	Tidsförskjutning · {1}
 Timing	Tidsinställning
+To move a category, right-click it in the category list.	Högerklicka på en kategori i kategorilistan för att flytta den.
+To pause live TV, switch on Live Pause: Settings › Recording & Live Pause	För att pausa live-tv, slå på Livepaus: Inställningar › Inspelning och livepaus
 Today	Idag
 Today's Results	Dagens resultat
 Tomorrow	Imorgon
@@ -883,15 +1383,30 @@ Tonight	Ikväll
 Too many requests, try later	För många förfrågningar, försök igen senare
 Top Menu	Övre menyn
 Top of the List	Överst i listan
+Track {1}	Spår {1}
 Trakt Watchlist	Bevakningslista på Trakt
+Trakt gave no code	Trakt gav ingen kod
+Trakt gave no sign-in	Trakt gav ingen inloggning
 Trending	Trendar
 Try Again	Försök igen
+Tunisia	Tunisien
+Turkey	Turkiet
+Turkish	Turkiska
 Turn Off	Stäng av
 Turn On	Slå på
 Turn recording off?	Stänga av inspelning?
+Type	Typ
+Type or paste an XMLTV guide URL	Skriv eller klistra in en XMLTV-adress till en guide
+Type part of a name	Skriv en del av ett namn
 Type this code on {1} to let it copy this box's playlists, logins and settings:	Skriv den här koden på {1} för att låta den kopiera den här boxens spellistor, inloggningar och inställningar:
+Type this code on {1} to let it copy this computer's playlists, logins and settings	Skriv koden på {1} för att låta den kopiera datorns spellistor, inloggningar och inställningar
+Ukraine	Ukraina
 Uncategorised	Okategoriserade
+United Arab Emirates	Förenade Arabemiraten
+United Kingdom	Storbritannien
+United States	USA
 Unlock	Lås upp
+Unlock category	Lås upp kategori
 Unlocks if you forget the PIN	Låser upp om du glömmer PIN-koden
 Unmerge All	Dela upp alla
 Unsupported DRM type “{1}”	DRM-typen “{1}” stöds inte
@@ -902,6 +1417,7 @@ Up on the first channel goes to the last, and Down on the last goes to the first
 Up/Down to pick a channel · OK merges {1} into it · Back to cancel	Upp/Ned för att välja en kanal · OK slår ihop {1} med den · Tillbaka för att avbryta
 Upcoming Days to Keep	Kommande dagar att spara
 Update Every	Uppdatera var
+Update Everything Now	Uppdatera allt nu
 Update Media Server Now	Uppdatera medieservern nu
 Update Media Servers Every	Uppdatera medieservrar var
 Update Now	Uppdatera nu
@@ -912,9 +1428,14 @@ Update failed: {1}	Uppdateringen misslyckades: {1}
 Update failed: {1}. Check your connection and try again.	Uppdateringen misslyckades: {1}. Kontrollera anslutningen och försök igen.
 Update from Trakt Now	Uppdatera från Trakt nu
 Update on App Start	Uppdatera vid appstart
+Update the playlist to load it	Uppdatera spellistan för att ladda den
+Updated	Uppdaterad
+Updated from Trakt	Uppdaterad från Trakt
 Updated {1}	Uppdaterad {1}
 Updates	Uppdateringar
+Updating from Trakt	Uppdaterar från Trakt
 Updating {1}	Uppdaterar {1}
+Use 4 to 8 digits	Använd 4 till 8 siffror
 Use Automatic Logo	Använd automatisk logotyp
 Use Channel Name as Guide	Kanalnamn som guide
 Use Email and Password	Använd e-post och lösenord
@@ -924,11 +1445,18 @@ Use This Login for {1}	Använd den här inloggningen för {1}
 Use This Media Server	Använd den här medieservern
 Use This Playlist	Använd den här spellistan
 Use Username and Password	Använd användarnamn och lösenord
+Use at least 4 letters	Använd minst 4 bokstäver
+Use the PIN	Använd PIN-koden
 Use {1}	Använd {1}
 Used when the ones above have none	Används när de ovanför saknar data
 Username	Användarnamn
+Usual Key	Vanlig tangent
 Version {1} is available. Press OK to update	Version {1} finns. Tryck på OK för att uppdatera
 View Merged Channels ({1})	Visa sammanslagna kanaler ({1})
+Volume	Volym
+Volume Down	Sänk volymen
+Volume Up	Höj volymen
+Volume {1}	Volym {1}
 W	V
 Waiting to download	Väntar på nedladdning
 Watch	Titta
@@ -938,30 +1466,41 @@ Watch from the Start	Titta från början
 Watch history cleared	Tittarhistoriken rensad
 Watch in Multi-Watch ({1})	Titta i Multi-Watch ({1})
 Watch in UHD	Titta i UHD
+Watch in UHD: {1}	Se i UHD: {1}
 Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	Se tidigare program på kanaler som erbjuder det. Av döljer klockikonerna, Börja om och tidigare program
 Watched up to Here	Sett hit
 Watching needs your only connection, so recording {1} will stop. Stop recording?	Tittandet kräver din enda anslutning, så inspelningen av {1} avbryts. Stoppa inspelningen?
 Website	Webbplats
+What Esc does in the live TV guide while a channel is playing	Vad Esc gör i live-tv-guiden medan en kanal spelas
+What it recorded is kept	Det som redan spelats in behålls
 What the TV guide shows for each channel	Vad tv-guiden visar för varje kanal
+What to do on the other box	Vad du gör på den andra boxen
+What was copied stays, and playlists can be changed here again.	Det som kopierats stannar, och spellistor kan ändras här igen.
 What's Locked	Vad som är låst
 What's New in IMD TV {1}	Nyheter i IMD TV {1}
 When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	När ett program med påminnelse börjar och du inte svarat öppnas kanalen av sig själv. Bara när appen är öppen
 When an episode ends, the next one starts	När ett avsnitt slutar börjar nästa
 Where guides come from first	Varifrån guider hämtas först
+Where live pause keeps the channel: {1}	Där livepaus sparar kanalen: {1}
 Where logos come from first	Varifrån logotyper hämtas först
 Where logos come from, in order; your logo pack	Varifrån logotyper hämtas, i ordning; ditt logotypspaket
+Where new episodes are looked for	Där nya avsnitt söks
 Where recordings are saved	Dit inspelningar sparas
 Where these two rows look for programmes	Var de här två raderna letar efter program
 Which playlists merge their channels	Vilka spellistor som slår ihop sina kanaler
 Which source a merged channel plays: the best resolution, or the one that answers quickest	Vilken källa en sammanslagen kanal spelar: bästa upplösning, eller den som svarar snabbast
 Wide Continue Watching Cards	Breda kort i Fortsätt titta
+With	Med
+With none picked, the categories named like “Sport”	Om ingen är vald: kategorierna med namn som ”Sport”
 With {1}	Med {1}
 Words in the programme's title	Ord i programmets titel
 Wrap Around the Channel List	Kanallistan går runt
+Write each as find=replace	Skriv var och en som sök=ersätt
 Wrong email or password	Fel e-postadress eller lösenord
 Wrong username or password	Fel användarnamn eller lösenord
 X-Large	Extra stor
 Xtream request failed: HTTP {1} {2}	Xtream-förfrågan misslyckades: HTTP {1} {2}
+Yemen	Jemen
 Yesterday	Igår
 Your Categories	Dina kategorier
 Your Categories in Every Playlist	Dina kategorier i alla spellistor
@@ -970,24 +1509,36 @@ Your Emby movies and TV shows, next to your playlist's	Dina Emby-filmer och -ser
 Your Jellyfin movies and TV shows, next to your playlist's	Dina Jellyfin-filmer och -serier, bredvid de i din spellista
 Your Playlists	Dina playlistor
 Your Plex movies and TV shows, next to your playlist's	Dina Plex-filmer och -serier, bredvid de i din spellista
+Your Teams (Click One to Remove It)	Dina lag (klicka för att ta bort)
 Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	Dina kategorier från alla spellistor visas i den spellista som används och kan innehålla kanaler från flera spellistor. Favoriter gör det redan
+Your playlists couldn't be read	Dina spellistor kunde inte läsas
+Your playlists, settings and log are in {1}	Dina spellistor, inställningar och loggen finns i {1}
 error {1}	fel {1}
+hidden	dold
+http://… or the full path of a file	http://… eller den fullständiga sökvägen till en fil
 live tv	live-tv
 movies	filmer
 none	ingen
+not loaded yet	inte laddad än
+picked by hand	vald för hand
 recordings	inspelningar
 search	sök
 series	serier
 settings	inställningar
 sports	sport
+switched off	avstängd
+updated {1}	uppdaterad: {1}
 {1}\n\nScan with your phone on the same Wi-Fi, then email the file to {2}	{1}\n\nSkanna med mobilen på samma Wi-Fi och mejla sedan filen till {2}
 {1} Season	{1} säsong
 {1} Seasons	{1} säsonger
+{1} can't be found. Check the address and your internet connection	{1} hittades inte. Kontrollera adressen och din internetanslutning
+{1} can't be used: {2}	{1} kan inte användas: {2}
 {1} channel hidden	{1} kanal dold
 {1} channel merged	{1} kanal sammanslagen
 {1} channel shown	{1} kanal visas
 {1} channel ticked	{1} kanal markerad
 {1} channel · OK to show/hide · hold OK to move	{1} kanal · OK för att visa/dölja · håll in OK för att flytta
+{1} channels	{1} kanaler
 {1} channels hidden	{1} kanaler dolda
 {1} channels merged	{1} kanaler sammanslagna
 {1} channels shown	{1} kanaler visas
@@ -995,34 +1546,61 @@ sports	sport
 {1} channels · OK to show/hide · hold OK to move	{1} kanaler · OK för att visa/dölja · håll in OK för att flytta
 {1} countries	{1} länder
 {1} country	{1} land
+{1} didn't answer in time	{1} svarade inte i tid
 {1} downloads after the one running now	{1} laddas ner efter den som pågår
+{1} has a security certificate that can't be trusted	{1} har ett säkerhetscertifikat som inte går att lita på
 {1} hidden, {2} shown	{1} dolda, {2} visas
 {1} hour	{1} timme
 {1} hours	{1} timmar
+{1} is being recorded or downloaded. What was saved so far is kept.	{1} spelas in eller laddas ner. Det som hittills sparats behålls.
 {1} is blocked by the DNS on this network (an ad blocker or private DNS)	{1} blockeras av nätverkets DNS (en annonsblockerare eller privat DNS)
+{1} is blocked on your network, probably by an ad blocker	{1} är blockerad i ditt nätverk, troligen av en annonsblockerare
 {1} is child-locked by parental controls.	{1} är barnlåst av föräldrakontrollen.
+{1} is merged into {2}	{1} är ihopslagen med {2}
 {1} isn't reachable: is it on with IMD TV open?	{1} går inte att nå: är den på med IMD TV öppet?
+{1} kept sending the app elsewhere	{1} skickade appen vidare gång på gång
 {1} left	{1} kvar
 {1} logo in use	{1} logotyp används
 {1} logos in use	{1} logotyper används
+{1} logos read, {2} channels matched	{1} logotyper lästa, {2} kanaler matchade
 {1} min left	{1} min kvar
 {1} minutes	{1} minuter
 {1} movie · OK to show/hide · hold OK to move	{1} film · OK för att visa/dölja · håll in OK för att flytta
 {1} movies · OK to show/hide · hold OK to move	{1} filmer · OK för att visa/dölja · håll in OK för att flytta
+{1} movies, {2} series	{1} filmer, {2} serier
 {1} no longer allows this box: choose it again to pair	{1} tillåter inte längre den här boxen: välj den igen för att para ihop
+{1} no longer allows this computer: pair with it again	{1} tillåter inte längre den här datorn: para ihop igen
+{1} no longer exist in the playlists	{1} finns inte längre i spellistorna
 {1} of {2} connections in use	{1} av {2} anslutningar används
+{1} sent an answer the app couldn't read	{1} skickade ett svar som appen inte kunde läsa
 {1} series · OK to show/hide · hold OK to move	{1} serier · OK för att visa/dölja · håll in OK för att flytta
 {1} shown	{1} visas
 {1} starts at {2}	{1} börjar {2}
 {1} starts at {2} on {3}	{1} börjar {2} på {3}
+{1} things are being recorded or downloaded. What was saved so far is kept.	{1} saker spelas in eller laddas ner. Det som hittills sparats behålls.
+{1} things were restored.	{1} saker återställdes.
+{1} things were restored{2}.	{1} saker återställdes{2}.
+{1} v {2} starts at {3}	{1} – {2} börjar {3}
+{1} v {2} starts at {3} on {4}	{1} – {2} börjar {3} på {4}
 {1} · Aired at {2}	{1} · Sändes {2}
 {1} · OK to show / hide · hold OK to move · double-tap OK to view channels merged with this one	{1} · OK för att visa / dölja · håll OK för att flytta · OK två gånger visar kanalerna sammanslagna med denna
 {1} · Started at {2}	{1} · Började {2}
 {1} · Starts at {2}	{1} · Börjar {2}
 {1} · {2} · In use	{1} · {2} · Används
+{1}, {2} channels, {3}	{1}, {2} kanaler, {3}
+{1}. Nothing was saved.	{1}. Inget sparades.
+{1}. Recordings another IMD TV saves there are listed too	{1}. Inspelningar som ett annat IMD TV sparar där visas också
 {1}: OK to pick a channel up, Up/Down to move it, OK to drop it.	{1}: OK för att ta upp en kanal, Upp/Ned för att flytta den, OK för att släppa den.
 {1}: new episodes will be recorded. Scheduled now: {2}	{1}: nya avsnitt spelas in. Schemalagda nu: {2}
+• A follower becomes a copy of this computer: it takes its playlists, favourites, categories and settings. Playlists that aren't here are removed from it.	• En följare blir en kopia av den här datorn: den tar över spellistor, favoriter, kategorier och inställningar. Spellistor som inte finns här tas bort från den.
+• Changes made on a follower are replaced at its next sync. What you watch is shared both ways.	• Ändringar på en följare ersätts vid nästa synk. Det du tittar på delas åt båda hållen.
+• Logins are sent only to boxes you pair, on this network.	• Inloggningar skickas bara till boxar du parar ihop i nätverket.
+• This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours.	• Datorn måste vara på med IMD TV öppet. En följare får ändringar nästa gång den öppnar IMD TV, eller inom 6 timmar.
 …and end this much later	…och slutar så mycket senare
+↑ ↓ to move	↑ ↓ för att flytta
+↑ ↓ to pick a channel	↑ ↓ för att välja en kanal
+→ for the top	→ för högst upp
+↗  External Player	↗  Extern spelare
 ↺  From Start	↺  Från början
 ▶  Play	▶  Spela upp
 ▶  Play S{1} · E{2}	▶  Spela upp S{1} · E{2}

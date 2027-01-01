@@ -1,20 +1,36 @@
   Guide update failed; trying again at {1}	  Gids-update mislukt; nieuwe poging om {1}
+1 Season	1 seizoen
 1 row	1 rij
+1. On the other box, open IMD TV › Settings › Backup & Sync › Sync.	1. Open op de andere box IMD TV › Instellingen › Back-up & synchronisatie › Synchronisatie.
 12A and up	12A en hoger
 13:05 instead of 1.05pm	13:05 in plaats van 1.05pm
 15 and up	15 en hoger
 18 only	Alleen 18
 2 rows	2 rijen
+2. Set Role to Follower, then choose Turn On and OK.	2. Zet Rol op Volger en kies dan Inschakelen en OK.
 24-Hour Clock	24-uursklok
+3. Still on the other box, choose Master, then pick this computer from the list.	3. Kies op de andere box Master en dan deze computer in de lijst.
+4 to 8 digits	4 tot 8 cijfers
+4. A six-digit code appears here. Type it on the other box and choose Pair.	4. Hier verschijnt een code van zes cijfers. Typ die op de andere box en kies Koppelen.
+A .zip file of pictures named like your channels	Een .zip-bestand met afbeeldingen die heten als je zenders
 A Box	Een box
+A ClearKey key is neither hex nor base64	Een ClearKey-sleutel is geen hex en geen base64
+A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it.	Met een pincode kunnen vergrendelde categorieën, zenders en programma's niet zonder die code worden bekeken. Het is geen kluis: wie bij de bestanden van deze computer kan, kan hem omzeilen.
+A backup saved by IMD TV on a TV box	Een back-up die IMD TV op een tv-box heeft opgeslagen
 A category of the newest movies and series (by the date the playlist gives) after Continue Watching	Een categorie met de nieuwste films en series (op de datum van de playlist) na Verder kijken
 A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	Een zender zonder gids gebruikt die van een zender met dezelfde naam, bijv. Sport HEVC gebruikt Sport
 A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart	Een gekleurde stip op elk zenderlogo en bij de naam van de afspeellijst, om ze uit elkaar te houden
 A hex colour such as #E5A00D. Leave it empty for the theme's own	Een hexkleur zoals #E5A00D. Leeg laten voor die van het thema
+A media server has to load something	Een mediaserver moet iets laden
+A playlist has to load something	Een playlist moet iets laden
+A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open	Een melding 5 minuten voordat een gevolgd team speelt. Scores worden dan opgehaald zolang de app open is
+A recording is using this playlist's connection	Een opname gebruikt de verbinding van deze playlist
 A smaller header makes the guide taller, with more channels	Een kleinere koptekst maakt de gids hoger, met meer zenders
+A to Z	A tot Z
 A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide	Een ▶ voor de naam van de zender die speelt, zodat je hem terugvindt na het scrollen door de gids
 API Key	API-sleutel
 About	Over
+About this programme	Over dit programma
 About {1} GB free ≈ {2} HD	Ongeveer {1} GB vrij ≈ {2} HD
 Above Provider Categories	Boven de categorieën van de aanbieder
 Above and Below	Boven en onder
@@ -36,7 +52,12 @@ Add Source	Bron toevoegen
 Add Stremio Account	Stremio-account toevoegen
 Add a Channel	Zender toevoegen
 Add a Keyword	Trefwoord toevoegen
+Add a playlist	Playlist toevoegen
+Add a playlist first.	Voeg eerst een playlist toe.
+Add a playlist to start: Settings › Playlists & Servers	Voeg een playlist toe om te beginnen: Instellingen › Playlists en servers
 Add another Xtream, M3U, Dispatcharr or Stalker playlist	Voeg nog een Xtream-, M3U-, Dispatcharr- of Stalker-playlist toe
+Add channels by right-clicking them in the guide. Move up and Move down there change their order.	Voeg zenders toe door er in de gids met rechts op te klikken. Omhoog en Omlaag veranderen daar hun volgorde.
+Add channels to it from their menu	Voeg zenders toe via hun menu
 Add to Category	Aan categorie toevoegen
 Add to Favourites	Aan favorieten toevoegen
 Add to Multi-Watch	Toevoegen aan Multi-Watch
@@ -45,12 +66,19 @@ Add {1} to Favourites	{1} toevoegen aan favorieten
 Add, rename, time-shift or remove guide sources	Gidsbronnen toevoegen, hernoemen, in tijd verschuiven of verwijderen
 Add, update and manage your playlists	Voeg je afspeellijsten toe, werk ze bij en beheer ze
 Add-on Address	Adres van de add-on
+Added. Update the guide to read it	Toegevoegd. Werk de gids bij om hem te laden
 Adding server…	Server toevoegen…
+Address, login and name	Adres, login en naam
 Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	Voegt Alle sport, Alle nieuws, Alle kinderen en meer toe aan de lijst, elk met de categorieën van de playlist die dat in de naam hebben
 Adds a category with every channel of the categories you show (up to 5,000)	Voegt een categorie toe met elke zender uit de categorieën die je toont (tot 5.000)
 Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	Voegt een categorie toe met de favorieten die je nog niet hebt uitgekeken. Een serie komt terug als er nieuwe afleveringen zijn.
+Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved	Voegt een knop ↗ naast Afspelen toe, en Externe speler in de menu's, om films, afleveringen en live zenders in een andere video-app te openen. Waar je was gebleven wordt niet bewaard
 Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	Voegt films en afleveringen die je afkijkt toe aan je Trakt-geschiedenis, markeert wat je elders hebt gezien en toont je Trakt-kijklijst
+Adults	Volwassenen
 Africa (Other Countries)	Afrika (andere landen)
+Aired	Uitgezonden
+Albania	Albanië
+Algeria	Algerije
 All	Alles
 All Categories	Alle categorieën
 All Channels	Alle zenders
@@ -62,52 +90,78 @@ All Sports	Alle sport
 All as One List	Alles als één lijst
 Allow {1}?	{1} toestaan?
 Alphabetical	Alfabetisch
+Also in the player, under Sound and subtitles	Ook in de speler, onder Geluid en ondertitels
 Always shown, so the menu can't lock you out	Altijd getoond, zodat het menu je niet buitensluit
 American Football	American football
+Another App	Andere app
+Another app can't play this	Een andere app kan dit niet afspelen
+Another channel	Een andere zender
+Another channel, or one of your guides	Een andere zender, of een van je gidsen
 Any Channel	Elke zender
 Appearance	Weergave
 Appearance settings reset to default	Weergave-instellingen teruggezet naar standaard
+Arabic	Arabisch
+Armenia	Armenië
 As in Settings ({1})	Zoals in Instellingen ({1})
+As the guide	Zoals de gids
 Asia	Azië
 Asia (Other Countries)	Azië (andere landen)
 Ask for a PIN before rated content or a locked category plays	Vraag om een pincode voordat geclassificeerde inhoud of een vergrendelde categorie wordt afgespeeld
 Ask for the PIN	Vraag om de pincode
 Ask to Watch from the Start	Vragen om vanaf het begin te kijken
+Asking for its playlists	Playlists opvragen
+Aspect Ratio	Beeldverhouding
 Aspect Ratio: {1}	Beeldverhouding: {1}
+At least 4 letters	Minstens 4 letters
 Audio Sync	Audiosynchronisatie
 Audio Sync: {1}	Audiosynchronisatie: {1}
+Australia	Australië
 Australian Rules	Australian football
+Austria	Oostenrijk
 Auto-Play Next Episode	Volgende aflevering automatisch afspelen
 Automatic	Automatisch
 Automatic Guide	Automatische gids
 Automatic Library	Automatische bibliotheek
 Autoplay While Scrolling	Automatisch afspelen tijdens scrollen
+Azerbaijan	Azerbeidzjan
 BACK	TERUG
 Back	Terug
 Back Goes to Last Channel	Terug gaat naar de laatste zender
 Back Through Watched Channels	Terug door bekeken zenders
+Back in	Terug in
 Back in TV Guide	Terug in TV-gids
+Back to the menu	Terug naar het menu
 Background Colour	Achtergrondkleur
 Background colour of {1}	Achtergrondkleur van {1}
+Backup	Back-up
 Backup & Restore	Back-up & herstel
 Backup & Sync	Back-up & synchronisatie
 Backup Word	Back-upwoord
+Backup word set	Back-upwoord ingesteld
 Backups and sync through your own Google Drive	Back-ups en synchronisatie via je eigen Google Drive
+Bahrain	Bahrein
 Baseball	Honkbal
 Basketball	Basketbal
 Before You Record	Voordat je opneemt
 Before You Turn On Sync	Voordat je synchronisatie inschakelt
+Belgium	België
 Below Provider Categories	Onder de categorieën van de aanbieder
 Blend the preview into the background; off shows it as a framed box	Laat het voorbeeld in de achtergrond overvloeien; uit toont het in een kader
 Borrow Guide from Similar Channels	Gids lenen van vergelijkbare zenders
+Bosnia and Herzegovina	Bosnië en Herzegovina
 Both	Beide
 Boxing	Boksen
+Brazil	Brazilië
 Browse Files…	Bestanden zoeken…
 Buffer Before Playing	Buffer voor het afspelen
+Bulgaria	Bulgarije
+Bulgarian	Bulgaars
+By hand	Handmatig
 CATEGORIES	CATEGORIEËN
 Can't play {1}: {2}	Kan {1} niet afspelen: {2}
 Can't reach TMDB	TMDB is niet bereikbaar
 Can't reach {1} from this TV	{1} is niet bereikbaar vanaf deze tv
+Can't reach {1} from this computer	Kan {1} niet bereiken vanaf deze computer
 Cancel	Annuleren
 Cancel Recording	Opname annuleren
 Cancel Reminder	Herinnering annuleren
@@ -128,6 +182,7 @@ Category	Categorie
 Category List	Categorielijst
 Category Name	Naam van categorie
 Category Name Clean-Up	Categorienamen opschonen
+Category before	Vorige categorie
 Change Channel Number	Zendernummer wijzigen
 Change Logo	Logo wijzigen
 Change PIN	Pincode wijzigen
@@ -148,18 +203,28 @@ Channel names written all in capitals show as “Sky Movies Action”; initials 
 Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	Zender {1} is toegewezen aan {2}. Als je op Bevestigen drukt, gaat {2} naar {3}.
 Channels	Zenders
 Channels & Categories	Zenders & categorieën
+Channels go back to their other logos.	Zenders krijgen hun andere logo's terug.
 Channels in Guide	Zenders in gids
 Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	Zenders in een categorie die alleen verschillen in voorvoegsel / achtervoegsel, of Channel 1 in plaats van Channel One enz., worden als één zender getoond.
+Channels shown	Getoonde zenders
+Channels with no guide whose name looks like an event (it has "vs", "PPV", "Event" or a time, e.g. "ESPN+ 07: Duke vs UNC 7:00 PM") show that name as the programme	Zenders zonder gids waarvan de naam op een evenement lijkt (met ‘vs’, ‘PPV’, ‘Event’ of een tijd, bijv. ‘ESPN+ 07: Duke vs UNC 7:00 PM’) tonen die naam als programma
 Check for Updates	Zoeken naar updates
 Checking your Plex account…	Je Plex-account controleren…
 Checking…	Controleren…
+Chile	Chili
 Choose Channels	Zenders kiezen
 Choose Source	Bron kiezen
 Choose a Backup Word	Kies een back-upwoord
 Choose a Box	Kies een box
+Choose a PIN	Kies een pincode
+Choose one, then press its new key. The arrows, Enter, Esc, the numbers and the menu key always do the same.	Kies er een en druk op de nieuwe toets. De pijlen, Enter, Esc, de cijfers en de menutoets doen altijd hetzelfde.
+Choose up to 4 channels	Kies tot 4 zenders
 Choose up to {1} channels	Kies maximaal {1} zenders
+Clear	Wissen
 Clear Guide Data	Gidsgegevens wissen
 Clear Watch History	Kijkgeschiedenis wissen
+Clear guide data?	Gidsgegevens wissen?
+Clear watch history?	Kijkgeschiedenis wissen?
 ClearKey channel without keys	ClearKey-zender zonder sleutels
 ClearKey key set without “{1}”	ClearKey-sleutelset zonder “{1}”
 ClearKey key “{1}” is neither hex nor base64	ClearKey-sleutel “{1}” is geen hex en geen base64
@@ -168,10 +233,13 @@ Clock	Klok
 Clock in Player	Klok in speler
 Close	Sluiten
 Close Multi-Watch	Multi-Watch sluiten
+Close the App	De app sluiten
 Code Shown on {1}	Code getoond op {1}
 Colon in Times	Dubbele punt in tijden
 Comma-separated find=replace, e.g. 3840P=4K, RAW=	Door komma's gescheiden zoek=vervang, bijv. 3840P=4K, RAW=
 Comma-separated, e.g. UK|, US |, 4K:	Gescheiden door komma's, bijv. UK|, US |, 4K:
+Competition	Competitie
+Competitions	Competities
 Confirm	Bevestigen
 Connect	Verbinden
 Connect Trakt	Trakt verbinden
@@ -182,20 +250,36 @@ Connecting…	Verbinden…
 Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds	Verbindingstijd naar Cloudflare (1.1.1.1) in de bovenbalk, elke 30 seconden gemeten
 Continue	Doorgaan
 Continue Watching First	Verder kijken eerst
+Copied from the TV box	Gekopieerd van de tv-box
+Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master.	Kopieert playlists, favorieten, categorieën en instellingen van een IMD TV-box op dit netwerk. Open op de box Instellingen › Back-up & synchronisatie › Synchronisatie en zet Rol op Master.
+Copy once	Eén keer kopiëren
+Copy the box's playlists and settings now	De playlists en instellingen van de box nu kopiëren
 Copy {1} to	{1} kopiëren naar
+Copying from the TV box	Kopiëren van de tv-box
 Copying {1}	{1} kopiëren
 Couldn't add the server	Server toevoegen mislukt
+Couldn't be loaded: {1}	Kon niet worden geladen: {1}
+Couldn't connect to {1}	Kan geen verbinding maken met {1}
+Couldn't copy that picture	Die afbeelding kon niet worden gekopieerd
 Couldn't load the playlist: {1}	Kon de playlist niet laden: {1}
+Couldn't reach the network share	De netwerkshare is niet bereikbaar
 Couldn't reach the portal: {1}	Kon de portal niet bereiken: {1}
 Couldn't reach {1}	Kon {1} niet bereiken
 Couldn't save the backup: {1}	Kon de back-up niet opslaan: {1}
+Couldn’t connect to Trakt.	Kan geen verbinding maken met Trakt.
 Country	Land
+Counts channels by their place in the category instead of the playlist's numbers. The number keys follow it	Telt zenders op hun plek in de categorie in plaats van de nummers van de playlist. De cijfertoetsen volgen dit
 Create Your Own Multi-Watch	Maak je eigen Multi-Watch
 Create a category of your own	Maak een eigen categorie
 Create, rename and delete your own categories	Eigen categorieën maken, hernoemen en verwijderen
+Croatia	Kroatië
+Croatian	Kroatisch
 Custom	Eigen kleur
+Czech	Tsjechisch
+Czechia	Tsjechië
 D	G
 DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	DRM-fout ({1}): de licentie of sleutels zijn geweigerd, of dit apparaat kan deze DRM niet afspelen
+Danish	Deens
 Dark	Donker
 Dark uses near-black versions of the theme colour	Donker gebruikt bijna zwarte versies van de themakleur
 Date	Datum
@@ -210,16 +294,22 @@ Delete Playlist	Playlist verwijderen
 Delete {1}?	{1} verwijderen?
 Delete {1}? Its channels, favourites, your categories and guide links are removed. OK to confirm.	{1} verwijderen? De zenders, favorieten, je categorieën en gidskoppelingen worden verwijderd. OK om te bevestigen.
 Delete {1}? Its films, series and watch progress are removed. OK to confirm.	{1} verwijderen? De films, series en kijkvoortgang worden verwijderd. OK om te bevestigen.
+Delete “{1}”?	‘{1}’ verwijderen?
 Delete “{1}”? Its channels stay in their own categories	“{1}” verwijderen? De zenders blijven in hun eigen categorieën
+Denmark	Denemarken
 Description Time to Scroll	Wachttijd voor scrollen
 Dim Behind	Achtergrond dimmen
 Director	Regie
 Director & Producers	Regie en productie
 Director: {1}	Regie: {1}
 Disable Parental Lock	Ouderlijk toezicht uitschakelen
+Disconnect	Verbinding verbreken
 Disconnect Trakt	Trakt loskoppelen
+Disconnect Trakt?	Verbinding met Trakt verbreken?
 Dismiss	Sluiten
+Dispatcharr's network access settings block this computer (Settings › Network Access › M3U/EPG)	De netwerktoegang van Dispatcharr blokkeert deze computer (Settings › Network Access › M3U/EPG)
 Documentaries	Documentaires
+Dominican Republic	Dominicaanse Republiek
 Done	Klaar
 Don’t Download	Niet downloaden
 Down While Watching	Omlaag tijdens kijken
@@ -230,14 +320,18 @@ Download of {1} was interrupted. Resume?	Het downloaden van {1} is onderbroken. 
 Download the TV Guide Now	TV-gids nu downloaden
 Download the guide after a playlist update	Download de gids na een update van de playlist
 Download the guide each time the app opens	Download de gids elke keer dat de app opent
+Downloading	Downloaden
 Downloading {1}	{1} wordt gedownload
 Downloading {1} ({2} of {3})	{1} downloaden ({2} van {3})
 Downloading · {1}	Downloaden · {1}
 Downloading… {1}%	Downloaden… {1}%
+Dutch	Nederlands
 EPG Logos	EPG-logo's
 EPG Sources	EPG-bronnen
 EPG Sources · {1}	EPG-bronnen · {1}
+Edit playlist	Playlist bewerken
 Edit {1}	{1} bewerken
+Egypt	Egypte
 Email	E-mail
 Emby Server Address	Adres van de Emby-server
 Emby request failed: HTTP {1}	Emby-verzoek mislukt: HTTP {1}
@@ -247,30 +341,57 @@ End 5 min Later	5 min later stoppen
 End Late	Later stoppen
 Ends at {1}	Eindigt om {1}
 England	Engeland
+English	Engels
+Enter a number from 1 to 99999	Voer een getal in van 1 tot 99999
+Enter checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.	Enter controleert opnieuw. Dit product gebruikt de TMDB-API, maar is niet goedgekeurd of gecertificeerd door TMDB.
 Enter it below as you would in the Emby app, for example http://192.168.1.10:8096.	Voer het hieronder in zoals in de Emby-app, bijvoorbeeld http://192.168.1.10:8096.
 Enter it below as you would in the Jellyfin app, for example http://192.168.1.10:8096.	Voer het hieronder in zoals in de Jellyfin-app, bijvoorbeeld http://192.168.1.10:8096.
+Enter or a click merges {1} into it	Enter of een klik voegt {1} ermee samen
+Enter or a click on a tile › Add Channel	Enter of een klik op een tegel › Zender toevoegen
+Enter six letters and digits, such as #E5A00D	Voer zes letters en cijfers in, zoals #E5A00D
+Enter the MAC address as six pairs, like 00:1A:79:12:34:56	Voer het MAC-adres in als zes paren, zoals 00:1A:79:12:34:56
+Enter the PIN	Voer de pincode in
+Enter the backup word	Voer het back-upwoord in
+Enter the full address, starting with http:// or https://	Voer het volledige adres in, beginnend met http:// of https://
 Enter the share's username and password below. Leave both empty for a guest share.	Vul hieronder de gebruikersnaam en het wachtwoord van de share in. Laat beide leeg voor een gastshare.
+Enter the username and password	Voer de gebruikersnaam en het wachtwoord in
+Enter to drop, or click its new place	Enter om neer te zetten, of klik op de nieuwe plek
 Enter your Emby username and password below.	Voer hieronder je Emby-gebruikersnaam en -wachtwoord in.
 Enter your Jellyfin username and password below.	Voer hieronder je Jellyfin-gebruikersnaam en -wachtwoord in.
 Enter your Stremio email and password below.	Voer hieronder je Stremio-e-mailadres en -wachtwoord in.
 Entertainment	Amusement
 Entries that could not be read: {1}	Items die niet gelezen konden worden: {1}
 Episode on Continue Watching Cards	Aflevering op Verder kijken-kaarten
+Episode {1}	Aflevering {1}
+Esc to cancel	Esc om te annuleren
+Esc to leave	Esc om te verlaten
+Estonia	Estland
+Estonian	Estisch
+Ethiopia	Ethiopië
 Europe	Europa
 Europe (Other Countries)	Europa (andere landen)
 Even Logo Sizes	Logo’s even groot
 Event Channels: Name as Guide	Evenementzenders: naam als gids
 Every Time	Elke keer
 Every category detected as {1}	Elke categorie herkend als {1}
+Every category is hidden. Settings brings them back.	Elke categorie is verborgen. Via Instellingen haal je ze terug.
 Every server on this Plex account is already added	Alle servers van dit Plex-account zijn al toegevoegd
+Every shortcut back to its usual key	Elke sneltoets terug naar de gewone toets
 Expires {1}	Verloopt op {1}
 External Player	Externe speler
 Fade the preview into the background, like the TV guide. Off: a framed box.	Laat het voorbeeld vervagen in de achtergrond, zoals de tv-gids. Uit: een kader.
 Failed	Mislukt
+Failed — couldn't save to the folder: {1}	Mislukt — opslaan in de map lukte niet: {1}
 Failed — couldn't save to {1}: {2}	Mislukt — kon niet opslaan op {1}: {2}
+Failed — no catch-up for this programme	Mislukt — geen terugkijken voor dit programma
+Failed — no stream link	Mislukt — geen streamlink
+Failed — the channel didn't start	Mislukt — de zender startte niet
 Failed — the channel didn't start (HTTP {1})	Mislukt — de zender startte niet (HTTP {1})
+Failed — the channel didn't start{1}	Mislukt — de zender startte niet{1}
+Failed — {1}	Mislukt — {1}
 Failed: {1}	Mislukt: {1}
 Fast-forward	Vooruitspoelen
+Fast-forward Live TV	Live-tv vooruitspoelen
 Favourites	Favorieten
 Favourites and Recent Channels	Favorieten en recente zenders
 Favourites and Your Categories First	Favorieten en je categorieën eerst
@@ -278,21 +399,35 @@ Favourites per Playlist	Favorieten per playlist
 Favourites show only the favourites of the playlist in use, not those of every playlist	Favorieten tonen alleen die van de gebruikte playlist, niet van alle playlists
 Fill	Vullen
 Films and episodes you save wait for each other instead of all downloading at once	Films en afleveringen die je bewaart wachten op elkaar in plaats van allemaal tegelijk te downloaden
+Final	Eindstand
+Find	Zoeken
+Find a guide	Zoek een gids
+Finished	Afgelopen
+Finnish	Fins
 First Priority	Eerste prioriteit
+Follow it	Volgen
 Followed Games Only	Alleen gevolgde wedstrijden
 Followers	Volgers
 Following {1}: changes made here are replaced at the next sync.	Volgt {1}: wijzigingen hier worden bij de volgende synchronisatie vervangen.
 Font	Lettertype
 Football	Voetbal
 For Nuvio and other Stremio add-on users: no account needed	Voor Nuvio en andere gebruikers van Stremio-add-ons: geen account nodig
+For catch-up that plays the wrong part of a programme	Voor terugkijken dat het verkeerde deel van een programma afspeelt
+For events named after what is on	Voor evenementen die heten naar wat er te zien is
 Forget Master	Master vergeten
 Formula 1	Formule 1
+Forward	Vooruit
 Forward Through Watched Channels	Vooruit door bekeken zenders
+Four are chosen already	Er zijn er al vier gekozen
 Fourth Priority	Vierde prioriteit
 Frame: Around the Picture	Kader: rond het beeld
 Frame: Around the Tile	Kader: rond de tegel
+France	Frankrijk
 Free Space	Vrije ruimte
+Free and open source software. It comes with no warranty	Gratis opensourcesoftware. Zonder garantie
 Free and open source. Buy me a coffee if you'd like	Gratis en open source. Trakteer me gerust op een kop koffie
+French	Frans
+From your account on the subtitle site. Kept on this computer only, not in backups	Van je account op de ondertitelsite. Alleen op deze computer bewaard, niet in back-ups
 From {1}, Record For	Vanaf {1}, opnemen gedurende
 Full Screen	Volledig scherm
 Full Screen After	Volledig scherm na
@@ -305,27 +440,42 @@ Gaelic Games	Gaelic games
 Game Reminders	Wedstrijdherinneringen
 Games	Wedstrijden
 General	Algemeen
+Georgia	Georgië
+German	Duits
+Germany	Duitsland
+Go full screen after this long without a key or a click in the TV guide	Ga naar volledig scherm als er zo lang geen toets of klik in de tv-gids is geweest
 Go to Full Screen	Naar volledig scherm
 Go to Live	Naar live
+Go to link.stremio.com on your phone or computer, sign in and enter this code.	Ga naar link.stremio.com op je telefoon of computer, log in en voer deze code in.
 Go to the Categories	Naar de categorieën
 Go to the Menu	Naar het menu
 Graphite	Grafiet
+Greece	Griekenland
+Greek	Grieks
 Green	Groen
+Guide	Gids
 Guide Layout	Gidsindeling
 Guide Options	Gidsopties
 Guide Options · {1}	Gidsopties · {1}
+Guide Time Offset	Tijdverschil gids
 Guide Time Offset · {1}	Tijdverschuiving gids · {1}
 Guide Time Offset: {1}	Tijdverschuiving gids: {1}
+Guide addresses	Gidsadressen
 Guide for {1}	Gids voor {1}
 Guide rows, header and titles	Gidsrijen, koptekst en titels
 Guide times drift: scheduled recordings start this much earlier	Gidstijden lopen uit de pas: ingeplande opnames starten zoveel eerder
+Haiti	Haïti
 Half-time	Rust
 Handball	Handbal
 Header Size	Koptekstgrootte
+Hebrew	Hebreeuws
 Hidden	Verborgen
+Hidden. Settings › Channels & Categories › Categories brings it back	Verborgen. Instellingen › Zenders & categorieën › Categorieën haalt hem terug
+Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back	Verborgen. Instellingen › Zenders & categorieën › Zenders › Zenders beheren haalt hem terug
 Hide	Verbergen
 Hide All	Alles verbergen
 Hide Channel Names	Zendernamen verbergen
+Hide Every {1} Category	Alle categorieën verbergen: {1}
 Hide Header Channels	Kopzenders verbergen
 Hide divider rows such as “#### CHANNEL ####”	Verberg scheidingsrijen zoals “#### ZENDER ####”
 Hide or show the {1} ticked channel	De {1} aangevinkte zender verbergen of tonen
@@ -333,44 +483,101 @@ Hide or show the {1} ticked channels	De {1} aangevinkte zenders verbergen of ton
 Hide scores, results, match events and recent form	Verberg scores, uitslagen, wedstrijdmomenten en recente vorm
 Hide the Add Tile	Tegel Toevoegen verbergen
 Hide the Menu Until It's Used	Menu verbergen tot het gebruikt wordt
+Hide this category	Deze categorie verbergen
+Hides every category that isn't {1} again	Verbergt weer elke categorie die niet {1} is
 Hides every category that isn't {1} again, in every playlist	Verbergt in elke playlist opnieuw elke categorie die niet {1} is
 Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles	Verbergt labels zoals “TOP -”, “NF -” of “UK:” aan het begin van film- en serietitels
 Hold {1} to return to full screen	Houd {1} ingedrukt voor volledig scherm
 Home	Start
 Home Page	Startpagina
+Hong Kong	Hongkong SAR van China
 How dates show next to the clock. Each choice shows today as an example	Hoe datums naast de klok worden getoond. Elke keuze toont de datum van vandaag als voorbeeld
 How each tab is drawn in the top menu	Hoe elke tab in het bovenmenu wordt getoond
+How far Left jumps back in movies, series and catch-up. Default: 5 s.	Hoe ver Links terugspringt in films, series en terugkijken. Standaard: 5 s.
+How far Right jumps in movies, series and catch-up. Default: 15 s.	Hoe ver Rechts vooruitspringt in films, series en terugkijken. Standaard: 15 s.
 How long a long programme description waits before it scrolls	Hoelang een lange programmabeschrijving wacht voordat die scrolt
 How long an unlock lasts	Hoe lang een ontgrendeling duurt
+How long the channel info stays on screen in full screen, after a key, the mouse or a channel change	Hoe lang de zenderinfo in volledig scherm blijft staan na een toets, de muis of een andere zender
+How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more	Hoeveel zenderrijen de gids tegelijk toont; meer rijen zijn lager met kleinere tekst. In een groot venster passen er meer
 How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	Hoeveel rijen posters de pagina's Films en Series tegelijk tonen; 2 rijen gebruikt kleinere posters
 How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	Hoeveel van de stream wordt geladen voordat het afspelen begint, en opnieuw na een haperen. Meer betekent minder haperingen maar een tragere start. Geldt vanaf de volgende zender of titel die je start.
+How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top	Hoeveel ruimte de gids aan zendernamen geeft; de rest is voor de programma's. Groot en Extra groot tonen de zendernaam ook naast het logo bovenaan
 How much the picture behind the top menu is darkened	Hoe sterk het beeld achter het bovenmenu wordt verduisterd
 How often every media server downloads its films and series again in the background	Hoe vaak elke mediaserver zijn films en series op de achtergrond opnieuw downloadt
 How often every playlist downloads again in the background	Hoe vaak elke playlist op de achtergrond opnieuw wordt gedownload
 How often the guide downloads in the background	Hoe vaak de gids op de achtergrond wordt gedownload
 How the whole app looks	Hoe de hele app eruitziet
+How to copy	Zo kopieer je
+Hungarian	Hongaars
+Hungary	Hongarije
+I forgot the PIN	Ik ben de pincode vergeten
+IMD TV for Linux, Windows and macOS	IMD TV voor Linux, Windows en macOS
+IMD TV is already open.	IMD TV is al geopend.
+IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV heeft OpenGL nodig, en de grafische driver van deze computer biedt dat niet.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV gebruikt Trakt, maar wordt niet door Trakt onderschreven of gecertificeerd.
 IMD TV {1} is available	IMD TV {1} is beschikbaar
 Ice Hockey	IJshockey
+Iceland	IJsland
 Icon & Name	Pictogram & naam
 Icon Only	Alleen pictogram
+In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen	In live-tv op volledig scherm wisselt Esc tussen de laatste twee zenders. De toets Volledig scherm of een dubbelklik verlaat het volledige scherm
+In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.	In films, series en terugkijken springen Links en Rechts meteen zolang de bediening verborgen is. Uit: ze tonen eerst de bediening. Enter toont die altijd.
 In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	In series uit afspeellijsten, uit de gratis communitylijst IntroDB. IntroDB krijgt te weten welke aflevering je speelt.
+In the list of playlists	In de lijst met playlists
+In use	In gebruik
+Indonesia	Indonesië
+Indonesian	Indonesisch
 Info Bar Stays For	Infobalk blijft zichtbaar
 Info Overlay	Info-overlay
 International	Internationaal
 Invalid username or password	Ongeldige gebruikersnaam of ongeldig wachtwoord
+Iraq	Irak
+Ireland	Ierland
+Israel	Israël
+It has {1} playlist. Playlists here with the same address take its settings; others stay.	Hij bevat {1} playlist. Playlists hier met hetzelfde adres nemen de instellingen over; andere blijven.
+It has {1} playlists. Playlists here with the same address take its settings; others stay.	Hij bevat {1} playlists. Playlists hier met hetzelfde adres nemen de instellingen over; andere blijven.
+It keeps what it copied, but no longer follows this computer.	Wat is gekopieerd blijft, maar volgt deze computer niet meer.
+It may also need a serial number and a device ID. Copy them from the app or box where the portal works.	Mogelijk zijn ook een serienummer en een apparaat-ID nodig. Kopieer ze uit de app of box waarin het portaal werkt.
+It overlaps more recordings than your playlist allows at once.	Het overlapt met meer opnames dan je playlist tegelijk toestaat.
+It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add.	De app gebruikt mpv en FFmpeg om af te spelen, Slint voor de schermen, SQLite, en logo's van het project tv-logo. IMD TV geeft geen zenders: het speelt de playlists af die je toevoegt.
+Italian	Italiaans
+Italy	Italië
+Its channels open first	De zenders hiervan openen eerst
+Its channels stay in the playlist.	De zenders blijven in de playlist.
+Its channels stay in their own categories.	De zenders blijven in hun eigen categorieën.
+Its channels, favourites, your categories and guide links are removed.	De zenders, favorieten, jouw categorieën en gidskoppelingen worden verwijderd.
+Its file is deleted too.	Het bestand wordt ook verwijderd.
+Its films, series and watch progress are removed.	De films, series en kijkvoortgang worden verwijderd.
+Its followers keep what they copied, and have to be paired again to follow it later.	Volgers houden wat ze hebben gekopieerd en moeten later opnieuw worden gekoppeld om weer te volgen.
+Its guide goes too	De gids gaat ook weg
+Its name, then Enter	De naam, dan Enter
+Its programmes come with the next guide update	De programma's komen met de volgende gidsupdate
+Ivory Coast	Ivoorkust
+Japanese	Japans
 Jellyfin Server Address	Adres van de Jellyfin-server
 Jellyfin request failed: HTTP {1}	Jellyfin-verzoek mislukt: HTTP {1}
+Jordan	Jordanië
+Kazakhstan	Kazachstan
 Keep Categories on the Left	Categorieën altijd links
 Keep It	Behouden
 Keep Recording	Opname voortzetten
 Keep Watching	Blijven kijken
+Keep a favourite team's game in the favourites box after full time	Houdt de wedstrijd van een favoriet team na afloop in het favorietenvak
+Keep at the bottom	Onderaan houden
+Keep at the top	Bovenaan houden
 Keep for Later	Bewaren voor later
+Keep the Computer Awake While Recording	Computer wakker houden tijdens opnemen
+Keep with the others	Bij de andere houden
+Keeps the channel you are watching on this computer (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when the disk is nearly full.	Bewaart de zender die je kijkt op deze computer (ongeveer 4 GB per uur in HD), zodat je kunt pauzeren en terugspoelen. Werkt met MPEG-TS- (.ts) en HLS-zenders (.m3u8), vanaf de volgende zender die je opent. Bewaart minder of niets als de schijf bijna vol is.
+Kenya	Kenia
 Key Invalid	Ongeldige sleutel
 Key Status	Sleutelstatus
+Keyboard	Toetsenbord
 Kick-off	Aftrap
 Kick-off in {1}	Aftrap over {1}
 Kids	Kinderen
+Korean	Koreaans
+Kuwait	Koeweit
 L	V
 LIVE Tag on the Preview	LIVE-label op het voorbeeld
 Language	Taal
@@ -378,17 +585,28 @@ Languages & Countries	Talen & landen
 Large	Groot
 Last 5	Laatste 5
 Last Channel on Start	Laatste zender bij starten
+Last copied {1} {2}	Laatst gekopieerd: {1} {2}
 Last synced {1}	Laatst gesynchroniseerd: {1}
+Last synced {1} {2}	Laatst gesynchroniseerd: {1} {2}
 Latency	Vertraging
 Latin America (Other Countries)	Latijns-Amerika (andere landen)
+Latvia	Letland
 Layout	Indeling
+Leave Full Screen	Volledig scherm verlaten
 Leave Multi-Watch?	Multi-Watch verlaten?
+Leave empty for the address	Laat leeg voor het adres
 Leave empty for the usual name	Laat leeg voor de gebruikelijke naam
+Leave it out	Weglaten
+Leave out the =	Laat de = weg
 Leave {1} Out of the Restore	{1} niet meenemen bij het herstellen
 Leaving out: {1}	Niet meegenomen: {1}
+Lebanon	Libanon
 Left While Watching	Links tijdens kijken
 Left and Right Skip	Links en Rechts spoelen
+Left for categories	Links voor categorieën
+Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide	Zendernamen en programmatitels mogen in de gids over 2 regels lopen. Dit vraagt hogere rijen: weinig zenders in de gids
 Libraries to Load from {1}	Bibliotheken om te laden van {1}
+Libya	Libië
 Licence	Licentie
 Light	Licht
 Lines channel logos up on the left instead of centring them.	Lijnt zenderlogo’s links uit in plaats van in het midden.
@@ -397,32 +615,50 @@ Lineups appear about an hour before kick-off.	Opstellingen verschijnen ongeveer 
 Lineups due any minute	Opstellingen elk moment
 Lineups in {1}	Opstellingen over {1}
 Listed in Change sport	Staat in Sport wijzigen
+Lithuania	Litouwen
 Live Pause	Live pauzeren
 Live Pause and Rewind	Live pauzeren en terugspoelen
 Live TV categories	Live-tv-categorieën
+Live TV shows big tiles beside the category list instead of the guide	Live-tv toont grote tegels naast de categorielijst in plaats van de gids
+Live pause can't keep this channel	Live pauzeren kan deze zender niet bewaren
 Load {1} from This Media Server	{1} laden van deze mediaserver
 Load {1} from This Playlist	{1} laden uit deze playlist
+Loading	Laden
 Loading episodes…	Afleveringen laden…
+Loading the playlist	Playlist laden
 Loads the libraries switched on above	Laadt de hierboven ingeschakelde bibliotheken
 Lock Content Rated	Inhoud vergrendelen vanaf
 Lock Content with No Rating	Inhoud zonder classificatie vergrendelen
 Lock Settings	Instellingen vergrendelen
+Lock a category or a channel from its menu: right-click it.	Vergrendel een categorie of zender via het menu: klik er met rechts op.
+Lock category	Categorie vergrendelen
 Locked	Vergrendeld
 Login failed: {1}	Inloggen mislukt: {1}
 Login for {1}	Login voor {1}
 Login rejected by server (HTTP {1})	Login geweigerd door de server (HTTP {1})
 Logo Only	Alleen logo
 Logo for {1}	Logo voor {1}
+Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller	Logo in de kop van de gids. Bij een gemiddelde kop is elke grootte iets kleiner; bij een kleine kop blijft het Gemiddeld. Klein maakt ook de logo's in de gids kleiner
+Logo pack	Logopakket
 Logos & Names	Logo's & namen
 Logos on the Left	Logo’s links
 Logos, name clean-up and header channels	Logo's, namen opschonen en kopzenders
 Logos: {1}	Logo's: {1}
+Look	Uiterlijk
+Look again	Opnieuw zoeken
+Look for sport in this category	In deze categorie naar sport zoeken
 Look in These Categories	In deze categorieën zoeken
+Looking for sources	Bronnen zoeken
+Looking on this network	Zoeken op dit netwerk
 Looking…	Zoeken…
+Looks for a new version when the app opens	Zoekt naar een nieuwe versie als de app opent
+Looks for masters on this network	Zoekt naar masters op dit netwerk
+Luxembourg	Luxemburg
 MAC Address	MAC-adres
 MOVIES	FILMS
 Make Main Picture	Als hoofdbeeld
 Makes square logos smaller, so they look about as big as wide ones.	Maakt vierkante logo’s kleiner, zodat ze ongeveer even groot lijken als brede.
+Malaysia	Maleisië
 Manage	Beheren
 Manage Channels	Zenders beheren
 Manage Provider Categories	Categorieën van aanbieder beheren
@@ -432,12 +668,15 @@ Mark Unwatched	Markeren als niet bekeken
 Mark Watched	Markeren als bekeken
 Mark the Playing Channel	Spelende zender markeren
 Match Again Now	Nu opnieuw filteren
+Match Desktop Language	Zoals de taal van de computer
 Match Details	Wedstrijddetails
 Match TV Language	TV-taal volgen
 Matched {1} of {2} images	{1} van {2} afbeeldingen gekoppeld
+Matching the guide	Gids koppelen
 Media Servers	Mediaservers
 Medium	Gemiddeld
 Menu & Top Bar	Menu & bovenbalk
+Menu key or right-click to watch in UHD	Menutoets of rechtermuisknop om in UHD te kijken
 Merge Across	Samenvoegen binnen
 Merge Channel	Zender samenvoegen
 Merge Channels	Zenders samenvoegen
@@ -450,11 +689,22 @@ Merge this playlist's duplicate channels	Dubbele zenders van deze playlist samen
 Merged into {1}	Samengevoegd in {1}
 Merging	Samenvoegen
 Middle East	Midden-Oosten
+Missed — the app wasn't open	Gemist — de app was niet geopend
 Missing Guides	Ontbrekende gidsen
+Moldova	Moldavië
 More Like This	Meer zoals dit
+More of	Meer van
+Morocco	Marokko
 Move	Verplaatsen
+Move Down	Omlaag
+Move Up	Omhoog
+Move down	Omlaag
 Move to Another Category	Naar een andere categorie verplaatsen
+Move up	Omhoog
 Move {1} To	{1} verplaatsen naar
+Moves every programme of this guide	Verschuift elk programma van deze gids
+Moves the sound earlier (−) or later (+) to match the picture	Verschuift het geluid naar eerder (−) of later (+) zodat het bij het beeld past
+Moves this channel's programmes	Verschuift de programma's van deze zender
 Movie categories	Filmcategorieën
 Movies	Films
 Movies & Series	Films en series
@@ -466,6 +716,7 @@ Movies and TV shows from a NAS or a computer's shared folder	Films en series van
 Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	Films en series zoeken ook op deze site naar ondertitels met je eigen API-sleutel; ze staan bij de ondertitelkeuzes van de speler
 Movies and series from the add-ons on your Stremio account	Films en series van de add-ons op je Stremio-account
 Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	Als je een zender verplaatst, wordt de sortering van deze categorie Handmatig. Dit begint met de volgorde die nu wordt getoond.
+Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter	Ga je met de pijltoetsen naar een categorie, dan verschijnen de zenders meteen in de gids, zonder Enter
 Multi-Line Names	Namen over meerdere regels
 Music	Muziek
 My Logo Pack	Mijn logopakket
@@ -475,51 +726,76 @@ Name + Logo	Naam + logo
 Name Only	Alleen naam
 Navigation Hints	Navigatietips
 Needs a TMDB key: Settings › Movies & Series › TMDB Ratings	Heeft een TMDB-sleutel nodig: Instellingen › Films & series › TMDB-scores
+Netherlands	Nederland
 Network Share Address	Adres van de netwerkshare
 New Category	Nieuwe categorie
+New Zealand	Nieuw-Zeeland
 New number	Nieuw nummer
 News	Nieuws
 News and help	Nieuws en hulp
 Next Channel	Volgende zender
 Next Episode	Volgende aflevering
+Next category	Volgende categorie
 Next: {1} {2}	Hierna: {1} {2}
+No Key	Geen toets
 No Stalker portal found at {1}	Geen Stalker-portal gevonden op {1}
 No Stremio add-on answered at that address	Geen Stremio-add-on antwoordde op dat adres
 No category names change	Er verandert geen categorienaam
 No channel names change	Er verandert geen zendernaam
 No channel {1}	Geen zender {1}
 No channels found	Geen zenders gevonden
+No channels here	Hier zijn geen zenders
+No connection	Geen verbinding
+No episodes	Geen afleveringen
 No expiry date	Geen vervaldatum
 No favourite teams yet: pick a league on the left, then a team.	Nog geen favoriete teams: kies links een competitie en dan een team.
+No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.	Nog geen volgers. Zet op de andere box Rol op Volger, kies dan Master en deze computer.
 No free connection: {1} is recording	Geen vrije verbinding: {1} wordt opgenomen
 No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	Geen wedstrijden van jouw teams of competities op deze dag. Kies ze bij Favoriete teams en Favoriete competities.
 No games on this day.	Geen wedstrijden op deze dag.
+No guide	Geen gids
 No guide for this channel	Geen gids voor deze zender
 No guide information	Geen gidsinformatie
+No guide with a name like that	Geen gids met zo'n naam
+No guide, by choice	Geen gids, zo gekozen
 No images in this zip	Geen afbeeldingen in deze zip
+No longer the key for	Niet meer de toets voor
 No matches	Geen resultaten
 No movies found	Geen films gevonden
 No programmes found	Geen programma's gevonden
+No recordings yet. Right-click a channel in the guide to record it.	Nog geen opnames. Klik met rechts op een zender in de gids om hem op te nemen.
 No series found	Geen series gevonden
 No stats for this game yet.	Nog geen statistieken voor deze wedstrijd.
+No subtitles	Geen ondertitels
 No tables for this sport	Geen standen voor deze sport
+No video app was found. Pick one in Settings › Movies & Series › Player App	Geen video-app gevonden. Kies er een via Instellingen › Films en series › Speler-app
 No video files found on the share	Geen videobestanden gevonden op de share
 None	Geen
 None found	Niets gevonden
+None found. The box and this computer must be on the same network, with sync open on the box.	Niets gevonden. De box en deze computer moeten op hetzelfde netwerk zitten, met synchronisatie geopend op de box.
 None of the leagues or teams you follow play on this day	Geen competitie of team dat je volgt speelt op deze dag
 None of these are in your playlists	Geen van deze staat in je afspeellijsten
+Normal	Normaal
+North Macedonia	Noord-Macedonië
+Norway	Noorwegen
+Norwegian	Noors
+Not Here Yet	Nog niet beschikbaar
 Not Now	Nu niet
 Not Set	Niet ingesteld
 Not a readable backup file	Geen leesbaar back-upbestand
 Not copied: {1}	Niet gekopieerd: {1}
 Not downloaded	Niet gedownload
 Not enough space to import this pack	Niet genoeg ruimte om dit pakket te importeren
+Not in the desktop app yet	Nog niet in de desktop-app
 Not loaded from this media server	Niet geladen van deze mediaserver
 Not on any of your channels right now	Nu op geen van jouw zenders
+Not paired with a TV box	Niet gekoppeld met een tv-box
+Not supported	Niet ondersteund
 Not synced yet	Nog niet gesynchroniseerd
 Not updated yet	Nog niet bijgewerkt
 Nothing	Niets
 Nothing Here	Hier staat niets
+Nothing copied yet	Nog niets gekopieerd
 Nothing here yet. Channels, movies and series you watch show up here.	Nog niets hier. Zenders, films en series die je kijkt verschijnen hier.
 Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.	Hier is nog niets te zien. Als je playlist films of series heeft, zijn hun categorieën misschien verborgen in Instellingen.
 Number from 1 in Each Category	Elke categorie vanaf 1 nummeren
@@ -530,36 +806,57 @@ OK · {1} · {2} programmes	OK · {1} · {2} programma's
 Off	Uit
 Off hides both tabs, for live TV only. Playlists keep their movies and series	Uit verbergt beide tabbladen, alleen live tv. Playlists houden hun films en series
 Off keeps it in the list but never downloads or uses it	Uit houdt de bron in de lijst, maar downloadt of gebruikt hem nooit
+Off: kept, but not shown or updated	Uit: bewaard, maar niet getoond of bijgewerkt
 Off: no Home tab, and the app opens on Live TV.	Uit: geen Start-tab, de app opent op Live-tv.
 On (Live TV Only)	Aan (alleen Live TV)
 On (Universal)	Aan (overal)
 On Now	Nu bezig
+On This Computer	Op deze computer
 On a phone or computer signed in to Jellyfin, open Settings › Quick Connect and enter this code.	Open op een telefoon of computer die bij Jellyfin is aangemeld Instellingen › Quick Connect en voer deze code in.
 On a phone or computer, open {1} and enter this code	Open {1} op een telefoon of computer en voer deze code in
 On or off, and which countries they come from	Aan of uit, en uit welke landen ze komen
+On time	Op tijd
 On your phone or computer, go to plex.tv/link and enter this code.	Ga op je telefoon of computer naar plex.tv/link en voer deze code in.
 On {1} at {2}	Op {1} om {2}
 On: 11:20pm. Off: 11.20pm	Aan: 11:20pm. Uit: 11.20pm
+On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories	Aan: elke playlist staat onder de categorieën van de tv-gids. Uit: alleen de categorieën van deze playlist
 On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	Aan: elke playlist die je gebruikt krijgt open-sourcegidsen, dus bijwerken duurt langer. Uit: alleen de playlist in gebruik.
 One Large	Één groot
+One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews	Eén keer Enter of één klik op een zender gaat direct naar volledig scherm; als dit uit staat, geeft de eerste een voorbeeld
 Online Subtitles	Online ondertitels
 Only direct links play: titles whose add-ons offer only torrents can't play here.	Alleen directe links worden afgespeeld: titels waarvan de add-ons alleen torrents aanbieden, kunnen hier niet worden afgespeeld.
 Only this country's channels in the automatic guide	Alleen zenders van dit land in de automatische gids
 Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	Alleen wat nodig is om te kijken: verbergt SportsHub, Opnames, Multi-Watch en de meeste instellingen en menu's, en toont geen updatemeldingen. Uit brengt alles terug.
+Open	Openen
 Open Categories as You Move	Categorieën openen terwijl je beweegt
+Open Recordings	Opnames openen
 Open Tabs on Highlight	Tabs openen bij markeren
+Open a Page	Een pagina openen
+Open the Page	De pagina openen
+Open the app when the computer starts	De app openen als de computer start
+Open the last live channel when the app starts	De laatste live zender openen als de app start
+Open {1} in your browser	Open {1} in je browser
 Open-Source Guide	Open-sourcegids
 Open-Source Guides for Every Playlist	Open-sourcegidsen voor elke playlist
 Open-Source Logos	Open-sourcelogo's
 Open-source	Open source
 Opening Settings needs the PIN, so nobody else can change them.	Voor het openen van Instellingen is de pincode nodig, zodat niemand anders ze kan wijzigen.
 Opening a catch-up channel in full screen asks: live, or the programme from its start	Bij het schermvullend openen van een catch-upzender wordt gevraagd: live, of het programma vanaf het begin
+Opening in {1}	Openen in {1}
+Optional	Optioneel
+Optional: XMLTV, with spaces between	Optioneel: XMLTV, met spaties ertussen
+Options	Opties
 Order of movies and series in every category	Volgorde van films en series in elke categorie
 Other	Overig
 Other Playlists in the Category List	Andere playlists in de categorielijst
+Other boxes can't follow this computer: {1}	Andere boxen kunnen deze computer niet volgen: {1}
+Other boxes copy this computer	Andere boxen kopiëren deze computer
 P	G
 PG and Up	PG en hoger
 PIN	Pincode
+PIN set	Pincode ingesteld
+Pair with {1} again	Koppel opnieuw met {1}
+Paired	Gekoppeld
 Paired with {1}	Gekoppeld met {1}
 Parental Controls	Ouderlijk toezicht
 Partly	Deels
@@ -567,57 +864,88 @@ Password	Wachtwoord
 Past Days to Keep	Afgelopen dagen bewaren
 Pause	Pauzeren
 Per Programme	Per programma
+Persian	Perzisch
+Philippines	Filipijnen
 Pick a Day · {1}	Kies een dag · {1}
 Pick a Server	Kies een server
+Pick a category to show or hide its channels. To move a channel, right-click it in the guide.	Kies een categorie om de zenders te tonen of te verbergen. Klik met rechts op een zender in de gids om hem te verplaatsen.
+Pick a guide	Kies een gids
+Pick another kind of logo under Channel Logos first	Kies eerst een ander soort logo onder Zenderlogo's
+Pick by itself	Automatisch kiezen
+Pick its program file	Kies het programmabestand
+Pick the channel it is merged into	Kies de zender waarmee hij wordt samengevoegd
 Picture	Beeld
 Picture & Sound	Beeld en geluid
+Picture Shape	Beeldvorm
 Picture in Picture	Beeld in beeld
+Picture: {1}	Beeld: {1}
 Play	Afspelen
 Play from Start	Afspelen vanaf begin
+Play or Pause	Afspelen of pauzeren
 Playback	Afspelen
+Player App	Speler-app
 Player Info	Spelerinfo
 Playing	Wordt afgespeeld
 Playlist Colours	Kleuren van afspeellijsten
 Playlist Name	Playlistnaam
 Playlist Name in the Guide	Naam van de playlist in de gids
 Playlist Name in the Player	Naam van de playlist in de speler
+Playlist address	Playlistadres
 Playlist request failed: HTTP {1} {2}	Playlistverzoek mislukt: HTTP {1} {2}
+Playlist's order	Volgorde van de playlist
 Playlists & Servers	Playlists en servers
+Playlists and guides	Playlists en gidsen
+Playlists come from the TV box this app follows. Change them there.	De playlists komen van de tv-box die deze app volgt. Wijzig ze daar.
+Playlists it doesn't have are removed here, then both go their own way	Playlists die de box niet heeft worden hier verwijderd, daarna gaat elk zijn eigen weg
 Plays this language when the film or episode has it	Speelt deze taal als de film of aflevering die heeft
+Plex gave no code	Plex gaf geen code
 Plex request failed: HTTP {1}	Plex-verzoek mislukt: HTTP {1}
 Plex, Jellyfin, Emby, Stremio and network folders	Plex, Jellyfin, Emby, Stremio en netwerkmappen
+Poland	Polen
+Polish	Pools
+Portal address	Portaaladres
 Portal login failed: {1}	Inloggen op de portal mislukt: {1}
 Portal: {1}\nIt may also need this box's serial number and device ID. Copy them from the app or box where the portal works.	Portal: {1}\nMogelijk zijn ook het serienummer en apparaat-ID nodig. Neem ze over uit de app of box waar de portal werkt.
+Portuguese	Portugees
 Position	Positie
 Practice {1}	Vrije training {1}
 Prefixes or Suffixes to Remove	Voor- of achtervoegsels om te verwijderen
 Prefixes or Suffixes to Rename	Voor- of achtervoegsels om te hernoemen
+Press Enter to view	Druk op Enter om te kijken
+Press the new key, by itself or with Ctrl.	Druk op de nieuwe toets, alleen of met Ctrl.
 Press {1} on this channel for full screen	Druk op {1} op deze zender voor volledig scherm
 Press {1} to exit application	Druk op {1} om de app te sluiten
 Press {1} to return to full screen	Druk op {1} voor volledig scherm
 Preview	Voorbeeld
 Preview Fade	Voorbeeld vervagen
 Preview on Focus	Voorbeeld bij focus
+Preview the focused channel after a short pause; when off, press Enter or click to preview	Toont na een korte pauze een voorbeeld van de gekozen zender; als dit uit staat, druk je op Enter of klik je
 Previous Channel	Vorige zender
 Priority	Prioriteit
 Programme Description	Programmabeschrijving
+Programmes the guide gives no age rating need the PIN too.	Ook programma's zonder leeftijdsaanduiding in de gids vragen om de pincode.
 Pts	Pt
 Purple	Paars
 Put Back in Its Own Category	Terugzetten in eigen categorie
+Puts every Appearance setting back to its default.	Zet alle weergave-instellingen terug op de standaard.
 Puts the Continue Watching row above Favourites	Zet de rij Verder kijken boven de favorieten
 QR Code for {1}	QR-code voor {1}
 Qualifying	Kwalificatie
 Questions and feedback	Vragen en feedback
 RECORDINGS	OPNAMES
+Reading the backup	Back-up lezen
+Ready: this server records this playlist's channels. Other playlists' channels record on this computer.	Klaar: deze server neemt de zenders van deze playlist op. Zenders van andere playlists worden op deze computer opgenomen.
 Recent Channels in Info Bar	Recente zenders in de infobalk
 Recently Added	Onlangs toegevoegd
 Recently Added Category	Categorie Recent toegevoegd
 Recently Watched	Onlangs bekeken
+Recently watched channels, and where every film and episode was left.	Onlangs bekeken zenders, en waar je bij elke film en aflevering was gebleven.
 Record	Opnemen
 Record Buttons in the Player	Opnameknoppen in de speler
 Record Now	Nu opnemen
 Record Series: {1}	Serie opnemen: {1}
 Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	Opnemen en Opname stoppen in de livespeler. Uit verbergt alleen de knoppen: opnemen vanuit de gids en catch-up-downloads blijven werken.
+Record live channels from the guide (right-click a channel)	Live zenders opnemen vanuit de gids (klik met rechts op een zender)
 Record on {1}	Opnemen op {1}
 Record {1}	{1} opnemen
 Record {1}?	{1} opnemen?
@@ -625,6 +953,7 @@ Recorded	Opgenomen
 Recording	Opnemen
 Recording & Live Pause	Opnemen en live pauzeren
 Recording needs your only connection, so watching will stop.	Opnemen gebruikt je enige verbinding, dus het kijken stopt.
+Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.	Een zender opnemen terwijl je een andere kijkt, vraagt twee verbindingen van je provider. Xtream-logins geven de app hun limiet door; M3U-playlists niet. Een uur HD kost ongeveer 2 GB. De app moet open zijn als een opname begint: is hij gesloten, dan wordt de opname gemist.
 Recording starts soon	Opname begint zo
 Recording {1}	{1} wordt opgenomen
 Recording {1} is using your only connection	De opname van {1} gebruikt je enige verbinding
@@ -635,10 +964,12 @@ Recording {1} — watching stopped	{1} wordt opgenomen — kijken gestopt
 Recording · ends {1}	Opnemen · eindigt {1}
 Recording · {1}	Opnemen · {1}
 Recordings	Opnames
+Recordings of this playlist are made on this computer. Add an API key to record on the server	Opnames van deze playlist worden op deze computer gemaakt. Voeg een API-sleutel toe om op de server op te nemen
 Records every new episode of a series, or every programme with your words in its title	Neemt elke nieuwe aflevering van een serie op, of elk programma met jouw woorden in de titel
 Red	Rood
 Remind Me	Herinner me
 Reminder	Herinnering
+Reminder set: {1} at {2}	Herinnering ingesteld: {1} om {2}
 Remove	Verwijderen
 Remove Logo Pack	Logopakket verwijderen
 Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	Verwijdert recent bekeken zenders en Verder kijken, met hervatpunten en bekeken-vinkjes, voor alle playlists
@@ -649,12 +980,14 @@ Remove downloaded programmes and automatic channel links	Verwijder gedownloade p
 Remove from Continue Watching	Verwijderen uit Verder kijken
 Remove from Favourites	Uit favorieten verwijderen
 Remove from Multi-Watch	Verwijderen uit Multi-Watch
+Remove from Recently Watched	Verwijderen uit Onlangs bekeken
 Remove from {1}	Verwijderen uit {1}
 Remove or rename prefixes and suffixes in category names	Voor- en achtervoegsels in categorienamen verwijderen of hernoemen
 Remove or rename prefixes and suffixes such as “UK|”	Voor- en achtervoegsels zoals “UK|” verwijderen of hernoemen
 Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names	Verwijder kleine en omcirkelde letters en symbolen zoals “ᴿᴬᵂ”, “ⓋⒾⓅ” en “◉” uit zendernamen
 Remove this media server from the app	Deze mediaserver uit de app verwijderen
 Remove this playlist from the app	Verwijder deze playlist uit de app
+Remove your logo pack?	Je logopakket verwijderen?
 Remove {1} from Favourites	{1} verwijderen uit favorieten
 Remove {1}?	{1} verwijderen?
 Rename	Hernoemen
@@ -663,21 +996,37 @@ Rename “{1}”	“{1}” hernoemen
 Rename…	Hernoemen…
 Reset	Resetten
 Reset Appearance	Weergave resetten
+Reset Appearance?	Weergave herstellen?
+Reset Shortcuts	Sneltoetsen herstellen
 Reset Top Menu	Bovenmenu resetten
 Resolution	Resolutie
+Resting on a game switches the preview to it. Off: right-click a game and choose Preview.	Blijf je op een wedstrijd staan, dan schakelt het voorbeeld ernaar over. Uit: klik met rechts op een wedstrijd en kies Voorbeeld.
+Resting on a tab with the arrow keys opens it, without pressing Enter. Search and Settings still need Enter	Blijf je met de pijltoetsen op een tab staan, dan opent die zonder Enter. Zoeken en Instellingen vragen nog steeds om Enter
 Restore	Herstellen
+Restore a backup	Back-up terugzetten
 Restore failed: {1}	Herstellen mislukt: {1}
+Restore it	Terugzetten
+Restore this backup?	Deze back-up terugzetten?
+Restored	Teruggezet
 Restored {1} settings, skipped {2} that no longer exist	{1} instellingen hersteld, {2} overgeslagen die niet meer bestaan
 Restored {1} settings, skipped {2} that no longer exist. Not restored: {3}	{1} instellingen hersteld, {2} overgeslagen die niet meer bestaan. Niet hersteld: {3}
+Restoring	Terugzetten bezig
 Restoring {1}	{1} terugzetten
 Restoring {1}…	{1} herstellen…
+Resume	Hervatten
 Resume Download	Download hervatten
 Rewind	Terugspoelen
+Rewind Live TV	Live-tv terugspoelen
 Right While Watching	Rechts tijdens kijken
+Right for later programmes	Rechts voor latere programma's
+Romania	Roemenië
+Romanian	Roemeens
 Row {1} of {2} on Home	Rij {1} van {2} op Home
 Rows and titles	Rijen en titels
 Rugby League	Rugby league
 Rugby Union	Rugby union
+Russia	Rusland
+Russian	Russisch
 SEARCH	ZOEKEN
 SETTINGS	INSTELLINGEN
 SPORTS	SPORT
@@ -688,38 +1037,50 @@ Save Recordings To	Opnames opslaan in
 Saved {1} to Downloads	{1} opgeslagen in Downloads
 Saved {1} to the USB stick	{1} opgeslagen op de USB-stick
 Saved {1} to {2}	{1} opgeslagen in {2}
+Saving from catch-up	Opslaan vanuit terugkijken
 Saving from catch-up · {1}	Opslaan uit terugkijken · {1}
+Saving guide	Gids opslaan
 Saving {1} ({2} of {3})	{1} opslaan ({2} van {3})
 Scan with your phone to fill in the form there.\nOr enter this address manually:\n{1}\nThe phone must be on the same network as the TV.	Scan met je telefoon om het formulier daar in te vullen.\nOf voer dit adres handmatig in:\n{1}\nDe telefoon moet op hetzelfde netwerk zitten als de tv.
 Scan with your phone, or visit\n{1}	Scan met je telefoon, of ga naar\n{1}
 Scheduled	Gepland
 Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.	Ingeplande opnames worden geannuleerd en een lopende opname stopt. Je opnames blijven bewaard.
+Scheduled {1}, {2}	Gepland: {1}, {2}
 Scheduled {1}, {2} {3}	{1} ingepland, {2} {3}
 Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	{1} gepland, {2} {3}. Het overlapt met meer opnames dan je afspeellijst tegelijk toestaat.
 Score on Posters	Score op posters
 Scores unavailable right now	Uitslagen nu niet beschikbaar
 Scotland	Schotland
 Search	Zoeken
+Search everything	Alles doorzoeken
 Search {1}…	Zoeken in {1}…
 Search: {1}	Zoeken: {1}
+Searching	Zoeken
 Season {1}	Seizoen {1}
 Second Half	Tweede helft
 Second Priority	Tweede prioriteit
 Selected	Geselecteerd
 Selected: {1}	Geselecteerd: {1}
+Serbia	Servië
+Serial number	Serienummer
 Series and Keywords	Series en trefwoorden
 Series categories	Seriecategorieën
 Server Address	Serveradres
 Server added	Server toegevoegd
+Set	Ingesteld
 Set Up a Follower	Een volger instellen
 Settings	Instellingen
+Shortcuts	Sneltoetsen
 Show	Tonen
 Show All	Alles tonen
 Show Channel Names	Zendernamen tonen
+Show Every {1} Category	Alle categorieën tonen: {1}
 Show Movies & Series Tabs	Tabbladen Films & Series tonen
 Show Ping	Ping tonen
 Show SportsHub	SportsHub tonen
 Show What's New	Nieuwe functies tonen
+Show and hide channels, by category	Zenders tonen en verbergen, per categorie
+Show and hide the playlist's categories	De categorieën van de playlist tonen en verbergen
 Show in Top Menu	Tonen in bovenmenu
 Show live channels' subtitles (in the subtitle language) when the stream has them	Toon ondertitels van live zenders (in de ondertiteltaal) als de stream ze heeft
 Show on Home	Tonen op Home
@@ -735,14 +1096,19 @@ Shown	Getoond
 Shown as “{1}”; empty uses the address	Getoond als “{1}”; leeg gebruikt het adres
 Shown on Home when it has something in it	Wordt op Start getoond als er iets in staat
 Shows Continue Watching as landscape pictures instead of posters	Toont Verder kijken met liggende beelden in plaats van posters
+Shows each movie's and series' TMDB score on its poster and page	Toont de TMDB-score van elke film en serie op de poster en de pagina
 Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	Toont de TMDB-score van elke film en serie op de pagina. Heeft je eigen gratis TMDB-sleutel nodig.
+Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it	Toont de categorielijst altijd naast de gids als het venster breed genoeg is; Links vanuit de eerste kolom gaat erheen
 Shows the list of changes once after an update	Toont na een update één keer de lijst met wijzigingen
 Shows the main actors and the title’s own logo on film and series pages.	Toont de belangrijkste acteurs en het logo van de titel op film- en seriepagina’s.
+Shows the picture's size and rate, and the sound's kind, in the player	Toont de grootte en snelheid van het beeld en het soort geluid in de speler
 Shows what the programme is about in the live player	Toont in de live speler waar het programma over gaat
 Shows which episode is next and how many are left on each series	Toont op elke serie welke aflevering volgt en hoeveel er nog zijn
+Shows which playlist the guide is from, under the clock	Toont onder de klok van welke playlist de gids is
 Shows which playlist the playing channel is from, above the channel name	Toont boven de zendernaam uit welke playlist de spelende zender komt
 Sign in	Aanmelden
 Sign in to {1}	Aanmelden bij {1}
+Signs out on this computer. Your history stays on Trakt.	Logt uit op deze computer. Je geschiedenis blijft op Trakt.
 Simple Mode	Eenvoudige modus
 Size of all text in the TV guide	Grootte van alle tekst in de gids
 Size of channel names and programme titles	Grootte van zendernamen en programmatitels
@@ -755,64 +1121,115 @@ Skip Recap	Terugblik overslaan
 Skipped — you were watching	Overgeslagen — je was aan het kijken
 Sleep Timer	Slaaptimer
 Sleep Timer: {1}	Slaaptimer: {1}
+Sleep timer: playing stops in 1 minute	Slaaptimer: het afspelen stopt over 1 minuut
+Slovak	Slowaaks
+Slovakia	Slowakije
+Slovenia	Slovenië
 Small	Klein
+Somalia	Somalië
 Sort By	Sorteren op
 Sort By…	Sorteren op…
 Sort manually?	Handmatig sorteren?
 Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	Deelt elke zender in bij sport, films, nieuws, kinderen en meer op naam en gids, boven de categorieën van je aanbieder
 Sorts movies and series into Horror, Action, Comedy and more, using TMDB	Sorteert films en series in Horror, Actie, Komedie en meer, met TMDB
 Sound	Geluid
+Sound Off	Geluid uit
+Sound On	Geluid aan
+Sound On or Off	Geluid aan of uit
+Sound and Subtitles	Geluid en ondertitels
+Sound off	Geluid uit
+Sound on	Geluid aan
+Sound, Subtitles and Picture	Geluid, ondertitels en beeld
+Sound: {1}	Geluid: {1}
 Source	Bron
 Sources	Bronnen
+South Africa	Zuid-Afrika
+South Korea	Zuid-Korea
+Space	Spatiebalk
+Spain	Spanje
+Spanish	Spaans
+Speed	Snelheid
+Speed: {1}	Snelheid: {1}
 Spoiler-Free	Spoilervrij
+Sport On Now on Home	Sport nu bezig op Start
 Sports	Sporten
+SportsHub needs at least one sport	SportsHub heeft minstens één sport nodig
 Sprint Qualifying	Sprintkwalificatie
+Stalker portal	Stalker-portaal
 Standings	Stand
 Starring	Cast
 Start 5 min Earlier	5 min eerder beginnen
 Start 5 min Later	5 min later beginnen
 Start Early	Eerder starten
 Start Recording At	Opname begint om
+Start again	Opnieuw beginnen
 Start on Boot	Starten bij opstarten
 Start on First Favourite	Starten op eerste favoriet
+Started	Begonnen
+Started at {1}	Begonnen om {1}
+Starts	Begint
 Starts in {1}	Start over {1}
 Stats / All Streams	Statistieken / Alle streams
 Stats for Geeks: Off	Statistieken voor nerds: uit
 Stats for Geeks: On	Statistieken voor nerds: aan
+Stop	Stoppen
 Stop Downloading	Downloaden stoppen
 Stop Recording	Opname stoppen
 Stop Recording This	Niet meer opnemen
+Stop being the master?	Niet langer master zijn?
+Stop following	Stoppen met volgen
+Stop following this box	Deze box niet meer volgen
 Stop following {1}	Stoppen met {1} volgen
+Stop following?	Stoppen met volgen?
+Stop recording and close?	Opname stoppen en sluiten?
 Stop recording?	Opname stoppen?
 Stopped	Gestopt
+Stopped — {1}	Gestopt — {1}
+Stops the computer sleeping mid-recording; the screen may go dark	Voorkomt dat de computer tijdens een opname in slaapstand gaat; het scherm mag uitgaan
 Storage	Opslag
 Stream Tags	Streamlabels
 Stremio Add-ons	Stremio-add-ons
+Stremio gave no code	Stremio gaf geen code
+Stremio: no add-on answered	Stremio: geen add-on antwoordde
 Strong	Sterk
 Style	Stijl
 Subtitle Background	Achtergrond van ondertitels
+Subtitle Language	Taal van ondertitels
 Subtitle Track	Ondertitelspoor
 Subtitle Track: {1}	Ondertitelspoor: {1}
 Subtitles	Ondertitels
 Subtitles for movies and series that have them	Ondertitels voor films en series die ze hebben
+Subtitles show only when there are some in this language	Ondertitels verschijnen alleen als ze er in deze taal zijn
 Subtitles: Off	Ondertitels: uit
 Subtitles: On	Ondertitels: aan
+Subtitles: {1}	Ondertitels: {1}
+Sudan	Soedan
 Support	Ondersteuning
 Support IMD TV	IMD TV steunen
+Sweden	Zweden
+Swedish	Zweeds
 Switch Channel on Reminders	Bij herinnering van zender wisselen
+Switch on at least one library	Zet minstens één bibliotheek aan
+Switched On	Ingeschakeld
 Switches to it at {1}	Schakelt om {1} over
+Switzerland	Zwitserland
 Sync	Synchronisatie
 Sync Now	Nu synchroniseren
 Sync failed ({1} answered {2})	Synchronisatie mislukt ({1} antwoordde {2})
 Sync failed: {1}	Synchronisatie mislukt: {1}
 Sync media servers each time the app opens, for new titles and watched status	Mediaservers synchroniseren elke keer dat de app opent, voor nieuwe titels en bekeken-status
+Syria	Syrië
 System Default	Systeemstandaard
 TMDB API Key	TMDB API-sleutel
 TMDB Ratings	TMDB-beoordelingen
+TMDB didn't answer	TMDB antwoordde niet
 TV GUIDE	TV-GIDS
 TV Guide	TV-gids
 TV Guide (EPG)	TV-gids (EPG)
+TV Guide over the Picture	Tv-gids over het beeld
 TV Language ({1})	TV-taal ({1})
+TV boxes	Tv-boxen
+TV boxes, iPhones and iPads on this network can copy this computer	Tv-boxen, iPhones en iPads op dit netwerk kunnen deze computer kopiëren
 Tabs & Layout	Tabbladen & indeling
 Tabs, their order and names, and how the menu looks	Tabs, hun volgorde en namen, en hoe het menu eruitziet
 Teal	Blauwgroen
@@ -820,30 +1237,94 @@ Text	Tekst
 Text Colour	Tekstkleur
 Text Size	Tekstgrootte
 Text Sizing	Tekstgrootte
+That can't be used here	Dat kan hier niet worden gebruikt
+That category is gone	Die categorie bestaat niet meer
+That channel is no longer in the playlist	Die zender staat niet meer in de playlist
+That code wasn't accepted	Die code is niet geaccepteerd
+That film is no longer in the playlist	Die film staat niet meer in de playlist
+That film isn't in the playlist	Die film staat niet in de playlist
+That is no longer on the server	Dat staat niet meer op de server
+That is no longer on the share	Dat staat niet meer op de share
 That isn't a PNG, JPG or WEBP image	Dat is geen PNG-, JPG- of WEBP-afbeelding
+That isn't a web address	Dat is geen webadres
+That isn't the PIN	Dat is niet de pincode
+That isn't the backup word	Dat is niet het back-upwoord
+That key moves through the lists. Pick another	Die toets beweegt door de lijsten. Kies een andere
+That playlist is gone	Die playlist bestaat niet meer
+That series isn't in the playlist	Die serie staat niet in de playlist
 The API key or the API read access token from themoviedb.org › Settings › API (free account).	De API-sleutel of het API-leestoken van themoviedb.org › Instellingen › API (gratis account).
 The File’s Own	Die van het bestand
 The SportsHub tab in the top menu. Scores are only fetched while it is open.	Het SportsHub-tabblad in het bovenmenu. Uitslagen worden alleen opgehaald terwijl het open is.
 The TMDB score in the corner of each poster	De TMDB-score in de hoek van elke poster
+The TV box's message couldn't be read: pair with it again	Het bericht van de tv-box kon niet worden gelezen: koppel opnieuw
 The Theme’s Own	Die van het thema
 The add-on's link, ending in manifest.json	De link van de add-on, eindigend op manifest.json
+The add-ons have no details for that	De add-ons hebben hier geen details over
 The add-ons on this Stremio account have no movie or series catalogs	De add-ons op dit Stremio-account hebben geen film- of seriecatalogi
+The answer couldn't be read	Het antwoord kon niet worden gelezen
+The answer couldn't be read (line {1}, column {2})	Het antwoord kon niet worden gelezen (regel {1}, kolom {2})
+The answer was far bigger than expected	Het antwoord was veel groter dan verwacht
+The app is closing	De app wordt gesloten
 The app is showing this media server	De app toont deze mediaserver
+The app starts in Favourites instead of the last category	De app start in Favorieten in plaats van de laatste categorie
+The app's database had a problem: {1}	De database van de app had een probleem: {1}
+The app's database is damaged	De database van de app is beschadigd
+The app's language; System Default follows the computer	De taal van de app; Systeemstandaard volgt de computer
+The backup has no login for it.	De back-up heeft hier geen login voor.
+The backup has no logins. {1} playlists need one.	De back-up heeft geen logins. {1} playlists hebben er een nodig.
+The best match by name	De beste overeenkomst op naam
 The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	De zenders zijn geladen, maar niet alles: {1}. Bij de volgende update wordt het opnieuw geprobeerd. Blijft het mislukken, zet dan Films of Series uit op de pagina van de playlist in Instellingen.
 The clock and date at the top of the screen, and in the player	De klok en datum bovenaan het scherm en in de speler
+The connection was lost	De verbinding is verbroken
+The countries in your playlists and this computer's country	De landen in je playlists en het land van deze computer
 The dark box behind subtitles. Off shows white text with a black outline	Het donkere vak achter ondertitels. Uit: witte tekst met een zwarte rand
 The date beside the clock	De datum naast de klok
+The episodes couldn't be read. {1}	De afleveringen konden niet worden gelezen. {1}
+The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back.	Het bestand waarin ze stonden is beschadigd. Het is opzijgezet en de app begint opnieuw zonder. Een back-up van een tv-box brengt playlists, favorieten en instellingen terug.
+The game before	De vorige wedstrijd
 The genres gather titles from every playlist in use	De genres verzamelen titels uit elke gebruikte playlist
+The guide file is damaged or was cut short	Het gidsbestand is beschadigd of onvolledig
+The guide file is in an encoding this app can't read	Het gidsbestand heeft een codering die deze app niet kan lezen
+The guide has no past programmes for this channel	De gids heeft geen eerdere programma's voor deze zender
+The guide is empty	De gids is leeg
+The guide says nothing more about it.	Meer staat er niet over in de gids.
+The guide stays empty until the next update.	De gids blijft leeg tot de volgende update.
+The key hints in the TV guide and on Home	De toetshints in de tv-gids en op Start
 The lettering used across the app	De letters in de hele app
+The licence server refused (HTTP {1})	De licentieserver weigerde (HTTP {1})
 The list only shows the leagues and teams you follow	De lijst toont alleen de competities en teams die je volgt
+The login couldn't be encrypted, so it wasn't saved	De login kon niet worden versleuteld en is daarom niet opgeslagen
 The menu fades away and comes back when you move onto it, like an auto-hiding taskbar	Het menu vervaagt en komt terug zodra je erop gaat, zoals een automatisch verbergende taakbalk
+The message couldn't be encrypted	Het bericht kon niet worden versleuteld
+The next game	De volgende wedstrijd
 The number of channels or titles beside each category name	Het aantal zenders of titels naast elke categorienaam
+The playlist file couldn't be opened	Het playlistbestand kon niet worden geopend
+The playlist is ready. Its guide is loading.	De playlist is klaar. De gids wordt geladen.
+The playlist wasn't added. {1}	De playlist is niet toegevoegd. {1}
 The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	De categorieën van de playlist in de tv-gids op alfabetische volgorde. Je eigen categorieën, Favorieten en Onlangs bekeken blijven staan waar ze staan
+The playlist's name	De naam van de playlist
+The portal kept sending the app elsewhere	Het portaal bleef de app doorsturen
+The portal stopped accepting this login. Check the MAC address.	Het portaal accepteert deze login niet meer. Controleer het MAC-adres.
+The provider didn't answer. Enter tries again.	De provider antwoordde niet. Enter probeert het opnieuw.
 The recently watched channel cards in the info bar over full-screen live TV	De kaarten met recent bekeken zenders in de infobalk over live-tv op volledig scherm
 The red LIVE tag over the TV guide's preview picture	Het rode LIVE-label op de voorbeeldafbeelding van de TV-gids
+The server answered with error {1}	De server antwoordde met fout {1}
+The server doesn't have this any more	De server heeft dit niet meer
+The server gave no code	De server gaf geen code
+The server gave no recording	De server gaf geen opname
+The server has no share of that name	De server heeft geen share met die naam
+The server isn't answering	De server antwoordt niet
+The server refused it: the login may have ended, or too many devices are watching	De server weigerde: de login is misschien verlopen, of er kijken te veel apparaten
+The server refused the login	De server heeft de login geweigerd
+The server sent a web page instead of the playlist	De server stuurde een webpagina in plaats van de playlist
+The server sent an empty playlist, so nothing was changed	De server stuurde een lege playlist, dus er is niets gewijzigd
+The server stopped answering	De server antwoordt niet meer
+The server's answer to the sign-in couldn't be read	Het antwoord van de server op het inloggen kon niet worden gelezen
 The time at the top of the screen	De tijd bovenaan het scherm
 The update didn't install ({1}).	De update is niet geïnstalleerd ({1}).
 The usual order, names and look	De gebruikelijke volgorde, namen en look
+The video app they open in	De video-app waarin ze openen
+The wrong code was typed too often	De verkeerde code is te vaak ingevoerd
 Theme	Thema
 Theme Colour	Themakleur
 Theme Mode	Themamodus
@@ -852,17 +1333,34 @@ Theme, colours, guide layout and clock back to their defaults	Thema, kleuren, gi
 They stay above the playlists in the category list, also when a playlist is closed	Ze blijven boven de playlists in de categorielijst, ook als een playlist dichtgeklapt is
 Third Priority	Derde prioriteit
 This Channel Only	Alleen deze zender
+This Computer's ({1})	Die van deze computer ({1})
 This Plex account has no servers	Dit Plex-account heeft geen servers
+This app becomes a copy: playlists it doesn't have are removed here	Deze app wordt een kopie: playlists die de box niet heeft worden hier verwijderd
+This app can't open that kind of address	Deze app kan dit soort adres niet openen
+This app can't use these yet: {1}	Deze app kan dit nog niet gebruiken: {1}
+This app follows {1}. {2}.	Deze app volgt {1}. {2}.
 This backup was made by a newer version of the app	Deze back-up is gemaakt met een nieuwere versie van de app
 This backup: {1} playlist(s) — {2} · settings (theme {3})	Deze back-up: {1} playlist(s) — {2} · instellingen (thema {3})
+This can't be downloaded	Dit kan niet worden gedownload
 This channel can't be recorded ({1})	Deze zender kan niet worden opgenomen ({1})
+This channel doesn't say which keys it needs	Deze zender geeft niet aan welke sleutels nodig zijn
+This channel is protected with Widevine, which this app can't play	Deze zender is beveiligd met Widevine, dat deze app niet kan afspelen
+This channel isn't on the server now	Deze zender staat nu niet op de server
 This channel uses DRM ({1}) and can't be recorded	Deze zender gebruikt DRM ({1}) en kan niet worden opgenomen
+This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.	Deze computer heeft geen veilige plek voor wachtwoorden (een sleutelbos), dus je moet opnieuw inloggen op playlists nadat de app is gesloten.
+This computer has no place to keep passwords safely (a keyring), so servers have to be signed in to again after the app closes.	Deze computer heeft geen veilige plek voor wachtwoorden (een sleutelbos), dus je moet opnieuw inloggen op servers nadat de app is gesloten.
+This computer isn't in the list? Its firewall may be in the way: let IMD TV{1} through on your home network.	Staat deze computer niet in de lijst? Misschien houdt de firewall het tegen: laat IMD TV{1} toe op je thuisnetwerk.
+This playlist gives no link for past programmes	Deze playlist geeft geen link voor eerdere programma's
+This playlist has no other category	Deze playlist heeft geen andere categorie
 This rating and above needs the PIN	Deze classificatie en hoger vraagt om de pincode
 This sport has no teams to follow.	Deze sport heeft geen teams om te volgen.
 This week's most popular films and series on TMDB that your playlists have	De populairste films en series van deze week op TMDB die je playlists hebben
 This zip could not be read	Deze zip kon niet worden gelezen
 Tiles	Tegels
+Time Offset	Tijdverschil
 Time Offset · {1}	Tijdverschuiving · {1}
+To move a category, right-click it in the category list.	Klik met rechts op een categorie in de categorielijst om hem te verplaatsen.
+To pause live TV, switch on Live Pause: Settings › Recording & Live Pause	Zet Live pauzeren aan om live-tv te pauzeren: Instellingen › Opnemen en live pauzeren
 Today	Vandaag
 Today's Results	Uitslagen van vandaag
 Tomorrow	Morgen
@@ -870,14 +1368,28 @@ Tonight	Vanavond
 Too many requests, try later	Te veel verzoeken, probeer het later opnieuw
 Top Menu	Bovenmenu
 Top of the List	Bovenaan de lijst
+Track {1}	Spoor {1}
 Trakt Watchlist	Trakt-kijklijst
+Trakt gave no code	Trakt gaf geen code
+Trakt gave no sign-in	Trakt gaf geen login
 Try Again	Opnieuw proberen
+Tunisia	Tunesië
+Turkey	Turkije
+Turkish	Turks
 Turn Off	Uitschakelen
 Turn On	Inschakelen
 Turn recording off?	Opnemen uitschakelen?
+Type or paste an XMLTV guide URL	Typ of plak de URL van een XMLTV-gids
+Type part of a name	Typ een deel van een naam
 Type this code on {1} to let it copy this box's playlists, logins and settings:	Typ deze code op {1} zodat die de playlists, logins en instellingen van deze box mag kopiëren:
+Type this code on {1} to let it copy this computer's playlists, logins and settings	Typ deze code op {1} om het de playlists, logins en instellingen van deze computer te laten kopiëren
+Ukraine	Oekraïne
 Uncategorised	Zonder categorie
+United Arab Emirates	Verenigde Arabische Emiraten
+United Kingdom	Verenigd Koninkrijk
+United States	Verenigde Staten
 Unlock	Ontgrendelen
+Unlock category	Categorie ontgrendelen
 Unlocks if you forget the PIN	Ontgrendelt als je de pincode vergeet
 Unmerge All	Alles splitsen
 Unsupported DRM type “{1}”	Niet-ondersteund DRM-type “{1}”
@@ -888,6 +1400,7 @@ Up on the first channel goes to the last, and Down on the last goes to the first
 Up/Down to pick a channel · OK merges {1} into it · Back to cancel	Omhoog/Omlaag om een zender te kiezen · OK voegt {1} ermee samen · Terug om te annuleren
 Upcoming Days to Keep	Komende dagen bewaren
 Update Every	Bijwerken elke
+Update Everything Now	Alles nu bijwerken
 Update Media Server Now	Mediaserver nu bijwerken
 Update Media Servers Every	Mediaservers bijwerken elke
 Update Now	Nu bijwerken
@@ -898,8 +1411,13 @@ Update failed: {1}	Bijwerken mislukt: {1}
 Update failed: {1}. Check your connection and try again.	Bijwerken mislukt: {1}. Controleer je verbinding en probeer het opnieuw.
 Update from Trakt Now	Nu bijwerken vanuit Trakt
 Update on App Start	Bijwerken bij starten van de app
+Update the playlist to load it	Werk de playlist bij om hem te laden
+Updated	Bijgewerkt
+Updated from Trakt	Bijgewerkt vanuit Trakt
 Updated {1}	Bijgewerkt: {1}
+Updating from Trakt	Bijwerken vanuit Trakt
 Updating {1}	{1} bijwerken
+Use 4 to 8 digits	Gebruik 4 tot 8 cijfers
 Use Automatic Logo	Automatisch logo gebruiken
 Use Channel Name as Guide	Zendernaam als gids
 Use Email and Password	E-mail en wachtwoord gebruiken
@@ -909,12 +1427,18 @@ Use This Login for {1}	Deze login gebruiken voor {1}
 Use This Media Server	Deze mediaserver gebruiken
 Use This Playlist	Deze playlist gebruiken
 Use Username and Password	Gebruikersnaam en wachtwoord gebruiken
+Use at least 4 letters	Gebruik minstens 4 letters
+Use the PIN	De pincode gebruiken
 Use {1}	{1} gebruiken
 Used when the ones above have none	Gebruikt als de bovenstaande niets hebben
+User agent	User-agent
 Username	Gebruikersnaam
+Usual Key	Gewone toets
 Version	Versie
 Version {1} is available. Press OK to update	Versie {1} is beschikbaar. Druk op OK om bij te werken
 View Merged Channels ({1})	Samengevoegde zenders bekijken ({1})
+Volume Down	Volume omlaag
+Volume Up	Volume omhoog
 Waiting to download	Wacht op download
 Watch	Kijken
 Watch Full Screen	Volledig scherm bekijken
@@ -923,30 +1447,41 @@ Watch from the Start	Vanaf het begin kijken
 Watch history cleared	Kijkgeschiedenis gewist
 Watch in Multi-Watch ({1})	Kijken in Multi-Watch ({1})
 Watch in UHD	Kijken in UHD
+Watch in UHD: {1}	Kijken in UHD: {1}
 Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	Bekijk eerdere programma's op zenders die dat bieden. Uit verbergt de klokpictogrammen, Opnieuw starten en eerdere programma's
 Watched up to Here	Tot hier bekeken
 Watching needs your only connection, so recording {1} will stop. Stop recording?	Kijken gebruikt je enige verbinding, dus de opname van {1} stopt. Opname stoppen?
+What Esc does in the live TV guide while a channel is playing	Wat Esc doet in de live tv-gids terwijl een zender speelt
+What it recorded is kept	Wat al is opgenomen blijft bewaard
 What the TV guide shows for each channel	Wat de tv-gids bij elke zender toont
+What to do on the other box	Wat je op de andere box moet doen
+What was copied stays, and playlists can be changed here again.	Wat is gekopieerd blijft, en playlists kunnen hier weer worden gewijzigd.
 What's Locked	Wat is vergrendeld
 What's New in IMD TV {1}	Wat is er nieuw in IMD TV {1}
 When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	Begint een programma met herinnering en heb je niet geantwoord, dan opent de zender vanzelf. Alleen als de app open is
 When an episode ends, the next one starts	Als een aflevering eindigt, start de volgende
 Where guides come from first	Waar gidsen eerst vandaan komen
+Where live pause keeps the channel: {1}	Waar Live pauzeren de zender bewaart: {1}
 Where logos come from first	Waar logo's eerst vandaan komen
 Where logos come from, in order; your logo pack	Waar logo's vandaan komen, in volgorde; je logopakket
+Where new episodes are looked for	Waar naar nieuwe afleveringen wordt gezocht
 Where recordings are saved	Waar opnames worden opgeslagen
 Where these two rows look for programmes	Waar deze twee rijen programma's zoeken
 Which playlists merge their channels	Welke playlists hun zenders samenvoegen
 Which source a merged channel plays: the best resolution, or the one that answers quickest	Welke bron een samengevoegde zender afspeelt: de beste resolutie, of de bron die het snelst reageert
 Wide Continue Watching Cards	Brede kaarten bij Verder kijken
+With	Met
+With none picked, the categories named like “Sport”	Als er geen is gekozen: de categorieën met een naam als ‘Sport’
 With {1}	Met {1}
 Words in the programme's title	Woorden in de titel van het programma
 Wrap Around the Channel List	Zenderlijst rondlopen
 Wrestling	Worstelen
+Write each as find=replace	Schrijf elk als zoeken=vervangen
 Wrong email or password	Onjuist e-mailadres of wachtwoord
 Wrong username or password	Onjuiste gebruikersnaam of wachtwoord
 X-Large	Extra groot
 Xtream request failed: HTTP {1} {2}	Xtream-verzoek mislukt: HTTP {1} {2}
+Yemen	Jemen
 Yesterday	Gisteren
 Your Categories	Je categorieën
 Your Categories in Every Playlist	Je categorieën in elke playlist
@@ -955,22 +1490,34 @@ Your Emby movies and TV shows, next to your playlist's	Je Emby-films en -series,
 Your Jellyfin movies and TV shows, next to your playlist's	Je Jellyfin-films en -series, naast die van je afspeellijst
 Your Playlists	Je playlists
 Your Plex movies and TV shows, next to your playlist's	Je Plex-films en -series, naast die van je afspeellijst
+Your Teams (Click One to Remove It)	Jouw teams (klik om te verwijderen)
 Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	Je categorieën uit alle playlists staan in de playlist die je gebruikt en kunnen zenders uit meerdere playlists bevatten. Favorieten doen dat al
+Your playlists couldn't be read	Je playlists konden niet worden gelezen
+Your playlists, settings and log are in {1}	Je playlists, instellingen en logboek staan in {1}
 error {1}	fout {1}
+hidden	verborgen
+http://… or the full path of a file	http://… of het volledige pad van een bestand
 movies	films
 none	geen
+not loaded yet	nog niet geladen
+picked by hand	handmatig gekozen
 recordings	opnames
 search	zoeken
 settings	instellingen
 sports	sport
+switched off	uitgeschakeld
+updated {1}	bijgewerkt: {1}
 {1}\n\nScan with your phone on the same Wi-Fi, then email the file to {2}	{1}\n\nScan met je telefoon op hetzelfde wifi-netwerk en mail het bestand daarna naar {2}
 {1} Season	{1} seizoen
 {1} Seasons	{1} seizoenen
+{1} can't be found. Check the address and your internet connection	{1} is niet gevonden. Controleer het adres en je internetverbinding
+{1} can't be used: {2}	{1} kan niet worden gebruikt: {2}
 {1} channel hidden	{1} zender verborgen
 {1} channel merged	{1} zender samengevoegd
 {1} channel shown	{1} zender getoond
 {1} channel ticked	{1} zender aangevinkt
 {1} channel · OK to show/hide · hold OK to move	{1} zender · OK om te tonen/verbergen · houd OK ingedrukt om te verplaatsen
+{1} channels	{1} zenders
 {1} channels hidden	{1} zenders verborgen
 {1} channels merged	{1} zenders samengevoegd
 {1} channels shown	{1} zenders getoond
@@ -978,35 +1525,62 @@ sports	sport
 {1} channels · OK to show/hide · hold OK to move	{1} zenders · OK om te tonen/verbergen · houd OK ingedrukt om te verplaatsen
 {1} countries	{1} landen
 {1} country	{1} land
+{1} didn't answer in time	{1} antwoordde niet op tijd
 {1} downloads after the one running now	{1} wordt na de huidige download gedownload
 {1} h {2} min	{1} u {2} min
+{1} has a security certificate that can't be trusted	{1} heeft een beveiligingscertificaat dat niet vertrouwd kan worden
 {1} hidden, {2} shown	{1} verborgen, {2} getoond
 {1} hour	{1} uur
 {1} hours	{1} uur
+{1} is being recorded or downloaded. What was saved so far is kept.	{1} wordt opgenomen of gedownload. Wat al is opgeslagen blijft bewaard.
 {1} is blocked by the DNS on this network (an ad blocker or private DNS)	{1} wordt geblokkeerd door de DNS van dit netwerk (een adblocker of privé-DNS)
+{1} is blocked on your network, probably by an ad blocker	{1} is geblokkeerd op je netwerk, waarschijnlijk door een adblocker
 {1} is child-locked by parental controls.	{1} is vergrendeld door ouderlijk toezicht.
+{1} is merged into {2}	{1} is samengevoegd met {2}
 {1} isn't reachable: is it on with IMD TV open?	{1} is niet bereikbaar: staat hij aan met IMD TV open?
+{1} kept sending the app elsewhere	{1} bleef de app doorsturen
 {1} left	nog {1}
 {1} logo in use	{1} logo in gebruik
 {1} logos in use	{1} logo's in gebruik
+{1} logos read, {2} channels matched	{1} logo's gelezen, {2} zenders gekoppeld
 {1} min left	Nog {1} min
 {1} minutes	{1} minuten
 {1} movie · OK to show/hide · hold OK to move	{1} film · OK om te tonen/verbergen · houd OK ingedrukt om te verplaatsen
 {1} movies · OK to show/hide · hold OK to move	{1} films · OK om te tonen/verbergen · houd OK ingedrukt om te verplaatsen
+{1} movies, {2} series	{1} films, {2} series
 {1} no longer allows this box: choose it again to pair	{1} staat deze box niet meer toe: kies hem opnieuw om te koppelen
+{1} no longer allows this computer: pair with it again	{1} laat deze computer niet meer toe: koppel opnieuw
+{1} no longer exist in the playlists	{1} bestaan niet meer in de playlists
 {1} of {2} connections in use	{1} van {2} verbindingen in gebruik
+{1} sent an answer the app couldn't read	{1} stuurde een antwoord dat de app niet kon lezen
 {1} series · OK to show/hide · hold OK to move	{1} series · OK om te tonen/verbergen · houd OK ingedrukt om te verplaatsen
 {1} shown	{1} getoond
 {1} starts at {2}	{1} begint om {2}
 {1} starts at {2} on {3}	{1} begint om {2} op {3}
+{1} things are being recorded or downloaded. What was saved so far is kept.	{1} dingen worden opgenomen of gedownload. Wat al is opgeslagen blijft bewaard.
+{1} things were restored.	{1} dingen zijn teruggezet.
+{1} things were restored{2}.	{1} dingen zijn teruggezet{2}.
+{1} v {2} starts at {3}	{1} – {2} begint om {3}
+{1} v {2} starts at {3} on {4}	{1} – {2} begint om {3} op {4}
 {1} · Aired at {2}	{1} · Uitgezonden om {2}
 {1} · OK to show / hide · hold OK to move · double-tap OK to view channels merged with this one	{1} · OK om te tonen / verbergen · OK ingedrukt houden om te verplaatsen · tweemaal OK toont de zenders die hiermee zijn samengevoegd
 {1} · Started at {2}	{1} · Begon om {2}
 {1} · Starts at {2}	{1} · Begint om {2}
 {1} · {2} · In use	{1} · {2} · In gebruik
+{1}, {2} channels, {3}	{1}, {2} zenders, {3}
+{1}. Nothing was saved.	{1}. Er is niets opgeslagen.
+{1}. Recordings another IMD TV saves there are listed too	{1}. Opnames die een andere IMD TV daar opslaat staan er ook bij
 {1}: OK to pick a channel up, Up/Down to move it, OK to drop it.	{1}: OK om een zender op te pakken, Omhoog/Omlaag om te verplaatsen, OK om neer te zetten.
 {1}: new episodes will be recorded. Scheduled now: {2}	{1}: nieuwe afleveringen worden opgenomen. Nu gepland: {2}
+• A follower becomes a copy of this computer: it takes its playlists, favourites, categories and settings. Playlists that aren't here are removed from it.	• Een volger wordt een kopie van deze computer: hij neemt de playlists, favorieten, categorieën en instellingen over. Playlists die hier niet zijn, worden daar verwijderd.
+• Changes made on a follower are replaced at its next sync. What you watch is shared both ways.	• Wijzigingen op een volger worden bij de volgende synchronisatie vervangen. Wat je kijkt wordt in beide richtingen gedeeld.
+• Logins are sent only to boxes you pair, on this network.	• Logins gaan alleen naar boxen die je op dit netwerk koppelt.
+• This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours.	• Deze computer moet aan staan met IMD TV open. Een volger krijgt wijzigingen de volgende keer dat hij IMD TV opent, of binnen 6 uur.
 …and end this much later	…en stoppen zoveel later
+↑ ↓ to move	↑ ↓ om te verplaatsen
+↑ ↓ to pick a channel	↑ ↓ om een zender te kiezen
+→ for the top	→ voor helemaal bovenaan
+↗  External Player	↗  Externe speler
 ↺  From Start	↺  Van het begin
 ▶  Play	▶  Afspelen
 ▶  Play S{1} · E{2}	▶  Afspelen S{1} · E{2}

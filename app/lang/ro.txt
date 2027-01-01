@@ -1,20 +1,36 @@
   Guide update failed; trying again at {1}	  Actualizarea ghidului a eșuat; se reîncearcă la {1}
+1 Season	1 sezon
 1 row	1 rând
+1. On the other box, open IMD TV › Settings › Backup & Sync › Sync.	1. Pe celălalt dispozitiv, deschide IMD TV › Setări › Backup & sincronizare › Sincronizare.
 12A and up	12A și peste
 13:05 instead of 1.05pm	13:05 în loc de 1:05 PM
 15 and up	15 și peste
 18 only	Doar 18
 2 rows	2 rânduri
+2. Set Role to Follower, then choose Turn On and OK.	2. Setează Rol la Follower, apoi alege Pornește și OK.
 24-Hour Clock	Ceas de 24 de ore
+3. Still on the other box, choose Master, then pick this computer from the list.	3. Tot pe celălalt dispozitiv, alege Master, apoi acest computer din listă.
+4 to 8 digits	4 până la 8 cifre
+4. A six-digit code appears here. Type it on the other box and choose Pair.	4. Aici apare un cod de șase cifre. Introdu-l pe celălalt dispozitiv și alege Asociază.
+A .zip file of pictures named like your channels	Un fișier .zip cu imagini numite la fel ca canalele tale
 A Box	Un aparat
+A ClearKey key is neither hex nor base64	O cheie ClearKey nu este nici hexazecimală, nici base64
+A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it.	Un PIN împiedică vizionarea fără el a categoriilor, canalelor și programelor blocate. Nu este un seif: cine poate folosi fișierele acestui computer îl poate ocoli.
+A backup saved by IMD TV on a TV box	O copie salvată de IMD TV pe un dispozitiv TV
 A category of the newest movies and series (by the date the playlist gives) after Continue Watching	O categorie cu cele mai noi filme și seriale (după data din listă) după Continuă vizionarea
 A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	Un canal fără ghid îl folosește pe cel al canalului cu același nume, ex. Sport HEVC folosește Sport
 A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart	Un punct colorat pe sigla fiecărui canal și lângă numele playlistului, ca să le deosebești
 A hex colour such as #E5A00D. Leave it empty for the theme's own	O culoare hex precum #E5A00D. Lasă gol pentru cea a temei
+A media server has to load something	Un server media trebuie să încarce ceva
+A playlist has to load something	Un playlist trebuie să încarce ceva
+A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open	O notificare cu 5 minute înainte să joace o echipă urmărită. Scorurile sunt atunci preluate cât timp aplicația este deschisă
+A recording is using this playlist's connection	O înregistrare folosește conexiunea acestui playlist
 A smaller header makes the guide taller, with more channels	Un antet mai mic face ghidul mai înalt, cu mai multe canale
+A to Z	De la A la Z
 A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide	Un ▶ înaintea numelui canalului redat, ca să-l găsești din nou după ce derulezi ghidul
 API Key	Cheie API
 About	Despre
+About this programme	Despre acest program
 About {1} GB free ≈ {2} HD	Aprox. {1} GB liberi ≈ {2} HD
 Above Provider Categories	Deasupra categoriilor furnizorului
 Above and Below	Unul deasupra altuia
@@ -38,7 +54,12 @@ Add Source	Adaugă sursă
 Add Stremio Account	Adaugă un cont Stremio
 Add a Channel	Adaugă un canal
 Add a Keyword	Adaugă un cuvânt cheie
+Add a playlist	Adaugă un playlist
+Add a playlist first.	Adaugă mai întâi un playlist.
+Add a playlist to start: Settings › Playlists & Servers	Adaugă un playlist pentru a începe: Setări › Playlisturi și servere
 Add another Xtream, M3U, Dispatcharr or Stalker playlist	Adaugă un alt playlist Xtream, M3U, Dispatcharr sau Stalker
+Add channels by right-clicking them in the guide. Move up and Move down there change their order.	Adaugă canale cu clic dreapta în ghid. Mută în sus și Mută în jos le schimbă acolo ordinea.
+Add channels to it from their menu	Adaugă canale din meniul lor
 Add to Category	Adaugă în categorie
 Add to Favourites	Adaugă la Favorite
 Add to Multi-Watch	Adaugă la Multi-Watch
@@ -47,12 +68,18 @@ Add {1} to Favourites	Adaugă {1} la favorite
 Add, rename, time-shift or remove guide sources	Adaugă, redenumește, decalează sau elimină surse de ghid
 Add, update and manage your playlists	Adaugă, actualizează și gestionează playlisturile
 Add-on Address	Adresa extensiei
+Added. Update the guide to read it	Adăugat. Actualizează ghidul pentru a-l citi
 Adding server…	Se adaugă serverul…
+Address, login and name	Adresă, autentificare și nume
 Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	Adaugă Tot sportul, Toate știrile, Tot pentru copii și altele în listă, fiecare adunând categoriile playlistului cu asta în nume
 Adds a category with every channel of the categories you show (up to 5,000)	Adaugă o categorie cu toate canalele din categoriile afișate (până la 5.000)
 Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	Adaugă o categorie cu favoritele pe care nu le-ai terminat. Un serial revine când are episoade noi.
+Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved	Adaugă un buton ↗ lângă Redare și Player extern în meniuri, pentru a deschide filme, episoade și canale live în altă aplicație video. Locul unde ai rămas nu se salvează
 Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	Adaugă în istoricul Trakt filmele și episoadele terminate, marchează ce ați văzut în altă parte și afișează lista de urmărit din Trakt
+Adults	Adulți
+Afghanistan	Afganistan
 Africa (Other Countries)	Africa (alte țări)
+Aired	Difuzat
 All	Toate
 All Categories	Toate categoriile
 All Channels	Toate canalele
@@ -64,18 +91,28 @@ All Sports	Tot sportul
 All as One List	Totul într-o listă
 Allow {1}?	Permiți {1}?
 Alphabetical	Alfabetic
+Also in the player, under Sound and subtitles	Și în player, la Sunet și subtitrări
 Always shown, so the menu can't lock you out	Mereu afișat, ca meniul să nu te blocheze
 American Football	Fotbal american
+Another App	Altă aplicație
+Another app can't play this	Altă aplicație nu poate reda asta
+Another channel	Alt canal
+Another channel, or one of your guides	Alt canal sau unul dintre ghidurile tale
 Any Channel	Orice canal
 App	Aplicație
 Appearance	Aspect
 Appearance settings reset to default	Setările de aspect au fost resetate
+Arabic	Arabă
 As in Settings ({1})	Ca în Setări ({1})
+As the guide	Ca în ghid
 Asia (Other Countries)	Asia (alte țări)
 Ask for a PIN before rated content or a locked category plays	Cere PIN înainte de redarea conținutului cu restricții sau a unei categorii blocate
 Ask for the PIN	Cere PIN-ul
 Ask to Watch from the Start	Întreabă dacă vrei de la început
+Asking for its playlists	Se cer playlisturile lui
+Aspect Ratio	Raport de aspect
 Aspect Ratio: {1}	Raport de aspect: {1}
+At least 4 letters	Cel puțin 4 litere
 Audio Sync	Sincronizare audio
 Audio Sync: {1}	Sincronizare audio: {1}
 Australian Rules	Fotbal australian
@@ -84,36 +121,48 @@ Automatic	Automat
 Automatic Guide	Ghid automat
 Automatic Library	Bibliotecă automată
 Autoplay While Scrolling	Redare automată la derulare
+Azerbaijan	Azerbaidjan
 BACK	ÎNAPOI
 Back	Înapoi
 Back Goes to Last Channel	Înapoi merge la ultimul canal
 Back Through Watched Channels	Înapoi prin canalele vizionate
+Back in	Înapoi în
 Back in TV Guide	Înapoi în ghidul TV
+Back to the menu	Înapoi la meniu
 Background Colour	Culoare de fundal
 Background colour of {1}	Culoarea de fundal pentru {1}
+Backup	Copie de rezervă
 Backup & Restore	Backup & restaurare
 Backup & Sync	Backup & sincronizare
 Backup Word	Cuvânt de rezervă
+Backup word set	Cuvânt de rezervă setat
 Backups and sync through your own Google Drive	Copii și sincronizare prin propriul tău Google Drive
 Basketball	Baschet
 Before You Record	Înainte de a înregistra
 Before You Turn On Sync	Înainte de a porni sincronizarea
+Belgium	Belgia
 Below Provider Categories	Sub categoriile furnizorului
 Blend the preview into the background; off shows it as a framed box	Îmbină previzualizarea cu fundalul; dezactivat o arată într-un cadru
 Borrow Guide from Similar Channels	Împrumută ghid de la canale similare
+Bosnia and Herzegovina	Bosnia și Herțegovina
 Both	Ambele
 Boxing	Box
+Brazil	Brazilia
 Browse Files…	Răsfoiește fișiere…
 Buffer Before Playing	Buffer înainte de redare
+Bulgarian	Bulgară
+By hand	Manual
 CATEGORIES	CATEGORII
 Can't play {1}: {2}	Nu se poate reda {1}: {2}
 Can't reach TMDB	Nu se poate contacta TMDB
 Can't reach {1} from this TV	Nu se poate ajunge la {1} de pe acest televizor
+Can't reach {1} from this computer	{1} nu poate fi accesat de pe acest computer
 Cancel	Anulează
 Cancel Recording	Anulează înregistrarea
 Cancel Reminder	Anulează mementoul
 Capitalise Names	Nume cu inițială mare
 Caribbean	Caraibe
+Cast	Distribuție
 Cast & Title Logos	Distribuție și sigle de titlu
 Cast: {1}	Distribuție: {1}
 Catch-Up	Catch-up
@@ -129,6 +178,7 @@ Category	Categorie
 Category List	Lista de categorii
 Category Name	Numele categoriei
 Category Name Clean-Up	Curățarea numelor categoriilor
+Category before	Categoria anterioară
 Change Channel Number	Schimbă numărul canalului
 Change Logo	Schimbă logoul
 Change PIN	Schimbă PIN-ul
@@ -149,8 +199,11 @@ Channel names written all in capitals show as “Sky Movies Action”; initials 
 Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	Canalul {1} este atribuit lui {2}. Dacă apeși Confirmă, {2} va trece la {3}.
 Channels	Canale
 Channels & Categories	Canale & categorii
+Channels go back to their other logos.	Canalele revin la celelalte logouri ale lor.
 Channels in Guide	Canale în ghid
 Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	Canalele dintr-o categorie care diferă doar prin prefix / sufix sau Channel 1 în loc de Channel One etc. apar ca un singur canal.
+Channels shown	Canale afișate
+Channels with no guide whose name looks like an event (it has "vs", "PPV", "Event" or a time, e.g. "ESPN+ 07: Duke vs UNC 7:00 PM") show that name as the programme	Canalele fără ghid al căror nume pare un eveniment (conține „vs”, „PPV”, „Event” sau o oră, de ex. „ESPN+ 07: Duke vs UNC 7:00 PM”) afișează acel nume ca program
 Check for Updates	Caută actualizări
 Checking your Plex account…	Se verifică contul Plex…
 Checking…	Se verifică…
@@ -158,9 +211,15 @@ Choose Channels	Alege canalele
 Choose Source	Alege sursa
 Choose a Backup Word	Alege un cuvânt de rezervă
 Choose a Box	Alege un aparat
+Choose a PIN	Alege un PIN
+Choose one, then press its new key. The arrows, Enter, Esc, the numbers and the menu key always do the same.	Alege una, apoi apasă noua tastă. Săgețile, Enter, Esc, cifrele și tasta de meniu fac mereu același lucru.
+Choose up to 4 channels	Alege până la 4 canale
 Choose up to {1} channels	Alege până la {1} canale
+Clear	Șterge
 Clear Guide Data	Șterge datele ghidului
 Clear Watch History	Șterge istoricul
+Clear guide data?	Ștergi datele ghidului?
+Clear watch history?	Ștergi istoricul de vizionare?
 ClearKey channel without keys	Canal ClearKey fără chei
 ClearKey key set without “{1}”	Set de chei ClearKey fără „{1}”
 ClearKey key “{1}” is neither hex nor base64	Cheia ClearKey „{1}” nu este nici hex, nici base64
@@ -169,11 +228,16 @@ Clock	Ceas
 Clock in Player	Ceas în player
 Close	Închide
 Close Multi-Watch	Închide Multi-Watch
+Close the App	Închide aplicația
+Code	Cod
 Code Shown on {1}	Cod afișat pe {1}
 Code: {1}	Cod: {1}
+Colombia	Columbia
 Colon in Times	Două puncte în ore
 Comma-separated find=replace, e.g. 3840P=4K, RAW=	Perechi caută=înlocuiește, separate prin virgulă, ex. 3840P=4K, RAW=
 Comma-separated, e.g. UK|, US |, 4K:	Separate prin virgulă, ex. UK|, US |, 4K:
+Competition	Competiție
+Competitions	Competiții
 Confirm	Confirmă
 Connect	Conectează
 Connect Trakt	Conectare la Trakt
@@ -184,20 +248,37 @@ Connecting…	Se conectează…
 Connection time to Cloudflare (1.1.1.1) in the top bar, checked every 30 seconds	Timpul de conectare la Cloudflare (1.1.1.1) în bara de sus, verificat la fiecare 30 de secunde
 Continue	Continuă
 Continue Watching First	Continuă vizionarea primul
+Copied from the TV box	Copiat de pe dispozitivul TV
+Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master.	Copiază playlisturi, favorite, categorii și setări de pe un dispozitiv IMD TV din această rețea. Pe el, deschide Setări › Backup & sincronizare › Sincronizare și setează Rol la Master.
+Copy once	Copiază o dată
+Copy the box's playlists and settings now	Copiază acum playlisturile și setările dispozitivului
 Copy {1} to	Copiază {1} în
+Copying from the TV box	Se copiază de pe dispozitivul TV
 Copying {1}	Se copiază {1}
 Couldn't add the server	Nu s-a putut adăuga serverul
+Couldn't be loaded: {1}	Nu s-a putut încărca: {1}
+Couldn't connect to {1}	Conectarea la {1} nu a reușit
+Couldn't copy that picture	Imaginea nu a putut fi copiată
 Couldn't load the playlist: {1}	Playlistul nu a putut fi încărcat: {1}
+Couldn't reach the network share	Partajarea din rețea nu a putut fi accesată
 Couldn't reach the portal: {1}	Portalul nu a putut fi contactat: {1}
 Couldn't reach {1}	Nu s-a putut contacta {1}
 Couldn't save the backup: {1}	Copia de rezervă nu a putut fi salvată: {1}
+Couldn’t connect to Trakt.	Conectarea la Trakt nu a reușit.
 Country	Țară
+Counts channels by their place in the category instead of the playlist's numbers. The number keys follow it	Numără canalele după locul lor în categorie, nu după numerele din playlist. Tastele numerice urmează această ordine
 Create Your Own Multi-Watch	Creează propriul Multi-Watch
 Create a category of your own	Creează o categorie proprie
 Create, rename and delete your own categories	Creează, redenumește și șterge propriile categorii
+Croatia	Croația
+Croatian	Croată
 Custom	Personalizat
+Cyprus	Cipru
+Czech	Cehă
+Czechia	Cehia
 D	E
 DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	Eroare DRM ({1}): licența sau cheile au fost refuzate ori dispozitivul nu poate reda acest DRM
+Danish	Daneză
 Dark	Întunecat
 Dark uses near-black versions of the theme colour	Modul întunecat folosește variante aproape negre ale culorii temei
 Date	Dată
@@ -212,16 +293,22 @@ Delete Playlist	Șterge playlistul
 Delete {1}?	Ștergi {1}?
 Delete {1}? Its channels, favourites, your categories and guide links are removed. OK to confirm.	Ștergi {1}? Canalele, favoritele, categoriile tale și legăturile de ghid vor fi eliminate. OK pentru confirmare.
 Delete {1}? Its films, series and watch progress are removed. OK to confirm.	Ștergi {1}? Filmele, serialele și progresul vizionării vor fi eliminate. OK pentru confirmare.
+Delete “{1}”?	Ștergi „{1}”?
 Delete “{1}”? Its channels stay in their own categories	Ștergi „{1}”? Canalele rămân în propriile categorii
+Denmark	Danemarca
 Description Time to Scroll	Așteptare înainte de derulare
 Dim Behind	Întunecare fundal
 Director	Regie
 Director & Producers	Regie și producție
 Director: {1}	Regie: {1}
 Disable Parental Lock	Dezactivează controlul parental
+Disconnect	Deconectează
 Disconnect Trakt	Deconectare de la Trakt
+Disconnect Trakt?	Deconectezi Trakt?
 Dismiss	Închide
+Dispatcharr's network access settings block this computer (Settings › Network Access › M3U/EPG)	Setările de acces la rețea din Dispatcharr blochează acest computer (Settings › Network Access › M3U/EPG)
 Documentaries	Documentare
+Dominican Republic	Republica Dominicană
 Done	Gata
 Don’t Download	Nu descărca
 Down While Watching	Jos în timpul vizionării
@@ -232,14 +319,18 @@ Download of {1} was interrupted. Resume?	Descărcarea {1} a fost întreruptă. R
 Download the TV Guide Now	Descarcă ghidul TV acum
 Download the guide after a playlist update	Descarcă ghidul după o actualizare a playlistului
 Download the guide each time the app opens	Descarcă ghidul de fiecare dată când se deschide aplicația
+Downloading	Se descarcă
 Downloading {1}	Se descarcă {1}
 Downloading {1} ({2} of {3})	Se descarcă {1} ({2} din {3})
 Downloading · {1}	Se descarcă · {1}
 Downloading… {1}%	Se descarcă… {1}%
+Dutch	Neerlandeză
 EPG Logos	Logouri EPG
 EPG Sources	Surse EPG
 EPG Sources · {1}	Surse EPG · {1}
+Edit playlist	Editează playlistul
 Edit {1}	Editează {1}
+Egypt	Egipt
 Email	E-mail
 Emby Server Address	Adresa serverului Emby
 Emby request failed: HTTP {1}	Cererea Emby a eșuat: HTTP {1}
@@ -249,30 +340,56 @@ End 5 min Later	Termină cu 5 min mai târziu
 End Late	Oprește mai târziu
 Ends at {1}	Se termină la {1}
 England	Anglia
+English	Engleză
+Enter a number from 1 to 99999	Introdu un număr de la 1 la 99999
+Enter checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.	Enter verifică din nou. Acest produs folosește API-ul TMDB, dar nu este aprobat sau certificat de TMDB.
 Enter it below as you would in the Emby app, for example http://192.168.1.10:8096.	Introdu-o mai jos ca în aplicația Emby, de exemplu http://192.168.1.10:8096.
 Enter it below as you would in the Jellyfin app, for example http://192.168.1.10:8096.	Introdu-o mai jos ca în aplicația Jellyfin, de exemplu http://192.168.1.10:8096.
+Enter or a click merges {1} into it	Enter sau un clic unește {1} cu el
+Enter or a click on a tile › Add Channel	Enter sau un clic pe o casetă › Adaugă canal
+Enter six letters and digits, such as #E5A00D	Introdu șase litere și cifre, de exemplu #E5A00D
+Enter the MAC address as six pairs, like 00:1A:79:12:34:56	Introdu adresa MAC ca șase perechi, de exemplu 00:1A:79:12:34:56
+Enter the PIN	Introdu PIN-ul
+Enter the backup word	Introdu cuvântul de rezervă
+Enter the full address, starting with http:// or https://	Introdu adresa completă, începând cu http:// sau https://
 Enter the share's username and password below. Leave both empty for a guest share.	Introdu mai jos numele de utilizator și parola folderului partajat. Lasă-le goale pentru acces de oaspete.
+Enter the username and password	Introdu numele de utilizator și parola
+Enter to drop, or click its new place	Enter pentru a fixa sau clic pe noul loc
 Enter your Emby username and password below.	Introdu mai jos numele de utilizator și parola Emby.
 Enter your Jellyfin username and password below.	Introdu mai jos numele de utilizator și parola Jellyfin.
 Enter your Stremio email and password below.	Introdu mai jos e-mailul și parola Stremio.
 Entertainment	Divertisment
 Entries that could not be read: {1}	Intrări care nu au putut fi citite: {1}
 Episode on Continue Watching Cards	Episodul pe cardurile Continuă vizionarea
+Episode {1}	Episodul {1}
+Esc to cancel	Esc pentru a anula
+Esc to leave	Esc pentru a ieși
+Estonian	Estonă
+Ethiopia	Etiopia
 Europe	Europa
 Europe (Other Countries)	Europa (alte țări)
 Even Logo Sizes	Sigle de mărime egală
 Event Channels: Name as Guide	Canale de evenimente: numele ca ghid
 Every Time	De fiecare dată
 Every category detected as {1}	Toate categoriile detectate ca {1}
+Every category is hidden. Settings brings them back.	Toate categoriile sunt ascunse. Le poți readuce din Setări.
 Every server on this Plex account is already added	Toate serverele din acest cont Plex sunt deja adăugate
+Every shortcut back to its usual key	Toate comenzile rapide revin la tasta obișnuită
 Expires {1}	Expiră la {1}
 External Player	Player extern
 Fade the preview into the background, like the TV guide. Off: a framed box.	Estompează previzualizarea în fundal, ca ghidul TV. Oprit: un cadru.
 Failed	Eșuat
+Failed — couldn't save to the folder: {1}	Eșuat — nu s-a putut salva în dosar: {1}
 Failed — couldn't save to {1}: {2}	Eșuat — nu s-a putut salva pe {1}: {2}
+Failed — no catch-up for this programme	Eșuat — nu există catch-up pentru acest program
+Failed — no stream link	Eșuat — nu există link de redare
+Failed — the channel didn't start	Eșuat — canalul nu a pornit
 Failed — the channel didn't start (HTTP {1})	Eșuat — canalul nu a pornit (HTTP {1})
+Failed — the channel didn't start{1}	Eșuat — canalul nu a pornit{1}
+Failed — {1}	Eșuat — {1}
 Failed: {1}	Eșuat: {1}
 Fast-forward	Derulează înainte
+Fast-forward Live TV	Derulează înainte TV live
 Favourites	Favorite
 Favourites and Recent Channels	Favorite și canale recente
 Favourites and Your Categories First	Favorite și categoriile tale primele
@@ -280,19 +397,33 @@ Favourites per Playlist	Favorite pe playlist
 Favourites show only the favourites of the playlist in use, not those of every playlist	Favoritele arată doar favoritele playlistului folosit, nu ale tuturor
 Fill	Umple ecranul
 Films and episodes you save wait for each other instead of all downloading at once	Filmele și episoadele salvate își așteaptă rândul în loc să se descarce toate odată
+Find	Găsește
+Find a guide	Găsește un ghid
+Finished	Terminat
+Finland	Finlanda
+Finnish	Finlandeză
 First Priority	Prioritatea întâi
+Follow it	Urmărește-l
 Followed Games Only	Doar meciurile urmărite
 Followers	Followeri
 Following {1}: changes made here are replaced at the next sync.	Urmărești {1}: modificările făcute aici sunt înlocuite la următoarea sincronizare.
 Football	Fotbal
 For Nuvio and other Stremio add-on users: no account needed	Pentru Nuvio și alți utilizatori de extensii Stremio: fără cont
+For catch-up that plays the wrong part of a programme	Pentru catch-up care redă partea greșită a unui program
+For events named after what is on	Pentru evenimente numite după ce se difuzează
 Forget Master	Uită master-ul
+Forward	Înainte
 Forward Through Watched Channels	Înainte prin canalele vizionate
+Four are chosen already	Sunt deja alese patru
 Fourth Priority	Prioritatea a patra
 Frame: Around the Picture	Cadru: în jurul imaginii
 Frame: Around the Tile	Cadru: în jurul plăcii
+France	Franța
 Free Space	Spațiu liber
+Free and open source software. It comes with no warranty	Software liber, cu sursă deschisă. Fără nicio garanție
 Free and open source. Buy me a coffee if you'd like	Gratuit și open source. Cumpără-mi o cafea dacă vrei
+French	Franceză
+From your account on the subtitle site. Kept on this computer only, not in backups	Din contul tău de pe site-ul de subtitrări. Păstrat doar pe acest computer, nu în copiile de rezervă
 From {1}, Record For	De la {1}, înregistrează timp de
 Full Screen	Ecran complet
 Full Screen After	Ecran complet după
@@ -304,27 +435,40 @@ Gaelic Games	Sporturi gaelice
 Game Reminders	Mementouri meciuri
 Games	Jocuri
 Genres	Genuri
+German	Germană
+Germany	Germania
+Go full screen after this long without a key or a click in the TV guide	Treci la ecran complet după acest timp fără taste sau clicuri în ghidul TV
 Go to Full Screen	Mergi la ecran complet
 Go to Live	Mergi la live
+Go to link.stremio.com on your phone or computer, sign in and enter this code.	Mergi la link.stremio.com pe telefon sau computer, autentifică-te și introdu acest cod.
 Go to the Categories	Mergi la categorii
 Go to the Menu	Mergi la meniu
 Graphite	Grafit
+Greece	Grecia
+Greek	Greacă
 Green	Verde
+Guide	Ghid
 Guide Layout	Aspect ghid
 Guide Options	Opțiuni ghid
 Guide Options · {1}	Opțiuni ghid · {1}
+Guide Time Offset	Decalaj orar al ghidului
 Guide Time Offset · {1}	Decalaj orar ghid · {1}
 Guide Time Offset: {1}	Decalaj orar ghid: {1}
+Guide addresses	Adrese de ghid
 Guide for {1}	Ghid pentru {1}
 Guide rows, header and titles	Rândurile ghidului, antet și titluri
 Guide times drift: scheduled recordings start this much earlier	Orele din ghid se abat: înregistrările programate încep cu atât mai devreme
 Half-time	Pauză
 Handball	Handbal
 Header Size	Dimensiunea antetului
+Hebrew	Ebraică
 Hidden	Ascuns
+Hidden. Settings › Channels & Categories › Categories brings it back	Ascunsă. O poți readuce din Setări › Canale & categorii › Categorii
+Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back	Ascuns. Îl poți readuce din Setări › Canale & categorii › Canale › Gestionează canalele
 Hide	Ascunde
 Hide All	Ascunde tot
 Hide Channel Names	Ascunde numele canalelor
+Hide Every {1} Category	Ascunde toate categoriile: {1}
 Hide Header Channels	Ascunde canalele-antet
 Hide divider rows such as “#### CHANNEL ####”	Ascunde rândurile separatoare precum „#### CANAL ####”
 Hide or show the {1} ticked channel	Ascunde sau afișează canalul bifat ({1})
@@ -332,44 +476,100 @@ Hide or show the {1} ticked channels	Ascunde sau afișează cele {1} de canale b
 Hide scores, results, match events and recent form	Ascunde scorurile, rezultatele, fazele meciului și forma recentă
 Hide the Add Tile	Ascunde caseta de adăugare
 Hide the Menu Until It's Used	Ascunde meniul până este folosit
+Hide this category	Ascunde această categorie
+Hides every category that isn't {1} again	Ascunde din nou toate categoriile care nu sunt {1}
 Hides every category that isn't {1} again, in every playlist	Ascunde din nou, în fiecare playlist, toate categoriile care nu sunt în {1}
 Hides tags such as “TOP -”, “NF -” or “UK:” at the start of movie and series titles	Ascunde etichete precum „TOP -”, „NF -” sau „UK:” de la începutul titlurilor de filme și seriale
 Hold {1} to return to full screen	Ține apăsat {1} pentru a reveni la ecran complet
 Home	Acasă
 Home Page	Pagina principală
+Hong Kong	R.A.S. Hong Kong, China
 How dates show next to the clock. Each choice shows today as an example	Cum apar datele lângă ceas. Fiecare opțiune arată data de azi ca exemplu
 How each tab is drawn in the top menu	Cum este afișată fiecare filă în meniul de sus
+How far Left jumps back in movies, series and catch-up. Default: 5 s.	Cât sare înapoi Stânga în filme, seriale și catch-up. Implicit: 5 s.
+How far Right jumps in movies, series and catch-up. Default: 15 s.	Cât sare înainte Dreapta în filme, seriale și catch-up. Implicit: 15 s.
 How long a long programme description waits before it scrolls	Cât așteaptă o descriere lungă înainte să se deruleze
 How long an unlock lasts	Cât durează o deblocare
+How long the channel info stays on screen in full screen, after a key, the mouse or a channel change	Cât rămân informațiile canalului pe ecran complet, după o tastă, mouse sau o schimbare de canal
+How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more	Câte rânduri de canale arată ghidul deodată; mai multe rânduri sunt mai joase, cu text mai mic. Într-o fereastră mare încap mai multe
 How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	Câte rânduri de afișe arată paginile Filme și Seriale simultan; 2 rânduri folosesc afișe mai mici
 How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	Cât din flux se încarcă înainte de redare și din nou după o blocare. Mai mult înseamnă mai puține blocări, dar o pornire mai lentă. Se aplică de la următorul canal sau titlu pe care îl pornești.
+How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top	Cât loc dă ghidul numelor canalelor; restul este al programelor. Mare și Foarte mare arată și numele canalului lângă logo, sus
 How much the picture behind the top menu is darkened	Cât de mult este întunecată imaginea din spatele meniului de sus
 How often every media server downloads its films and series again in the background	Cât de des fiecare server media își descarcă din nou filmele și serialele în fundal
 How often every playlist downloads again in the background	Cât de des fiecare playlist se descarcă din nou în fundal
 How often the guide downloads in the background	Cât de des se descarcă ghidul în fundal
 How the whole app looks	Aspectul întregii aplicații
+How to copy	Cum se copiază
+Hungarian	Maghiară
+Hungary	Ungaria
+I forgot the PIN	Am uitat PIN-ul
+IMD TV for Linux, Windows and macOS	IMD TV pentru Linux, Windows și macOS
+IMD TV is already open.	IMD TV este deja deschis.
+IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV are nevoie de OpenGL, iar driverul grafic al acestui computer nu îl oferă.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV folosește Trakt, dar nu este susținută sau certificată de Trakt.
 IMD TV {1} is available	IMD TV {1} este disponibil
 Ice Hockey	Hochei pe gheață
+Iceland	Islanda
 Icon & Name	Pictogramă și nume
 Icon Only	Doar pictogramă
+In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen	În TV live pe ecran complet, Esc comută între ultimele două canale. Tasta Ecran complet sau un dublu clic iese din ecranul complet
+In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.	În filme, seriale și catch-up, Stânga și Dreapta sar imediat cât timp comenzile sunt ascunse. Oprit: arată întâi comenzile. Enter le arată mereu.
 In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	În serialele din playlisturi, din lista gratuită a comunității IntroDB. IntroDB află ce episod redai.
+In the list of playlists	În lista de playlisturi
+In use	În uz
+Indonesia	Indonezia
+Indonesian	Indoneziană
 Info Bar Stays For	Durata barei de informații
 Info Overlay	Suprapunere cu informații
 International	Internațional
 Invalid username or password	Utilizator sau parolă invalide
+Iraq	Irak
+Ireland	Irlanda
+It has {1} playlist. Playlists here with the same address take its settings; others stay.	Are {1} playlist. Playlisturile de aici cu aceeași adresă îi preiau setările; celelalte rămân.
+It has {1} playlists. Playlists here with the same address take its settings; others stay.	Are {1} playlisturi. Playlisturile de aici cu aceeași adresă le preiau setările; celelalte rămân.
+It keeps what it copied, but no longer follows this computer.	Păstrează ce a copiat, dar nu mai urmărește acest computer.
+It may also need a serial number and a device ID. Copy them from the app or box where the portal works.	Poate avea nevoie și de un număr de serie și de un ID de dispozitiv. Copiază-le din aplicația sau dispozitivul unde portalul funcționează.
+It overlaps more recordings than your playlist allows at once.	Se suprapune cu mai multe înregistrări decât permite playlistul deodată.
+It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add.	Folosește mpv și FFmpeg pentru redare, Slint pentru ecrane, SQLite și logouri din proiectul tv-logo. IMD TV nu oferă canale: redă playlisturile pe care le adaugi.
+Italian	Italiană
+Italy	Italia
+Its channels open first	Canalele lui se deschid primele
+Its channels stay in the playlist.	Canalele ei rămân în playlist.
+Its channels stay in their own categories.	Canalele rămân în categoriile lor.
+Its channels, favourites, your categories and guide links are removed.	Canalele, favoritele, categoriile tale și legăturile cu ghidul sunt eliminate.
+Its file is deleted too.	Se șterge și fișierul.
+Its films, series and watch progress are removed.	Filmele, serialele și progresul de vizionare sunt eliminate.
+Its followers keep what they copied, and have to be paired again to follow it later.	Followerii păstrează ce au copiat și trebuie asociați din nou pentru a-l urmări mai târziu.
+Its guide goes too	Se șterge și ghidul lui
+Its name, then Enter	Numele, apoi Enter
+Its programmes come with the next guide update	Programele lui vin la următoarea actualizare a ghidului
+Ivory Coast	Côte d’Ivoire
+Japan	Japonia
+Japanese	Japoneză
 Jellyfin Server Address	Adresa serverului Jellyfin
 Jellyfin request failed: HTTP {1}	Cererea Jellyfin a eșuat: HTTP {1}
+Jordan	Iordania
+Kazakhstan	Kazahstan
 Keep Categories on the Left	Categorii mereu în stânga
 Keep It	Păstrează
 Keep Recording	Continuă înregistrarea
 Keep Watching	Continuă vizionarea
+Keep a favourite team's game in the favourites box after full time	Păstrează meciul unei echipe favorite în caseta de favorite după final
+Keep at the bottom	Ține jos
+Keep at the top	Ține sus
 Keep for Later	Păstrează pentru mai târziu
+Keep the Computer Awake While Recording	Ține computerul activ în timpul înregistrării
+Keep with the others	Ține cu celelalte
+Keeps the channel you are watching on this computer (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when the disk is nearly full.	Păstrează pe acest computer canalul pe care îl vizionezi (circa 4 GB pe oră în HD), ca să poți pune pauză și da înapoi. Merge cu canale MPEG-TS (.ts) și HLS (.m3u8), de la următorul canal deschis. Păstrează mai puțin, sau nimic, când discul este aproape plin.
 Key Invalid	Cheie invalidă
 Key Status	Starea cheii
+Keyboard	Tastatură
 Kick-off	Start
 Kick-off in {1}	Start în {1}
 Kids	Copii
+Korean	Coreeană
+Kuwait	Kuweit
 L	Î
 LIVE Tag on the Preview	Eticheta LIVE din previzualizare
 Language	Limbă
@@ -377,18 +577,29 @@ Languages & Countries	Limbi & țări
 Large	Mare
 Last 5	Ultimele 5
 Last Channel on Start	Ultimul canal la pornire
+Last copied {1} {2}	Ultima copiere: {1} {2}
 Last synced {1}	Ultima sincronizare {1}
+Last synced {1} {2}	Ultima sincronizare: {1} {2}
 Latency	Latență
 Later	Mai târziu
 Latin America (Other Countries)	America Latină (alte țări)
+Latvia	Letonia
 Layout	Aspect
+Leave Full Screen	Ieși din ecranul complet
 Leave Multi-Watch?	Ieși din Multi-Watch?
+Leave empty for the address	Lasă gol pentru a folosi adresa
 Leave empty for the usual name	Lasă gol pentru numele obișnuit
+Leave it out	Nu o include
+Leave out the =	Nu pune semnul =
 Leave {1} Out of the Restore	Exclude {1} din restaurare
 Leaving out: {1}	Excluse: {1}
+Lebanon	Liban
 Left While Watching	Stânga în timpul vizionării
 Left and Right Skip	Stânga și Dreapta derulează
+Left for categories	Stânga pentru categorii
+Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide	Lasă numele canalelor și titlurile programelor să ocupe 2 rânduri în ghid. Are nevoie de rânduri mai înalte: puține canale în ghid
 Libraries to Load from {1}	Biblioteci de încărcat de pe {1}
+Libya	Libia
 Licence	Licență
 Light	Luminos
 Lines channel logos up on the left instead of centring them.	Aliniază siglele canalelor la stânga în loc de centru.
@@ -397,29 +608,46 @@ Lineups appear about an hour before kick-off.	Formațiile apar cu aproximativ o 
 Lineups due any minute	Echipele de start în curând
 Lineups in {1}	Echipele de start în {1}
 Listed in Change sport	Listat în Schimbă sportul
+Lithuania	Lituania
 Live Pause	Pauză live
 Live Pause and Rewind	Pauză și derulare în direct
 Live TV	TV live
 Live TV categories	Categorii TV live
+Live TV shows big tiles beside the category list instead of the guide	TV live arată casete mari lângă lista de categorii, în locul ghidului
+Live pause can't keep this channel	Pauza live nu poate păstra acest canal
 Load {1} from This Media Server	Încarcă {1} de pe acest server media
 Load {1} from This Playlist	Încarcă {1} din acest playlist
+Loading	Se încarcă
 Loading episodes…	Se încarcă episoadele…
+Loading the playlist	Se încarcă playlistul
 Loads the libraries switched on above	Încarcă bibliotecile activate mai sus
 Lock Content Rated	Blochează conținutul cu rating
 Lock Content with No Rating	Blochează conținutul fără clasificare
 Lock Settings	Blochează setările
+Lock a category or a channel from its menu: right-click it.	Blochează o categorie sau un canal din meniul lui: clic dreapta.
+Lock category	Blochează categoria
 Locked	Blocat
 Login failed: {1}	Autentificare eșuată: {1}
 Login for {1}	Autentificare pentru {1}
 Login rejected by server (HTTP {1})	Autentificare respinsă de server (HTTP {1})
 Logo Only	Doar logo
 Logo for {1}	Logo pentru {1}
+Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller	Logoul din antetul ghidului. Un antet Mediu arată fiecare mărime puțin mai mică; un antet Mic rămâne la Mediu. Mic micșorează și logourile din ghid
+Logo pack	Pachet de logouri
 Logos & Names	Logo-uri & nume
 Logos on the Left	Sigle la stânga
 Logos, name clean-up and header channels	Logouri, curățarea numelor și canale-antet
 Logos: {1}	Logouri: {1}
+Look	Stil
+Look again	Caută din nou
+Look for sport in this category	Caută sport în această categorie
 Look in These Categories	Caută în aceste categorii
+Looking for sources	Se caută surse
+Looking on this network	Se caută în această rețea
 Looking…	Se caută…
+Looks for a new version when the app opens	Caută o versiune nouă la deschiderea aplicației
+Looks for masters on this network	Caută dispozitive master în această rețea
+Luxembourg	Luxemburg
 MAC Address	Adresă MAC
 MOVIES	FILME
 Make Main Picture	Setează ca imagine principală
@@ -433,12 +661,16 @@ Mark Unwatched	Marchează nevizionat
 Mark Watched	Marchează vizionat
 Mark the Playing Channel	Marchează canalul redat
 Match Again Now	Filtrează din nou acum
+Match Desktop Language	Ca limba computerului
 Match Details	Detalii meci
 Match TV Language	Potrivește limba TV
 Matched {1} of {2} images	Potrivite {1} din {2} imagini
+Matching the guide	Se potrivește ghidul
 Media Servers	Servere media
 Medium	Mediu
+Menu	Meniu
 Menu & Top Bar	Meniu & bară de sus
+Menu key or right-click to watch in UHD	Tasta de meniu sau clic dreapta pentru a viziona în UHD
 Merge Across	Combină între
 Merge Channel	Combină canalul
 Merge Channels	Combină canalele
@@ -450,13 +682,26 @@ Merge only within each category, or also when the same channel is in different c
 Merge this playlist's duplicate channels	Combină canalele duplicate din această listă
 Merged into {1}	Combinate în {1}
 Merging	Îmbinare
+Mexico	Mexic
 Middle East	Orientul Mijlociu
+Missed — the app wasn't open	Ratată — aplicația nu era deschisă
 Missing Guides	Ghiduri lipsă
+Moldova	Republica Moldova
+Montenegro	Muntenegru
 More Like This	Similare
+More of	Mai multe din
+Morocco	Maroc
 Motorsport	Sporturi cu motor
 Move	Mută
+Move Down	Mută în jos
+Move Up	Mută în sus
+Move down	Mută în jos
 Move to Another Category	Mută în altă categorie
+Move up	Mută în sus
 Move {1} To	Mută {1} în
+Moves every programme of this guide	Decalează toate programele acestui ghid
+Moves the sound earlier (−) or later (+) to match the picture	Mută sunetul mai devreme (−) sau mai târziu (+), ca să se potrivească cu imaginea
+Moves this channel's programmes	Decalează programele acestui canal
 Movie categories	Categorii de filme
 Movies	Filme
 Movies & Series	Filme și seriale
@@ -468,6 +713,7 @@ Movies and TV shows from a NAS or a computer's shared folder	Filme și seriale d
 Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	Filmele și serialele caută subtitrări și pe acest site cu propria ta cheie API; apar în opțiunile de subtitrare ale playerului
 Movies and series from the add-ons on your Stremio account	Filme și seriale din add-on-urile contului tău Stremio
 Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	Mutarea unui canal setează sortarea acestei categorii pe Manual. Pornește de la ordinea afișată acum.
+Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter	Când ajungi pe o categorie cu săgețile, canalele ei apar imediat în ghid, fără să apeși Enter
 Multi-Line Names	Nume pe mai multe rânduri
 Music	Muzică
 My Logo Pack	Pachetul meu de logouri
@@ -477,51 +723,75 @@ Name + Logo	Nume + logo
 Name Only	Doar nume
 Navigation Hints	Indicii de navigare
 Needs a TMDB key: Settings › Movies & Series › TMDB Ratings	Necesită o cheie TMDB: Setări › Filme și seriale › Note TMDB
+Netherlands	Țările de Jos
 Network Share Address	Adresa folderului partajat
 New Category	Categorie nouă
+New Zealand	Noua Zeelandă
 New number	Număr nou
 News	Știri
 News and help	Noutăți și ajutor
 Next Channel	Canalul următor
 Next Episode	Episodul următor
+Next category	Categoria următoare
 Next: {1} {2}	Urmează: {1} {2}
+No Key	Nicio tastă
 No Stalker portal found at {1}	Niciun portal Stalker la {1}
 No Stremio add-on answered at that address	Nicio extensie Stremio nu a răspuns la această adresă
 No category names change	Niciun nume de categorie nu se schimbă
 No channel names change	Niciun nume de canal nu se schimbă
 No channel {1}	Niciun canal {1}
 No channels found	Niciun canal găsit
+No channels here	Niciun canal aici
+No connection	Fără conexiune
+No episodes	Niciun episod
 No expiry date	Fără dată de expirare
 No favourite teams yet: pick a league on the left, then a team.	Încă nu ai echipe favorite: alege o ligă în stânga, apoi o echipă.
+No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.	Încă niciun follower. Pe celălalt dispozitiv, setează Rol la Follower, apoi alege Master și acest computer.
 No free connection: {1} is recording	Nicio conexiune liberă: se înregistrează {1}
 No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	Niciun meci al echipelor sau competițiilor tale în această zi. Alege-le în Echipe favorite și Competiții favorite.
 No games on this day.	Niciun meci în această zi.
+No guide	Fără ghid
 No guide for this channel	Fără ghid pentru acest canal
 No guide information	Fără informații de ghid
+No guide with a name like that	Niciun ghid cu acest nume
+No guide, by choice	Fără ghid, la alegere
 No images in this zip	Nicio imagine în acest zip
+No longer the key for	Nu mai este tasta pentru
 No matches	Niciun rezultat
 No movies found	Niciun film găsit
 No programmes found	Nu s-au găsit programe
+No recordings yet. Right-click a channel in the guide to record it.	Încă nu există înregistrări. Clic dreapta pe un canal din ghid pentru a-l înregistra.
 No series found	Niciun serial găsit
 No stats for this game yet.	Încă nu există statistici pentru acest meci.
+No subtitles	Fără subtitrări
 No tables for this sport	Nu există clasamente pentru acest sport
+No video app was found. Pick one in Settings › Movies & Series › Player App	Nu s-a găsit nicio aplicație video. Alege una din Setări › Filme și seriale › Aplicație de redare
 No video files found on the share	Nu s-au găsit fișiere video în folderul partajat
 None	Niciunul
 None found	Nimic găsit
+None found. The box and this computer must be on the same network, with sync open on the box.	Nu s-a găsit nimic. Dispozitivul și acest computer trebuie să fie în aceeași rețea, cu sincronizarea deschisă pe dispozitiv.
 None of the leagues or teams you follow play on this day	Nicio ligă sau echipă urmărită nu joacă în această zi
 None of these are in your playlists	Niciunul nu este în playlisturile tale
+North Macedonia	Macedonia de Nord
+Norway	Norvegia
+Norwegian	Norvegiană
+Not Here Yet	Încă indisponibil aici
 Not Now	Nu acum
 Not Set	Nesetat
 Not a readable backup file	Nu este un fișier de rezervă lizibil
 Not copied: {1}	Necopiat: {1}
 Not downloaded	Nedescărcat
 Not enough space to import this pack	Spațiu insuficient pentru a importa acest pachet
+Not in the desktop app yet	Încă nu este în aplicația de desktop
 Not loaded from this media server	Neîncărcat de pe acest server media
 Not on any of your channels right now	Acum nu e pe niciunul dintre canalele tale
+Not paired with a TV box	Neasociat cu un dispozitiv TV
+Not supported	Neacceptat
 Not synced yet	Încă nesincronizat
 Not updated yet	Încă neactualizat
 Nothing	Nimic
 Nothing Here	Nimic aici
+Nothing copied yet	Încă nu s-a copiat nimic
 Nothing here yet. Channels, movies and series you watch show up here.	Nimic încă. Canalele, filmele și serialele pe care le vizionezi apar aici.
 Nothing to show here yet. If your playlist has movies or series, their categories may be hidden in Settings.	Nimic de afișat încă. Dacă playlistul are filme sau seriale, categoriile lor pot fi ascunse în Setări.
 Number from 1 in Each Category	Numerotează de la 1 în fiecare categorie
@@ -532,34 +802,55 @@ OK · {1} · {2} programmes	OK · {1} · {2} emisiuni
 Off	Oprit
 Off hides both tabs, for live TV only. Playlists keep their movies and series	Oprit ascunde ambele file, doar TV live. Listele își păstrează filmele și serialele
 Off keeps it in the list but never downloads or uses it	Dezactivat o păstrează în listă, dar nu o descarcă și nu o folosește
+Off: kept, but not shown or updated	Oprit: păstrat, dar neafișat și neactualizat
 Off: no Home tab, and the app opens on Live TV.	Oprit: fără fila Acasă, aplicația se deschide pe TV live.
 On (Live TV Only)	Pornit (doar TV live)
 On (Universal)	Pornit (peste tot)
 On Now	Acum la TV
+On This Computer	Pe acest computer
 On a phone or computer signed in to Jellyfin, open Settings › Quick Connect and enter this code.	Pe un telefon sau computer conectat la Jellyfin, deschide Setări › Quick Connect și introdu acest cod.
 On a phone or computer, open {1} and enter this code	Pe un telefon sau computer, deschideți {1} și introduceți acest cod
 On or off, and which countries they come from	Pornite sau oprite și din ce țări provin
+On time	La timp
 On your phone or computer, go to plex.tv/link and enter this code.	Pe telefon sau computer, mergi la plex.tv/link și introdu acest cod.
 On {1} at {2}	Pe {1} la {2}
 On: 11:20pm. Off: 11.20pm	Pornit: 11:20pm. Oprit: 11.20pm
+On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories	Pornit: toate playlisturile apar sub categoriile ghidului TV. Oprit: doar categoriile acestui playlist
 On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	Activat: fiecare playlist folosit primește ghiduri open-source, deci actualizările durează mai mult. Dezactivat: doar playlistul curent.
 One Large	Una mare
+One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews	Un Enter sau un clic pe un canal trece direct la ecran complet; oprit, primul îl previzualizează
 Online Subtitles	Subtitrări online
 Only direct links play: titles whose add-ons offer only torrents can't play here.	Se redau doar linkurile directe: titlurile ale căror add-on-uri oferă doar torrente nu pot fi redate aici.
 Only this country's channels in the automatic guide	Doar canalele acestei țări în ghidul automat
 Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	Doar ce trebuie pentru vizionare: ascunde SportsHub, Înregistrări, Multi-Watch și majoritatea setărilor și meniurilor, fără mesaje de actualizare. Oprit, totul revine.
+Open	Deschide
 Open Categories as You Move	Deschide categoriile pe măsură ce te miști
+Open Recordings	Deschide înregistrările
 Open Tabs on Highlight	Deschide filele la evidențiere
+Open a Page	Deschide o pagină
+Open the Page	Deschide pagina
+Open the app when the computer starts	Deschide aplicația la pornirea computerului
+Open the last live channel when the app starts	Deschide ultimul canal live la pornirea aplicației
+Open {1} in your browser	Deschide {1} în browser
 Open-Source Guide	Ghid open-source
 Open-Source Guides for Every Playlist	Ghiduri open-source pentru fiecare playlist
 Open-Source Logos	Logouri open-source
 Opening Settings needs the PIN, so nobody else can change them.	Deschiderea Setărilor cere PIN-ul, ca nimeni altcineva să nu le poată schimba.
 Opening a catch-up channel in full screen asks: live, or the programme from its start	La deschiderea pe tot ecranul a unui canal cu catch-up întreabă: live sau programul de la început
+Opening in {1}	Se deschide în {1}
+Optional	Opțional
+Optional: XMLTV, with spaces between	Opțional: XMLTV, separate prin spații
+Options	Opțiuni
 Order of movies and series in every category	Ordinea filmelor și serialelor în fiecare categorie
 Other	Altele
 Other Playlists in the Category List	Alte playlisturi în lista de categorii
+Other boxes can't follow this computer: {1}	Alte dispozitive nu pot urmări acest computer: {1}
+Other boxes copy this computer	Alte dispozitive copiază acest computer
 P	J
 PG and Up	PG și peste
+PIN set	PIN setat
+Pair with {1} again	Asociază din nou cu {1}
+Paired	Asociat
 Paired with {1}	Asociat cu {1}
 Parental Controls	Control parental
 Partly	Parțial
@@ -567,59 +858,91 @@ Password	Parolă
 Past Days to Keep	Zile trecute păstrate
 Pause	Pauză
 Per Programme	Pe program
+Persian	Persană
+Philippines	Filipine
 Pick a Day · {1}	Alege o zi · {1}
 Pick a Server	Alege un server
+Pick a category to show or hide its channels. To move a channel, right-click it in the guide.	Alege o categorie pentru a-i afișa sau ascunde canalele. Pentru a muta un canal, clic dreapta pe el în ghid.
+Pick a guide	Alege un ghid
+Pick another kind of logo under Channel Logos first	Alege mai întâi alt tip de logo la Logouri canale
+Pick by itself	Alege automat
+Pick its program file	Alege fișierul programului
+Pick the channel it is merged into	Alege canalul cu care este unit
 Picture	Imagine
 Picture & Sound	Imagine și sunet
+Picture Shape	Forma imaginii
 Picture in Picture	Imagine în imagine
+Picture: {1}	Imagine: {1}
 Play	Redare
 Play from Start	Redă de la început
+Play or Pause	Redare sau pauză
 Playback	Redare
+Player App	Aplicație de redare
 Player Info	Informații în player
 Playing	Se redă
 Playlist Colours	Culorile playlisturilor
 Playlist Name	Nume playlist
 Playlist Name in the Guide	Numele listei în ghid
 Playlist Name in the Player	Numele listei în player
+Playlist address	Adresa playlistului
 Playlist request failed: HTTP {1} {2}	Cerere playlist eșuată: HTTP {1} {2}
+Playlist's order	Ordinea din playlist
 Playlists	Liste
 Playlists & Servers	Playlisturi și servere
+Playlists and guides	Playlisturi și ghiduri
+Playlists come from the TV box this app follows. Change them there.	Playlisturile vin de pe dispozitivul TV urmărit de această aplicație. Modifică-le acolo.
+Playlists it doesn't have are removed here, then both go their own way	Playlisturile pe care nu le are sunt eliminate de aici, apoi fiecare merge pe drumul lui
 Plays this language when the film or episode has it	Redă această limbă când filmul sau episodul o are
+Plex gave no code	Plex nu a dat niciun cod
 Plex request failed: HTTP {1}	Cererea Plex a eșuat: HTTP {1}
 Plex, Jellyfin, Emby, Stremio and network folders	Plex, Jellyfin, Emby, Stremio și foldere de rețea
+Poland	Polonia
+Polish	Poloneză
+Portal address	Adresa portalului
 Portal login failed: {1}	Autentificare la portal eșuată: {1}
 Portal: {1}\nIt may also need this box's serial number and device ID. Copy them from the app or box where the portal works.	Portal: {1}\nPoate fi nevoie și de numărul de serie și ID-ul dispozitivului. Copiază-le din aplicația sau boxul unde portalul funcționează.
+Portugal	Portugalia
+Portuguese	Portugheză
 Position	Poziție
 Practice {1}	Antrenamente libere {1}
 Prefixes or Suffixes to Remove	Prefixe sau sufixe de eliminat
 Prefixes or Suffixes to Rename	Prefixe sau sufixe de redenumit
+Press Enter to view	Apasă Enter pentru a viziona
+Press the new key, by itself or with Ctrl.	Apasă noua tastă, singură sau cu Ctrl.
 Press {1} on this channel for full screen	Apasă {1} pe acest canal pentru ecran complet
 Press {1} to exit application	Apasă {1} pentru a ieși din aplicație
 Press {1} to return to full screen	Apasă {1} pentru a reveni la ecran complet
 Preview	Previzualizare
 Preview Fade	Estompare previzualizare
 Preview on Focus	Previzualizare la focalizare
+Preview the focused channel after a short pause; when off, press Enter or click to preview	Previzualizează canalul selectat după o scurtă pauză; oprit, apasă Enter sau clic pentru previzualizare
 Previous Channel	Canalul anterior
 Priority	Prioritate
 Programme Description	Descrierea programului
+Programmes the guide gives no age rating need the PIN too.	Și programele fără clasificare de vârstă în ghid au nevoie de PIN.
 Pts	Pct
 Purple	Violet
 Put Back in Its Own Category	Pune înapoi în categoria sa
+Puts every Appearance setting back to its default.	Readuce toate setările de Aspect la valorile implicite.
 Puts the Continue Watching row above Favourites	Pune rândul Continuă vizionarea deasupra favoritelor
 QR Code for {1}	Cod QR pentru {1}
 Qualifying	Calificări
 Questions and feedback	Întrebări și sugestii
 RECORDINGS	ÎNREGISTRĂRI
 Race	Cursă
+Reading the backup	Se citește copia de rezervă
+Ready: this server records this playlist's channels. Other playlists' channels record on this computer.	Gata: acest server înregistrează canalele acestui playlist. Canalele altor playlisturi se înregistrează pe acest computer.
 Recent Channels in Info Bar	Canale recente în bara de informații
 Recently Added	Adăugate recent
 Recently Added Category	Categoria Adăugate recent
 Recently Watched	Vizionate recent
+Recently watched channels, and where every film and episode was left.	Canalele vizionate recent și unde ai rămas la fiecare film și episod.
 Record	Înregistrează
 Record Buttons in the Player	Butoane de înregistrare în player
 Record Now	Înregistrează acum
 Record Series: {1}	Înregistrează serialul: {1}
 Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	Înregistrează și Oprește înregistrarea în playerul live. Oprit ascunde doar butoanele: înregistrarea din ghid și descărcările catch-up funcționează în continuare.
+Record live channels from the guide (right-click a channel)	Înregistrează canale live din ghid (clic dreapta pe un canal)
 Record on {1}	Înregistrează pe {1}
 Record {1}	Înregistrează {1}
 Record {1}?	Înregistrezi {1}?
@@ -627,6 +950,7 @@ Recorded	Înregistrate
 Recording	Înregistrare
 Recording & Live Pause	Înregistrare și pauză în direct
 Recording needs your only connection, so watching will stop.	Înregistrarea folosește singura conexiune, deci vizionarea se va opri.
+Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.	Înregistrarea unui canal în timp ce vizionezi altul are nevoie de două conexiuni de la furnizor. Conturile Xtream îi spun aplicației limita lor; playlisturile M3U nu. O oră în HD ocupă circa 2 GB. Aplicația trebuie să fie deschisă la ora înregistrării: dacă este închisă, înregistrarea se pierde.
 Recording starts soon	Înregistrarea începe curând
 Recording {1}	Se înregistrează {1}
 Recording {1} is using your only connection	Înregistrarea {1} folosește singura ta conexiune
@@ -637,10 +961,12 @@ Recording {1} — watching stopped	Se înregistrează {1} — vizionarea s-a opr
 Recording · ends {1}	Înregistrare · se termină {1}
 Recording · {1}	Înregistrare · {1}
 Recordings	Înregistrări
+Recordings of this playlist are made on this computer. Add an API key to record on the server	Înregistrările acestui playlist se fac pe acest computer. Adaugă o cheie API pentru a înregistra pe server
 Records every new episode of a series, or every programme with your words in its title	Înregistrează fiecare episod nou al unui serial sau fiecare program cu cuvintele tale în titlu
 Red	Roșu
 Remind Me	Amintește-mi
 Reminder	Memento
+Reminder set: {1} at {2}	Memento setat: {1} la {2}
 Remove	Elimină
 Remove Logo Pack	Elimină pachetul de logouri
 Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	Elimină canalele vizionate recent și „Continuă vizionarea”, cu punctele de reluare și bifele de vizionat, pentru toate listele
@@ -651,12 +977,14 @@ Remove downloaded programmes and automatic channel links	Elimină emisiunile des
 Remove from Continue Watching	Elimină din Continuă vizionarea
 Remove from Favourites	Elimină din Favorite
 Remove from Multi-Watch	Elimină din Multi-Watch
+Remove from Recently Watched	Elimină din vizionate recent
 Remove from {1}	Elimină din {1}
 Remove or rename prefixes and suffixes in category names	Elimină sau redenumește prefixe și sufixe din numele categoriilor
 Remove or rename prefixes and suffixes such as “UK|”	Elimină sau redenumește prefixe și sufixe precum „UK|”
 Remove small and circled letters and symbols such as “ᴿᴬᵂ”, “ⓋⒾⓅ” and “◉” from channel names	Elimină literele mici sau încercuite și simbolurile precum „ᴿᴬᵂ”, „ⓋⒾⓅ” și „◉” din numele canalelor
 Remove this media server from the app	Elimină acest server media din aplicație
 Remove this playlist from the app	Elimină acest playlist din aplicație
+Remove your logo pack?	Elimini pachetul tău de logouri?
 Remove {1} from Favourites	Elimină {1} din favorite
 Remove {1}?	Elimini {1}?
 Rename	Redenumește
@@ -665,21 +993,37 @@ Rename “{1}”	Redenumește „{1}”
 Rename…	Redenumește…
 Reset	Resetare
 Reset Appearance	Resetează aspectul
+Reset Appearance?	Resetezi aspectul?
+Reset Shortcuts	Resetează comenzile rapide
 Reset Top Menu	Resetează meniul de sus
 Resolution	Rezoluție
+Resting on a game switches the preview to it. Off: right-click a game and choose Preview.	Oprirea pe un meci mută previzualizarea pe el. Oprit: clic dreapta pe un meci și alege Previzualizare.
+Resting on a tab with the arrow keys opens it, without pressing Enter. Search and Settings still need Enter	Oprirea pe o filă cu săgețile o deschide fără să apeși Enter. Căutare și Setări au în continuare nevoie de Enter
 Restore	Restaurează
+Restore a backup	Restaurează o copie de rezervă
 Restore failed: {1}	Restaurare eșuată: {1}
+Restore it	Restaurează
+Restore this backup?	Restaurezi această copie de rezervă?
+Restored	Restaurat
 Restored {1} settings, skipped {2} that no longer exist	Restaurate {1} setări, omise {2} care nu mai există
 Restored {1} settings, skipped {2} that no longer exist. Not restored: {3}	Restaurate {1} setări, omise {2} care nu mai există. Nerestaurate: {3}
+Restoring	Se restaurează
 Restoring {1}	Se restaurează {1}
 Restoring {1}…	Se restaurează {1}…
+Resume	Reia
 Resume Download	Reluați descărcarea
 Rewind	Derulează înapoi
+Rewind Live TV	Derulează înapoi TV live
 Right While Watching	Dreapta în timpul vizionării
+Right for later programmes	Dreapta pentru programe ulterioare
+Romania	România
+Romanian	Română
 Row {1} of {2} on Home	Rândul {1} din {2} pe Acasă
 Rows and titles	Rânduri și titluri
 Rugby League	Rugby în 13
 Rugby Union	Rugby union
+Russia	Rusia
+Russian	Rusă
 SEARCH	CĂUTARE
 SERIES	SERIALE
 SETTINGS	SETĂRI
@@ -691,40 +1035,51 @@ Save Recordings To	Salvează înregistrările în
 Saved {1} to Downloads	{1} salvat în Descărcări
 Saved {1} to the USB stick	{1} salvat pe stickul USB
 Saved {1} to {2}	{1} salvat în {2}
+Saving from catch-up	Se salvează din catch-up
 Saving from catch-up · {1}	Se salvează din catch-up · {1}
+Saving guide	Se salvează ghidul
 Saving {1} ({2} of {3})	Se salvează {1} ({2} din {3})
 Scan with your phone to fill in the form there.\nOr enter this address manually:\n{1}\nThe phone must be on the same network as the TV.	Scanează cu telefonul pentru a completa formularul de acolo.\nSau introdu manual această adresă:\n{1}\nTelefonul trebuie să fie în aceeași rețea cu televizorul.
 Scan with your phone, or visit\n{1}	Scanează cu telefonul sau vizitează\n{1}
 Scheduled	Programate
 Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.	Înregistrările programate sunt anulate, iar orice înregistrare în curs se oprește. Înregistrările tale se păstrează.
+Scheduled {1}, {2}	Programat: {1}, {2}
 Scheduled {1}, {2} {3}	Programat: {1}, {2} {3}
 Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	Programat {1}, {2} {3}. Se suprapune cu mai multe înregistrări decât permite lista ta simultan.
 Score on Posters	Nota pe postere
 Scores unavailable right now	Scorurile nu sunt disponibile acum
 Scotland	Scoția
 Search	Căutare
+Search everything	Caută peste tot
 Search {1}…	Caută în {1}…
 Search: {1}	Căutare: {1}
+Searching	Se caută
 Season {1}	Sezonul {1}
 Second Half	Repriza a doua
 Second Priority	Prioritatea a doua
 Selected	Selectat
 Selected: {1}	Selectate: {1}
+Serial number	Număr de serie
 Series	Seriale
 Series and Keywords	Seriale și cuvinte cheie
 Series categories	Categorii de seriale
 Server Address	Adresa serverului
 Server added	Server adăugat
 Servers	Servere
+Set	Setat
 Set Up a Follower	Configurează un follower
 Settings	Setări
+Shortcuts	Comenzi rapide
 Show	Arată
 Show All	Afișează tot
 Show Channel Names	Arată numele canalelor
+Show Every {1} Category	Afișează toate categoriile: {1}
 Show Movies & Series Tabs	Arată filele Filme și Seriale
 Show Ping	Arată ping
 Show SportsHub	Afișează SportsHub
 Show What's New	Afișează noutățile
+Show and hide channels, by category	Afișează și ascunde canale, pe categorii
+Show and hide the playlist's categories	Afișează și ascunde categoriile playlistului
 Show in Top Menu	Afișează în meniul de sus
 Show live channels' subtitles (in the subtitle language) when the stream has them	Arată subtitrările canalelor live (în limba subtitrărilor) când fluxul le conține
 Show on Home	Afișează pe Acasă
@@ -740,14 +1095,19 @@ Shown	Afișat
 Shown as “{1}”; empty uses the address	Afișat ca „{1}”; gol folosește adresa
 Shown on Home when it has something in it	Afișat în Acasă când are conținut
 Shows Continue Watching as landscape pictures instead of posters	Afișează Continuă vizionarea cu imagini orizontale în loc de postere
+Shows each movie's and series' TMDB score on its poster and page	Arată scorul TMDB al fiecărui film și serial pe poster și pe pagină
 Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	Afișează scorul TMDB al fiecărui film și serial pe pagina lui. Necesită propria ta cheie TMDB gratuită.
+Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it	Arată mereu lista de categorii lângă ghid, dacă fereastra este destul de lată; Stânga din prima coloană intră în ea
 Shows the list of changes once after an update	Afișează o dată lista modificărilor după o actualizare
 Shows the main actors and the title’s own logo on film and series pages.	Arată actorii principali și sigla titlului pe paginile de filme și seriale.
+Shows the picture's size and rate, and the sound's kind, in the player	Arată în player dimensiunea și frecvența imaginii și tipul sunetului
 Shows what the programme is about in the live player	Afișează în playerul live despre ce este programul
 Shows which episode is next and how many are left on each series	Arată pe fiecare serial ce episod urmează și câte au rămas
+Shows which playlist the guide is from, under the clock	Arată sub ceas din ce playlist este ghidul
 Shows which playlist the playing channel is from, above the channel name	Arată deasupra numelui canalului din ce listă este canalul redat
 Sign in	Conectare
 Sign in to {1}	Conectare la {1}
+Signs out on this computer. Your history stays on Trakt.	Te deconectează pe acest computer. Istoricul rămâne pe Trakt.
 Simple Mode	Mod simplu
 Size of all text in the TV guide	Dimensiunea întregului text din ghid
 Size of channel names and programme titles	Dimensiunea numelor de canale și a titlurilor emisiunilor
@@ -760,6 +1120,9 @@ Skip Recap	Omite recapitularea
 Skipped — you were watching	Omis — te uitai la TV
 Sleep Timer	Temporizator de oprire
 Sleep Timer: {1}	Temporizator: {1}
+Sleep timer: playing stops in 1 minute	Temporizator de oprire: redarea se oprește în 1 minut
+Slovak	Slovacă
+Slovakia	Slovacia
 Small	Mic
 Sort By	Sortează după
 Sort By…	Sortează după…
@@ -767,88 +1130,201 @@ Sort manually?	Sortezi manual?
 Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	Sortează fiecare canal în sport, filme, știri, copii și altele după nume și ghid, deasupra categoriilor furnizorului
 Sorts movies and series into Horror, Action, Comedy and more, using TMDB	Sortează filmele și serialele în Horror, Acțiune, Comedie și altele, cu TMDB
 Sound	Sunet
+Sound Off	Oprește sunetul
+Sound On	Pornește sunetul
+Sound On or Off	Pornește sau oprește sunetul
+Sound and Subtitles	Sunet și subtitrări
+Sound off	Sunet oprit
+Sound on	Sunet pornit
+Sound, Subtitles and Picture	Sunet, subtitrări și imagine
+Sound: {1}	Sunet: {1}
 Source	Sursă
 Sources	Surse
+South Africa	Africa de Sud
+South Korea	Coreea de Sud
+Space	Spațiu
+Spain	Spania
+Spanish	Spaniolă
+Specials	Episoade speciale
+Speed	Viteză
+Speed: {1}	Viteză: {1}
 Spoiler-Free	Fără spoilere
+Sport On Now on Home	Sport acum pe Acasă
 Sports	Sporturi
+SportsHub needs at least one sport	SportsHub are nevoie de cel puțin un sport
 Sprint Qualifying	Calificări sprint
+Stalker portal	Portal Stalker
 Standings	Clasament
 Starring	Distribuție
 Start 5 min Earlier	Începe cu 5 min mai devreme
 Start 5 min Later	Începe cu 5 min mai târziu
 Start Early	Pornește mai devreme
 Start Recording At	Începe înregistrarea la
+Start again	Ia-o de la capăt
 Start on Boot	Pornire la boot
 Start on First Favourite	Pornește cu primul favorit
+Started	A început
+Started at {1}	A început la {1}
+Starts	Începe
 Starts in {1}	Începe în {1}
 Stats / All Streams	Statistici / Toate transmisiile
 Stats for Geeks: Off	Statistici pentru pasionați: dezactivate
 Stats for Geeks: On	Statistici pentru pasionați: activate
+Stop	Oprește
 Stop Downloading	Oprește descărcarea
 Stop Recording	Oprește înregistrarea
 Stop Recording This	Nu mai înregistra
+Stop being the master?	Nu mai vrei să fie master?
+Stop following	Nu mai urmări
+Stop following this box	Nu mai urmări acest dispozitiv
 Stop following {1}	Nu mai urmări {1}
+Stop following?	Nu mai urmărești?
+Stop recording and close?	Oprești înregistrarea și închizi?
 Stop recording?	Oprești înregistrarea?
 Stopped	Oprit
+Stopped — {1}	Oprit — {1}
+Stops the computer sleeping mid-recording; the screen may go dark	Împiedică intrarea computerului în repaus în timpul înregistrării; ecranul se poate stinge
 Storage	Stocare
 Stream Tags	Etichete de flux
 Stremio Add-ons	Extensii Stremio
+Stremio gave no code	Stremio nu a dat niciun cod
+Stremio: no add-on answered	Stremio: niciun add-on nu a răspuns
 Strong	Puternic
 Style	Stil
 Subtitle Background	Fundalul subtitrărilor
+Subtitle Language	Limba subtitrărilor
 Subtitle Track	Pistă subtitrare
 Subtitle Track: {1}	Pistă subtitrare: {1}
 Subtitles	Subtitrări
 Subtitles for movies and series that have them	Subtitrări pentru filmele și serialele care le au
+Subtitles show only when there are some in this language	Subtitrările apar doar când există în această limbă
 Subtitles: Off	Subtitrări: dezactivate
 Subtitles: On	Subtitrări: activate
+Subtitles: {1}	Subtitrări: {1}
 Support	Asistență
 Support IMD TV	Susține IMD TV
+Sweden	Suedia
+Swedish	Suedeză
 Switch Channel on Reminders	Schimbă canalul la mementouri
+Switch on at least one library	Pornește cel puțin o bibliotecă
+Switched On	Pornit
 Switches to it at {1}	Comută la {1}
+Switzerland	Elveția
 Sync	Sincronizare
 Sync Now	Sincronizează acum
 Sync failed ({1} answered {2})	Sincronizare eșuată ({1} a răspuns {2})
 Sync failed: {1}	Sincronizare eșuată: {1}
 Sync media servers each time the app opens, for new titles and watched status	Sincronizează serverele media de fiecare dată când se deschide aplicația, pentru titluri noi și starea vizionării
+Syria	Siria
 System Default	Implicită de sistem
 TMDB API Key	Cheie API TMDB
 TMDB Ratings	Note TMDB
+TMDB didn't answer	TMDB nu a răspuns
 TV GUIDE	GHID TV
 TV Guide	Ghid TV
 TV Guide (EPG)	Ghid TV (EPG)
+TV Guide over the Picture	Ghid TV peste imagine
 TV Language ({1})	Limba TV ({1})
+TV boxes	Dispozitive TV
+TV boxes, iPhones and iPads on this network can copy this computer	Dispozitivele TV, iPhone-urile și iPad-urile din această rețea pot copia acest computer
 Tabs & Layout	File și aranjare
 Tabs, their order and names, and how the menu looks	File, ordinea și numele lor, și aspectul meniului
 Teal	Turcoaz
+Teams	Echipe
 Tennis	Tenis
 Text Colour	Culoare text
 Text Size	Dimensiunea textului
 Text Sizing	Dimensiunea textului
+Thai	Thailandeză
+Thailand	Thailanda
+That can't be used here	Asta nu se poate folosi aici
+That category is gone	Acea categorie nu mai există
+That channel is no longer in the playlist	Acel canal nu mai este în playlist
+That code wasn't accepted	Codul nu a fost acceptat
+That film is no longer in the playlist	Acel film nu mai este în playlist
+That film isn't in the playlist	Acel film nu este în playlist
+That is no longer on the server	Nu mai este pe server
+That is no longer on the share	Nu mai este în partajare
 That isn't a PNG, JPG or WEBP image	Nu este o imagine PNG, JPG sau WEBP
+That isn't a web address	Aceasta nu este o adresă web
+That isn't the PIN	Acesta nu este PIN-ul
+That isn't the backup word	Acesta nu este cuvântul de rezervă
+That key moves through the lists. Pick another	Acea tastă se mișcă prin liste. Alege alta
+That playlist is gone	Acel playlist nu mai există
+That series isn't in the playlist	Acel serial nu este în playlist
 The API key or the API read access token from themoviedb.org › Settings › API (free account).	Cheia API sau tokenul de acces API de citire de la themoviedb.org › Setări › API (cont gratuit).
 The File’s Own	Cea a fișierului
 The SportsHub tab in the top menu. Scores are only fetched while it is open.	Fila SportsHub din meniul de sus. Scorurile se descarcă doar cât este deschisă.
 The TMDB score in the corner of each poster	Nota TMDB în colțul fiecărui poster
+The TV box's message couldn't be read: pair with it again	Mesajul dispozitivului TV nu a putut fi citit: asociază-l din nou
 The Theme’s Own	Cel al temei
 The add-on's link, ending in manifest.json	Linkul extensiei, se termină cu manifest.json
+The add-ons have no details for that	Add-onurile nu au detalii despre asta
 The add-ons on this Stremio account have no movie or series catalogs	Add-on-urile acestui cont Stremio nu au cataloage de filme sau seriale
+The answer couldn't be read	Răspunsul nu a putut fi citit
+The answer couldn't be read (line {1}, column {2})	Răspunsul nu a putut fi citit (linia {1}, coloana {2})
+The answer was far bigger than expected	Răspunsul a fost mult mai mare decât era de așteptat
+The app is closing	Aplicația se închide
 The app is showing this media server	Aplicația afișează acest server media
+The app starts in Favourites instead of the last category	Aplicația pornește în Favorite în loc de ultima categorie
+The app's database had a problem: {1}	Baza de date a aplicației a avut o problemă: {1}
+The app's database is damaged	Baza de date a aplicației este deteriorată
+The app's language; System Default follows the computer	Limba aplicației; Implicită de sistem urmează computerul
+The backup has no login for it.	Copia nu are datele lui de autentificare.
+The backup has no logins. {1} playlists need one.	Copia nu are date de autentificare. {1} playlisturi au nevoie de ele.
+The best match by name	Cea mai bună potrivire după nume
 The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	Canalele sunt încărcate, dar nu totul: {1}. Se reîncearcă la următoarea actualizare. Dacă tot eșuează, dezactivează Filme sau Seriale pe pagina listei din Setări.
 The clock and date at the top of the screen, and in the player	Ceasul și data din partea de sus a ecranului și din player
+The connection was lost	Conexiunea s-a pierdut
+The countries in your playlists and this computer's country	Țările din playlisturile tale și țara acestui computer
 The dark box behind subtitles. Off shows white text with a black outline	Caseta întunecată din spatele subtitrărilor. Oprit: text alb cu contur negru
 The date beside the clock	Data de lângă ceas
+The episodes couldn't be read. {1}	Episoadele nu au putut fi citite. {1}
+The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back.	Fișierul în care erau păstrate este deteriorat. A fost pus deoparte, iar aplicația repornește fără el. O copie de pe un dispozitiv TV readuce playlisturile, favoritele și setările.
+The game before	Meciul anterior
 The genres gather titles from every playlist in use	Genurile adună titluri din toate listele folosite
+The guide file is damaged or was cut short	Fișierul ghidului este deteriorat sau incomplet
+The guide file is in an encoding this app can't read	Fișierul ghidului are o codificare pe care aplicația nu o poate citi
+The guide has no past programmes for this channel	Ghidul nu are programe trecute pentru acest canal
+The guide is empty	Ghidul este gol
+The guide says nothing more about it.	Ghidul nu spune mai multe despre asta.
+The guide stays empty until the next update.	Ghidul rămâne gol până la următoarea actualizare.
+The key hints in the TV guide and on Home	Indicațiile de taste din ghidul TV și de pe Acasă
 The lettering used across the app	Literele folosite în toată aplicația
+The licence server refused (HTTP {1})	Serverul de licențe a refuzat (HTTP {1})
 The list only shows the leagues and teams you follow	Lista afișează doar ligile și echipele pe care le urmărești
+The login couldn't be encrypted, so it wasn't saved	Datele de autentificare nu au putut fi criptate, deci nu au fost salvate
 The menu fades away and comes back when you move onto it, like an auto-hiding taskbar	Meniul dispare și revine când te muți pe el, ca o bară de activități care se ascunde automat
+The message couldn't be encrypted	Mesajul nu a putut fi criptat
+The next game	Meciul următor
 The number of channels or titles beside each category name	Numărul de canale sau titluri lângă numele fiecărei categorii
+The playlist file couldn't be opened	Fișierul playlistului nu a putut fi deschis
+The playlist is ready. Its guide is loading.	Playlistul este gata. Ghidul lui se încarcă.
+The playlist wasn't added. {1}	Playlistul nu a fost adăugat. {1}
 The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	Categoriile playlistului în ghidul TV în ordine alfabetică. Categoriile tale, Favorite și Vizionate recent rămân la locul lor
+The playlist's name	Numele playlistului
+The portal kept sending the app elsewhere	Portalul a redirecționat aplicația la nesfârșit
+The portal stopped accepting this login. Check the MAC address.	Portalul nu mai acceptă această autentificare. Verifică adresa MAC.
+The provider didn't answer. Enter tries again.	Furnizorul nu a răspuns. Enter încearcă din nou.
 The recently watched channel cards in the info bar over full-screen live TV	Cardurile canalelor vizionate recent din bara de informații peste televiziunea live pe ecran complet
 The red LIVE tag over the TV guide's preview picture	Eticheta roșie LIVE de pe imaginea de previzualizare a ghidului TV
+The server answered with error {1}	Serverul a răspuns cu eroarea {1}
+The server doesn't have this any more	Serverul nu mai are asta
+The server gave no code	Serverul nu a dat niciun cod
+The server gave no recording	Serverul nu a dat nicio înregistrare
+The server has no share of that name	Serverul nu are nicio partajare cu acest nume
+The server isn't answering	Serverul nu răspunde
+The server refused it: the login may have ended, or too many devices are watching	Serverul a refuzat: accesul poate a expirat sau sunt prea multe dispozitive care vizionează
+The server refused the login	Serverul a refuzat autentificarea
+The server sent a web page instead of the playlist	Serverul a trimis o pagină web în locul playlistului
+The server sent an empty playlist, so nothing was changed	Serverul a trimis un playlist gol, așa că nu s-a schimbat nimic
+The server stopped answering	Serverul nu mai răspunde
+The server's answer to the sign-in couldn't be read	Răspunsul serverului la autentificare nu a putut fi citit
 The time at the top of the screen	Ora din partea de sus a ecranului
 The update didn't install ({1}).	Actualizarea nu s-a instalat ({1}).
 The usual order, names and look	Ordinea, numele și aspectul obișnuite
+The video app they open in	Aplicația video în care se deschid
+The wrong code was typed too often	Codul greșit a fost introdus de prea multe ori
 Theme	Temă
 Theme Colour	Culoarea temei
 Theme Mode	Modul temei
@@ -857,18 +1333,35 @@ Theme, colours, guide layout and clock back to their defaults	Tema, culorile, ar
 They stay above the playlists in the category list, also when a playlist is closed	Rămân deasupra playlisturilor în lista de categorii, chiar și când un playlist este închis
 Third Priority	Prioritatea a treia
 This Channel Only	Doar acest canal
+This Computer's ({1})	Al acestui computer ({1})
 This Plex account has no servers	Acest cont Plex nu are servere
+This app becomes a copy: playlists it doesn't have are removed here	Această aplicație devine o copie: playlisturile pe care nu le are sunt eliminate de aici
+This app can't open that kind of address	Aplicația nu poate deschide acest tip de adresă
+This app can't use these yet: {1}	Aplicația nu poate folosi încă: {1}
+This app follows {1}. {2}.	Această aplicație urmărește {1}. {2}.
 This backup was made by a newer version of the app	Această copie a fost făcută de o versiune mai nouă a aplicației
 This backup: {1} playlist(s) — {2} · settings (theme {3})	Această copie: {1} playlist(uri) — {2} · setări (tema {3})
+This can't be downloaded	Asta nu se poate descărca
 This channel can't be recorded ({1})	Acest canal nu poate fi înregistrat ({1})
+This channel doesn't say which keys it needs	Acest canal nu spune de ce chei are nevoie
+This channel is protected with Widevine, which this app can't play	Acest canal este protejat cu Widevine, pe care aplicația nu îl poate reda
+This channel isn't on the server now	Acest canal nu este acum pe server
 This channel uses DRM ({1}) and can't be recorded	Acest canal folosește DRM ({1}) și nu poate fi înregistrat
+This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.	Acest computer nu are un loc sigur pentru parole (un portchei digital), așa că va trebui să te autentifici din nou la playlisturi după închiderea aplicației.
+This computer has no place to keep passwords safely (a keyring), so servers have to be signed in to again after the app closes.	Acest computer nu are un loc sigur pentru parole (un portchei digital), așa că va trebui să te autentifici din nou la servere după închiderea aplicației.
+This computer isn't in the list? Its firewall may be in the way: let IMD TV{1} through on your home network.	Acest computer nu este în listă? Poate îl blochează firewallul: permite IMD TV{1} în rețeaua ta de acasă.
+This playlist gives no link for past programmes	Acest playlist nu dă niciun link pentru programele trecute
+This playlist has no other category	Acest playlist nu are altă categorie
 This rating and above needs the PIN	Acest rating și mai sus cer PIN-ul
 This sport has no teams to follow.	Acest sport nu are echipe de urmărit.
 This week's most popular films and series on TMDB that your playlists have	Cele mai populare filme și seriale ale săptămânii pe TMDB din listele tale
 This zip could not be read	Acest zip nu a putut fi citit
 Tiles	Mozaic
+Time Offset	Decalaj orar
 Time Offset · {1}	Decalaj orar · {1}
 Timing	Sincronizare
+To move a category, right-click it in the category list.	Pentru a muta o categorie, clic dreapta pe ea în lista de categorii.
+To pause live TV, switch on Live Pause: Settings › Recording & Live Pause	Pentru a pune pauză la TV live, pornește Pauză live: Setări › Înregistrare și pauză în direct
 Today	Astăzi
 Today's Results	Rezultatele de azi
 Tomorrow	Mâine
@@ -876,15 +1369,29 @@ Tonight	Diseară
 Too many requests, try later	Prea multe cereri, încearcă mai târziu
 Top Menu	Meniu de sus
 Top of the List	Începutul listei
+Track {1}	Pista {1}
 Trakt Watchlist	Lista de urmărit Trakt
+Trakt gave no code	Trakt nu a dat niciun cod
+Trakt gave no sign-in	Trakt nu a permis autentificarea
 Trending	În tendințe
 Try Again	Încearcă din nou
+Turkey	Turcia
+Turkish	Turcă
 Turn Off	Dezactivează
 Turn On	Pornește
 Turn recording off?	Dezactivezi înregistrarea?
+Type	Tip
+Type or paste an XMLTV guide URL	Scrie sau lipește URL-ul unui ghid XMLTV
+Type part of a name	Scrie o parte dintr-un nume
 Type this code on {1} to let it copy this box's playlists, logins and settings:	Scrie acest cod pe {1} pentru a-i permite să copieze playlisturile, datele de autentificare și setările acestui aparat:
+Type this code on {1} to let it copy this computer's playlists, logins and settings	Introdu acest cod pe {1} ca să poată copia playlisturile, datele de autentificare și setările acestui computer
+Ukraine	Ucraina
 Uncategorised	Fără categorie
+United Arab Emirates	Emiratele Arabe Unite
+United Kingdom	Regatul Unit
+United States	Statele Unite ale Americii
 Unlock	Deblochează
+Unlock category	Deblochează categoria
 Unlocks if you forget the PIN	Deblochează dacă uiți PIN-ul
 Unmerge All	Separă toate
 Unsupported DRM type “{1}”	Tip DRM neacceptat „{1}”
@@ -895,6 +1402,7 @@ Up on the first channel goes to the last, and Down on the last goes to the first
 Up/Down to pick a channel · OK merges {1} into it · Back to cancel	Sus/Jos pentru a alege un canal · OK combină {1} cu el · Înapoi pentru a anula
 Upcoming Days to Keep	Zile viitoare de păstrat
 Update Every	Actualizează la fiecare
+Update Everything Now	Actualizează tot acum
 Update Media Server Now	Actualizează serverul media acum
 Update Media Servers Every	Actualizează serverele media la fiecare
 Update Now	Actualizează acum
@@ -905,9 +1413,14 @@ Update failed: {1}	Actualizare eșuată: {1}
 Update failed: {1}. Check your connection and try again.	Actualizare eșuată: {1}. Verifică conexiunea și încearcă din nou.
 Update from Trakt Now	Actualizare din Trakt acum
 Update on App Start	Actualizează la pornirea aplicației
+Update the playlist to load it	Actualizează playlistul pentru a-l încărca
+Updated	Actualizat
+Updated from Trakt	Actualizat din Trakt
 Updated {1}	Actualizat {1}
 Updates	Actualizări
+Updating from Trakt	Se actualizează din Trakt
 Updating {1}	Se actualizează {1}
+Use 4 to 8 digits	Folosește 4 până la 8 cifre
 Use Automatic Logo	Folosește logoul automat
 Use Channel Name as Guide	Numele canalului ca ghid
 Use Email and Password	Folosește e-mail și parolă
@@ -917,12 +1430,19 @@ Use This Login for {1}	Folosește această autentificare pentru {1}
 Use This Media Server	Folosește acest server media
 Use This Playlist	Folosește acest playlist
 Use Username and Password	Folosește nume de utilizator și parolă
+Use at least 4 letters	Folosește cel puțin 4 litere
+Use the PIN	Folosește PIN-ul
 Use {1}	Folosește {1}
 Used when the ones above have none	Folosit când cele de mai sus nu au nimic
 Username	Utilizator
+Usual Key	Tasta obișnuită
 Version	Versiune
 Version {1} is available. Press OK to update	Versiunea {1} este disponibilă. Apasă OK pentru a actualiza
 View Merged Channels ({1})	Vezi canalele combinate ({1})
+Volume	Volum
+Volume Down	Volum mai mic
+Volume Up	Volum mai mare
+Volume {1}	Volum {1}
 W	V
 Waiting to download	Așteaptă descărcarea
 Watch	Vizionează
@@ -932,26 +1452,36 @@ Watch from the Start	Vezi de la început
 Watch history cleared	Istoricul a fost șters
 Watch in Multi-Watch ({1})	Vezi în Multi-Watch ({1})
 Watch in UHD	Vezi în UHD
+Watch in UHD: {1}	Vizionează în UHD: {1}
 Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	Vizionează emisiunile trecute pe canalele care oferă asta. Oprit ascunde pictogramele ceas, De la început și emisiunile trecute
 Watched up to Here	Văzut până aici
 Watching needs your only connection, so recording {1} will stop. Stop recording?	Vizionarea folosește singura conexiune, deci înregistrarea {1} se va opri. Oprești înregistrarea?
 Website	Site web
+What Esc does in the live TV guide while a channel is playing	Ce face Esc în ghidul TV live cât timp rulează un canal
+What it recorded is kept	Ce s-a înregistrat se păstrează
 What the TV guide shows for each channel	Ce arată ghidul TV pentru fiecare canal
+What to do on the other box	Ce trebuie făcut pe celălalt dispozitiv
+What was copied stays, and playlists can be changed here again.	Ce a fost copiat rămâne, iar playlisturile pot fi modificate din nou aici.
 What's Locked	Ce este blocat
 What's New in IMD TV {1}	Noutăți în IMD TV {1}
 When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	Când începe un program cu memento și nu ai răspuns, canalul se deschide singur. Doar cu aplicația deschisă
 When an episode ends, the next one starts	Când se termină un episod, începe următorul
 Where guides come from first	De unde vin ghidurile mai întâi
+Where live pause keeps the channel: {1}	Unde păstrează pauza live canalul: {1}
 Where logos come from first	De unde vin logourile mai întâi
 Where logos come from, in order; your logo pack	De unde vin logourile, în ordine; pachetul tău de logouri
+Where new episodes are looked for	Unde se caută episoade noi
 Where recordings are saved	Unde se salvează înregistrările
 Where these two rows look for programmes	Unde caută programe aceste două rânduri
 Which playlists merge their channels	Ce liste își combină canalele
 Which source a merged channel plays: the best resolution, or the one that answers quickest	Ce sursă redă un canal combinat: cea mai bună rezoluție sau cea care răspunde cel mai repede
 Wide Continue Watching Cards	Carduri late la Continuă vizionarea
+With	Cu
+With none picked, the categories named like “Sport”	Dacă nu alegi niciuna, categoriile cu nume precum „Sport”
 With {1}	Cu {1}
 Words in the programme's title	Cuvinte din titlul programului
 Wrap Around the Channel List	Listă de canale circulară
+Write each as find=replace	Scrie fiecare ca găsește=înlocuiește
 Wrong email or password	E-mail sau parolă greșite
 Wrong username or password	Nume de utilizator sau parolă greșite
 X-Large	Foarte mare
@@ -964,24 +1494,36 @@ Your Emby movies and TV shows, next to your playlist's	Filmele și serialele tal
 Your Jellyfin movies and TV shows, next to your playlist's	Filmele și serialele tale Jellyfin, alături de cele din playlist
 Your Playlists	Playlisturile tale
 Your Plex movies and TV shows, next to your playlist's	Filmele și serialele tale Plex, alături de cele din playlist
+Your Teams (Click One to Remove It)	Echipele tale (clic pe una pentru a o elimina)
 Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	Categoriile tale din toate playlisturile apar în playlistul folosit și pot conține canale din mai multe playlisturi. Favoritele deja o fac
+Your playlists couldn't be read	Playlisturile tale nu au putut fi citite
+Your playlists, settings and log are in {1}	Playlisturile, setările și jurnalul sunt în {1}
 error {1}	eroare {1}
+hidden	ascuns
+http://… or the full path of a file	http://… sau calea completă a unui fișier
 live tv	tv live
 movies	filme
 none	niciunul
+not loaded yet	încă neîncărcat
+picked by hand	ales manual
 recordings	înregistrări
 search	căutare
 series	seriale
 settings	setări
 sports	sport
+switched off	oprit
+updated {1}	actualizat: {1}
 {1}\n\nScan with your phone on the same Wi-Fi, then email the file to {2}	{1}\n\nScanează cu telefonul în aceeași rețea Wi-Fi, apoi trimite fișierul prin e-mail la {2}
 {1} Season	{1} sezon
 {1} Seasons	{1} de sezoane
+{1} can't be found. Check the address and your internet connection	{1} nu poate fi găsit. Verifică adresa și conexiunea la internet
+{1} can't be used: {2}	{1} nu poate fi folosit: {2}
 {1} channel hidden	{1} canal ascuns
 {1} channel merged	{1} canal combinat
 {1} channel shown	{1} canal afișat
 {1} channel ticked	{1} canal bifat
 {1} channel · OK to show/hide · hold OK to move	{1} canal · OK pentru afișare/ascundere · ține apăsat OK pentru a muta
+{1} channels	{1} canale
 {1} channels hidden	{1} de canale ascunse
 {1} channels merged	{1} de canale combinate
 {1} channels shown	{1} de canale afișate
@@ -989,35 +1531,62 @@ sports	sport
 {1} channels · OK to show/hide · hold OK to move	{1} de canale · OK pentru afișare/ascundere · ține apăsat OK pentru a muta
 {1} countries	{1} de țări
 {1} country	{1} țară
+{1} didn't answer in time	{1} nu a răspuns la timp
 {1} downloads after the one running now	{1} se descarcă după cel în curs
+{1} has a security certificate that can't be trusted	{1} are un certificat de securitate care nu este de încredere
 {1} hidden, {2} shown	{1} ascunse, {2} afișate
 {1} hour	{1} oră
 {1} hours	{1} de ore
+{1} is being recorded or downloaded. What was saved so far is kept.	{1} se înregistrează sau se descarcă. Ce s-a salvat până acum se păstrează.
 {1} is blocked by the DNS on this network (an ad blocker or private DNS)	{1} este blocat de DNS-ul acestei rețele (un blocator de reclame sau DNS privat)
+{1} is blocked on your network, probably by an ad blocker	{1} este blocat în rețeaua ta, probabil de un blocator de reclame
 {1} is child-locked by parental controls.	{1} este blocat prin controlul parental.
+{1} is merged into {2}	{1} este unit cu {2}
 {1} isn't reachable: is it on with IMD TV open?	{1} nu poate fi contactat: este pornit, cu IMD TV deschis?
+{1} kept sending the app elsewhere	{1} a redirecționat aplicația la nesfârșit
 {1} left	au mai rămas {1}
 {1} logo in use	{1} logo în uz
 {1} logos in use	{1} de logouri în uz
+{1} logos read, {2} channels matched	{1} logouri citite, {2} canale potrivite
 {1} min left	{1} min rămase
 {1} minutes	{1} minute
 {1} movie · OK to show/hide · hold OK to move	{1} film · OK pentru afișare/ascundere · ține apăsat OK pentru a muta
 {1} movies · OK to show/hide · hold OK to move	{1} de filme · OK pentru afișare/ascundere · ține apăsat OK pentru a muta
+{1} movies, {2} series	{1} filme, {2} seriale
 {1} no longer allows this box: choose it again to pair	{1} nu mai permite acest aparat: alege-l din nou pentru asociere
+{1} no longer allows this computer: pair with it again	{1} nu mai permite acest computer: asociază-l din nou
+{1} no longer exist in the playlists	{1} nu mai există în playlisturi
 {1} of {2} connections in use	{1} din {2} conexiuni folosite
+{1} sent an answer the app couldn't read	{1} a trimis un răspuns pe care aplicația nu l-a putut citi
 {1} series · OK to show/hide · hold OK to move	{1} de seriale · OK pentru afișare/ascundere · ține apăsat OK pentru a muta
 {1} shown	{1} afișate
 {1} starts at {2}	{1} începe la {2}
 {1} starts at {2} on {3}	{1} începe la {2} pe {3}
+{1} things are being recorded or downloaded. What was saved so far is kept.	{1} elemente se înregistrează sau se descarcă. Ce s-a salvat până acum se păstrează.
+{1} things were restored.	Au fost restaurate {1} elemente.
+{1} things were restored{2}.	Au fost restaurate {1} elemente{2}.
+{1} v {2} starts at {3}	{1} – {2} începe la {3}
+{1} v {2} starts at {3} on {4}	{1} – {2} începe la {3} pe {4}
 {1} · Aired at {2}	{1} · Difuzat la {2}
 {1} · OK to show / hide · hold OK to move · double-tap OK to view channels merged with this one	{1} · OK pentru afișare / ascundere · ține apăsat OK pentru mutare · OK de două ori pentru canalele combinate cu acesta
 {1} · Started at {2}	{1} · A început la {2}
 {1} · Starts at {2}	{1} · Începe la {2}
 {1} · {2} · In use	{1} · {2} · În uz
+{1}, {2} channels, {3}	{1}, {2} canale, {3}
+{1}. Nothing was saved.	{1}. Nu s-a salvat nimic.
+{1}. Recordings another IMD TV saves there are listed too	{1}. Apar și înregistrările salvate acolo de alt IMD TV
 {1}: OK to pick a channel up, Up/Down to move it, OK to drop it.	{1}: OK pentru a ridica un canal, Sus/Jos pentru a-l muta, OK pentru a-l plasa.
 {1}: new episodes will be recorded. Scheduled now: {2}	{1}: episoadele noi vor fi înregistrate. Programate acum: {2}
 “{1}”	„{1}”
+• A follower becomes a copy of this computer: it takes its playlists, favourites, categories and settings. Playlists that aren't here are removed from it.	• Un follower devine o copie a acestui computer: îi preia playlisturile, favoritele, categoriile și setările. Playlisturile care nu sunt aici sunt eliminate de pe el.
+• Changes made on a follower are replaced at its next sync. What you watch is shared both ways.	• Modificările făcute pe un follower sunt înlocuite la următoarea lui sincronizare. Ce vizionezi se partajează în ambele sensuri.
+• Logins are sent only to boxes you pair, on this network.	• Datele de autentificare sunt trimise doar dispozitivelor asociate, în această rețea.
+• This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours.	• Acest computer trebuie să fie pornit, cu IMD TV deschis. Un follower primește modificările data viitoare când deschide IMD TV sau în cel mult 6 ore.
 …and end this much later	…și se termină cu atât mai târziu
+↑ ↓ to move	↑ ↓ pentru a muta
+↑ ↓ to pick a channel	↑ ↓ pentru a alege un canal
+→ for the top	→ pentru început
+↗  External Player	↗  Player extern
 ↺  From Start	↺  De la început
 ▶  Play	▶  Redă
 ▶  Play S{1} · E{2}	▶  Redă S{1} · E{2}

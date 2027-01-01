@@ -38,11 +38,12 @@ export component TopBar inherits Rectangle {
     in property <color> dot; // before the note: its playlist's colour
     callback chosen(Page);
     height: 92 * u;
-    property <bool> used: !hides || active || over.has-hover || over.pressed;
+    out property <bool> used: !hides || active || over.has-hover || over.pressed || on-tab >= 0;
     out property <float> seen: used ? 1 : 0;
     animate seen { duration: 200ms; }
-    // Under everything: the mouse coming near brings the bar back.
+    // Under everything: the mouse coming near brings the bar back. A tab's own touch area hides the one below it, so theirs count too.
     over := TouchArea { height: 60 * u; enabled: hides; }
+    property <int> on-tab: -1;
     Rectangle {
         opacity: seen;
         background: plain || bare ? transparent : strong ? @linear-gradient(180deg, #00000099 0%, #0000005C 50%, #00000000 100%) : @linear-gradient(180deg, #00000059 0%, #00000035 50%, #00000000 100%);
@@ -66,7 +67,7 @@ export component TopBar inherits Rectangle {
                     accessible-action-default => { root.chosen(t.page); }
                     if icon: TabIcon { page: t.page; x: named ? 13 * u : 9 * u; width: 14 * u; height: 14 * u; colorize: ink; }
                     name := Words { u: root.u; visible: named; x: icon ? 33 * u : 13 * u; width: min(self.preferred-width, 160 * u); height: 100%; text: t.name; size: 12; font-weight: 500; color: ink; }
-                    touch := TouchArea { mouse-cursor: pointer; clicked => { root.chosen(t.page); } }
+                    touch := TouchArea { mouse-cursor: pointer; clicked => { root.chosen(t.page); } changed has-hover => { if (self.has-hover) { on-tab = i; } else if (on-tab == i) { on-tab = -1; } } }
                 }
             }
         }
@@ -86,9 +87,11 @@ export component SideMenu inherits Rectangle {
     in property <bool> hides;
     callback chosen(Page);
     width: 80 * u;
-    over := TouchArea { width: hides && !active ? 16 * u : parent.width; enabled: hides; }
+    property <int> on-tab: -1;
+    property <bool> used: active || over.has-hover || on-tab >= 0;
+    over := TouchArea { width: hides && !used ? 16 * u : parent.width; enabled: hides; }
     Rectangle {
-        opacity: !hides || active || over.has-hover ? 1 : 0;
+        opacity: !hides || used ? 1 : 0;
         animate opacity { duration: 200ms; }
         Brand { u: root.u; size: 16; x: round(12 * u / 1px) * 1px; y: round(30 * u / 1px) * 1px; }
         for t[i] in tabs: Rectangle {
@@ -98,7 +101,7 @@ export component SideMenu inherits Rectangle {
             background: lit ? Theme.focus : touch.has-hover ? #FFFFFF24 : transparent;
             accessible-role: AccessibleRole.tab; accessible-label: t.name; accessible-item-selected: root.page == t.page; accessible-action-default => { root.chosen(t.page); }
             TabIcon { page: t.page; width: 20 * u; height: 20 * u; colorize: lit ? Theme.on-focus : root.page == t.page ? Theme.text : Theme.muted; }
-            touch := TouchArea { mouse-cursor: pointer; clicked => { root.chosen(t.page); } }
+            touch := TouchArea { mouse-cursor: pointer; clicked => { root.chosen(t.page); } changed has-hover => { if (self.has-hover) { on-tab = i; } else if (on-tab == i) { on-tab = -1; } } }
         }
         for t[i] in tabs: Rectangle { // what the picture means, for the mouse and the keys
             property <length> pitch: min(50 * u, (root.height - 60 * u) / max(1, tabs.length));

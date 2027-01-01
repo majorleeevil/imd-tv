@@ -1,5 +1,5 @@
 import { Say, Theme, Look } from "theme.slint";
-import { Words, BackButton, ScrollingText, NameCard } from "widgets.slint";
+import { Words, BackButton, ScrollingText, ScrollingLine, NameCard } from "widgets.slint";
 import { ListView } from "std-widgets.slint";
 import { PersonCard, Person } from "person.slint";
 
@@ -8,7 +8,8 @@ import { PersonCard, Person } from "person.slint";
 export struct Poster { title: string, picture: image, has-picture: bool, done: float, label: string, score: string }
 // `more`: See More comes after the posters.
 export struct PosterRow { title: string, items: [Poster], more: bool, wide: bool }
-export struct Fact { text: string, gold: bool, boxed: bool }
+// `long`: the last one, which moves when there is no room for it.
+export struct Fact { text: string, gold: bool, boxed: bool, long: bool }
 export struct EpisodeCard { tag: string, title: string, facts: string, about: string, length: string, picture: image, has-picture: bool, done: float, seen: bool }
 export struct EpisodeRow { items: [EpisodeCard] }
 
@@ -38,11 +39,12 @@ component Head inherits Rectangle {
     property <length> down: logo.width > 0 ? 22 * u : 0px;
     height: more.y + more.height;
     if logo.width > 0: Image { x: 0; y: 0; width: min(400 * u, parent.width); height: 64 * u; source: logo; image-fit: contain; horizontal-alignment: left; accessible-role: AccessibleRole.image; accessible-label: title; }
-    if logo.width <= 0: Words { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40 * Theme.film-k; font-weight: 800; letter-spacing: 0; }
-    HorizontalLayout {
+    if logo.width <= 0: ScrollingLine { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40 * Theme.film-k; weight: 800; gap: 0px; on: root.on; }
+    for f in facts: ScrollingLine { visible: f.long; u: root.u; x: line.preferred-width; y: line.y; width: max(0px, min(self.whole, root.width - self.x)); height: line.height; text: f.long ? f.text : ""; size: 12; ink: #DDDDDD; on: root.on; }
+    line := HorizontalLayout {
         x: 0; y: down + 53 * u; width: 100%; height: 16 * u; spacing: 8 * u; alignment: start;
         for f in facts: Rectangle {
-            width: word.preferred-width + (f.boxed ? 8 * u : 0px); border-radius: 3 * u; border-width: f.boxed ? 1 * u : 0px; border-color: #FFFFFFB3;
+            visible: !f.long; width: f.long ? 0px : word.preferred-width + (f.boxed ? 8 * u : 0px); border-radius: 3 * u; border-width: f.boxed ? 1 * u : 0px; border-color: #FFFFFFB3;
             word := Words { u: root.u; x: f.boxed ? 4 * u : 0px; width: self.preferred-width; height: 100%; text: f.text; size: f.boxed ? 10 : 12; font-weight: f.boxed ? 600 : 400; color: f.gold ? Theme.accent : f.boxed ? Theme.text : #DDDDDD; overflow: clip; }
         }
     }
@@ -69,13 +71,15 @@ export component PosterCard inherits Rectangle {
         width: parent.width * grown; height: parent.height * grown; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
         border-radius: 8 * u; border-width: here || more ? 2 * u : 0px; border-color: here ? Theme.mark : #FFFFFF4D;
         Rectangle {
-            x: 3 * u * frame.grown; y: self.x; width: parent.width - 2 * self.x; height: parent.height - 2 * self.y; border-radius: 6 * u; clip: true;
+            x: 3 * u * frame.grown; y: self.x; width: parent.width - 2 * self.x; height: parent.height - 2 * self.y; border-radius: 6 * u;
+            // Posters come with round corners. shortcut: small ones, wide ones and bars still clip, a layer each; round those pictures too if rows of them stutter.
+            clip: wide || size < 150 || p.label != "" || p.done >= 0;
             background: !more ? Theme.card : here ? #FFFFFF29 : #FFFFFF0F;
             if !more && !p.has-picture: Text { x: 6 * u; y: parent.height - self.height - 6 * u; width: parent.width - 12 * u; height: min(self.preferred-height, 42 * u); text: p.title; color: Theme.text; font-size: 11 * u; font-weight: 700; wrap: word-wrap; overflow: elide; }
             if !more && p.has-picture: Image { width: 100%; height: 100%; source: p.picture; image-fit: cover; }
             if !more && p.label != "": Rectangle { y: parent.height - self.height; height: 18 * u; background: #000000CC; Words { u: root.u; x: 6 * u; y: 2 * u; width: parent.width - 8 * u; height: 11 * u; text: p.label; size: 9; font-weight: 600; } }
             if !more && p.score != "": Rectangle {
-                x: parent.width - self.width; y: 0; width: star.width + points.width + 12 * u; height: 14 * u; border-bottom-left-radius: 6 * u; background: #000000CC;
+                x: parent.width - self.width; y: 0; width: star.width + points.width + 12 * u; height: 14 * u; border-bottom-left-radius: 6 * u; border-top-right-radius: 6 * u; background: #000000CC;
                 star := Words { u: root.u; x: 5 * u; width: self.preferred-width; height: 100%; text: "★"; size: 9; font-weight: 600; color: #FFC107; overflow: clip; }
                 points := Words { u: root.u; x: star.x + star.width + 2 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "TMDB ") + p.score; size: 9; font-weight: 600; overflow: clip; }
             }

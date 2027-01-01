@@ -50,7 +50,7 @@ export component MainWindow inherits Window {
     in property <string> clock-time; in property <string> clock-date; in property <string> clock-seconds; // its two halves, and with the seconds for Teletext
     in property <string> clock-note; in property <color> clock-dot; // the playlist and the ping
     in property <[TabLook]> tabs;
-    in property <bool> menu-dim; in property <bool> menu-hides;
+    in property <bool> menu-dim; in property <bool> menu-hides; out property <bool> top-seen: bar.used;
     in property <int> header-size; in property <float> header-shift; in property <bool> preview-fade: true;
     in property <string> busy; // what an update is doing
 

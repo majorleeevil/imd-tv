@@ -19,8 +19,15 @@ size 700 460
 wait 300
 shot buttons-small.png
 size 1280 760
+# The Recordings page is there once Recording is on
 key Ctrl+,
 wait 300
+section Recording & Live Pause
+expect settings=[Recording & Live Pause: Recording|
+key Enter
+expect dialog=[Before You Record
+key Down Enter
+expect Recording[on]
 section Keyboard
 expect Full Screen=F  ·  F11
 shot keyboard.png
@@ -95,3 +102,4 @@ pick Reset Shortcuts
 expect Full Screen=F  ·  F11
 expect Stop=S
 expect Next Channel=Page Down
+quit

@@ -53,10 +53,10 @@ pub fn text(s: impl Into<String>) -> Text { Rc::new(RefCell::new(s.into())) }
 
 /// A line of a form, and what it does.
 #[derive(Clone)]
-pub struct Row { pub row: FormRow, act: Option<By>, edit: Option<Edit>, logo: Vec<String> }
+pub struct Row { pub row: FormRow, act: Option<By>, edit: Option<Edit>, logo: Vec<String>, /** A language by its own name: not translated. */ own: bool }
 
 fn row(kind: RowKind, title: impl Into<String>, note: impl Into<String>, value: impl Into<String>) -> Row {
-    Row { row: FormRow { kind, title: title.into().into(), note: note.into().into(), value: value.into().into(), ..Default::default() }, act: None, edit: None, logo: vec![] }
+    Row { row: FormRow { kind, title: title.into().into(), note: note.into().into(), value: value.into().into(), ..Default::default() }, act: None, edit: None, logo: vec![], own: false }
 }
 pub fn header(title: impl Into<String>) -> Row { row(RowKind::Header, title, "", "") }
 /// A code to type elsewhere: large.
@@ -80,7 +80,7 @@ pub fn choice(title: impl Into<String>, note: impl Into<String>, names: Vec<Stri
     r.act = Some(Rc::new(move |a, by| {
         if names.is_empty() { return; }
         if by != 0 { return f(a, (at as i32 + by).rem_euclid(names.len() as i32) as usize); }
-        let rows = names.iter().enumerate().map(|(i, n)| { let f = f.clone(); button(n.clone(), "", if i == at { "✓" } else { "" }, move |a| { a.close_dialog(); f(a, i); }) }).collect();
+        let rows = names.iter().enumerate().map(|(i, n)| { let f = f.clone(); button(n.clone(), "", if i == at { "✓" } else { "" }, move |a| { a.close_dialog(); f(a, i); }) }).map(|mut r| { r.own = title == "Language" && crate::tr::LANGS.iter().any(|l| r.row.title == l.1); r }).collect();
         a.ask_at(&title, rows, at);
     }));
     r
@@ -122,7 +122,7 @@ impl Form {
         while m.row_count() > new.len() { m.remove(m.row_count() - 1); }
         for (i, r) in new.into_iter().enumerate() { match m.row_data(i) { None => m.push(r), Some(old) if old != r => m.set_row_data(i, r), _ => {} } }
     }
-    fn rows_of(rows: &[Row]) -> Vec<FormRow> { rows.iter().enumerate().map(|(i, r)| FormRow { id: i as i32, logo: app().filter(|_| !r.logo.is_empty()).and_then(|a| a.images.get(r.logo.clone(), (160, 100))).unwrap_or_default(), title: tr(&r.row.title).into(), note: tr(&r.row.note).into(), value: if r.row.kind == RowKind::Field { r.row.value.clone() } else { tr(&r.row.value).into() }, ..r.row.clone() }).collect() }
+    fn rows_of(rows: &[Row]) -> Vec<FormRow> { rows.iter().enumerate().map(|(i, r)| FormRow { id: i as i32, logo: app().filter(|_| !r.logo.is_empty()).and_then(|a| a.images.get(r.logo.clone(), (160, 100))).unwrap_or_default(), title: if r.own { r.row.title.clone() } else { tr(&r.row.title).into() }, note: tr(&r.row.note).into(), value: if r.row.kind == RowKind::Field { r.row.value.clone() } else { tr(&r.row.value).into() }, ..r.row.clone() }).collect() }
     /// Pictures that came since.
     pub fn arrived(&self) { let l = self.rows.borrow().clone(); if l.iter().any(|r| !r.logo.is_empty()) { self.update(l); } }
     pub fn act(&self, a: &Rc<App>, i: i32, by: i32) { let f = self.rows.borrow().get(i as usize).and_then(|r| r.act.clone()); if let Some(f) = f { f(a, by); } }

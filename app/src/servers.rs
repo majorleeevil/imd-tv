@@ -1,4 +1,5 @@
 //! Settings › Playlists & Servers › Media Servers: signing in to Plex, Jellyfin, Emby, Stremio or a network share, and what was added.
+use crate::tr::tr;
 use crate::{engine::Engine, settings::when_updated, ui::{App, Row, Text, button, field, header, info, post, switch, text}};
 use imd_core::{Error, Result, db::rows::ProviderRow, model::*, smb::{self, Share}, source::{jellyfin::{self, emby_base, jellyfin_base}, plex, share::{sort_out, walk}, skip_by_default, stremio}};
 use std::{cell::{Cell, RefCell}, collections::HashSet, rc::Rc, sync::{Arc, atomic::{AtomicBool, Ordering::Relaxed}}, time::Duration};
@@ -36,7 +37,7 @@ pub fn page(a: &Rc<App>, name: &str, all: &[ProviderRow]) -> Vec<Row> {
         l.push(info("Only direct links play: titles whose add-ons offer only torrents can't play here."));
     }
     if !a.e.keeps_logins { l.push(info("This computer has no place to keep passwords safely (a keyring), so servers have to be signed in to again after the app closes.")); }
-    for p in all.iter().filter(|p| p.r#type == t) { let id = p.id; l.push(button(p.name.clone(), when_updated(a, p) + if p.enabled { "" } else { ", switched off" }, "›", move |a| server(a, id))); }
+    for p in all.iter().filter(|p| p.r#type == t) { let id = p.id; l.push(button(p.name.clone(), when_updated(a, p) + &if p.enabled { String::new() } else { format!(", {}", tr("switched off")) }, "›", move |a| server(a, id))); }
     l
 }
 

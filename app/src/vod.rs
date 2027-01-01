@@ -1,13 +1,14 @@
 //! Films and series, as 1.5's VodScreens.kt has them: a row of posters for each category, one category as a grid, and a title's own page.
 use crate::tr::tr;
-use crate::{Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{Entry, Folds, Part, category_items, shown_title, put}, play::{What, episode_name}, ui::{App, Do, app, item}};
+use crate::{images::POSTER, Look, EpisodeCard, EpisodeRow, Fact, Page, Poster, PosterRow, RailRow, Zone, engine::next_episode, keys::Go, more::{self, Over}, live::{Entry, Folds, Part, category_items, shown_title, put}, play::{What, episode_name}, ui::{App, Do, app, item}};
 use imd_core::{db::rows::ProgressRow, lists::{self, RailItem, Selection, VodItem}, model::*, names::search_match::query_words, search, settings::Settings};
-use slint::{Image, Model, ModelNotify, ModelRc, ModelTracker, Timer, TimerMode, VecModel};
-use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::Rc, sync::Arc, time::Duration};
+use slint::{ComponentHandle, Image, LogicalPosition, Model, ModelNotify, ModelRc, ModelTracker, Timer, TimerMode, VecModel, platform::WindowEvent};
+use std::{cell::{Cell, RefCell}, collections::{HashMap, HashSet}, rc::{Rc, Weak}, sync::Arc, time::{Duration, Instant}};
 
-/// Poster pictures are asked for at this size, and the one behind the page at that.
-const POSTER: (u32, u32) = (300, 450);
+/// The picture behind the page is asked for at this size.
 const BEHIND: (u32, u32) = (1280, 1280);
+/// The posters stand still this long after the wheel: its movement takes 180 ms.
+const STILL: Duration = Duration::from_millis(250);
 /// Read for a row; the widest window shows fewer.
 const SHELF: usize = 26;
 
@@ -46,6 +47,14 @@ pub struct Vod {
     cols: Cell<usize>,
     asked: Cell<u64>,
     lines: Rc<Lines<PosterRow>>,
+    /// The posters of the rows on screen; a row that has scrolled off lets go of its own.
+    made: RefCell<Vec<(usize, Weak<VecModel<Poster>>)>>,
+    /// When the wheel was last turned, and the poster the mouse came to meanwhile.
+    rolled: Cell<Option<Instant>>,
+    under: Cell<Option<(i32, i32)>>,
+    /// Where the mouse is in the window.
+    pub mouse: Cell<LogicalPosition>,
+    still: Timer,
     cards: Rc<Lines<EpisodeRow>>,
     rail: Rc<VecModel<RailRow>>,
     parts: RefCell<Vec<Part>>,
@@ -97,7 +106,7 @@ fn facts(x: &VodItem, d: Option<&Detail>, tmdb: Option<f64>, page: bool) -> Vec<
     if let Some(d) = d.filter(|d| d.secs > 0) { l.push(fact(length(d.secs * 1000))); }
     if let Some(r) = x.rating.filter(|r| *r > 0.0) { l.push(Fact { gold: true, ..fact(format!("★ {r:.1}")) }); }
     if let Some(s) = tmdb { l.push(Fact { gold: true, ..fact(format!("TMDB {}", more::points(s))) }); }
-    if let Some(d) = d.filter(|d| !d.genre.is_empty()) { l.push(fact(d.genre.replace(", ", " · "))); }
+    if let Some(d) = d.filter(|d| !d.genre.is_empty()) { l.push(Fact { long: true, ..fact(d.genre.replace(", ", " · ")) }); }
     l
 }
 pub fn model<T: Clone + 'static>(l: Vec<T>) -> ModelRc<T> { ModelRc::from(Rc::new(VecModel::from(l))) }
@@ -167,18 +176,33 @@ impl Vod {
         Poster { title: x.name.as_str().into(), has_picture: picture.is_some(), picture: picture.unwrap_or_default(), done: if cont { part(k, x.id, &self.progress.borrow()).unwrap_or(-1.0) } else { -1.0 }, label: label.unwrap_or_default().into(), score: a.more.score(a, x, k).into() }
     }
     fn line(&self, a: &Rc<App>, r: usize) -> Option<PosterRow> {
+        if self.flat.borrow().is_none() { self.read_shelf(a, r); }
+        let (items, line) = self.posters(a, r)?;
+        let items = Rc::new(VecModel::from(items));
+        let mut made = self.made.borrow_mut();
+        made.retain(|m| m.1.strong_count() > 0);
+        made.push((r, Rc::downgrade(&items)));
+        Some(PosterRow { items: items.into(), ..line })
+    }
+    /// What changed on the posters on screen, and nothing else: making a row's cards again for each picture that comes is what made scrolling stutter.
+    fn redraw(&self, a: &Rc<App>) {
+        let made: Vec<_> = self.made.borrow().iter().filter_map(|(r, m)| Some((*r, m.upgrade()?))).collect();
+        let look = |p: &Poster| (p.title.clone(), p.has_picture, p.picture.size(), p.done, p.label.clone(), p.score.clone());
+        for (r, m) in made { for (i, p) in self.posters(a, r).into_iter().flat_map(|l| l.0).enumerate() { if m.row_data(i).is_some_and(|old| look(&old) != look(&p)) { m.set_row_data(i, p); } } }
+    }
+    /// Row `r`'s posters, and the rest of it.
+    fn posters(&self, a: &Rc<App>, r: usize) -> Option<(Vec<Poster>, PosterRow)> {
         if let Some(l) = &*self.flat.borrow() {
             let (n, cont) = (self.cols.get().max(1), self.query(a).is_empty() && self.grid.borrow().as_ref().is_some_and(|g| g.sel == Selection::Continue));
-            return Some(PosterRow { items: model(l.get(r * n..l.len().min((r + 1) * n))?.iter().map(|x| self.poster(a, x, self.kind.get(), cont, false)).collect()), ..Default::default() });
+            return Some((l.get(r * n..l.len().min((r + 1) * n))?.iter().map(|x| self.poster(a, x, self.kind.get(), cont, false)).collect(), PosterRow::default()));
         }
-        self.read_shelf(a, r);
         let l = self.shelves.borrow();
         let s = l.get(r)?;
         let (cont, wide) = (s.entry.sel == Selection::Continue, s.entry.sel == Selection::Continue && a.settings().continue_wide);
         let (n, more) = self.shown(a, s);
         // Empty cards until they are read, as many as a row holds.
         let items = if s.read { s.items[..n].iter().map(|x| self.poster(a, x, self.kind.get(), cont, wide)).collect() } else { vec![Poster { done: -1.0, ..Default::default() }; fits(self.across.get(), wide, a.settings().vod_two_rows, SHELF).0] };
-        Some(PosterRow { title: s.title.as_str().into(), items: model(items), more, wide })
+        Some((items, PosterRow { title: s.title.as_str().into(), more, wide, ..Default::default() }))
     }
     fn read_shelf(&self, a: &Rc<App>, r: usize) {
         let en = { let mut l = self.shelves.borrow_mut(); let Some(s) = l.get_mut(r).filter(|s| s.old && !s.asked) else { return }; s.asked = true; s.entry.clone() };
@@ -366,7 +390,21 @@ impl Vod {
         self.hero(a);
     }
     /// The mouse is over a poster.
-    pub fn pointed(&self, a: &Rc<App>, r: i32, c: i32) { let w = a.win(); if w.get_zone() == Zone::Rail || (w.get_poster_row(), w.get_poster_col()) == (r, c) && w.get_zone() == Zone::Main { return; } w.set_zone(Zone::Main); self.select(a, r as usize, c as usize, false); }
+    pub fn pointed(&self, a: &Rc<App>, r: i32, c: i32) {
+        // While they move past under it, the mouse points at none: each would load its title and big picture.
+        if self.rolled.get().is_some_and(|t| t.elapsed() < STILL) { self.under.set(Some((r, c))); return; }
+        let w = a.win(); if w.get_zone() == Zone::Rail || (w.get_poster_row(), w.get_poster_col()) == (r, c) && w.get_zone() == Zone::Main { return; } w.set_zone(Zone::Main);
+        self.select(a, r as usize, c as usize, false);
+    }
+    /// The wheel was turned. Not told by the list itself: watching where it is makes Slint stop its movement halfway.
+    pub fn rolled(&self) {
+        self.rolled.set(Some(Instant::now()));
+        self.still.start(TimerMode::SingleShot, STILL, || if let Some(a) = app() {
+            if let Some((r, c)) = a.vod.under.take() { a.vod.pointed(&a, r, c); }
+            // Slint looks for what is under the mouse only when it moves.
+            a.win().window().dispatch_event(WindowEvent::PointerMoved { position: a.vod.mouse.get() });
+        });
+    }
     /// Opens the title, or the whole category from See More.
     pub fn enter(&self, a: &Rc<App>, r: i32, c: i32) {
         a.win().set_zone(Zone::Main);
@@ -443,15 +481,14 @@ impl Vod {
             if a.win().get_page() == Page::Home { return a.home.draw(a); }
             if v.open.borrow().as_ref().is_some_and(|o| o.kind == k && o.item.id == id) { v.page(a); }
             if v.kind.get() != k { return; }
-            if v.on_screen(a) { let (r, c) = v.at(a); if v.title_at(a, r, c).is_some_and(|x| x.id == id) { v.hero(a); } if v.flat.borrow().is_none() || v.grid.borrow().as_ref().is_some_and(|g| g.sel == Selection::Continue) { v.redraw(); } }
+            if v.on_screen(a) { let (r, c) = v.at(a); if v.title_at(a, r, c).is_some_and(|x| x.id == id) { v.hero(a); } if v.flat.borrow().is_none() || v.grid.borrow().as_ref().is_some_and(|g| g.sel == Selection::Continue) { v.redraw(a); } }
         });
     }
-    fn redraw(&self) { for r in 0..self.lines.row_count().min(4000) { self.lines.notify.row_changed(r); } }
     /// More pictures are here.
     pub fn arrived(&self, a: &Rc<App>) {
         if !self.on_screen(a) { return; }
         if self.open.borrow().is_some() { return self.page(a); }
-        self.redraw();
+        self.redraw(a);
         self.hero(a);
     }
 
@@ -618,7 +655,7 @@ impl Vod {
         self.shut(a);
         match self.from.take() { Some(Page::Search) => a.search.back(a), Some(Page::Home) => a.home.back(a), _ => {} }
     }
-    fn shut(&self, a: &Rc<App>) { a.play.forget(); self.trail.borrow_mut().clear(); *self.open.borrow_mut() = None; a.win().set_details(false); a.win().set_over(false); a.win().invoke_take_keys(); self.redraw(); }
+    fn shut(&self, a: &Rc<App>) { a.play.forget(); self.trail.borrow_mut().clear(); *self.open.borrow_mut() = None; a.win().set_details(false); a.win().set_over(false); a.win().invoke_take_keys(); self.redraw(a); }
 
     // --- Over a title's page: the people in it, and titles ---
 

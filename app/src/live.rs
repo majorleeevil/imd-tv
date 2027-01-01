@@ -622,7 +622,7 @@ impl Live {
             let steps: Vec<Option<i64>> = std::iter::once(None).chain(status::offset_steps().map(Some)).collect();
             let names = steps.iter().map(|o| o.map_or("As the guide".into(), status::format_offset)).collect();
             let at = steps.iter().position(|o| *o == offset).unwrap_or(0);
-            let now = match &link { None => "No guide".into(), Some(l) if l.source_id == 0 => "No guide, by choice".into(), Some(l) => format!("{}{}", l.xmltv_id, if l.manual { ", picked by hand" } else { "" }) };
+            let now = match &link { None => "No guide".into(), Some(l) if l.source_id == 0 => "No guide, by choice".into(), Some(l) => format!("{}{}", l.xmltv_id, if l.manual { format!(", {}", tr("picked by hand")) } else { String::new() }) };
             let named = a.settings().words("nameGuideChannels").contains(&key);
             a.ask(&format!("Guide Options · {}", c.name), vec![
                 info(now),

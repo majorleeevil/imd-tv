@@ -1,0 +1,611 @@
+1 Season	1 sezon
+1. On the other box, open IMD TV › Settings › Backup & Sync › Sync.	1. Në pajisjen tjetër, hap IMD TV › Cilësimet › Kopja rezervë & sinkronizimi › Sinkronizimi.
+2. Set Role to Follower, then choose Turn On and OK.	2. Vendose Roli te Ndjekës, pastaj zgjidh Aktivizo dhe OK.
+3. Still on the other box, choose Master, then pick this computer from the list.	3. Po në pajisjen tjetër, zgjidh Kryesorja, pastaj këtë kompjuter nga lista.
+4 to 8 digits	4 deri në 8 shifra
+4. A six-digit code appears here. Type it on the other box and choose Pair.	4. Këtu shfaqet një kod me gjashtë shifra. Shkruaje në pajisjen tjetër dhe zgjidh Çifto.
+A .zip file of pictures named like your channels	Një skedar .zip me figura me emrat e kanaleve të tua
+A ClearKey key is neither hex nor base64	Një çelës ClearKey nuk është as heksadecimal, as base64
+A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it.	Një PIN nuk lejon që kategoritë, kanalet dhe programet e kyçura të shihen pa të. Nuk është kasafortë: kush i përdor dot skedarët e këtij kompjuteri mund ta anashkalojë.
+A backup saved by IMD TV on a TV box	Një kopje e ruajtur nga IMD TV në një pajisje TV
+A media server has to load something	Një server mediash duhet të ngarkojë diçka
+A playlist has to load something	Një listë duhet të ngarkojë diçka
+A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open	Një njoftim 5 minuta para se të luajë një ekip që ndjek. Atëherë rezultatet merren sa kohë aplikacioni është i hapur
+A recording is using this playlist's connection	Një regjistrim po përdor lidhjen e kësaj liste
+A to Z	Nga A te Zh
+About this programme	Rreth këtij programi
+Add a playlist	Shto një listë
+Add a playlist first.	Shto më parë një listë.
+Add a playlist to start: Settings › Playlists & Servers	Shto një listë për të nisur: Cilësimet › Listat dhe serverët
+Add channels by right-clicking them in the guide. Move up and Move down there change their order.	Shto kanale duke i klikuar me të djathtën te programi. Atje Lëviz lart dhe Lëviz poshtë ndryshojnë renditjen.
+Add channels to it from their menu	Shto kanale nga menyja e tyre
+Added. Update the guide to read it	U shtua. Përditëso programin për ta lexuar
+Address, login and name	Adresa, hyrja dhe emri
+Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved	Shton një buton ↗ pranë Luaj dhe Luajtësin e jashtëm te menytë, për të hapur filma, episode dhe kanale direkte në një aplikacion tjetër videoje. Vendi ku mbete nuk ruhet
+Adults	Të rritur
+Afghanistan	Afganistan
+Aired	U transmetua
+Albania	Shqipëri
+Algeria	Algjeri
+Also in the player, under Sound and subtitles	Edhe te luajtësi, nën Zëri dhe titrat
+Another App	Aplikacion tjetër
+Another app can't play this	Një aplikacion tjetër nuk e luan dot këtë
+Another channel	Kanal tjetër
+Another channel, or one of your guides	Një kanal tjetër ose një nga programet e tua
+Arabic	Arabisht
+Armenia	Armeni
+As the guide	Si në program
+Asking for its playlists	Po kërkohen listat e saj
+Aspect Ratio	Raporti i pamjes
+At least 4 letters	Të paktën 4 shkronja
+Australia	Australi
+Austria	Austri
+Azerbaijan	Azerbajxhan
+Back in	Kthehu te
+Back to the menu	Kthehu te menyja
+Backup	Kopja rezervë
+Backup word set	Fjala e kopjes u vendos
+Bahrain	Bahrejn
+Belarus	Bjellorusi
+Belgium	Belgjikë
+Bolivia	Bolivi
+Bosnia and Herzegovina	Bosnjë-Hercegovinë
+Bulgaria	Bullgari
+Bulgarian	Bullgarisht
+By hand	Me dorë
+Can't reach {1} from this computer	{1} nuk arrihet dot nga ky kompjuter
+Canada	Kanada
+Cast	Aktorët
+Category before	Kategoria e mëparshme
+Channels go back to their other logos.	Kanalet kthehen te logot e tyre të tjera.
+Channels shown	Kanalet e shfaqura
+Channels with no guide whose name looks like an event (it has "vs", "PPV", "Event" or a time, e.g. "ESPN+ 07: Duke vs UNC 7:00 PM") show that name as the programme	Kanalet pa program, emri i të cilave duket si ngjarje (ka "vs", "PPV", "Event" ose një orë, p.sh. "ESPN+ 07: Duke vs UNC 7:00 PM"), e shfaqin atë emër si program
+Chile	Kili
+China	Kinë
+Choose a PIN	Zgjidh një PIN
+Choose one, then press its new key. The arrows, Enter, Esc, the numbers and the menu key always do the same.	Zgjidh një, pastaj shtyp tastin e ri. Shigjetat, Enter, Esc, numrat dhe tasti i menysë bëjnë gjithmonë të njëjtën gjë.
+Choose up to 4 channels	Zgjidh deri në 4 kanale
+Clear	Pastro
+Clear guide data?	Të pastrohen të dhënat e programit?
+Clear watch history?	Të pastrohet historiku i shikimit?
+Close the App	Mbyll aplikacionin
+Code	Kodi
+Colombia	Kolumbi
+Competition	Kompeticioni
+Competitions	Kompeticionet
+Copied from the TV box	U kopjua nga pajisja TV
+Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master.	Kopjon lista, të preferuara, kategori dhe cilësime nga një pajisje IMD TV në këtë rrjet. Në pajisje, hap Cilësimet › Kopja rezervë & sinkronizimi › Sinkronizimi dhe vendose Roli te Kryesorja.
+Copy once	Kopjo një herë
+Copy the box's playlists and settings now	Kopjo tani listat dhe cilësimet e pajisjes
+Copying from the TV box	Po kopjohet nga pajisja TV
+Costa Rica	Kosta-Rikë
+Couldn't be loaded: {1}	Nuk u ngarkua dot: {1}
+Couldn't connect to {1}	Nuk u lidh dot me {1}
+Couldn't copy that picture	Ajo figurë nuk u kopjua dot
+Couldn't reach the network share	Dosja e ndarë në rrjet nuk u arrit dot
+Couldn’t connect to Trakt.	Nuk u lidh dot me Trakt.
+Counts channels by their place in the category instead of the playlist's numbers. The number keys follow it	I numëron kanalet sipas vendit në kategori, jo sipas numrave të listës. Edhe tastet me numra e ndjekin këtë
+Croatia	Kroaci
+Croatian	Kroatisht
+Cuba	Kubë
+Cyprus	Qipro
+Czech	Çekisht
+Czechia	Çeki
+Danish	Danisht
+Delete “{1}”?	Të fshihet “{1}”?
+Denmark	Danimarkë
+Disconnect	Shkëput
+Disconnect Trakt?	Të shkëputet Trakt?
+Dispatcharr's network access settings block this computer (Settings › Network Access › M3U/EPG)	Cilësimet e qasjes në rrjet të Dispatcharr e bllokojnë këtë kompjuter (Settings › Network Access › M3U/EPG)
+Dominican Republic	Republika Dominikane
+Downloading	Po shkarkohet
+Dutch	Holandisht
+Ecuador	Ekuador
+Edit playlist	Ndrysho listën
+Egypt	Egjipt
+El Salvador	Salvador
+English	Anglisht
+Enter a number from 1 to 99999	Shkruaj një numër nga 1 deri në 99999
+Enter checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.	Enter kontrollon përsëri. Ky produkt përdor API-në e TMDB, por nuk miratohet apo certifikohet nga TMDB.
+Enter or a click merges {1} into it	Enter ose një klikim e bashkon {1} me të
+Enter or a click on a tile › Add Channel	Enter ose një klikim mbi një kuti › Shto kanal
+Enter six letters and digits, such as #E5A00D	Shkruaj gjashtë shkronja dhe shifra, p.sh. #E5A00D
+Enter the MAC address as six pairs, like 00:1A:79:12:34:56	Shkruaj adresën MAC si gjashtë çifte, p.sh. 00:1A:79:12:34:56
+Enter the PIN	Shkruaj PIN-in
+Enter the backup word	Shkruaj fjalën e kopjes
+Enter the full address, starting with http:// or https://	Shkruaj adresën e plotë, duke nisur me http:// ose https://
+Enter the username and password	Shkruaj emrin e përdoruesit dhe fjalëkalimin
+Enter to drop, or click its new place	Enter për ta lënë, ose kliko vendin e ri
+Episode {1}	Episodi {1}
+Esc to cancel	Esc për të anuluar
+Esc to leave	Esc për të dalë
+Estonia	Estoni
+Estonian	Estonisht
+Ethiopia	Etiopi
+Every category is hidden. Settings brings them back.	Të gjitha kategoritë janë të fshehura. Mund t'i rikthesh te Cilësimet.
+Every shortcut back to its usual key	Çdo shkurtore kthehet te tasti i zakonshëm
+Failed — couldn't save to the folder: {1}	Dështoi — nuk u ruajt dot te dosja: {1}
+Failed — no catch-up for this programme	Dështoi — nuk ka rishikim për këtë program
+Failed — no stream link	Dështoi — nuk ka lidhje transmetimi
+Failed — the channel didn't start	Dështoi — kanali nuk nisi
+Failed — the channel didn't start{1}	Dështoi — kanali nuk nisi{1}
+Failed — {1}	Dështoi — {1}
+Fast-forward Live TV	Shpejt përpara te TV direkte
+Final	Finalja
+Find	Gjej
+Find a guide	Gjej një program
+Finished	Përfundoi
+Finland	Finlandë
+Finnish	Finlandisht
+Follow it	Ndiqe
+For catch-up that plays the wrong part of a programme	Për rishikim që luan pjesën e gabuar të një programi
+For events named after what is on	Për ngjarje me emrin e asaj që jepet
+Forward	Përpara
+Four are chosen already	Janë zgjedhur tashmë katër
+France	Francë
+Free and open source software. It comes with no warranty	Softuer i lirë me kod të hapur. Nuk ka asnjë garanci
+French	Frëngjisht
+From your account on the subtitle site. Kept on this computer only, not in backups	Nga llogaria jote në faqen e titrave. Ruhet vetëm në këtë kompjuter, jo në kopjet rezervë
+Georgia	Gjeorgji
+German	Gjermanisht
+Germany	Gjermani
+Go full screen after this long without a key or a click in the TV guide	Kalo në ekran të plotë pas kësaj kohe pa tast ose klikim te programi TV
+Go to link.stremio.com on your phone or computer, sign in and enter this code.	Shko te link.stremio.com në telefon ose kompjuter, hyr dhe shkruaj këtë kod.
+Greece	Greqi
+Greek	Greqisht
+Guatemala	Guatemalë
+Guide	Programi
+Guide Time Offset	Zhvendosja e orës së programit
+Guide addresses	Adresat e programeve
+Hebrew	Hebraisht
+Hidden. Settings › Channels & Categories › Categories brings it back	E fshehur. Mund ta rikthesh te Cilësimet › Kanalet & kategoritë › Kategoritë
+Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back	I fshehur. Mund ta rikthesh te Cilësimet › Kanalet & kategoritë › Kanalet › Menaxho kanalet
+Hide Every {1} Category	Fshih të gjitha kategoritë: {1}
+Hide this category	Fshih këtë kategori
+Hides every category that isn't {1} again	Fsheh përsëri çdo kategori që nuk është {1}
+Hindi	Indisht
+Hong Kong	RPA i Hong-Kongut
+How far Left jumps back in movies, series and catch-up. Default: 5 s.	Sa kthehet prapa Majtas te filmat, serialet dhe rishikimi. E parazgjedhur: 5 s.
+How far Right jumps in movies, series and catch-up. Default: 15 s.	Sa shkon përpara Djathtas te filmat, serialet dhe rishikimi. E parazgjedhur: 15 s.
+How long the channel info stays on screen in full screen, after a key, the mouse or a channel change	Sa qëndrojnë të dhënat e kanalit në ekran të plotë, pas një tasti, miut ose ndërrimit të kanalit
+How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more	Sa rreshta kanalesh shfaq programi njëherësh; më shumë rreshta janë më të ulët, me tekst më të vogël. Në një dritare të madhe hyjnë më shumë
+How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top	Sa vend u jep programi emrave të kanaleve; pjesa tjetër është për emisionet. E madhe dhe Shumë e madhe shfaqin lart edhe emrin e kanalit pranë logos
+How to copy	Si të kopjosh
+Hungarian	Hungarisht
+Hungary	Hungari
+I forgot the PIN	E harrova PIN-in
+IMD TV for Linux, Windows and macOS	IMD TV për Linux, Windows dhe macOS
+IMD TV is already open.	IMD TV është tashmë i hapur.
+IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV ka nevojë për OpenGL, por drejtuesi grafik i këtij kompjuteri nuk e ofron.
+Iceland	Islandë
+In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen	Te TV direkte në ekran të plotë, Esc kalon mes dy kanaleve të fundit. Tasti Ekran i plotë ose një klikim i dyfishtë del nga ekrani i plotë
+In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.	Te filmat, serialet dhe rishikimi, Majtas dhe Djathtas kapërcejnë menjëherë kur komandat janë të fshehura. Joaktive: shfaqin më parë komandat. Enter i shfaq gjithmonë.
+In the list of playlists	Te lista e listave
+In use	Në përdorim
+India	Indi
+Indonesia	Indonezi
+Indonesian	Indonezisht
+Iraq	Irak
+Ireland	Irlandë
+Israel	Izrael
+It has {1} playlist. Playlists here with the same address take its settings; others stay.	Ka {1} listë. Listat këtu me të njëjtën adresë marrin cilësimet e saj; të tjerat mbeten.
+It has {1} playlists. Playlists here with the same address take its settings; others stay.	Ka {1} lista. Listat këtu me të njëjtën adresë marrin cilësimet e tyre; të tjerat mbeten.
+It keeps what it copied, but no longer follows this computer.	E mban atë që kopjoi, por nuk e ndjek më këtë kompjuter.
+It may also need a serial number and a device ID. Copy them from the app or box where the portal works.	Mund të duhen edhe një numër serik dhe një ID pajisjeje. Kopjoji nga aplikacioni ose pajisja ku portali funksionon.
+It overlaps more recordings than your playlist allows at once.	Përkon me më shumë regjistrime nga sa lejon lista jote njëherësh.
+It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add.	Përdor mpv dhe FFmpeg për luajtjen, Slint për ekranet, SQLite dhe logo nga projekti tv-logo. IMD TV nuk jep kanale: luan listat që shton ti.
+Italian	Italisht
+Italy	Itali
+Its channels open first	Kanalet e saj hapen të parat
+Its channels stay in the playlist.	Kanalet e saj mbeten në listë.
+Its channels stay in their own categories.	Kanalet mbeten në kategoritë e tyre.
+Its channels, favourites, your categories and guide links are removed.	Hiqen kanalet, të preferuarat, kategoritë e tua dhe lidhjet me programin.
+Its file is deleted too.	Fshihet edhe skedari i tij.
+Its films, series and watch progress are removed.	Filmat, serialet dhe përparimi i shikimit hiqen.
+Its followers keep what they copied, and have to be paired again to follow it later.	Ndjekësit e mbajnë atë që kopjuan dhe duhen çiftuar përsëri për ta ndjekur më vonë.
+Its guide goes too	Fshihet edhe programi i saj
+Its name, then Enter	Emri, pastaj Enter
+Its programmes come with the next guide update	Programet e tij vijnë me përditësimin e ardhshëm
+Ivory Coast	Côte d’Ivoire
+Jamaica	Xhamajkë
+Japan	Japoni
+Japanese	Japonisht
+Jordan	Jordani
+Kazakhstan	Kazakistan
+Keep a favourite team's game in the favourites box after full time	E mban ndeshjen e një ekipi të preferuar te kutia e të preferuarave pas përfundimit
+Keep at the bottom	Mbaje poshtë
+Keep at the top	Mbaje lart
+Keep the Computer Awake While Recording	Mbaje kompjuterin zgjuar gjatë regjistrimit
+Keep with the others	Mbaje me të tjerat
+Keeps the channel you are watching on this computer (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when the disk is nearly full.	E mban kanalin që po shikon në këtë kompjuter (rreth 4 GB në orë në HD), që të mund ta ndalësh dhe të kthehesh prapa. Punon me kanale MPEG-TS (.ts) dhe HLS (.m3u8), nga kanali tjetër që hap. Mban më pak, ose asgjë, kur disku është gati plot.
+Kenya	Kenia
+Keyboard	Tastiera
+Korean	Koreanisht
+Kosovo	Kosovë
+Kuwait	Kuvajt
+Last copied {1} {2}	Kopjuar së fundmi: {1} {2}
+Last synced {1} {2}	Sinkronizuar së fundmi: {1} {2}
+Latvia	Letoni
+Leave Full Screen	Dil nga ekrani i plotë
+Leave empty for the address	Lëre bosh për të përdorur adresën
+Leave it out	Mos e përfshi
+Leave out the =	Mos e vendos shenjën =
+Lebanon	Liban
+Left for categories	Majtas për kategoritë
+Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide	Lejon që emrat e kanaleve dhe titujt e programeve të zënë 2 rreshta. Kërkon rreshta më të lartë: pak kanale te programi
+Libya	Libi
+Lithuania	Lituani
+Live TV shows big tiles beside the category list instead of the guide	TV direkte shfaq kuti të mëdha pranë listës së kategorive në vend të programit
+Live pause can't keep this channel	Pauza direkte nuk e mban dot këtë kanal
+Loading	Po ngarkohet
+Loading the playlist	Po ngarkohet lista
+Lock a category or a channel from its menu: right-click it.	Kyçe një kategori ose kanal nga menyja e tij: kliko me të djathtën.
+Lock category	Kyç kategorinë
+Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller	Logoja në kokën e programit. Një kokë Mesatare e shfaq çdo madhësi pak më të vogël; një kokë E vogël mbetet te Mesatare. E vogël i zvogëlon edhe logot e programit
+Logo pack	Paketë logosh
+Look	Stili
+Look again	Kërko përsëri
+Look for sport in this category	Kërko sport në këtë kategori
+Looking for sources	Po kërkohen burime
+Looking on this network	Po kërkohet në këtë rrjet
+Looks for a new version when the app opens	Kërkon një version të ri kur hapet aplikacioni
+Looks for masters on this network	Kërkon pajisje kryesore në këtë rrjet
+Luxembourg	Luksemburg
+Malaysia	Malajzi
+Malta	Maltë
+Match Desktop Language	Si gjuha e kompjuterit
+Matching the guide	Po përputhet programi
+Menu	Menyja
+Menu key or right-click to watch in UHD	Tasti i menysë ose klikimi i djathtë për ta parë në UHD
+Mexico	Meksikë
+Missed — the app wasn't open	Humbi — aplikacioni nuk ishte i hapur
+Moldova	Moldavi
+Montenegro	Mal i Zi
+More of	Më shumë nga
+Morocco	Marok
+Move Down	Lëviz poshtë
+Move Up	Lëviz lart
+Move down	Lëviz poshtë
+Move up	Lëviz lart
+Moves every programme of this guide	Zhvendos çdo emision të këtij programi
+Moves the sound earlier (−) or later (+) to match the picture	E lëviz zërin më herët (−) ose më vonë (+) që të përputhet me imazhin
+Moves this channel's programmes	Zhvendos programet e këtij kanali
+Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter	Kur kalon te një kategori me shigjeta, kanalet e saj shfaqen menjëherë te programi, pa shtypur Enter
+Netherlands	Holandë
+New Zealand	Zelandë e Re
+Next category	Kategoria tjetër
+Nigeria	Nigeri
+No Key	Asnjë tast
+No channels here	Nuk ka kanale këtu
+No connection	Nuk ka lidhje
+No episodes	Nuk ka episode
+No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.	Ende asnjë ndjekës. Në pajisjen tjetër, vendose Roli te Ndjekës, pastaj zgjidh Kryesorja dhe këtë kompjuter.
+No guide	Pa program
+No guide with a name like that	Asnjë program me atë emër
+No guide, by choice	Pa program, me zgjedhje
+No longer the key for	Nuk është më tasti për
+No recordings yet. Right-click a channel in the guide to record it.	Ende nuk ka regjistrime. Kliko me të djathtën mbi një kanal te programi për ta regjistruar.
+No subtitles	Pa titra
+No video app was found. Pick one in Settings › Movies & Series › Player App	Nuk u gjet asnjë aplikacion videoje. Zgjidh një te Cilësimet › Filma dhe Seriale › Aplikacioni i luajtjes
+None found. The box and this computer must be on the same network, with sync open on the box.	Nuk u gjet asgjë. Pajisja dhe ky kompjuter duhet të jenë në të njëjtin rrjet, me sinkronizimin të hapur në pajisje.
+Normal	Normale
+North Macedonia	Maqedonia e Veriut
+Norway	Norvegji
+Norwegian	Norvegjisht
+Not Here Yet	Ende jo këtu
+Not in the desktop app yet	Ende jo në aplikacionin e kompjuterit
+Not paired with a TV box	Nuk është çiftuar me një pajisje TV
+Not supported	Nuk mbështetet
+Nothing copied yet	Ende nuk është kopjuar asgjë
+Off: kept, but not shown or updated	Joaktive: mbahet, por nuk shfaqet dhe nuk përditësohet
+On This Computer	Në këtë kompjuter
+On time	Në kohë
+On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories	Aktive: çdo listë shfaqet nën kategoritë e programit TV. Joaktive: vetëm kategoritë e kësaj liste
+One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews	Një Enter ose një klikim mbi një kanal shkon drejt në ekran të plotë; kur është joaktive, i pari jep pamje paraprake
+Open	Hap
+Open Recordings	Hap regjistrimet
+Open a Page	Hap një faqe
+Open the Page	Hap faqen
+Open the app when the computer starts	Hape aplikacionin kur ndizet kompjuteri
+Open the last live channel when the app starts	Hap kanalin e fundit direkt kur nis aplikacioni
+Open {1} in your browser	Hap {1} në shfletues
+Opening in {1}	Po hapet në {1}
+Optional	Opsionale
+Optional: XMLTV, with spaces between	Opsionale: XMLTV, me hapësira në mes
+Options	Opsionet
+Other boxes can't follow this computer: {1}	Pajisjet e tjera nuk e ndjekin dot këtë kompjuter: {1}
+Other boxes copy this computer	Pajisjet e tjera e kopjojnë këtë kompjuter
+PIN set	PIN-i u vendos
+Pair with {1} again	Çifto përsëri me {1}
+Paired	U çiftua
+Paraguay	Paraguai
+Persian	Persisht
+Philippines	Filipine
+Pick a category to show or hide its channels. To move a channel, right-click it in the guide.	Zgjidh një kategori për të shfaqur ose fshehur kanalet e saj. Për të lëvizur një kanal, kliko mbi të me të djathtën te programi.
+Pick a guide	Zgjidh një program
+Pick another kind of logo under Channel Logos first	Zgjidh më parë një lloj tjetër logoje te Logot e kanaleve
+Pick by itself	Zgjidh automatikisht
+Pick its program file	Zgjidh skedarin e programit
+Pick the channel it is merged into	Zgjidh kanalin me të cilin bashkohet
+Picture Shape	Forma e imazhit
+Picture: {1}	Imazhi: {1}
+Play or Pause	Luaj ose ndal
+Player App	Aplikacioni i luajtjes
+Playlist address	Adresa e listës
+Playlist's order	Renditja e listës
+Playlists and guides	Listat dhe programet
+Playlists come from the TV box this app follows. Change them there.	Listat vijnë nga pajisja TV që ndjek ky aplikacion. Ndryshoji atje.
+Playlists it doesn't have are removed here, then both go their own way	Listat që nuk i ka ajo hiqen këtu, pastaj secila shkon në rrugën e vet
+Plex gave no code	Plex nuk dha asnjë kod
+Poland	Poloni
+Polish	Polonisht
+Portal address	Adresa e portalit
+Portugal	Portugali
+Portuguese	Portugalisht
+Press Enter to view	Shtyp Enter për të parë
+Press the new key, by itself or with Ctrl.	Shtyp tastin e ri, vetëm ose me Ctrl.
+Preview the focused channel after a short pause; when off, press Enter or click to preview	Jep pamje paraprake të kanalit të zgjedhur pas një pauze të shkurtër; kur është joaktive, shtyp Enter ose kliko
+Programmes the guide gives no age rating need the PIN too.	Edhe programet pa kufi moshe kërkojnë PIN-in.
+Puts every Appearance setting back to its default.	Kthen çdo cilësim të Pamjes te vlera e parazgjedhur.
+Qatar	Katar
+Reading the backup	Po lexohet kopja rezervë
+Ready: this server records this playlist's channels. Other playlists' channels record on this computer.	Gati: ky server i regjistron kanalet e kësaj liste. Kanalet e listave të tjera regjistrohen në këtë kompjuter.
+Recently watched channels, and where every film and episode was left.	Kanalet e para së fundmi dhe ku mbete te çdo film e episod.
+Record live channels from the guide (right-click a channel)	Regjistro kanale direkte nga programi (kliko me të djathtën mbi një kanal)
+Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.	Regjistrimi i një kanali ndërsa shikon një tjetër kërkon dy lidhje nga ofruesi yt. Hyrjet Xtream ia tregojnë aplikacionit kufirin; listat M3U jo. Një orë në HD zë rreth 2 GB. Aplikacioni duhet të jetë i hapur në kohën e regjistrimit: nëse është i mbyllur, regjistrimi humbet.
+Recordings of this playlist are made on this computer. Add an API key to record on the server	Regjistrimet e kësaj liste bëhen në këtë kompjuter. Shto një çelës API për të regjistruar në server
+Reminder set: {1} at {2}	Kujtesa u vendos: {1} në {2}
+Remove from Recently Watched	Hiq nga të shikuarat së fundmi
+Remove your logo pack?	Të hiqet paketa jote e logove?
+Reset Appearance?	Të rivendoset pamja?
+Reset Shortcuts	Rivendos shkurtoret
+Resting on a game switches the preview to it. Off: right-click a game and choose Preview.	Kur ndalesh mbi një ndeshje, pamja paraprake kalon tek ajo. Joaktive: kliko me të djathtën mbi ndeshjen dhe zgjidh Pamje paraprake.
+Resting on a tab with the arrow keys opens it, without pressing Enter. Search and Settings still need Enter	Kur ndalesh mbi një skedë me shigjeta, ajo hapet pa shtypur Enter. Kërko dhe Cilësimet kërkojnë gjithsesi Enter
+Restore a backup	Rikthe një kopje rezervë
+Restore it	Riktheje
+Restore this backup?	Të rikthehet kjo kopje rezervë?
+Restored	U rikthye
+Restoring	Po rikthehet
+Resume	Vazhdo
+Rewind Live TV	Shpejt prapa te TV direkte
+Right for later programmes	Djathtas për programet e mëvonshme
+Romania	Rumani
+Romanian	Rumanisht
+Russia	Rusi
+Russian	Rusisht
+Saving from catch-up	Po ruhet nga rishikimi
+Saving guide	Po ruhet programi
+Scheduled {1}, {2}	Planifikuar: {1}, {2}
+Search everything	Kërko kudo
+Searching	Po kërkohet
+Serbia	Serbi
+Serial number	Numri serik
+Set	Vendosur
+Shortcuts	Shkurtoret
+Show Every {1} Category	Shfaq të gjitha kategoritë: {1}
+Show and hide channels, by category	Shfaq dhe fshih kanalet, sipas kategorisë
+Show and hide the playlist's categories	Shfaq dhe fshih kategoritë e listës
+Shows each movie's and series' TMDB score on its poster and page	Shfaq vlerësimin TMDB të çdo filmi e seriali te posteri dhe faqja e tij
+Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it	E shfaq gjithmonë listën e kategorive pranë programit, kur dritarja është mjaft e gjerë; Majtas nga kolona e parë hyn në të
+Shows the picture's size and rate, and the sound's kind, in the player	Shfaq te luajtësi madhësinë dhe shpejtësinë e imazhit dhe llojin e zërit
+Shows which playlist the guide is from, under the clock	Shfaq nën orë nga cila listë është programi
+Signs out on this computer. Your history stays on Trakt.	Del nga llogaria në këtë kompjuter. Historiku yt mbetet te Trakt.
+Singapore	Singapor
+Sleep timer: playing stops in 1 minute	Kohëmatësi i gjumit: luajtja ndalet pas 1 minute
+Slovak	Sllovakisht
+Slovakia	Sllovaki
+Slovenia	Slloveni
+Somalia	Somali
+Sound Off	Hiq zërin
+Sound On	Kthe zërin
+Sound On or Off	Zëri aktiv ose joaktiv
+Sound and Subtitles	Zëri dhe titrat
+Sound off	Zëri joaktiv
+Sound on	Zëri aktiv
+Sound, Subtitles and Picture	Zëri, titrat dhe imazhi
+Sound: {1}	Zëri: {1}
+South Africa	Afrika e Jugut
+South Korea	Kore e Jugut
+Space	Hapësira
+Spain	Spanjë
+Spanish	Spanjisht
+Specials	Episode speciale
+Speed	Shpejtësia
+Speed: {1}	Shpejtësia: {1}
+Sport On Now on Home	Sporti tani te Kreu
+SportsHub needs at least one sport	SportsHub kërkon të paktën një sport
+Sri Lanka	Sri-Lankë
+Stalker portal	Portali Stalker
+Start again	Nis nga e para
+Started	Nisi
+Started at {1}	Nisi në {1}
+Starts	Nis
+Stop	Ndal
+Stop being the master?	Të mos jetë më pajisja kryesore?
+Stop following	Mos e ndiq më
+Stop following this box	Mos e ndiq më këtë pajisje
+Stop following?	Të mos ndiqet më?
+Stop recording and close?	Të ndalet regjistrimi dhe të mbyllet?
+Stopped — {1}	U ndal — {1}
+Stops the computer sleeping mid-recording; the screen may go dark	Nuk e lë kompjuterin të flejë gjatë regjistrimit; ekrani mund të fiket
+Stremio gave no code	Stremio nuk dha asnjë kod
+Stremio: no add-on answered	Stremio: asnjë shtojcë nuk u përgjigj
+Subtitle Language	Gjuha e titrave
+Subtitles show only when there are some in this language	Titrat shfaqen vetëm kur ka në këtë gjuhë
+Subtitles: {1}	Titrat: {1}
+Sweden	Suedi
+Swedish	Suedisht
+Switch on at least one library	Aktivizo të paktën një bibliotekë
+Switched On	Aktive
+Switzerland	Zvicër
+Syria	Siri
+TMDB didn't answer	TMDB nuk u përgjigj
+TV Guide over the Picture	Programi TV mbi imazh
+TV boxes	Pajisjet TV
+TV boxes, iPhones and iPads on this network can copy this computer	Pajisjet TV, iPhone dhe iPad në këtë rrjet mund ta kopjojnë këtë kompjuter
+Taiwan	Tajvan
+Teams	Ekipet
+Thai	Tajlandisht
+Thailand	Tajlandë
+That can't be used here	Kjo nuk përdoret dot këtu
+That category is gone	Ajo kategori nuk ekziston më
+That channel is no longer in the playlist	Ai kanal nuk është më në listë
+That code wasn't accepted	Ai kod nuk u pranua
+That film is no longer in the playlist	Ai film nuk është më në listë
+That film isn't in the playlist	Ai film nuk është në listë
+That is no longer on the server	Kjo nuk është më në server
+That is no longer on the share	Kjo nuk është më te dosja e ndarë
+That isn't a web address	Kjo nuk është adresë uebi
+That isn't the PIN	Ky nuk është PIN-i
+That isn't the backup word	Kjo nuk është fjala e kopjes
+That key moves through the lists. Pick another	Ai tast lëviz nëpër lista. Zgjidh një tjetër
+That playlist is gone	Ajo listë nuk ekziston më
+That series isn't in the playlist	Ai serial nuk është në listë
+The TV box's message couldn't be read: pair with it again	Mesazhi i pajisjes TV nuk u lexua dot: çiftoje përsëri
+The add-ons have no details for that	Shtojcat nuk kanë hollësi për këtë
+The answer couldn't be read	Përgjigjja nuk u lexua dot
+The answer couldn't be read (line {1}, column {2})	Përgjigjja nuk u lexua dot (rreshti {1}, kolona {2})
+The answer was far bigger than expected	Përgjigjja ishte shumë më e madhe nga sa pritej
+The app is closing	Aplikacioni po mbyllet
+The app starts in Favourites instead of the last category	Aplikacioni nis te Të preferuarat në vend të kategorisë së fundit
+The app's database had a problem: {1}	Baza e të dhënave e aplikacionit pati një problem: {1}
+The app's database is damaged	Baza e të dhënave e aplikacionit është e dëmtuar
+The app's language; System Default follows the computer	Gjuha e aplikacionit; Parazgjedhja e sistemit ndjek kompjuterin
+The backup has no login for it.	Kopja nuk ka të dhëna hyrjeje për të.
+The backup has no logins. {1} playlists need one.	Kopja nuk ka të dhëna hyrjeje. Ato u duhen {1} listave.
+The best match by name	Përputhja më e mirë sipas emrit
+The connection was lost	Lidhja u ndërpre
+The countries in your playlists and this computer's country	Vendet te listat e tua dhe vendi i këtij kompjuteri
+The episodes couldn't be read. {1}	Episodet nuk u lexuan dot. {1}
+The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back.	Skedari ku ruheshin është i dëmtuar. U la mënjanë dhe aplikacioni nis përsëri pa të. Një kopje nga një pajisje TV i rikthen listat, të preferuarat dhe cilësimet.
+The game before	Ndeshja e mëparshme
+The guide file is damaged or was cut short	Skedari i programit është i dëmtuar ose i paplotë
+The guide file is in an encoding this app can't read	Skedari i programit ka një kodim që aplikacioni nuk e lexon dot
+The guide has no past programmes for this channel	Programi nuk ka emisione të kaluara për këtë kanal
+The guide is empty	Programi është bosh
+The guide says nothing more about it.	Programi nuk thotë më shumë për këtë.
+The guide stays empty until the next update.	Programi mbetet bosh deri te përditësimi i ardhshëm.
+The key hints in the TV guide and on Home	Këshillat e tasteve te programi TV dhe te Kreu
+The licence server refused (HTTP {1})	Serveri i licencave refuzoi (HTTP {1})
+The login couldn't be encrypted, so it wasn't saved	Të dhënat e hyrjes nuk u enkriptuan dot, prandaj nuk u ruajtën
+The message couldn't be encrypted	Mesazhi nuk u enkriptua dot
+The next game	Ndeshja tjetër
+The playlist file couldn't be opened	Skedari i listës nuk u hap dot
+The playlist is ready. Its guide is loading.	Lista është gati. Programi i saj po ngarkohet.
+The playlist wasn't added. {1}	Lista nuk u shtua. {1}
+The playlist's name	Emri i listës
+The portal kept sending the app elsewhere	Portali e ridrejtoi aplikacionin vazhdimisht diku tjetër
+The portal stopped accepting this login. Check the MAC address.	Portali nuk e pranon më këtë hyrje. Kontrollo adresën MAC.
+The provider didn't answer. Enter tries again.	Ofruesi nuk u përgjigj. Enter provon përsëri.
+The server answered with error {1}	Serveri u përgjigj me gabimin {1}
+The server doesn't have this any more	Serveri nuk e ka më këtë
+The server gave no code	Serveri nuk dha asnjë kod
+The server gave no recording	Serveri nuk dha asnjë regjistrim
+The server has no share of that name	Serveri nuk ka dosje të ndarë me atë emër
+The server isn't answering	Serveri nuk po përgjigjet
+The server refused it: the login may have ended, or too many devices are watching	Serveri refuzoi: hyrja mund të ketë skaduar ose po shikojnë shumë pajisje
+The server refused the login	Serveri e refuzoi hyrjen
+The server sent a web page instead of the playlist	Serveri dërgoi një faqe uebi në vend të listës
+The server sent an empty playlist, so nothing was changed	Serveri dërgoi një listë bosh, prandaj nuk u ndryshua asgjë
+The server stopped answering	Serveri nuk po përgjigjet më
+The server's answer to the sign-in couldn't be read	Përgjigjja e serverit për hyrjen nuk u lexua dot
+The video app they open in	Aplikacioni i videos ku hapen
+The wrong code was typed too often	Kodi i gabuar u shkrua shumë herë
+This Computer's ({1})	E këtij kompjuteri ({1})
+This app becomes a copy: playlists it doesn't have are removed here	Ky aplikacion bëhet kopje: listat që nuk i ka ajo hiqen këtu
+This app can't open that kind of address	Ky aplikacion nuk e hap dot këtë lloj adrese
+This app can't use these yet: {1}	Ky aplikacion nuk i përdor dot ende këto: {1}
+This app follows {1}. {2}.	Ky aplikacion ndjek {1}. {2}.
+This can't be downloaded	Kjo nuk shkarkohet dot
+This channel doesn't say which keys it needs	Ky kanal nuk thotë cilat çelësa i duhen
+This channel is protected with Widevine, which this app can't play	Ky kanal mbrohet me Widevine, të cilin ky aplikacion nuk e luan dot
+This channel isn't on the server now	Ky kanal nuk është tani në server
+This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.	Ky kompjuter nuk ka vend të sigurt për fjalëkalimet (një varëse çelësash), prandaj duhet të hysh përsëri te listat pasi të mbyllet aplikacioni.
+This computer has no place to keep passwords safely (a keyring), so servers have to be signed in to again after the app closes.	Ky kompjuter nuk ka vend të sigurt për fjalëkalimet (një varëse çelësash), prandaj duhet të hysh përsëri te serverët pasi të mbyllet aplikacioni.
+This computer isn't in the list? Its firewall may be in the way: let IMD TV{1} through on your home network.	Ky kompjuter nuk është në listë? Mund ta pengojë muri mbrojtës: lejo IMD TV{1} në rrjetin e shtëpisë.
+This playlist gives no link for past programmes	Kjo listë nuk jep lidhje për programet e kaluara
+This playlist has no other category	Kjo listë nuk ka kategori tjetër
+Time Offset	Zhvendosja e orës
+To move a category, right-click it in the category list.	Për të lëvizur një kategori, kliko mbi të me të djathtën te lista e kategorive.
+To pause live TV, switch on Live Pause: Settings › Recording & Live Pause	Për të ndalur TV-në direkte, aktivizo Pauzën direkte: Cilësimet › Regjistrimi dhe pauza në transmetim
+Track {1}	Pista {1}
+Trakt gave no code	Trakt nuk dha asnjë kod
+Trakt gave no sign-in	Trakt nuk e lejoi hyrjen
+Tunisia	Tunizi
+Turkey	Turqi
+Turkish	Turqisht
+Type	Lloji
+Type or paste an XMLTV guide URL	Shkruaj ose ngjit URL-në e një programi XMLTV
+Type part of a name	Shkruaj një pjesë të emrit
+Type this code on {1} to let it copy this computer's playlists, logins and settings	Shkruaje këtë kod në {1} që të kopjojë listat, hyrjet dhe cilësimet e këtij kompjuteri
+Ukraine	Ukrainë
+United Arab Emirates	Emiratet e Bashkuara Arabe
+United Kingdom	Mbretëria e Bashkuar
+United States	SHBA
+Unlock category	Shkyç kategorinë
+Update Everything Now	Përditëso gjithçka tani
+Update the playlist to load it	Përditëso listën për ta ngarkuar
+Updated	U përditësua
+Updated from Trakt	U përditësua nga Trakt
+Updating from Trakt	Po përditësohet nga Trakt
+Uruguay	Uruguai
+Use 4 to 8 digits	Përdor 4 deri në 8 shifra
+Use at least 4 letters	Përdor të paktën 4 shkronja
+Use the PIN	Përdor PIN-in
+Usual Key	Tasti i zakonshëm
+Venezuela	Venezuelë
+Volume	Volumi
+Volume Down	Ule volumin
+Volume Up	Ngrije volumin
+Volume {1}	Volumi {1}
+Watch in UHD: {1}	Shiko në UHD: {1}
+What Esc does in the live TV guide while a channel is playing	Çfarë bën Esc te programi i TV-së direkte ndërsa luhet një kanal
+What it recorded is kept	Ajo që u regjistrua mbahet
+What to do on the other box	Çfarë të bësh në pajisjen tjetër
+What was copied stays, and playlists can be changed here again.	Ajo që u kopjua mbetet dhe listat mund të ndryshohen përsëri këtu.
+Where live pause keeps the channel: {1}	Ku e mban kanalin pauza direkte: {1}
+Where new episodes are looked for	Ku kërkohen episodet e reja
+With	Me
+With none picked, the categories named like “Sport”	Kur nuk zgjidhet asnjë, kategoritë me emër si “Sport”
+Write each as find=replace	Shkruaje secilin si gjej=zëvendëso
+Yemen	Jemen
+Your Teams (Click One to Remove It)	Ekipet e tua (kliko një për ta hequr)
+Your playlists couldn't be read	Listat e tua nuk u lexuan dot
+Your playlists, settings and log are in {1}	Listat, cilësimet dhe ditari yt janë te {1}
+hidden	e fshehur
+http://… or the full path of a file	http://… ose shtegu i plotë i një skedari
+not loaded yet	ende pa u ngarkuar
+picked by hand	zgjedhur me dorë
+switched off	joaktive
+updated {1}	përditësuar: {1}
+{1} can't be found. Check the address and your internet connection	{1} nuk gjendet. Kontrollo adresën dhe lidhjen me internetin
+{1} can't be used: {2}	{1} nuk përdoret dot: {2}
+{1} channels	{1} kanale
+{1} didn't answer in time	{1} nuk u përgjigj në kohë
+{1} has a security certificate that can't be trusted	{1} ka një certifikatë sigurie që nuk është e besueshme
+{1} is being recorded or downloaded. What was saved so far is kept.	{1} po regjistrohet ose shkarkohet. Ajo që është ruajtur deri tani mbahet.
+{1} is blocked on your network, probably by an ad blocker	{1} është i bllokuar në rrjetin tënd, ndoshta nga një bllokues reklamash
+{1} is merged into {2}	{1} u bashkua me {2}
+{1} kept sending the app elsewhere	{1} e ridrejtoi aplikacionin vazhdimisht diku tjetër
+{1} logos read, {2} channels matched	U lexuan {1} logo, u përputhën {2} kanale
+{1} movies, {2} series	{1} filma, {2} seriale
+{1} no longer allows this computer: pair with it again	{1} nuk e lejon më këtë kompjuter: çiftoje përsëri
+{1} no longer exist in the playlists	{1} nuk ekzistojnë më te listat
+{1} sent an answer the app couldn't read	{1} dërgoi një përgjigje që aplikacioni nuk e lexoi dot
+{1} starts at {2} on {3}	{1} nis në {2}, {3}
+{1} things are being recorded or downloaded. What was saved so far is kept.	{1} elemente po regjistrohen ose shkarkohen. Ajo që është ruajtur deri tani mbahet.
+{1} things were restored.	U rikthyen {1} elemente.
+{1} things were restored{2}.	U rikthyen {1} elemente{2}.
+{1} v {2} starts at {3}	{1} – {2} nis në {3}
+{1} v {2} starts at {3} on {4}	{1} – {2} nis në {3}, {4}
+{1}, {2} channels, {3}	{1}, {2} kanale, {3}
+{1}. Nothing was saved.	{1}. Nuk u ruajt asgjë.
+{1}. Recordings another IMD TV saves there are listed too	{1}. Shfaqen edhe regjistrimet që një IMD TV tjetër ruan atje
+• A follower becomes a copy of this computer: it takes its playlists, favourites, categories and settings. Playlists that aren't here are removed from it.	• Një ndjekës bëhet kopje e këtij kompjuteri: merr listat, të preferuarat, kategoritë dhe cilësimet e tij. Listat që nuk janë këtu hiqen prej tij.
+• Changes made on a follower are replaced at its next sync. What you watch is shared both ways.	• Ndryshimet te një ndjekës zëvendësohen në sinkronizimin e ardhshëm. Ajo që shikon ndahet në të dy drejtimet.
+• Logins are sent only to boxes you pair, on this network.	• Të dhënat e hyrjes u dërgohen vetëm pajisjeve që çifton, në këtë rrjet.
+• This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours.	• Ky kompjuter duhet të jetë i ndezur, me IMD TV të hapur. Një ndjekës i merr ndryshimet herën tjetër që hap IMD TV, ose brenda 6 orëve.
+↑ ↓ to move	↑ ↓ për të lëvizur
+↑ ↓ to pick a channel	↑ ↓ për të zgjedhur një kanal
+→ for the top	→ për në krye
+↗  External Player	↗  Luajtës i jashtëm

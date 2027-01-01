@@ -57,6 +57,28 @@ export component ScrollingText inherits Rectangle {
     words := Text { x: 0; y: down ? -over : 0px; width: 100%; height: self.preferred-height; text: root.text; color: ink; font-size: size * u; letter-spacing: 0.5 * u; wrap: word-wrap; animate y { duration: run; easing: linear; } }
 }
 
+// 1.5's ScrollingLine: one line. A longer text waits, moves to its end, waits and moves back.
+export component ScrollingLine inherits Rectangle {
+    in property <length> u;
+    in property <float> size: 14;
+    in property <string> text;
+    in property <color> ink: Theme.text;
+    in property <int> weight: 400;
+    in property <length> gap: 0.5 * u; // between letters
+    in property <bool> on; // it can be seen
+    out property <length> whole: words.preferred-width;
+    property <length> over: max(0px, whole - root.width);
+    property <bool> away;
+    property <duration> run: still ? 0ms : over / u * 24ms;
+    property <bool> still; // another text starts at its beginning at once
+    clip: true;
+    accessible-role: AccessibleRole.text; accessible-label: text;
+    changed text => { still = true; away = false; wait.restart(); }
+    changed on => { still = true; away = false; }
+    wait := Timer { interval: over / u * 24ms + Theme.scroll-wait; running: on && over > 1px; triggered => { still = false; away = !away; } }
+    words := Text { x: away ? -over : 0px; y: 0; width: self.preferred-width; height: 100%; vertical-alignment: center; text: root.text; color: ink; font-size: size * u; font-weight: weight; letter-spacing: gap; wrap: no-wrap; animate x { duration: run; easing: linear; } }
+}
+
 // A channel's logo. "Even": never over half its space's area, so a square one looks no bigger than a wide one.
 export component Logo inherits Rectangle {
     in property <image> source;

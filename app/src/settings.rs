@@ -635,7 +635,7 @@ fn channels(a: &Rc<App>, page: &str, s: &Settings, k: &Known) -> Vec<Row> {
             let Some((kind, name)) = KINDS.into_iter().find(|x| x.1 == page) else { return vec![] };
             let (id, strip) = (p.id, parse_strip_list(&p.category_strip));
             let mut l = vec![
-                button("Show All", format!("Show Every {name} Category"), "", move |a| a.alter(move |e| edit::hide_kind(&e.db, &[id], kind, false))), button("Hide All", format!("Hide Every {name} Category"), "", move |a| a.alter(move |e| edit::hide_kind(&e.db, &[id], kind, true))),
+                button("Show All", format!("Show Every {} Category", tr(name)), "", move |a| a.alter(move |e| edit::hide_kind(&e.db, &[id], kind, false))), button("Hide All", format!("Hide Every {} Category", tr(name)), "", move |a| a.alter(move |e| edit::hide_kind(&e.db, &[id], kind, true))),
                 info("To move a category, right-click it in the category list."),
             ];
             l.extend(k.categories.iter().map(|(c, n)| {
@@ -738,7 +738,7 @@ fn playlists(a: &Rc<App>, k: &Known) -> Vec<Row> {
     if k.follows.is_some() { l.push(info("Playlists come from the TV box this app follows. Change them there.")); }
     for p in &k.playlists {
         let when = when_updated(a, p);
-        let note = format!("{}, {} channels, {when}{}", type_name(p.r#type), k.counts.get(&p.id).copied().unwrap_or(0), if p.enabled { "" } else { ", switched off" });
+        let note = format!("{}, {} channels, {}{}", tr(type_name(p.r#type)), k.counts.get(&p.id).copied().unwrap_or(0), tr(&when), if p.enabled { String::new() } else { format!(", {}", tr("switched off")) });
         let id = p.id;
         l.push(button(p.name.clone(), note, if Some(p.id) == a.active.get() { "In use  ›" } else { "›" }, move |a| playlist(a, id)));
     }
@@ -1013,7 +1013,7 @@ fn language(title: &str, note: &str, none: String, now: &Option<String>, f: fn(&
 /// The words of the app: each computer's own, so it isn't among the settings that sync.
 fn app_language(a: &Rc<App>) -> Row {
     let now = a.e.db.state("language").ok().flatten().and_then(|c| crate::tr::LANGS.iter().position(|l| l.0 == c)).map_or(0, |i| i + 1);
-    choice("Language", "The app's language; System Default follows the computer. Texts without a translation stay in English.", std::iter::once("System Default".into()).chain(crate::tr::LANGS.iter().map(|l| l.1.to_string())).collect(), now, |a, i| {
+    choice("Language", "The app's language; System Default follows the computer", std::iter::once("System Default".into()).chain(crate::tr::LANGS.iter().map(|l| l.1.to_string())).collect(), now, |a, i| {
         if let Err(e) = a.e.db.set_state("language", i.checked_sub(1).map(|i| crate::tr::LANGS[i].0)) { return a.say(e.to_string()); }
         a.speak();
         a.minute();
@@ -1081,7 +1081,7 @@ fn boxes(s: &Settings, k: &Known) -> Vec<Row> {
     match &k.follows {
         Some(f) => {
             let when = f.last_synced.map_or("Nothing copied yet".into(), |t| format!("Last copied {} {}", day(t).to_lowercase(), crate::ui::clock(t, s)));
-            l.push(info(format!("This app follows {}. {when}.", f.name)));
+            l.push(info(format!("This app follows {}. {}.", f.name, tr(&when))));
             l.push(button("Sync Now", "Copy the box's playlists and settings now", "", |a| copy(a, true)));
             l.push(button("Forget Master", "Stop following this box", "", |a| a.confirm("Stop following?", "What was copied stays, and playlists can be changed here again.", "Stop following", |a| a.alter(|e| client::forget(&e.db)))));
         }
@@ -1182,7 +1182,7 @@ fn restore(a: &Rc<App>, b: Arc<Backup>, logins: HashMap<usize, Login>) {
             Err(e) => a.say(e.to_string()),
             Ok(r) => {
                 if let Some((i, name)) = r.need_login.first().cloned() { return ask_login(a, b, i, name, r.need_login.len()); }
-                let mut l = vec![info(format!("{} things were restored{}.", r.applied, if r.skipped > 0 { format!(", {} no longer exist in the playlists", r.skipped) } else { String::new() }))];
+                let mut l = vec![info(format!("{} things were restored{}.", r.applied, if r.skipped > 0 { format!(", {}", tr(&format!("{} no longer exist in the playlists", r.skipped))) } else { String::new() }))];
                 if !r.failed.is_empty() { l.push(info(format!("Couldn't be loaded: {}", r.failed.join(", ")))); }
                 if !r.unsupported.is_empty() { l.push(info(format!("This app can't use these yet: {}", r.unsupported.join(", ")))); }
                 l.push(button("Done", "", "", |a| a.close_dialogs()));

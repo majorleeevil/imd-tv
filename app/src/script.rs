@@ -38,6 +38,7 @@ fn state(w: &MainWindow) -> String {
         s += &format!(" osd={:?}/{} controls={} banner={} buttons=[{}] tools=[{}] cards=[{}] up={} skipped=[{}] trouble=[{}] stats=[{}] offer={} part=[{}] info=[{}] badges=[{}]", w.get_osd(), w.get_osd_at(), w.get_controls(), w.get_banner(), names(w.get_osd_buttons()), names(w.get_osd_tools()),
             w.get_osd_cards().iter().map(|c| format!("{}: {}", c.title, c.line)).collect::<Vec<_>>().join("|"), w.get_osd_up().row_count(), n.skipped, n.trouble, n.stats.replace('\n', " / "), n.next_shade >= 0.0, n.skip_part, n.info, w.get_osd_badges().iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" "));
     }
+    if w.get_page() == crate::Page::Live { s += &format!(" top={}", w.get_top_seen()); }
     if matches!(w.get_page(), crate::Page::Movies | crate::Page::Series) && let Some(a) = crate::ui::app() { s += &a.vod.state(&a); }
     if w.get_page() == crate::Page::Sports && let Some(a) = crate::ui::app() { s += &a.sports.state(&a); }
     if w.get_multi() && let Some(a) = crate::ui::app() { s += &a.multi.state(&a); }
@@ -92,8 +93,16 @@ pub fn play(w: &MainWindow, text: &str, failed: Rc<Cell<bool>>) -> Timer {
             "type" => for c in rest.chars() { send(&w, &c.to_string()); },
             "click" => press(PointerEventButton::Left),
             "right" => press(PointerEventButton::Right),
+            // From one place to another with the button held.
+            "drag" if n.len() == 4 => {
+                let to = |i: f32| LogicalPosition::new(n[0] + (n[2] - n[0]) * i / 10.0, n[1] + (n[3] - n[1]) * i / 10.0);
+                let button = PointerEventButton::Left;
+                w.window().dispatch_event(WindowEvent::PointerPressed { position: to(0.0), button });
+                for i in 1..=10 { w.window().dispatch_event(WindowEvent::PointerMoved { position: to(i as f32) }); }
+                w.window().dispatch_event(WindowEvent::PointerReleased { position: to(10.0), button });
+            }
             "move" => w.window().dispatch_event(WindowEvent::PointerMoved { position: at() }),
-            "wheel" => w.window().dispatch_event(WindowEvent::PointerScrolled { position: at(), delta_x: 0.0, delta_y: n.get(2).copied().unwrap_or(-96.0) }),
+            "wheel" => crate::roll(w.window(), at(), 0.0, n.get(2).copied().unwrap_or(-96.0)),
             "size" => w.window().set_size(LogicalSize::new(at().x, at().y)),
             "wait" => until = Instant::now() + Duration::from_millis(rest.parse().unwrap_or(0)),
             "shot" => shot(&w, rest),

@@ -188,6 +188,31 @@ fn page(w: &MainWindow) {
     if l == Look::Liquid { w.global::<Theme>().set_soft(slint::Image::from_rgba8_premultiplied(page::soft(size, &ground))); }
 }
 
+/// The wheel as a mouse turns it, in the window's own units.
+fn roll(w: &slint::Window, at: slint::LogicalPosition, delta_x: f32, delta_y: f32) {
+    use i_slint_core::{input::{BackendMouseEvent, TouchPhase}, lengths::LogicalPoint};
+    if let Some(a) = app() { a.vod.mouse.set(at); a.vod.rolled(); }
+    w.dispatch_event(slint::platform::WindowEvent::internal(BackendMouseEvent::Wheel { position: LogicalPoint::new(at.x, at.y), delta_x, delta_y, phase: TouchPhase::Moved }));
+}
+/// A wheel's step is 60 px, under a seventh of a row of posters in a big window: on their pages it is half a row.
+fn wheel(w: &MainWindow) {
+    use slint::{LogicalPosition, winit_030::{EventResult, WinitWindowAccessor, winit::event::{MouseScrollDelta, WindowEvent}}};
+    w.window().on_winit_window_event(move |win, e| {
+        let Some(a) = app() else { return EventResult::Propagate };
+        if matches!(e, WindowEvent::MouseWheel { .. }) { a.vod.rolled(); }
+        match e {
+            WindowEvent::CursorMoved { position: p, .. } => { let p = p.to_logical::<f32>(win.scale_factor() as f64); a.vod.mouse.set(LogicalPosition::new(p.x, p.y)); }
+            WindowEvent::MouseWheel { delta: MouseScrollDelta::LineDelta(x, y), .. } => { let w = a.win(); if matches!(w.get_page(), Page::Movies | Page::Series) && w.get_zone() == Zone::Main && !w.get_dialog() && !w.get_menu() && !w.get_full() {
+                let step = 110.0 * w.get_u();
+                roll(win, a.vod.mouse.get(), x * step, y * step);
+                return EventResult::PreventDefault;
+            } }
+            _ => {}
+        }
+        EventResult::Propagate
+    });
+}
+
 fn run() -> Result<ExitCode, String> {
     let dir = data_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{} can't be used: {e}", dir.display()))?;
@@ -199,6 +224,8 @@ fn run() -> Result<ExitCode, String> {
 
     let no_opengl = |e: String| format!("{NO_OPENGL}\n({e})");
     slint::BackendSelector::new().require_opengl().select().map_err(|e| no_opengl(e.to_string()))?;
+    // The name the desktop finds the icon by.
+    let _ = slint::set_xdg_app_id("imd-tv");
     let w = MainWindow::new().map_err(|e| no_opengl(e.to_string()))?;
     let secrets = if selftest::on() || std::env::args().any(|a| a == "--session-secrets") { Secrets::session() }
         // Tests that close the app and open it again, without touching the person's key store.
@@ -232,6 +259,7 @@ fn run() -> Result<ExitCode, String> {
     page(&w);
     a.live.begin(&a);
     a.vod.begin(&a);
+    wheel(&w);
     a.sports.begin(&a);
     a.pages.begin(&a);
     a.play.begin(&a);
