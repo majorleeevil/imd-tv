@@ -254,6 +254,7 @@ Copying from the TV box	Copia dal box TV
 Copying {1}	Copia di {1}
 Couldn't add the server	Impossibile aggiungere il server
 Couldn't be loaded: {1}	Impossibile caricare: {1}
+Couldn't check for updates. Check your connection	Impossibile cercare aggiornamenti. Controlla la connessione
 Couldn't connect to {1}	Impossibile connettersi a {1}
 Couldn't copy that picture	Impossibile copiare quell'immagine
 Couldn't load the playlist: {1}	Impossibile caricare la playlist: {1}
@@ -321,6 +322,7 @@ Downloading	Download in corso
 Downloading {1}	Download di {1}
 Downloading {1} ({2} of {3})	Download di {1} ({2} di {3})
 Downloading · {1}	Download · {1}
+Downloading…	Download in corso…
 Downloading… {1}%	Download in corso… {1}%
 Dutch	Olandese
 EPG Logos	Loghi EPG
@@ -369,7 +371,6 @@ Europe (Other Countries)	Europa (altri paesi)
 Even Logo Sizes	Loghi di dimensioni uniformi
 Event Channels: Name as Guide	Canali evento: nome come guida
 Every Time	Ogni volta
-Every category detected as {1}	Ogni categoria rilevata come {1}
 Every category is hidden. Settings brings them back.	Tutte le categorie sono nascoste. Puoi recuperarle dalle Impostazioni.
 Every server on this Plex account is already added	Tutti i server di questo account Plex sono già stati aggiunti
 Every shortcut back to its usual key	Tutte le scorciatoie tornano al tasto abituale
@@ -504,7 +505,8 @@ How to copy	Come copiare
 Hungarian	Ungherese
 Hungary	Ungheria
 I forgot the PIN	Ho dimenticato il PIN
-IMD TV for Linux, Windows and macOS	IMD TV per Linux, Windows e macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV si chiude durante l'aggiornamento, poi si riapre. Le tue playlist e impostazioni restano.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV per Linux, Windows e macOS. Premi OK per cercare aggiornamenti
 IMD TV is already open.	IMD TV è già aperto.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV richiede OpenGL, che il driver grafico di questo computer non offre.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV utilizza Trakt ma non è approvata né certificata da Trakt.
@@ -521,6 +523,7 @@ In use	In uso
 Indonesian	Indonesiano
 Info Bar Stays For	Durata della barra info
 Info Overlay	Sovrimpressione informazioni
+Installing…	Installazione…
 International	Internazionale
 Invalid username or password	Nome utente o password non validi
 Ireland	Irlanda
@@ -542,6 +545,7 @@ Its films, series and watch progress are removed.	Film, serie e avanzamento di v
 Its followers keep what they copied, and have to be paired again to follow it later.	I follower conservano ciò che hanno copiato e andranno associati di nuovo per seguirlo in futuro.
 Its guide goes too	Viene rimossa anche la sua guida
 Its name, then Enter	Il nome, poi Invio
+Its page opens in your browser, to download it from.	La pagina per scaricarlo si apre nel browser.
 Its programmes come with the next guide update	I suoi programmi arrivano con il prossimo aggiornamento della guida
 Ivory Coast	Costa d’Avorio
 Jamaica	Giamaica
@@ -645,6 +649,7 @@ Looking for sources	Ricerca delle sorgenti
 Looking on this network	Ricerca su questa rete
 Looking…	Ricerca…
 Looks for a new version when the app opens	Cerca una nuova versione all'apertura dell'app
+Looks for a new version when the app opens. Off: only About › Version looks.	Cerca una nuova versione all'apertura dell'app. Disattivato: solo da Informazioni › Versione.
 Looks for masters on this network	Cerca master su questa rete
 Luxembourg	Lussemburgo
 MAC Address	Indirizzo MAC
@@ -769,6 +774,7 @@ None found	Nessun risultato
 None found. The box and this computer must be on the same network, with sync open on the box.	Nessun risultato. Il box e questo computer devono essere sulla stessa rete, con la sincronizzazione aperta sul box.
 None of the leagues or teams you follow play on this day	In questo giorno non gioca nessun campionato o squadra che segui
 None of these are in your playlists	Nessuno di questi è nelle tue playlist
+Nordic	Paesi nordici
 Normal	Normale
 North Macedonia	Macedonia del Nord
 Norway	Norvegia
@@ -1123,6 +1129,7 @@ Sleep timer: playing stops in 1 minute	Timer di spegnimento: la riproduzione si 
 Slovak	Slovacco
 Slovakia	Slovacchia
 Small	Piccola
+Something is being recorded or downloaded. Update when it is done.	È in corso una registrazione o un download. Aggiorna quando è finito.
 Sort By	Ordina per
 Sort By…	Ordina per…
 Sort manually?	Ordinare manualmente?
@@ -1483,6 +1490,7 @@ Wrong username or password	Nome utente o password errati
 X-Large	Extra grande
 Xtream request failed: HTTP {1} {2}	Richiesta Xtream non riuscita: HTTP {1} {2}
 Yesterday	Ieri
+You have the latest version	Hai l'ultima versione
 Your Categories	Le tue categorie
 Your Categories in Every Playlist	Le tue categorie in ogni playlist
 Your EPG Sources	Le tue fonti EPG
@@ -1514,6 +1522,8 @@ updated {1}	aggiornata: {1}
 {1} Seasons	{1} stagioni
 {1} can't be found. Check the address and your internet connection	{1} non è stato trovato. Controlla l'indirizzo e la connessione a Internet
 {1} can't be used: {2}	{1} non può essere usato: {2}
+{1} categories	{1} categorie
+{1} category	{1} categoria
 {1} channel hidden	{1} canale nascosto
 {1} channel merged	{1} canale unito
 {1} channel shown	{1} canale visibile

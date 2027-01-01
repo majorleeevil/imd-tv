@@ -272,6 +272,7 @@ Copying {1}	Po kopjohet {1}
 Costa Rica	Kosta-Rikë
 Couldn't add the server	Serveri nuk u shtua dot
 Couldn't be loaded: {1}	Nuk u ngarkua dot: {1}
+Couldn't check for updates. Check your connection	Nuk u kontrollua për përditësime. Kontrolloni lidhjen
 Couldn't connect to {1}	Nuk u lidh dot me {1}
 Couldn't copy that picture	Ajo figurë nuk u kopjua dot
 Couldn't load the playlist: {1}	Lista nuk u ngarkua: {1}
@@ -340,6 +341,7 @@ Downloading	Po shkarkohet
 Downloading {1}	Po shkarkohet {1}
 Downloading {1} ({2} of {3})	Po shkarkohet {1} ({2} nga {3})
 Downloading · {1}	Po shkarkohet · {1}
+Downloading…	Po shkarkohet…
 Downloading… {1}%	Po shkarkohet… {1}%
 Dutch	Holandisht
 EPG Logos	Logot EPG
@@ -390,7 +392,6 @@ Europe (Other Countries)	Evropë (vende të tjera)
 Even Logo Sizes	Logo me madhësi të njëjtë
 Event Channels: Name as Guide	Kanale ngjarjesh: emri si udhëzues
 Every Time	Çdo herë
-Every category detected as {1}	Çdo kategori e dalluar si {1}
 Every category is hidden. Settings brings them back.	Të gjitha kategoritë janë të fshehura. Mund t'i rikthesh te Cilësimet.
 Every server on this Plex account is already added	Çdo server i kësaj llogarie Plex është shtuar tashmë
 Every shortcut back to its usual key	Çdo shkurtore kthehet te tasti i zakonshëm
@@ -528,7 +529,8 @@ How to copy	Si të kopjosh
 Hungarian	Hungarisht
 Hungary	Hungari
 I forgot the PIN	E harrova PIN-in
-IMD TV for Linux, Windows and macOS	IMD TV për Linux, Windows dhe macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV mbyllet gjatë përditësimit, pastaj hapet përsëri. Listat dhe cilësimet e tua ruhen.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV për Linux, Windows dhe macOS. Shtyp OK për të kërkuar përditësime
 IMD TV is already open.	IMD TV është tashmë i hapur.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV ka nevojë për OpenGL, por drejtuesi grafik i këtij kompjuteri nuk e ofron.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV përdor Trakt, por nuk është miratuar apo certifikuar nga Trakt.
@@ -547,6 +549,7 @@ Indonesia	Indonezi
 Indonesian	Indonezisht
 Info Bar Stays For	Kohëzgjatja e shiritit të informacionit
 Info Overlay	Mbivendosja e informacionit
+Installing…	Po instalohet…
 International	Ndërkombëtare
 Invalid username or password	Përdorues ose fjalëkalim i pavlefshëm
 Iraq	Irak
@@ -569,6 +572,7 @@ Its films, series and watch progress are removed.	Filmat, serialet dhe përparim
 Its followers keep what they copied, and have to be paired again to follow it later.	Ndjekësit e mbajnë atë që kopjuan dhe duhen çiftuar përsëri për ta ndjekur më vonë.
 Its guide goes too	Fshihet edhe programi i saj
 Its name, then Enter	Emri, pastaj Enter
+Its page opens in your browser, to download it from.	Faqja e shkarkimit hapet në shfletuesin tënd.
 Its programmes come with the next guide update	Programet e tij vijnë me përditësimin e ardhshëm
 Ivory Coast	Côte d’Ivoire
 Jamaica	Xhamajkë
@@ -676,6 +680,7 @@ Looking for sources	Po kërkohen burime
 Looking on this network	Po kërkohet në këtë rrjet
 Looking…	Po kërkohet…
 Looks for a new version when the app opens	Kërkon një version të ri kur hapet aplikacioni
+Looks for a new version when the app opens. Off: only About › Version looks.	Kërkon për version të ri kur hapet aplikacioni. Joaktiv: vetëm te Rreth › Versioni.
 Looks for masters on this network	Kërkon pajisje kryesore në këtë rrjet
 Luxembourg	Luksemburg
 MAC Address	Adresa MAC
@@ -806,6 +811,7 @@ None found	Nuk u gjet asnjë
 None found. The box and this computer must be on the same network, with sync open on the box.	Nuk u gjet asgjë. Pajisja dhe ky kompjuter duhet të jenë në të njëjtin rrjet, me sinkronizimin të hapur në pajisje.
 None of the leagues or teams you follow play on this day	Asnjë ligë apo ekip që ndjek nuk luan këtë ditë
 None of these are in your playlists	Asnjë prej tyre nuk është në listat e tua
+Nordic	Vendet nordike
 Normal	Normale
 North Macedonia	Maqedonia e Veriut
 Norway	Norvegji
@@ -1124,7 +1130,7 @@ Show and hide the playlist's categories	Shfaq dhe fshih kategoritë e listës
 Show in Top Menu	Shfaq në menunë lart
 Show live channels' subtitles (in the subtitle language) when the stream has them	Shfaq titrat e kanaleve live (në gjuhën e titrave) kur transmetimi i ka
 Show on Home	Shfaq në Kreu
-Show only {1} categories and ones with no language; hide the rest	Shfaq vetëm kategoritë {1} dhe ato pa gjuhë; fshih të tjerat
+Show only {1} categories and ones with no language; hide the rest	Shfaq vetëm kategoritë në {1} dhe ato pa gjuhë; fshih të tjerat
 Show or hide every category of a language or country	Shfaq ose fshih çdo kategori të një gjuhe ose shteti
 Show the Add Tile	Shfaq kutinë e shtimit
 Show the Recently Watched category in the TV guide	Shfaq kategorinë Shikuar së fundmi në programin TV
@@ -1168,6 +1174,7 @@ Slovakia	Sllovaki
 Slovenia	Slloveni
 Small	E vogël
 Somalia	Somali
+Something is being recorded or downloaded. Update when it is done.	Diçka po regjistrohet ose po shkarkohet. Përditëso kur të përfundojë.
 Sort By	Rendit sipas
 Sort By…	Rendit sipas…
 Sort manually?	Të renditet manualisht?
@@ -1540,6 +1547,7 @@ X-Large	Shumë e madhe
 Xtream request failed: HTTP {1} {2}	Kërkesa Xtream dështoi: HTTP {1} {2}
 Yemen	Jemen
 Yesterday	Dje
+You have the latest version	Keni versionin më të fundit
 Your Categories	Kategoritë tuaja
 Your Categories in Every Playlist	Kategoritë e tua në çdo listë
 Your EPG Sources	Burimet tuaja EPG
@@ -1571,6 +1579,8 @@ updated {1}	përditësuar: {1}
 {1} Seasons	{1} sezone
 {1} can't be found. Check the address and your internet connection	{1} nuk gjendet. Kontrollo adresën dhe lidhjen me internetin
 {1} can't be used: {2}	{1} nuk përdoret dot: {2}
+{1} categories	{1} kategori
+{1} category	{1} kategori
 {1} channel hidden	{1} kanal i fshehur
 {1} channel merged	{1} kanal i bashkuar
 {1} channel shown	{1} kanal i shfaqur

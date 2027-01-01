@@ -1,5 +1,6 @@
 #!/bin/sh
-# Makes dist/IMD-TV-x86_64.AppImage, with mpv inside. It runs on systems as new as the one it is built on, or newer.
+# Makes dist/IMD-TV-x86_64.AppImage, and a .deb, an .rpm and an Arch package, with mpv inside. They run on systems as new as
+# the one they are built on, or newer: those for others come from Ubuntu 24.04, on GitHub.
 set -eu
 cd "$(dirname "$0")/.."
 cargo test --release --workspace
@@ -21,6 +22,17 @@ cp LICENSE app/ui/*-OFL.txt "$app/usr/share/doc/imd-tv/"
 export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1 LDAI_OUTPUT=dist/IMD-TV-x86_64.AppImage
 "$tools/linuxdeploy" --appdir "$app" --executable target/release/imd-tv \
     --desktop-file package/imd-tv.desktop --icon-file package/imd-tv.png --output appimage
+if [ ! -x "$tools/nfpm" ]; then
+    curl -fsSL -o "$tools/nfpm.tar.gz" https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
+    echo "494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15  $tools/nfpm.tar.gz" | sha256sum -c -
+    tar -xzf "$tools/nfpm.tar.gz" -C "$tools" nfpm
+fi
+# The names app/src/updates.rs looks for. $VERSION: another than the app's, to try updating.
+export VERSION="${VERSION:-$(cargo pkgid -p imd-tv | sed "s/.*[#@]//")}"
+for x in deb:amd64.deb rpm:x86_64.rpm archlinux:x86_64.pkg.tar.zst; do
+    echo "${x%%:*}" > target/package-kind
+    "$tools/nfpm" package --config package/linux.yaml --packager "${x%%:*}" --target "dist/IMD-TV-${x#*:}"
+done
 ls -l dist
 # It needs a screen; GitHub's machines have none.
 [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || dist/IMD-TV-x86_64.AppImage --selftest --quiet

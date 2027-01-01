@@ -171,7 +171,7 @@ impl Pages {
                     Ok(()) => { if let Err(e) = a.e.db.set_state("startOnBoot", on.then_some("on")) { a.say(e.to_string()); } a.pages.refresh(a); }
                     Err(e) => { log::warn!("start on boot: {e}"); a.say("The computer didn't allow that"); }
                 }),
-                app_language(a), on(&s, "Show What's New", "Shows the list of changes once after an update", "whatsNewOn"), later("Check for Updates", "Looks for a new version when the app opens", ""),
+                app_language(a), on(&s, "Show What's New", "Shows the list of changes once after an update", "whatsNewOn"), on(&s, "Check for Updates", "Looks for a new version when the app opens. Off: only About › Version looks.", "updateCheck"),
                 button("Clear Watch History", "Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist", "", |a| a.confirm("Clear watch history?", "Recently watched channels, and where every film and episode was left.", "Clear", |a| { a.alter(|x| x.clear_history()); a.say("Watch history cleared"); })),
             ];
                 if s.on("simpleMode") { l.truncate(2); l.push(app_language(a)); }
@@ -181,7 +181,7 @@ impl Pages {
             ("About", _) => vec![
                 header("Support"), button("Support IMD TV", "Free and open source. Buy me a coffee if you'd like", "ko-fi.com/majorleeevil", |a| crate::servers::open(a, "https://ko-fi.com/majorleeevil")),
                 header("IMD TV"), button("Website", "News and help", "imd-tv.com", |a| crate::servers::open(a, "https://imd-tv.com")), button("Contact", "Questions and feedback", "support@imd-tv.com", |a| crate::servers::open(a, "mailto:support@imd-tv.com")), button("Licence", "Free and open source software. It comes with no warranty", "GPL-3.0", |_| ()),
-                button("Version", "IMD TV for Linux, Windows and macOS", env!("CARGO_PKG_VERSION"), |_| ()),
+                button("Version", "IMD TV for Linux, Windows and macOS. Press OK to check for updates", env!("CARGO_PKG_VERSION"), |a| crate::updates::by_hand(a)),
                 info("It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add."),
                 info(format!("Your playlists, settings and log are in {}", crate::data_dir().display())),
             ],

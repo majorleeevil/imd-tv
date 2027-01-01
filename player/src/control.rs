@@ -140,7 +140,7 @@ impl Player {
         // One for the whole run: what draws it borrows it for as long as the window lives.
         let mpv: &'static Mpv = Box::leak(Box::new(mpv));
         // Only the server's own "no" is read from these; they hold addresses, so none is kept.
-        unsafe { libmpv2_sys::mpv_request_log_messages(mpv.ctx.as_ptr(), c"error".as_ptr()); }
+        unsafe { libmpv2_sys::mpv_request_log_messages(mpv.ctx.as_ptr(), c"warn".as_ptr()); }
         let (orders, inbox) = mpsc::channel();
         let status = Arc::new(Mutex::new(Status::default()));
         let out = orders.clone();

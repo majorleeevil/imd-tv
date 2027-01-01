@@ -172,7 +172,8 @@ How to copy	Nasıl kopyalanır
 Hungarian	Macarca
 Hungary	Macaristan
 I forgot the PIN	PIN'i unuttum
-IMD TV for Linux, Windows and macOS	Linux, Windows ve macOS için IMD TV
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV güncellenirken kapanır, sonra yeniden açılır. Oynatma listelerin ve ayarların korunur.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	Linux, Windows ve macOS için IMD TV. Güncellemeleri denetlemek için OK'e bas
 IMD TV is already open.	IMD TV zaten açık.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV için OpenGL gerekir ve bu bilgisayarın ekran kartı sürücüsü bunu sunmuyor.
 Iceland	İzlanda
@@ -204,6 +205,7 @@ Its films, series and watch progress are removed.	Filmleri, dizileri ve izleme i
 Its followers keep what they copied, and have to be paired again to follow it later.	Takipçileri kopyaladıklarını saklar; daha sonra yeniden takip etmeleri için tekrar eşleştirilmeleri gerekir.
 Its guide goes too	Rehberi de silinir
 Its name, then Enter	Adı, sonra Enter
+Its page opens in your browser, to download it from.	İndirme sayfası tarayıcında açılır.
 Its programmes come with the next guide update	Programları bir sonraki rehber güncellemesiyle gelir
 Ivory Coast	Côte d’Ivoire
 Jamaica	Jamaika
@@ -390,6 +392,7 @@ Slovak	Slovakça
 Slovakia	Slovakya
 Slovenia	Slovenya
 Somalia	Somali
+Something is being recorded or downloaded. Update when it is done.	Bir kayıt veya indirme sürüyor. Bittiğinde güncelle.
 Sound Off	Sesi kapat
 Sound On	Sesi aç
 Sound On or Off	Sesi aç ya da kapat

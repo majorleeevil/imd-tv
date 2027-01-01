@@ -174,7 +174,8 @@ How to copy	Si të kopjosh
 Hungarian	Hungarisht
 Hungary	Hungari
 I forgot the PIN	E harrova PIN-in
-IMD TV for Linux, Windows and macOS	IMD TV për Linux, Windows dhe macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV mbyllet gjatë përditësimit, pastaj hapet përsëri. Listat dhe cilësimet e tua ruhen.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV për Linux, Windows dhe macOS. Shtyp OK për të kërkuar përditësime
 IMD TV is already open.	IMD TV është tashmë i hapur.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV ka nevojë për OpenGL, por drejtuesi grafik i këtij kompjuteri nuk e ofron.
 Iceland	Islandë
@@ -205,6 +206,7 @@ Its films, series and watch progress are removed.	Filmat, serialet dhe përparim
 Its followers keep what they copied, and have to be paired again to follow it later.	Ndjekësit e mbajnë atë që kopjuan dhe duhen çiftuar përsëri për ta ndjekur më vonë.
 Its guide goes too	Fshihet edhe programi i saj
 Its name, then Enter	Emri, pastaj Enter
+Its page opens in your browser, to download it from.	Faqja e shkarkimit hapet në shfletuesin tënd.
 Its programmes come with the next guide update	Programet e tij vijnë me përditësimin e ardhshëm
 Ivory Coast	Côte d’Ivoire
 Jamaica	Xhamajkë
@@ -396,6 +398,7 @@ Slovak	Sllovakisht
 Slovakia	Sllovaki
 Slovenia	Slloveni
 Somalia	Somali
+Something is being recorded or downloaded. Update when it is done.	Diçka po regjistrohet ose po shkarkohet. Përditëso kur të përfundojë.
 Sound Off	Hiq zërin
 Sound On	Kthe zërin
 Sound On or Off	Zëri aktiv ose joaktiv

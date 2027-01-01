@@ -163,7 +163,8 @@ How to copy	Så kopierar du
 Hungarian	Ungerska
 Hungary	Ungern
 I forgot the PIN	Jag har glömt PIN-koden
-IMD TV for Linux, Windows and macOS	IMD TV för Linux, Windows och macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV stängs under uppdateringen och öppnas sedan igen. Dina spellistor och inställningar finns kvar.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV för Linux, Windows och macOS. Tryck på OK för att söka efter uppdateringar
 IMD TV is already open.	IMD TV är redan öppet.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV behöver OpenGL, och datorns grafikdrivrutin erbjuder det inte.
 Iceland	Island
@@ -193,6 +194,7 @@ Its films, series and watch progress are removed.	Dess filmer, serier och tittar
 Its followers keep what they copied, and have to be paired again to follow it later.	Dess följare behåller det de kopierat och måste paras ihop igen för att följa den senare.
 Its guide goes too	Dess guide försvinner också
 Its name, then Enter	Namnet, sedan Enter
+Its page opens in your browser, to download it from.	Nedladdningssidan öppnas i din webbläsare.
 Its programmes come with the next guide update	Dess program kommer med nästa guideuppdatering
 Ivory Coast	Côte d’Ivoire
 Japanese	Japanska
@@ -369,6 +371,7 @@ Sleep timer: playing stops in 1 minute	Insomningstimer: uppspelningen stoppas om
 Slovak	Slovakiska
 Slovakia	Slovakien
 Slovenia	Slovenien
+Something is being recorded or downloaded. Update when it is done.	Något spelas in eller laddas ner. Uppdatera när det är klart.
 Sound Off	Ljud av
 Sound On	Ljud på
 Sound On or Off	Ljud på eller av

@@ -257,6 +257,7 @@ Copying from the TV box	Se copiază de pe dispozitivul TV
 Copying {1}	Se copiază {1}
 Couldn't add the server	Nu s-a putut adăuga serverul
 Couldn't be loaded: {1}	Nu s-a putut încărca: {1}
+Couldn't check for updates. Check your connection	Nu s-au putut căuta actualizări. Verifică conexiunea
 Couldn't connect to {1}	Conectarea la {1} nu a reușit
 Couldn't copy that picture	Imaginea nu a putut fi copiată
 Couldn't load the playlist: {1}	Playlistul nu a putut fi încărcat: {1}
@@ -323,6 +324,7 @@ Downloading	Se descarcă
 Downloading {1}	Se descarcă {1}
 Downloading {1} ({2} of {3})	Se descarcă {1} ({2} din {3})
 Downloading · {1}	Se descarcă · {1}
+Downloading…	Se descarcă…
 Downloading… {1}%	Se descarcă… {1}%
 Dutch	Neerlandeză
 EPG Logos	Logouri EPG
@@ -371,7 +373,6 @@ Europe (Other Countries)	Europa (alte țări)
 Even Logo Sizes	Sigle de mărime egală
 Event Channels: Name as Guide	Canale de evenimente: numele ca ghid
 Every Time	De fiecare dată
-Every category detected as {1}	Toate categoriile detectate ca {1}
 Every category is hidden. Settings brings them back.	Toate categoriile sunt ascunse. Le poți readuce din Setări.
 Every server on this Plex account is already added	Toate serverele din acest cont Plex sunt deja adăugate
 Every shortcut back to its usual key	Toate comenzile rapide revin la tasta obișnuită
@@ -504,7 +505,8 @@ How to copy	Cum se copiază
 Hungarian	Maghiară
 Hungary	Ungaria
 I forgot the PIN	Am uitat PIN-ul
-IMD TV for Linux, Windows and macOS	IMD TV pentru Linux, Windows și macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV se închide în timpul actualizării, apoi se redeschide. Playlisturile și setările tale se păstrează.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV pentru Linux, Windows și macOS. Apasă OK pentru a căuta actualizări
 IMD TV is already open.	IMD TV este deja deschis.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV are nevoie de OpenGL, iar driverul grafic al acestui computer nu îl oferă.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV folosește Trakt, dar nu este susținută sau certificată de Trakt.
@@ -522,6 +524,7 @@ Indonesia	Indonezia
 Indonesian	Indoneziană
 Info Bar Stays For	Durata barei de informații
 Info Overlay	Suprapunere cu informații
+Installing…	Se instalează…
 International	Internațional
 Invalid username or password	Utilizator sau parolă invalide
 Iraq	Irak
@@ -543,6 +546,7 @@ Its films, series and watch progress are removed.	Filmele, serialele și progres
 Its followers keep what they copied, and have to be paired again to follow it later.	Followerii păstrează ce au copiat și trebuie asociați din nou pentru a-l urmări mai târziu.
 Its guide goes too	Se șterge și ghidul lui
 Its name, then Enter	Numele, apoi Enter
+Its page opens in your browser, to download it from.	Pagina de descărcare se deschide în browser.
 Its programmes come with the next guide update	Programele lui vin la următoarea actualizare a ghidului
 Ivory Coast	Côte d’Ivoire
 Japan	Japonia
@@ -646,6 +650,7 @@ Looking for sources	Se caută surse
 Looking on this network	Se caută în această rețea
 Looking…	Se caută…
 Looks for a new version when the app opens	Caută o versiune nouă la deschiderea aplicației
+Looks for a new version when the app opens. Off: only About › Version looks.	Caută o versiune nouă la deschiderea aplicației. Oprit: doar din Despre › Versiune.
 Looks for masters on this network	Caută dispozitive master în această rețea
 Luxembourg	Luxemburg
 MAC Address	Adresă MAC
@@ -772,6 +777,7 @@ None found	Nimic găsit
 None found. The box and this computer must be on the same network, with sync open on the box.	Nu s-a găsit nimic. Dispozitivul și acest computer trebuie să fie în aceeași rețea, cu sincronizarea deschisă pe dispozitiv.
 None of the leagues or teams you follow play on this day	Nicio ligă sau echipă urmărită nu joacă în această zi
 None of these are in your playlists	Niciunul nu este în playlisturile tale
+Nordic	Țările nordice
 North Macedonia	Macedonia de Nord
 Norway	Norvegia
 Norwegian	Norvegiană
@@ -1083,7 +1089,7 @@ Show and hide the playlist's categories	Afișează și ascunde categoriile playl
 Show in Top Menu	Afișează în meniul de sus
 Show live channels' subtitles (in the subtitle language) when the stream has them	Arată subtitrările canalelor live (în limba subtitrărilor) când fluxul le conține
 Show on Home	Afișează pe Acasă
-Show only {1} categories and ones with no language; hide the rest	Afișează doar categoriile {1} și pe cele fără limbă; le ascunde pe restul
+Show only {1} categories and ones with no language; hide the rest	Afișează doar categoriile în {1} și pe cele fără limbă; le ascunde pe restul
 Show or hide every category of a language or country	Afișează sau ascunde toate categoriile unei limbi sau țări
 Show the Add Tile	Arată caseta de adăugare
 Show the Recently Watched category in the TV guide	Arată categoria Vizionate recent în ghidul TV
@@ -1124,6 +1130,7 @@ Sleep timer: playing stops in 1 minute	Temporizator de oprire: redarea se opreș
 Slovak	Slovacă
 Slovakia	Slovacia
 Small	Mic
+Something is being recorded or downloaded. Update when it is done.	O înregistrare sau o descărcare este în curs. Actualizează după ce se termină.
 Sort By	Sortează după
 Sort By…	Sortează după…
 Sort manually?	Sortezi manual?
@@ -1487,6 +1494,7 @@ Wrong username or password	Nume de utilizator sau parolă greșite
 X-Large	Foarte mare
 Xtream request failed: HTTP {1} {2}	Cerere Xtream eșuată: HTTP {1} {2}
 Yesterday	Ieri
+You have the latest version	Ai cea mai recentă versiune
 Your Categories	Categoriile tale
 Your Categories in Every Playlist	Categoriile tale în fiecare playlist
 Your EPG Sources	Sursele tale EPG
@@ -1518,6 +1526,8 @@ updated {1}	actualizat: {1}
 {1} Seasons	{1} de sezoane
 {1} can't be found. Check the address and your internet connection	{1} nu poate fi găsit. Verifică adresa și conexiunea la internet
 {1} can't be used: {2}	{1} nu poate fi folosit: {2}
+{1} categories	{1} de categorii
+{1} category	{1} categorie
 {1} channel hidden	{1} canal ascuns
 {1} channel merged	{1} canal combinat
 {1} channel shown	{1} canal afișat

@@ -169,7 +169,8 @@ How to copy	Como copiar
 Hungarian	Húngaro
 Hungary	Hungria
 I forgot the PIN	Esqueci-me do PIN
-IMD TV for Linux, Windows and macOS	IMD TV para Linux, Windows e macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	O IMD TV fecha durante a atualização e depois volta a abrir. As suas listas e definições mantêm-se.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV para Linux, Windows e macOS. Prima OK para procurar atualizações
 IMD TV is already open.	O IMD TV já está aberto.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	O IMD TV precisa de OpenGL, e o controlador gráfico deste computador não o oferece.
 Iceland	Islândia
@@ -200,6 +201,7 @@ Its films, series and watch progress are removed.	Os filmes, séries e progresso
 Its followers keep what they copied, and have to be paired again to follow it later.	Os secundários mantêm o que copiaram e têm de ser emparelhados novamente para o seguirem mais tarde.
 Its guide goes too	O guia dela também é eliminado
 Its name, then Enter	O nome e depois Enter
+Its page opens in your browser, to download it from.	A página de transferência abre no seu navegador.
 Its programmes come with the next guide update	Os programas chegam com a próxima atualização do guia
 Ivory Coast	Côte d’Ivoire (Costa do Marfim)
 Japan	Japão
@@ -387,6 +389,7 @@ Slovak	Eslovaco
 Slovakia	Eslováquia
 Slovenia	Eslovénia
 Somalia	Somália
+Something is being recorded or downloaded. Update when it is done.	Há uma gravação ou transferência em curso. Atualize quando terminar.
 Sound Off	Desligar som
 Sound On	Ligar som
 Sound On or Off	Ligar ou desligar o som

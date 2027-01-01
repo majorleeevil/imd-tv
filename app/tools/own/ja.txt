@@ -178,7 +178,8 @@ How to copy	コピーの方法
 Hungarian	ハンガリー語
 Hungary	ハンガリー
 I forgot the PIN	PIN を忘れた
-IMD TV for Linux, Windows and macOS	Linux、Windows、macOS 用の IMD TV
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	更新中は IMD TV が閉じ、その後もう一度開きます。プレイリストと設定はそのまま残ります。
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	Linux、Windows、macOS 用の IMD TV。OK を押すとアップデートを確認します
 IMD TV is already open.	IMD TV はすでに開いています。
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV には OpenGL が必要ですが、このパソコンのグラフィックドライバーは対応していません。
 Iceland	アイスランド
@@ -210,6 +211,7 @@ Its films, series and watch progress are removed.	その映画、シリーズ、
 Its followers keep what they copied, and have to be paired again to follow it later.	フォロワーはコピーしたものを保持します。後でまたフォローするには、もう一度ペアリングが必要です。
 Its guide goes too	番組表も削除されます
 Its name, then Enter	名前を入力して Enter
+Its page opens in your browser, to download it from.	ダウンロードページがブラウザで開きます。
 Its programmes come with the next guide update	番組は次回の番組表更新で届きます
 Ivory Coast	コートジボワール
 Jamaica	ジャマイカ
@@ -407,6 +409,7 @@ Slovak	スロバキア語
 Slovakia	スロバキア
 Slovenia	スロベニア
 Somalia	ソマリア
+Something is being recorded or downloaded. Update when it is done.	録画またはダウンロード中です。終わってから更新してください。
 Sound Off	音声をオフ
 Sound On	音声をオン
 Sound On or Off	音声のオンとオフ

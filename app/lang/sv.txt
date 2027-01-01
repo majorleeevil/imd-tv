@@ -268,6 +268,7 @@ Copying from the TV box	Kopierar från tv-boxen
 Copying {1}	Kopierar {1}
 Couldn't add the server	Det gick inte att lägga till servern
 Couldn't be loaded: {1}	Kunde inte laddas: {1}
+Couldn't check for updates. Check your connection	Kunde inte söka efter uppdateringar. Kontrollera anslutningen
 Couldn't connect to {1}	Kunde inte ansluta till {1}
 Couldn't copy that picture	Bilden kunde inte kopieras
 Couldn't load the playlist: {1}	Kunde inte läsa in spellistan: {1}
@@ -336,6 +337,7 @@ Downloading	Laddar ner
 Downloading {1}	Laddar ner {1}
 Downloading {1} ({2} of {3})	Hämtar {1} ({2} av {3})
 Downloading · {1}	Laddar ner · {1}
+Downloading…	Laddar ner…
 Downloading… {1}%	Laddar ner… {1}%
 Dutch	Nederländska
 EPG Logos	EPG-logotyper
@@ -384,7 +386,6 @@ Europe (Other Countries)	Europa (övriga länder)
 Even Logo Sizes	Jämnstora logotyper
 Event Channels: Name as Guide	Evenemangskanaler: namn som guide
 Every Time	Varje gång
-Every category detected as {1}	Alla kategorier som identifierats som {1}
 Every category is hidden. Settings brings them back.	Alla kategorier är dolda. Inställningar tar tillbaka dem.
 Every server on this Plex account is already added	Alla servrar på det här Plex-kontot har redan lagts till
 Every shortcut back to its usual key	Alla kortkommandon tillbaka till sina vanliga tangenter
@@ -521,7 +522,8 @@ How to copy	Så kopierar du
 Hungarian	Ungerska
 Hungary	Ungern
 I forgot the PIN	Jag har glömt PIN-koden
-IMD TV for Linux, Windows and macOS	IMD TV för Linux, Windows och macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV stängs under uppdateringen och öppnas sedan igen. Dina spellistor och inställningar finns kvar.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV för Linux, Windows och macOS. Tryck på OK för att söka efter uppdateringar
 IMD TV is already open.	IMD TV är redan öppet.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV behöver OpenGL, och datorns grafikdrivrutin erbjuder det inte.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV använder Trakt men är inte godkänd eller certifierad av Trakt.
@@ -540,6 +542,7 @@ Indonesia	Indonesien
 Indonesian	Indonesiska
 Info Bar Stays For	Infofältet visas i
 Info Overlay	Informationsöverlägg
+Installing…	Installerar…
 International	Internationellt
 Invalid username or password	Ogiltigt användarnamn eller lösenord
 Iraq	Irak
@@ -561,6 +564,7 @@ Its films, series and watch progress are removed.	Dess filmer, serier och tittar
 Its followers keep what they copied, and have to be paired again to follow it later.	Dess följare behåller det de kopierat och måste paras ihop igen för att följa den senare.
 Its guide goes too	Dess guide försvinner också
 Its name, then Enter	Namnet, sedan Enter
+Its page opens in your browser, to download it from.	Nedladdningssidan öppnas i din webbläsare.
 Its programmes come with the next guide update	Dess program kommer med nästa guideuppdatering
 Ivory Coast	Côte d’Ivoire
 Japanese	Japanska
@@ -661,6 +665,7 @@ Looking for sources	Söker efter källor
 Looking on this network	Söker i nätverket
 Looking…	Söker…
 Looks for a new version when the app opens	Söker efter en ny version när appen öppnas
+Looks for a new version when the app opens. Off: only About › Version looks.	Söker efter en ny version när appen öppnas. Av: bara via Om › Version.
 Looks for masters on this network	Söker efter huvudboxar i nätverket
 Luxembourg	Luxemburg
 MAC Address	MAC-adress
@@ -786,6 +791,7 @@ None found	Inga hittades
 None found. The box and this computer must be on the same network, with sync open on the box.	Inget hittades. Boxen och datorn måste vara i samma nätverk, med synk öppen på boxen.
 None of the leagues or teams you follow play on this day	Ingen liga eller inget lag du följer spelar den här dagen
 None of these are in your playlists	Inget av dessa finns i dina spellistor
+Nordic	Norden
 North Macedonia	Nordmakedonien
 Norway	Norge
 Norwegian	Norska
@@ -1141,6 +1147,7 @@ Slovak	Slovakiska
 Slovakia	Slovakien
 Slovenia	Slovenien
 Small	Liten
+Something is being recorded or downloaded. Update when it is done.	Något spelas in eller laddas ner. Uppdatera när det är klart.
 Sort By	Sortera efter
 Sort By…	Sortera efter…
 Sort manually?	Sortera manuellt?
@@ -1502,6 +1509,7 @@ X-Large	Extra stor
 Xtream request failed: HTTP {1} {2}	Xtream-förfrågan misslyckades: HTTP {1} {2}
 Yemen	Jemen
 Yesterday	Igår
+You have the latest version	Du har den senaste versionen
 Your Categories	Dina kategorier
 Your Categories in Every Playlist	Dina kategorier i alla spellistor
 Your EPG Sources	Dina EPG-källor
@@ -1533,6 +1541,8 @@ updated {1}	uppdaterad: {1}
 {1} Seasons	{1} säsonger
 {1} can't be found. Check the address and your internet connection	{1} hittades inte. Kontrollera adressen och din internetanslutning
 {1} can't be used: {2}	{1} kan inte användas: {2}
+{1} categories	{1} kategorier
+{1} category	{1} kategori
 {1} channel hidden	{1} kanal dold
 {1} channel merged	{1} kanal sammanslagen
 {1} channel shown	{1} kanal visas

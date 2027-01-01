@@ -277,6 +277,7 @@ Copying {1}	Αντιγραφή: {1}
 Costa Rica	Κόστα Ρίκα
 Couldn't add the server	Δεν ήταν δυνατή η προσθήκη του διακομιστή
 Couldn't be loaded: {1}	Δεν φορτώθηκε: {1}
+Couldn't check for updates. Check your connection	Αδυναμία ελέγχου ενημερώσεων. Ελέγξτε τη σύνδεσή σας
 Couldn't connect to {1}	Αδύνατη η σύνδεση με {1}
 Couldn't copy that picture	Η εικόνα δεν αντιγράφηκε
 Couldn't load the playlist: {1}	Αδυναμία φόρτωσης της λίστας: {1}
@@ -346,6 +347,7 @@ Downloading	Λήψη
 Downloading {1}	Λήψη: {1}
 Downloading {1} ({2} of {3})	Λήψη {1} ({2} από {3})
 Downloading · {1}	Λήψη · {1}
+Downloading…	Λήψη…
 Downloading… {1}%	Λήψη… {1}%
 Dutch	Ολλανδικά
 EPG Logos	Λογότυπα EPG
@@ -396,7 +398,6 @@ Europe (Other Countries)	Ευρώπη (άλλες χώρες)
 Even Logo Sizes	Ομοιόμορφο μέγεθος λογότυπων
 Event Channels: Name as Guide	Κανάλια εκδηλώσεων: όνομα ως πρόγραμμα
 Every Time	Κάθε φορά
-Every category detected as {1}	Κάθε κατηγορία που εντοπίστηκε ως {1}
 Every category is hidden. Settings brings them back.	Όλες οι κατηγορίες είναι κρυφές. Μπορείτε να τις επαναφέρετε από τις Ρυθμίσεις.
 Every server on this Plex account is already added	Όλοι οι διακομιστές αυτού του λογαριασμού Plex έχουν ήδη προστεθεί
 Every shortcut back to its usual key	Όλες οι συντομεύσεις πίσω στο συνηθισμένο πλήκτρο
@@ -537,7 +538,8 @@ How to copy	Πώς γίνεται η αντιγραφή
 Hungarian	Ουγγρικά
 Hungary	Ουγγαρία
 I forgot the PIN	Ξέχασα το PIN
-IMD TV for Linux, Windows and macOS	IMD TV για Linux, Windows και macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	Το IMD TV κλείνει όσο ενημερώνεται και μετά ανοίγει ξανά. Οι λίστες και οι ρυθμίσεις σου διατηρούνται.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV για Linux, Windows και macOS. Πάτησε OK για έλεγχο ενημερώσεων
 IMD TV is already open.	Το IMD TV είναι ήδη ανοιχτό.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	Το IMD TV χρειάζεται OpenGL και το πρόγραμμα οδήγησης γραφικών αυτού του υπολογιστή δεν το προσφέρει.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	Το IMD TV χρησιμοποιεί το Trakt, αλλά δεν υποστηρίζεται ούτε είναι πιστοποιημένο από το Trakt.
@@ -556,6 +558,7 @@ Indonesia	Ινδονησία
 Indonesian	Ινδονησιακά
 Info Bar Stays For	Διάρκεια γραμμής πληροφοριών
 Info Overlay	Επικάλυψη πληροφοριών
+Installing…	Εγκατάσταση…
 International	Διεθνή
 Invalid username or password	Μη έγκυρο όνομα χρήστη ή κωδικός
 Iran	Ιράν
@@ -579,6 +582,7 @@ Its films, series and watch progress are removed.	Οι ταινίες, οι σε
 Its followers keep what they copied, and have to be paired again to follow it later.	Οι δευτερεύουσες συσκευές κρατούν ό,τι αντέγραψαν και χρειάζονται νέα σύζευξη για να τον ακολουθήσουν αργότερα.
 Its guide goes too	Διαγράφεται και ο οδηγός της
 Its name, then Enter	Το όνομά του και μετά Enter
+Its page opens in your browser, to download it from.	Η σελίδα λήψης ανοίγει στο πρόγραμμα περιήγησής σου.
 Its programmes come with the next guide update	Τα προγράμματά του έρχονται με την επόμενη ενημέρωση του οδηγού
 Ivory Coast	Ακτή Ελεφαντοστού
 Jamaica	Τζαμάικα
@@ -685,6 +689,7 @@ Looking for sources	Αναζήτηση πηγών
 Looking on this network	Αναζήτηση σε αυτό το δίκτυο
 Looking…	Αναζήτηση…
 Looks for a new version when the app opens	Ψάχνει για νέα έκδοση όταν ανοίγει η εφαρμογή
+Looks for a new version when the app opens. Off: only About › Version looks.	Ψάχνει για νέα έκδοση όταν ανοίγει η εφαρμογή. Ανενεργό: μόνο από το Σχετικά › Έκδοση.
 Looks for masters on this network	Ψάχνει για κύριες συσκευές σε αυτό το δίκτυο
 Luxembourg	Λουξεμβούργο
 MAC Address	Διεύθυνση MAC
@@ -816,6 +821,7 @@ None found	Δεν βρέθηκε τίποτα
 None found. The box and this computer must be on the same network, with sync open on the box.	Δεν βρέθηκε τίποτα. Η συσκευή και αυτός ο υπολογιστής πρέπει να είναι στο ίδιο δίκτυο, με τον συγχρονισμό ανοιχτό στη συσκευή.
 None of the leagues or teams you follow play on this day	Καμία διοργάνωση ή ομάδα που ακολουθείτε δεν παίζει αυτή τη μέρα
 None of these are in your playlists	Κανένα από αυτά δεν υπάρχει στις λίστες σου
+Nordic	Σκανδιναβικά
 Normal	Κανονικό
 North Macedonia	Βόρεια Μακεδονία
 Norway	Νορβηγία
@@ -1184,6 +1190,7 @@ Slovenia	Σλοβενία
 Small	Μικρό
 Snooker	Σνούκερ
 Somalia	Σομαλία
+Something is being recorded or downloaded. Update when it is done.	Γίνεται εγγραφή ή λήψη. Κάνε την ενημέρωση όταν ολοκληρωθεί.
 Sort By	Ταξινόμηση κατά
 Sort By…	Ταξινόμηση κατά…
 Sort manually?	Χειροκίνητη ταξινόμηση;
@@ -1558,6 +1565,7 @@ X-Large	Πολύ μεγάλο
 Xtream request failed: HTTP {1} {2}	Το αίτημα Xtream απέτυχε: HTTP {1} {2}
 Yemen	Υεμένη
 Yesterday	Χθες
+You have the latest version	Έχετε την πιο πρόσφατη έκδοση
 Your Categories	Οι κατηγορίες σας
 Your Categories in Every Playlist	Οι κατηγορίες σας σε κάθε λίστα
 Your EPG Sources	Οι πηγές EPG σας
@@ -1588,6 +1596,8 @@ updated {1}	ενημερώθηκε: {1}
 {1} Seasons	{1} κύκλοι
 {1} can't be found. Check the address and your internet connection	Το {1} δεν βρέθηκε. Ελέγξτε τη διεύθυνση και τη σύνδεσή σας στο διαδίκτυο
 {1} can't be used: {2}	Το {1} δεν μπορεί να χρησιμοποιηθεί: {2}
+{1} categories	{1} κατηγορίες
+{1} category	{1} κατηγορία
 {1} channel hidden	{1} κανάλι κρυμμένο
 {1} channel merged	{1} κανάλι συγχωνεύτηκε
 {1} channel shown	{1} κανάλι ορατό

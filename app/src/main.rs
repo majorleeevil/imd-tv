@@ -24,6 +24,7 @@ mod sports;
 mod system;
 mod tr;
 mod ui;
+mod updates;
 mod vod;
 
 use engine::Engine;
@@ -279,13 +280,13 @@ fn run() -> Result<ExitCode, String> {
     if !first && a.settings().last_channel_on_start {
         a.job(|e| { let id = e.number("channel", 0.0) as i64; imd_core::lists::by_ids(&e.db, e.providers.active()?.unwrap_or(0), &[id], &e.settings()) }, |a, r| if let Some(c) = r.ok().and_then(|l| l.into_iter().next()) && !a.play.anything() { a.play.live(a, c, false) });
     }
-    if !selftest::on() && !std::env::args().any(|a| a == "--no-updates") { a.update(false, true); }
+    if !selftest::on() && !std::env::args().any(|a| a == "--no-updates") { a.update(false, true); updates::look(&a); }
 
     let (tick, minute, due) = (Timer::default(), Timer::default(), Timer::default());
     tick.start(TimerMode::Repeated, Duration::from_millis(500), || if let Some(a) = app() { a.play.tick(&a); a.multi.tick(&a); a.rec.tick(&a); });
     let mut last = 0;
     minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } if let Some(a) = app() { a.sports.tick(&a); a.rec.remind(&a); a.measure(); } });
-    due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false) });
+    due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false); if !selftest::on() && !std::env::args().any(|a| a == "--no-updates") { updates::look(&a); } });
     drop(a);
     let failed = Rc::new(std::cell::Cell::new(false));
     let _script = if selftest::on() { Some(script::play(&w, selftest::SCRIPT, failed.clone())) } else { arg("--script").map(|f| script::run(&w, &f, failed.clone())) };
@@ -307,6 +308,7 @@ fn run() -> Result<ExitCode, String> {
         let _ = wait.recv_timeout(Duration::from_secs(4));
     }
     drop(alone);
+    updates::open_again();
     if selftest::on() { selftest::finish(!failed.get() && broken.borrow().is_none(), script::told(), &dir); }
     match broken.take() { Some(e) => Err(no_opengl(e)), None => Ok(ExitCode::from(failed.get() as u8)) }
 }

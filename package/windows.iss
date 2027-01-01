@@ -12,6 +12,9 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
 WizardStyle=modern
+; The app may be closing still when its update begins.
+CloseApplications=force
+RestartApplications=no
 SetupIconFile=imd-tv.ico
 UninstallDisplayIcon={app}\imd-tv.exe
 OutputDir=..\dist
@@ -36,3 +39,11 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 
 [Run]
 Filename: "{app}\imd-tv.exe"; Description: "{cm:LaunchProgram,IMD TV}"; Flags: nowait postinstall skipifsilent
+; An update from inside the app, which closed for it.
+Filename: "{app}\imd-tv.exe"; Flags: nowait; Check: Updating
+
+[Code]
+function Updating: Boolean;
+begin
+  Result := ExpandConstant('{param:start|0}') = '1';
+end;

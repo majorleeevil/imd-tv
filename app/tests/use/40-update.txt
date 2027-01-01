@@ -1,0 +1,19 @@
+# About › Version finds a newer one; Later leaves it
+key Ctrl+,
+wait 300
+section App
+expect Check for Updates[on]
+section About
+pick Version
+expect dialog=[IMD TV 9.9.9 is available
+expect Updates from inside the app
+expect Smoother scrolling
+shot update.png
+pick Later
+refuse dialog=[IMD TV
+# Update Now puts it in place, closes the app and opens the new one
+pick Version
+expect dialog=[IMD TV 9.9.9 is available
+pick Update Now
+wait 8000
+say

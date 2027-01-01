@@ -154,7 +154,8 @@ How to copy	Cum se copiază
 Hungarian	Maghiară
 Hungary	Ungaria
 I forgot the PIN	Am uitat PIN-ul
-IMD TV for Linux, Windows and macOS	IMD TV pentru Linux, Windows și macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV se închide în timpul actualizării, apoi se redeschide. Playlisturile și setările tale se păstrează.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV pentru Linux, Windows și macOS. Apasă OK pentru a căuta actualizări
 IMD TV is already open.	IMD TV este deja deschis.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV are nevoie de OpenGL, iar driverul grafic al acestui computer nu îl oferă.
 Iceland	Islanda
@@ -183,6 +184,7 @@ Its films, series and watch progress are removed.	Filmele, serialele și progres
 Its followers keep what they copied, and have to be paired again to follow it later.	Followerii păstrează ce au copiat și trebuie asociați din nou pentru a-l urmări mai târziu.
 Its guide goes too	Se șterge și ghidul lui
 Its name, then Enter	Numele, apoi Enter
+Its page opens in your browser, to download it from.	Pagina de descărcare se deschide în browser.
 Its programmes come with the next guide update	Programele lui vin la următoarea actualizare a ghidului
 Ivory Coast	Côte d’Ivoire
 Japan	Japonia
@@ -361,6 +363,7 @@ Signs out on this computer. Your history stays on Trakt.	Te deconectează pe ace
 Sleep timer: playing stops in 1 minute	Temporizator de oprire: redarea se oprește în 1 minut
 Slovak	Slovacă
 Slovakia	Slovacia
+Something is being recorded or downloaded. Update when it is done.	O înregistrare sau o descărcare este în curs. Actualizează după ce se termină.
 Sound Off	Oprește sunetul
 Sound On	Pornește sunetul
 Sound On or Off	Pornește sau oprește sunetul

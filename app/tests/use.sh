@@ -13,5 +13,8 @@ play() { # script, data folder
   if [ $r = 0 ]; then echo "pass $(basename "$1")"; else echo "FAIL $(basename "$1") ($r)"; grep -A1 '^FAIL\|panicked' "$(basename "$1" .txt).out" | cut -c1-1200; bad=1; fi
 }
 if [ ! -d base ]; then play "$here/use/0-first.txt" base; [ $bad = 0 ] || { rm -rf base; echo "in $out"; exit 1; }; fi
-for s in "${@:-$here/use/[1-9]*.txt}"; do for f in $s; do n=$(basename "$f" .txt); rm -rf "data-$n"; from=base; [ "$n" = 8-again ] && from=data-7-start; cp -r $from "data-$n"; play "$f" "data-$n"; done; done
+for s in "${@:-$here/use/[1-9]*.txt}"; do for f in $s; do n=$(basename "$f" .txt); rm -rf "data-$n"; from=base; [ "$n" = 8-again ] && from=data-7-start; cp -r $from "data-$n"
+  # The file this AppImage would be, which an update replaces.
+  if [ "$n" = 40-update ]; then echo old > update.AppImage; APPIMAGE=$PWD/update.AppImage play "$f" "data-$n"; grep -q "the new version" update.AppImage && [ -x update.AppImage ] || { echo "FAIL 40-update: the file is the old one"; bad=1; }; else play "$f" "data-$n"; fi
+done; done
 echo "in $out"; exit $bad

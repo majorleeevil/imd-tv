@@ -17,15 +17,15 @@ A Box	Dekoder
 A ClearKey key is neither hex nor base64	Klucz ClearKey nie jest ani szesnastkowy, ani base64
 A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it.	PIN sprawia, że zablokowanych kategorii, kanałów i programów nie da się bez niego oglądać. To nie sejf: kto ma dostęp do plików tego komputera, może go obejść.
 A backup saved by IMD TV on a TV box	Kopia zapisana przez IMD TV na urządzeniu TV
-A category of the newest movies and series (by the date the playlist gives) after Continue Watching	Kategoria najnowszych filmów i seriali (według daty z playlisty) po Kontynuuj oglądanie
-A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	Kanał bez przewodnika używa przewodnika kanału o tej samej nazwie, np. Sport HEVC używa Sport
+A category of the newest movies and series (by the date the playlist gives) after Continue Watching	Pokazuje najnowsze filmy i seriale (według daty z playlisty) tuż za sekcją Kontynuuj oglądanie
+A channel with no guide uses one with the same name, e.g. Sport HEVC uses Sport	Kanał bez własnego przewodnika pobiera go z podobnego kanału, np. Sport HEVC używa Sport
 A coloured dot on each channel’s logo and by the playlist’s name, to tell playlists apart	Kolorowa kropka na logo kanału i przy nazwie playlisty, aby je odróżnić
 A hex colour such as #E5A00D. Leave it empty for the theme's own	Kolor hex, np. #E5A00D. Zostaw puste, by użyć koloru motywu
 A media server has to load something	Serwer multimediów musi coś wczytywać
 A playlist has to load something	Playlista musi coś wczytywać
 A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open	Powiadomienie 5 minut przed meczem obserwowanej drużyny. Wyniki są wtedy pobierane, gdy aplikacja jest otwarta
 A recording is using this playlist's connection	Nagranie korzysta z połączenia tej playlisty
-A smaller header makes the guide taller, with more channels	Mniejszy nagłówek powiększa przewodnik i mieści więcej kanałów
+A smaller header makes the guide taller, with more channels	Mniejszy nagłówek daje więcej miejsca na listę kanałów
 A to Z	Od A do Z
 A ▶ before the name of the channel that is playing, so you can find it again after scrolling the guide	▶ przed nazwą odtwarzanego kanału, aby łatwo go znaleźć po przewinięciu przewodnika
 API Key	Klucz API
@@ -39,7 +39,7 @@ Accent Text Colour	Kolor tekstu akcentu
 Account	Konto
 Account {1}	Konto {1}
 Across Categories	Między kategoriami
-Add & Update	Dodaj & zaktualizuj
+Add & Update	Dodaj i zaktualizuj
 Add Add-Ons by URL	Dodaj dodatki przez URL
 Add Another Add-On	Dodaj kolejny dodatek
 Add Category	Dodaj kategorię
@@ -71,11 +71,11 @@ Add-on Address	Adres dodatku
 Added. Update the guide to read it	Dodano. Zaktualizuj przewodnik, aby go wczytać
 Adding server…	Dodawanie serwera…
 Address, login and name	Adres, logowanie i nazwa
-Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	Dodaje do listy Wszystkie sportowe, Wszystkie wiadomości, Wszystkie dla dzieci i inne; każdy zbiera kategorie playlisty z tym w nazwie
+Adds All sports, All news, All kids and more to the list, each gathering the playlist's categories with that in the name	Dodaje do listy grupy Wszystkie sportowe, Wszystkie wiadomości, Wszystkie dla dzieci i inne, zbierając kategorie playlisty zawierające daną nazwę
 Adds a category with every channel of the categories you show (up to 5,000)	Dodaje kategorię ze wszystkimi kanałami z widocznych kategorii (do 5000)
-Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	Dodaje kategorię z ulubionymi, których nie skończono oglądać. Serial wraca, gdy ma nowe odcinki.
+Adds a category with the favourites you haven’t finished. A series comes back when it gets new episodes.	Dodaje kategorię z niedokończonymi ulubionymi tytułami. Serial wraca do niej, gdy pojawią się nowe odcinki.
 Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved	Dodaje przycisk ↗ obok Odtwórz oraz Zewnętrzny odtwarzacz w menu, aby otwierać filmy, odcinki i kanały na żywo w innej aplikacji wideo. Miejsce przerwania nie jest zapisywane
-Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	Dodaje obejrzane do końca filmy i odcinki do historii Trakt, oznacza to, co obejrzano gdzie indziej, i pokazuje listę do obejrzenia z Trakt
+Adds the movies and episodes you finish to your Trakt history, marks what you’ve watched elsewhere, and shows your Trakt watchlist	Zapisuje obejrzane filmy i odcinki w historii Trakt, synchronizuje postępy z innych urządzeń i wyświetla Twoją listę do obejrzenia
 Adults	Dorośli
 Afghanistan	Afganistan
 Africa (Other Countries)	Afryka (inne kraje)
@@ -93,7 +93,7 @@ All as One List	Wszystko na jednej liście
 Allow {1}?	Zezwolić urządzeniu {1}?
 Alphabetical	Alfabetycznie
 Also in the player, under Sound and subtitles	Także w odtwarzaczu, w sekcji Dźwięk i napisy
-Always shown, so the menu can't lock you out	Zawsze widoczne, aby menu cię nie zablokowało
+Always shown, so the menu can't lock you out	Zawsze widoczne, aby menu Cię nie zablokowało
 American Football	Futbol amerykański
 Another App	Inna aplikacja
 Another app can't play this	Inna aplikacja nie może tego odtworzyć
@@ -108,7 +108,7 @@ As in Settings ({1})	Jak w Ustawieniach ({1})
 As the guide	Jak w przewodniku
 Asia	Azja
 Asia (Other Countries)	Azja (inne kraje)
-Ask for a PIN before rated content or a locked category plays	Pytaj o PIN przed odtworzeniem treści z klasyfikacją lub z zablokowanej kategorii
+Ask for a PIN before rated content or a locked category plays	Wymaga PIN-u przed włączeniem zablokowanej kategorii lub programu z ograniczeniem wiekowym
 Ask for the PIN	Pytaj o PIN
 Ask to Watch from the Start	Pytaj o oglądanie od początku
 Asking for its playlists	Pobieranie playlist z urządzenia
@@ -136,11 +136,11 @@ Back to the menu	Wróć do menu
 Background Colour	Kolor tła
 Background colour of {1}	Kolor tła motywu {1}
 Backup	Kopia zapasowa
-Backup & Restore	Kopia zapasowa & przywracanie
-Backup & Sync	Kopia zapasowa & synchronizacja
+Backup & Restore	Kopia zapasowa i przywracanie
+Backup & Sync	Kopia zapasowa i synchronizacja
 Backup Word	Słowo zapasowe
 Backup word set	Słowo zapasowe ustawione
-Backups and sync through your own Google Drive	Kopie i synchronizacja przez Twój własny Dysk Google
+Backups and sync through your own Google Drive	Kopie i synchronizacja na Twoim Dysku Google
 Bahrain	Bahrajn
 Bangladesh	Bangladesz
 Basketball	Koszykówka
@@ -149,11 +149,11 @@ Before You Turn On Sync	Zanim włączysz synchronizację
 Belarus	Białoruś
 Belgium	Belgia
 Below Provider Categories	Pod kategoriami dostawcy
-Blend the preview into the background; off shows it as a framed box	Wtapia podgląd w tło; po wyłączeniu jest pokazywany w ramce
+Blend the preview into the background; off shows it as a framed box	Łagodnie wtapia podgląd w tło. Wył.: podgląd w ramce
 Bolivia	Boliwia
 Borrow Guide from Similar Channels	Pożyczaj przewodnik od podobnych kanałów
 Bosnia and Herzegovina	Bośnia i Hercegowina
-Both	Oba
+Both	Oba miejsca
 Boxing	Boks
 Brazil	Brazylia
 Browse Files…	Przeglądaj pliki…
@@ -162,7 +162,7 @@ Bulgaria	Bułgaria
 Bulgarian	Bułgarski
 By hand	Ręcznie
 CATEGORIES	KATEGORIE
-Can't play {1}: {2}	Nie można odtworzyć: {1}: {2}
+Can't play {1}: {2}	Nie można odtworzyć {1}: {2}
 Can't reach TMDB	Nie można połączyć się z TMDB
 Can't reach {1} from this TV	Nie można połączyć się z {1} z tego telewizora
 Can't reach {1} from this computer	Nie można połączyć się z {1} z tego komputera
@@ -175,11 +175,11 @@ Caribbean	Karaiby
 Cast	Obsada
 Cast & Title Logos	Obsada i logo tytułów
 Cast: {1}	Obsada: {1}
-Catch-Up	Oglądanie wstecz
-Catch-Up Category	Kategoria Catch-up
-Catch-Up Time Offset	Przesunięcie czasu oglądania wstecz
-Catch-Up on {1}	Oglądanie wstecz: {1}
-Catch-up in the live category list (catch-up from the guide still works)	Catch-up na liście kategorii telewizji na żywo (catch-up z przewodnika nadal działa)
+Catch-Up	Archiwum TV
+Catch-Up Category	Kategoria Archiwum TV
+Catch-Up Time Offset	Przesunięcie czasu archiwum TV
+Catch-Up on {1}	Archiwum na {1}
+Catch-up in the live category list (catch-up from the guide still works)	Pokazuje kategorię Archiwum TV na liście kanałów (archiwum w przewodniku działa zawsze)
 Categories	Kategorie
 Categories A–Z	Kategorie A–Z
 Categories Chosen: {1}	Wybrane kategorie: {1}
@@ -206,12 +206,12 @@ Channel Numbers	Numery kanałów
 Channel Tiles	Kafelki kanałów
 Channel logos from the tv-logos collection. Each one is downloaded the first time it is shown	Logo kanałów z kolekcji tv-logos. Każde jest pobierane przy pierwszym wyświetleniu
 Channel names written all in capitals show as “Sky Movies Action”; initials such as BBC, ITV and HD stay in capitals	Nazwy kanałów pisane wielkimi literami pokazują się jako „Sky Movies Action”; skróty jak BBC, ITV i HD zostają wielkimi literami
-Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	Kanał {1} jest przypisany do: {2}. Jeśli naciśniesz Potwierdź, kanał {2} zostanie przeniesiony na {3}.
+Channel {1} is assigned to {2}. If you press Confirm, {2} will move to {3}.	Numer {1} jest już przypisany do kanału {2}. Po potwierdzeniu {2} zostanie przeniesiony na {3}.
 Channels	Kanały
-Channels & Categories	Kanały & kategorie
+Channels & Categories	Kanały i kategorie
 Channels go back to their other logos.	Kanały wrócą do swoich innych logo.
 Channels in Guide	Kanały w przewodniku
-Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	Kanały w kategorii różniące się tylko prefiksem / sufiksem albo Channel 1 zamiast Channel One itp. są pokazywane jako jeden kanał.
+Channels in a category that differ only by prefix / suffix, or Channel 1 instead of Channel One, and so on, show as a single channel.	Łączy w jeden kanał duplikaty różniące się tylko prefiksem, sufiksem lub zapisem (np. Channel 1 i Channel One).
 Channels shown	Widoczne kanały
 Channels with no guide whose name looks like an event (it has "vs", "PPV", "Event" or a time, e.g. "ESPN+ 07: Duke vs UNC 7:00 PM") show that name as the programme	Kanały bez przewodnika, których nazwa wygląda na wydarzenie (ma „vs”, „PPV”, „Event” lub godzinę, np. „ESPN+ 07: Duke vs UNC 7:00 PM”), pokazują tę nazwę jako program
 Check for Updates	Sprawdzaj aktualizacje
@@ -232,7 +232,7 @@ Clear Watch History	Wyczyść historię
 Clear guide data?	Wyczyścić dane przewodnika?
 Clear watch history?	Wyczyścić historię oglądania?
 ClearKey channel without keys	Kanał ClearKey bez kluczy
-ClearKey key set without “{1}”	Zestaw kluczy ClearKey bez „{1}”
+ClearKey key set without “{1}”	W zestawie kluczy ClearKey brakuje „{1}”
 ClearKey key “{1}” is neither hex nor base64	Klucz ClearKey „{1}” nie jest ani hex, ani base64
 ClearKey keys and key ids must be 16 bytes	Klucze ClearKey i identyfikatory kluczy muszą mieć 16 bajtów
 Clock	Zegar
@@ -270,6 +270,7 @@ Copying {1}	Kopiowanie: {1}
 Costa Rica	Kostaryka
 Couldn't add the server	Nie udało się dodać serwera
 Couldn't be loaded: {1}	Nie udało się wczytać: {1}
+Couldn't check for updates. Check your connection	Nie udało się sprawdzić aktualizacji. Sprawdź połączenie
 Couldn't connect to {1}	Nie udało się połączyć z {1}
 Couldn't copy that picture	Nie udało się skopiować tego obrazu
 Couldn't load the playlist: {1}	Nie udało się wczytać playlisty: {1}
@@ -292,10 +293,10 @@ Cyprus	Cypr
 Czech	Czeski
 Czechia	Czechy
 D	R
-DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	Błąd DRM ({1}): licencja lub klucze zostały odrzucone albo to urządzenie nie obsługuje tego DRM
+DRM error ({1}): the licence or keys were refused, or this device can't play this DRM	Błąd DRM ({1}): odrzucona licencja lub klucze albo brak obsługi tego DRM na urządzeniu
 Danish	Duński
 Dark	Ciemny
-Dark uses near-black versions of the theme colour	Ciemny używa prawie czarnych odcieni koloru motywu
+Dark uses near-black versions of the theme colour	Tryb ciemny stosuje bardzo ciemne odcienie koloru motywu
 Darts	Dart
 Date	Data
 Date Format	Format daty
@@ -339,6 +340,7 @@ Downloading	Pobieranie
 Downloading {1}	Pobieranie: {1}
 Downloading {1} ({2} of {3})	Pobieranie {1} ({2} z {3})
 Downloading · {1}	Pobieranie · {1}
+Downloading…	Pobieranie…
 Downloading… {1}%	Pobieranie… {1}%
 Dutch	Niderlandzki
 EPG Logos	Logo EPG
@@ -389,7 +391,6 @@ Europe (Other Countries)	Europa (inne kraje)
 Even Logo Sizes	Równe rozmiary logo
 Event Channels: Name as Guide	Kanały wydarzeń: nazwa jako przewodnik
 Every Time	Za każdym razem
-Every category detected as {1}	Każda kategoria rozpoznana jako {1}
 Every category is hidden. Settings brings them back.	Wszystkie kategorie są ukryte. Przywrócisz je w Ustawieniach.
 Every server on this Plex account is already added	Wszystkie serwery z tego konta Plex zostały już dodane
 Every shortcut back to its usual key	Wszystkie skróty wracają do zwykłych klawiszy
@@ -412,7 +413,7 @@ Favourites	Ulubione
 Favourites and Recent Channels	Ulubione i ostatnie kanały
 Favourites and Your Categories First	Najpierw Ulubione i Twoje kategorie
 Favourites per Playlist	Ulubione dla każdej playlisty
-Favourites show only the favourites of the playlist in use, not those of every playlist	Ulubione pokazują tylko ulubione używanej playlisty, nie wszystkich playlist
+Favourites show only the favourites of the playlist in use, not those of every playlist	Pokazuje w Ulubionych tylko kanały z aktywnej playlisty
 Fill	Wypełnij
 Films and episodes you save wait for each other instead of all downloading at once	Zapisywane filmy i odcinki czekają na siebie, zamiast pobierać się naraz
 Final	Finał
@@ -425,7 +426,7 @@ First Priority	Pierwszy priorytet
 Follow it	Podążaj za nim
 Followed Games Only	Tylko obserwowane mecze
 Followers	Podrzędne
-Following {1}: changes made here are replaced at the next sync.	Śledzenie: {1}. Zmiany wprowadzone tutaj zostaną zastąpione przy następnej synchronizacji.
+Following {1}: changes made here are replaced at the next sync.	Synchronizacja z: {1}. Zmiany wprowadzone tutaj zostaną zastąpione przy następnej synchronizacji.
 Font	Czcionka
 Football	Piłka nożna
 For Nuvio and other Stremio add-on users: no account needed	Dla użytkowników Nuvio i innych dodatków Stremio: bez konta
@@ -442,14 +443,14 @@ Frame: Around the Tile	Ramka: wokół kafelka
 France	Francja
 Free Space	Wolne miejsce
 Free and open source software. It comes with no warranty	Wolne i otwarte oprogramowanie. Bez żadnej gwarancji
-Free and open source. Buy me a coffee if you'd like	Darmowa i open source. Możesz postawić mi kawę
+Free and open source. Buy me a coffee if you'd like	Darmowy i open source. Możesz postawić mi kawę
 French	Francuski
 From your account on the subtitle site. Kept on this computer only, not in backups	Z Twojego konta w serwisie z napisami. Przechowywane tylko na tym komputerze, nie w kopiach zapasowych
 From {1}, Record For	Od {1} nagrywaj przez
 Full Screen	Pełny ekran
 Full Screen After	Pełny ekran po
 Full Time	Koniec meczu
-Full screen live TV: what this arrow does	Telewizja na żywo na pełnym ekranie: co robi ta strzałka
+Full screen live TV: what this arrow does	Akcja tej strzałki na pełnym ekranie
 GA	BS
 GD	RB
 GF	BZ
@@ -482,7 +483,7 @@ Guide Time Offset: {1}	Przesunięcie czasu przewodnika: {1}
 Guide addresses	Adresy przewodników
 Guide for {1}	Przewodnik dla kanału {1}
 Guide rows, header and titles	Wiersze przewodnika, nagłówek i tytuły
-Guide times drift: scheduled recordings start this much earlier	Czasy w przewodniku się rozjeżdżają: zaplanowane nagrania zaczynają się o tyle wcześniej
+Guide times drift: scheduled recordings start this much earlier	Zapas przed startem zaplanowanego nagrania na wypadek przesunięcia w ramówce
 Half-time	Przerwa
 Handball	Piłka ręczna
 Header Size	Rozmiar nagłówka
@@ -498,7 +499,7 @@ Hide Header Channels	Ukryj kanały nagłówkowe
 Hide divider rows such as “#### CHANNEL ####”	Ukrywa wiersze-separatory, np. „#### KANAŁ ####”
 Hide or show the {1} ticked channel	Ukryj lub pokaż {1} zaznaczony kanał
 Hide or show the {1} ticked channels	Ukryj lub pokaż {1} zaznaczonych kanałów
-Hide scores, results, match events and recent form	Ukryj wyniki, rezultaty, zdarzenia meczu i ostatnią formę
+Hide scores, results, match events and recent form	Ukrywa wyniki, przebieg meczu i ostatnią formę
 Hide the Add Tile	Ukryj kafelek dodawania
 Hide the Menu Until It's Used	Ukryj menu, dopóki nie zostanie użyte
 Hide this category	Ukryj tę kategorię
@@ -509,18 +510,18 @@ Hold {1} to return to full screen	Przytrzymaj {1}, aby wrócić do pełnego ekra
 Home	Start
 Home Page	Strona główna
 Hong Kong	SRA Hongkong (Chiny)
-How dates show next to the clock. Each choice shows today as an example	Jak daty są pokazywane obok zegara. Każda opcja pokazuje dzisiejszą datę jako przykład
-How each tab is drawn in the top menu	Jak każda karta jest pokazana w górnym menu
+How dates show next to the clock. Each choice shows today as an example	Format daty obok zegara (na przykładzie dzisiejszej daty)
+How each tab is drawn in the top menu	Wygląd kart w górnym menu
 How far Left jumps back in movies, series and catch-up. Default: 5 s.	Jak daleko W lewo cofa w filmach, serialach i oglądaniu wstecz. Domyślnie: 5 s.
 How far Right jumps in movies, series and catch-up. Default: 15 s.	Jak daleko W prawo przeskakuje w filmach, serialach i oglądaniu wstecz. Domyślnie: 15 s.
-How long a long programme description waits before it scrolls	Jak długo długi opis programu czeka, zanim zacznie się przewijać
+How long a long programme description waits before it scrolls	Opóźnienie przed rozpoczęciem przewijania długiego opisu
 How long an unlock lasts	Jak długo trwa odblokowanie
 How long the channel info stays on screen in full screen, after a key, the mouse or a channel change	Jak długo informacje o kanale zostają na pełnym ekranie po naciśnięciu klawisza, ruchu myszy lub zmianie kanału
 How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more	Ile wierszy kanałów przewodnik pokazuje naraz; przy większej liczbie są niższe i mają mniejszy tekst. W dużym oknie zmieści się więcej
-How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	Ile wierszy plakatów pokazują strony Filmy i Seriale naraz; 2 wiersze to mniejsze plakaty
-How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	Ile strumienia jest wczytywane przed odtwarzaniem i ponownie po zatrzymaniu. Więcej oznacza mniej przerw, ale wolniejszy start. Działa od następnego kanału lub tytułu, który uruchomisz.
+How many rows of posters the Movies and Series pages show at once; 2 rows uses smaller posters	Liczba wierszy plakatów w Filmach i Serialach (2 wiersze = mniejsze plakaty)
+How much of the stream to load before it plays, and again after it stalls. More means fewer stalls but a slower start. Applies from the next channel or title you start.	Ilość buforowanych danych przed startem i po zacięciu. Większy bufor zmniejsza ryzyko przerw, ale wydłuża start. Zmiana działa od kolejnego kanału lub tytułu
 How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top	Ile miejsca przewodnik daje nazwom kanałów; resztę dostają programy. Duży i Bardzo duży pokazują też nazwę kanału obok logo na górze
-How much the picture behind the top menu is darkened	Jak mocno przyciemniony jest obraz za górnym menu
+How much the picture behind the top menu is darkened	Stopień przyciemnienia obrazu za górnym menu
 How often every media server downloads its films and series again in the background	Jak często każdy serwer multimediów ponownie pobiera swoje filmy i seriale w tle
 How often every playlist downloads again in the background	Jak często każda playlista jest ponownie pobierana w tle
 How often the guide downloads in the background	Jak często przewodnik jest pobierany w tle
@@ -529,10 +530,11 @@ How to copy	Jak skopiować
 Hungarian	Węgierski
 Hungary	Węgry
 I forgot the PIN	Nie pamiętam kodu PIN
-IMD TV for Linux, Windows and macOS	IMD TV dla systemów Linux, Windows i macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV zamknie się na czas aktualizacji, a potem otworzy się ponownie. Playlisty i ustawienia zostaną zachowane.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV dla systemów Linux, Windows i macOS. Naciśnij OK, aby sprawdzić aktualizacje
 IMD TV is already open.	IMD TV jest już otwarte.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV potrzebuje OpenGL, a sterownik graficzny tego komputera go nie oferuje.
-IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV korzysta z Trakt, ale nie jest wspierana ani certyfikowana przez Trakt.
+IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV korzysta z Trakt, ale nie jest zatwierdzony ani certyfikowany przez Trakt.
 IMD TV {1} is available	Dostępny jest IMD TV {1}
 Ice Hockey	Hokej na lodzie
 Iceland	Islandia
@@ -540,7 +542,7 @@ Icon & Name	Ikona i nazwa
 Icon Only	Tylko ikona
 In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen	W TV na żywo na pełnym ekranie Esc przełącza między dwoma ostatnimi kanałami. Pełny ekran zamyka klawisz Pełny ekran lub podwójne kliknięcie
 In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.	W filmach, serialach i oglądaniu wstecz W lewo i W prawo przeskakują od razu, gdy przyciski są ukryte. Wyłączone: najpierw pokazują przyciski. Enter zawsze je pokazuje.
-In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	W serialach z playlist, z darmowej listy społeczności IntroDB. IntroDB dowie się, który odcinek odtwarzasz.
+In playlists’ series, from IntroDB’s free community list. IntroDB is told which episode you play.	Działa w serialach z playlist na podstawie listy społeczności IntroDB. Serwis otrzymuje informację, który odcinek odtwarzasz.
 In the list of playlists	Na liście playlist
 In use	W użyciu
 India	Indie
@@ -548,6 +550,7 @@ Indonesia	Indonezja
 Indonesian	Indonezyjski
 Info Bar Stays For	Czas wyświetlania paska informacji
 Info Overlay	Nakładka informacyjna
+Installing…	Instalowanie…
 International	Międzynarodowe
 Invalid username or password	Nieprawidłowa nazwa użytkownika lub hasło
 Iraq	Irak
@@ -570,6 +573,7 @@ Its films, series and watch progress are removed.	Jego filmy, seriale i postęp 
 Its followers keep what they copied, and have to be paired again to follow it later.	Urządzenia podrzędne zachowają to, co skopiowały, ale aby podążać za nim później, trzeba je sparować ponownie.
 Its guide goes too	Jej przewodnik też zniknie
 Its name, then Enter	Nazwa, a potem Enter
+Its page opens in your browser, to download it from.	Strona pobierania otworzy się w przeglądarce.
 Its programmes come with the next guide update	Jego programy pojawią się po następnej aktualizacji przewodnika
 Ivory Coast	Côte d’Ivoire
 Jamaica	Jamajka
@@ -603,7 +607,7 @@ Kuwait	Kuwejt
 L	P
 LIVE Tag on the Preview	Znacznik LIVE w podglądzie
 Language	Język
-Languages & Countries	Języki & kraje
+Languages & Countries	Języki i kraje
 Large	Duży
 Last 5	Ostatnie 5
 Last Channel on Start	Ostatni kanał przy starcie
@@ -652,7 +656,7 @@ Loading	Wczytywanie
 Loading episodes…	Wczytywanie odcinków…
 Loading the playlist	Wczytywanie playlisty
 Loads the libraries switched on above	Wczytuje biblioteki włączone powyżej
-Lock Content Rated	Blokuj treści z klasyfikacją
+Lock Content Rated	Ograniczenie wiekowe
 Lock Content with No Rating	Blokuj treści bez oceny wiekowej
 Lock Settings	Blokuj ustawienia
 Lock a category or a channel from its menu: right-click it.	Zablokuj kategorię lub kanał z jego menu: kliknij prawym przyciskiem.
@@ -665,7 +669,7 @@ Logo Only	Tylko logo
 Logo for {1}	Logo kanału {1}
 Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller	Logo w nagłówku przewodnika. Średni nagłówek pokazuje każdy rozmiar nieco mniejszy; Mały zostaje przy Średnim. Mały zmniejsza też logo w przewodniku
 Logo pack	Pakiet logo
-Logos & Names	Logo & nazwy
+Logos & Names	Logo i nazwy
 Logos on the Left	Logo po lewej
 Logos, name clean-up and header channels	Logo, porządkowanie nazw i kanały nagłówkowe
 Logos: {1}	Logo: {1}
@@ -677,12 +681,13 @@ Looking for sources	Szukanie źródeł
 Looking on this network	Szukanie w tej sieci
 Looking…	Szukanie…
 Looks for a new version when the app opens	Szuka nowej wersji przy otwieraniu aplikacji
+Looks for a new version when the app opens. Off: only About › Version looks.	Szuka nowej wersji przy otwarciu aplikacji. Wył.: tylko w Informacje › Wersja.
 Looks for masters on this network	Szuka urządzeń głównych w tej sieci
 Luxembourg	Luksemburg
 MAC Address	Adres MAC
 MOVIES	FILMY
 Make Main Picture	Ustaw jako główny obraz
-Makes square logos smaller, so they look about as big as wide ones.	Zmniejsza kwadratowe logo, aby wyglądały na podobnej wielkości co szerokie.
+Makes square logos smaller, so they look about as big as wide ones.	Zmniejsza kwadratowe logo, aby miały podobny rozmiar co prostokątne.
 Malaysia	Malezja
 Manage	Zarządzaj
 Manage Channels	Zarządzaj kanałami
@@ -701,7 +706,7 @@ Matched {1} of {2} images	Dopasowano {1} z {2} obrazów
 Matching the guide	Dopasowywanie przewodnika
 Media Servers	Serwery multimediów
 Medium	Średni
-Menu & Top Bar	Menu & górny pasek
+Menu & Top Bar	Menu i górny pasek
 Menu key or right-click to watch in UHD	Klawisz menu lub prawy przycisk, aby oglądać w UHD
 Merge Across	Scalaj w obrębie
 Merge Channel	Scal kanał
@@ -710,7 +715,7 @@ Merge Options	Opcje scalania
 Merge Options · {1}	Opcje scalania · {1}
 Merge across, merge by and playlists	Scalaj w obrębie, scalaj według i playlisty
 Merge by	Scalaj według
-Merge only within each category, or also when the same channel is in different categories	Scalaj tylko w każdej kategorii lub także, gdy ten sam kanał jest w różnych kategoriach
+Merge only within each category, or also when the same channel is in different categories	Scalaj tylko wewnątrz jednej kategorii albo również między różnymi kategoriami
 Merge this playlist's duplicate channels	Scalaj zduplikowane kanały tej playlisty
 Merged into {1}	Scalone z {1}
 Merging	Scalanie
@@ -738,13 +743,13 @@ Movie categories	Kategorie filmów
 Movies	Filmy
 Movies & Series	Filmy i seriale
 Movies & Series Audio Language	Język dźwięku filmów i seriali
-Movies & Series Rows	Wiersze filmów & seriali
-Movies & series and live TV	Filmy & seriale oraz telewizja na żywo
-Movies and Series show everything in one grid under All, in the Sort By order, instead of a row per category	Filmy i Seriale pokazują wszystko w jednej siatce w Wszystkie, w wybranej kolejności, zamiast rzędu na kategorię
+Movies & Series Rows	Wiersze filmów i seriali
+Movies & series and live TV	Napisy w filmach, serialach i telewizji na żywo
+Movies and Series show everything in one grid under All, in the Sort By order, instead of a row per category	Wyświetla wszystkie filmy i seriale w jednej siatce w sekcji Wszystkie zamiast w osobnych wierszach dla kategorii
 Movies and TV shows from a NAS or a computer's shared folder	Filmy i seriale z NAS-a lub udostępnionego folderu komputera
-Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	Filmy i seriale szukają napisów także na tej stronie z Twoim kluczem API; pojawiają się w wyborze napisów odtwarzacza
+Movies and series also look for subtitles on this site with your own API key; they appear in the player's subtitle choices	Pobiera dodatkowe napisy do filmów i seriali z wybranego serwisu (wymaga klucza API). Pojawią się w menu napisów
 Movies and series from the add-ons on your Stremio account	Filmy i seriale z dodatków na Twoim koncie Stremio
-Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	Przeniesienie kanału ustawia sortowanie tej kategorii na Ręcznie. Zaczyna od aktualnie widocznej kolejności.
+Moving a channel sets this category's sorting to Manual. It starts from the order shown now.	Przeniesienie kanału przełączy sortowanie tej kategorii na ręczne, zaczynając od obecnej kolejności.
 Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter	Przejście na kategorię strzałkami od razu pokazuje jej kanały w przewodniku, bez naciskania Enter
 Multi-Line Names	Nazwy wielowierszowe
 Music	Muzyka
@@ -780,8 +785,8 @@ No expiry date	Brak daty wygaśnięcia
 No favourite teams yet: pick a league on the left, then a team.	Brak ulubionych drużyn: wybierz ligę po lewej, potem drużynę.
 No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.	Brak urządzeń podrzędnych. Na drugim urządzeniu ustaw opcję Rola na Podrzędny, potem wybierz Główny i ten komputer.
 No free connection: {1} is recording	Brak wolnego połączenia: trwa nagrywanie {1}
-No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	Brak meczów Twoich drużyn lub rozgrywek w tym dniu. Wybierz je w Ulubione drużyny i Ulubione rozgrywki.
-No games on this day.	Brak meczów w tym dniu.
+No games for your teams or competitions on this day. Pick them in Favourite teams and Favourite competitions.	Brak meczów Twoich drużyn i rozgrywek tego dnia. Dodasz je w sekcjach Ulubione drużyny i Ulubione rozgrywki.
+No games on this day.	Tego dnia nie ma meczów.
 No guide	Bez przewodnika
 No guide for this channel	Brak przewodnika dla tego kanału
 No guide information	Brak informacji z przewodnika
@@ -794,7 +799,7 @@ No movies found	Nie znaleziono filmów
 No programmes found	Nie znaleziono programów
 No recordings yet. Right-click a channel in the guide to record it.	Brak nagrań. Kliknij prawym przyciskiem kanał w przewodniku, aby go nagrać.
 No series found	Nie znaleziono seriali
-No stats for this game yet.	Brak jeszcze statystyk tego meczu.
+No stats for this game yet.	Statystyki tego meczu nie są jeszcze dostępne.
 No subtitles	Bez napisów
 No tables for this sport	Brak tabel dla tego sportu
 No video app was found. Pick one in Settings › Movies & Series › Player App	Nie znaleziono aplikacji wideo. Wybierz ją w Ustawienia › Filmy i seriale › Aplikacja odtwarzacza
@@ -803,7 +808,8 @@ None	Brak
 None found	Nic nie znaleziono
 None found. The box and this computer must be on the same network, with sync open on the box.	Nic nie znaleziono. Urządzenie i ten komputer muszą być w tej samej sieci, a na urządzeniu musi być otwarta synchronizacja.
 None of the leagues or teams you follow play on this day	Tego dnia nie gra żadna obserwowana liga ani drużyna
-None of these are in your playlists	Żadnego z nich nie ma w twoich playlistach
+None of these are in your playlists	Brak w Twoich playlistach
+Nordic	Kraje nordyckie
 Normal	Normalne
 North Macedonia	Macedonia Północna
 Norway	Norwegia
@@ -817,7 +823,7 @@ Not downloaded	Nie pobrano
 Not enough space to import this pack	Za mało miejsca, aby zaimportować ten pakiet
 Not in the desktop app yet	Jeszcze nie w aplikacji na komputer
 Not loaded from this media server	Nie wczytano z tego serwera multimediów
-Not on any of your channels right now	Teraz nie ma na żadnym z Twoich kanałów
+Not on any of your channels right now	Brak transmisji na Twoich kanałach
 Not paired with a TV box	Brak sparowania z urządzeniem TV
 Not supported	Nieobsługiwane
 Not synced yet	Jeszcze nie synchronizowano
@@ -833,29 +839,29 @@ OK Opens Full Screen	OK otwiera pełny ekran
 OK for options · hold OK to move · {1}	OK – opcje · przytrzymaj OK – przenieś · {1}
 OK · {1} · {2} programmes	OK · {1} · audycji: {2}
 Off	Wył.
-Off hides both tabs, for live TV only. Playlists keep their movies and series	Wyłączone ukrywa obie karty, tylko telewizja na żywo. Playlisty zachowują filmy i seriale
-Off keeps it in the list but never downloads or uses it	Wyłączone zostaje na liście, ale nigdy nie jest pobierane ani używane
+Off hides both tabs, for live TV only. Playlists keep their movies and series	Wył.: ukrywa obie karty i zostawia samą telewizję na żywo (dane filmów i seriali pozostają w playlistach)
+Off keeps it in the list but never downloads or uses it	Wyłączone źródło zostaje na liście, ale nie jest pobierane ani używane
 Off: kept, but not shown or updated	Wyłączone: zachowana, ale nie pokazywana ani aktualizowana
-Off: no Home tab, and the app opens on Live TV.	Wyłączone: brak karty Start, aplikacja otwiera się na TV na żywo.
+Off: no Home tab, and the app opens on Live TV.	Wył.: ukrywa kartę Start i uruchamia aplikację na telewizji na żywo.
 On (Live TV Only)	Wł. (tylko TV na żywo)
 On (Universal)	Wł. (wszędzie)
 On Now	Teraz
 On This Computer	Na tym komputerze
 On a phone or computer signed in to Jellyfin, open Settings › Quick Connect and enter this code.	Na telefonie lub komputerze zalogowanym do Jellyfin otwórz Ustawienia › Quick Connect i wpisz ten kod.
 On a phone or computer, open {1} and enter this code	Na telefonie lub komputerze otwórz {1} i wpisz ten kod
-On or off, and which countries they come from	Włączone lub nie i z jakich krajów
+On or off, and which countries they come from	Włączanie logo i wybór krajów
 On time	O czasie
 On your phone or computer, go to plex.tv/link and enter this code.	Na telefonie lub komputerze wejdź na plex.tv/link i wpisz ten kod.
-On {1} at {2}	W {1} o {2}
+On {1} at {2}	Na {1} o {2}
 On: 11:20pm. Off: 11.20pm	Wł.: 11:20pm. Wył.: 11.20pm
 On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories	Włączone: wszystkie playlisty są pod kategoriami przewodnika TV. Wyłączone: tylko kategorie tej playlisty
-On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	Wł.: każda używana playlista dostaje przewodniki open source, więc aktualizacje trwają dłużej. Wył.: tylko bieżąca playlista.
+On: every playlist you use gets open-source guides, so updates take longer. Off: only the playlist in use.	Wł.: przewodniki open source pobierają się dla wszystkich używanych playlist (dłuższa aktualizacja). Wył.: tylko dla aktywnej playlisty.
 One Large	Jeden duży
 One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews	Jedno naciśnięcie Enter lub kliknięcie kanału od razu otwiera pełny ekran; po wyłączeniu pierwsze pokazuje podgląd
 Online Subtitles	Napisy online
-Only direct links play: titles whose add-ons offer only torrents can't play here.	Odtwarzane są tylko bezpośrednie linki: tytuły, których dodatki oferują wyłącznie torrenty, nie mogą być tu odtworzone.
-Only this country's channels in the automatic guide	Tylko kanały z tego kraju w automatycznym przewodniku
-Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	Tylko to, co potrzebne do oglądania: ukrywa SportsHub, Nagrania, Multi-Watch oraz większość ustawień i menu, bez komunikatów o aktualizacjach. Wyłączenie przywraca wszystko.
+Only direct links play: titles whose add-ons offer only torrents can't play here.	Obsługiwane są tylko bezpośrednie linki. Tytuły dostępne wyłącznie jako torrenty nie zostaną odtworzone.
+Only this country's channels in the automatic guide	Uwzględnia w automatycznym przewodniku tylko kanały z tego kraju
+Only what’s needed to watch: hides SportsHub, Recordings, Multi-Watch and most settings and menus, and shows no update messages. Off brings everything back.	Zostawia tylko to, co potrzebne do oglądania: ukrywa SportsHub, Nagrania, Multi-Watch, większość ustawień i powiadomienia o aktualizacjach. Wyłączenie przywraca pełny widok.
 Open	Otwórz
 Open Categories as You Move	Otwieraj kategorie podczas przesuwania
 Open Recordings	Otwórz nagrania
@@ -870,7 +876,7 @@ Open-Source Guides for Every Playlist	Przewodniki open source dla każdej playli
 Open-Source Logos	Logo open source
 Open-source	Open source
 Opening Settings needs the PIN, so nobody else can change them.	Otwarcie Ustawień wymaga PIN-u, aby nikt inny nie mógł ich zmienić.
-Opening a catch-up channel in full screen asks: live, or the programme from its start	Po otwarciu na pełnym ekranie kanału z catch-up pyta: na żywo czy program od początku
+Opening a catch-up channel in full screen asks: live, or the programme from its start	Po włączeniu kanału z archiwum na pełnym ekranie pyta, czy oglądać na żywo, czy od początku programu
 Opening in {1}	Otwieranie w {1}
 Optional	Opcjonalnie
 Optional: XMLTV, with spaces between	Opcjonalnie: XMLTV, oddzielone spacjami
@@ -928,7 +934,7 @@ Playlists & Servers	Playlisty i serwery
 Playlists and guides	Playlisty i przewodniki
 Playlists come from the TV box this app follows. Change them there.	Playlisty pochodzą z urządzenia TV, za którym podąża ta aplikacja. Zmieniaj je tam.
 Playlists it doesn't have are removed here, then both go their own way	Playlisty, których ono nie ma, zostaną stąd usunięte, potem każde działa osobno
-Plays this language when the film or episode has it	Odtwarza ten język, jeśli film lub odcinek go zawiera
+Plays this language when the film or episode has it	Wybiera tę ścieżkę dźwiękową, jeśli jest dostępna
 Plex gave no code	Plex nie podał kodu
 Plex request failed: HTTP {1}	Żądanie Plex nie powiodło się: HTTP {1}
 Plex, Jellyfin, Emby, Stremio and network folders	Plex, Jellyfin, Emby, Stremio i foldery sieciowe
@@ -960,7 +966,7 @@ Pts	Pkt
 Purple	Fioletowy
 Put Back in Its Own Category	Przywróć do własnej kategorii
 Puts every Appearance setting back to its default.	Przywraca domyślne wartości wszystkich ustawień wyglądu.
-Puts the Continue Watching row above Favourites	Umieszcza wiersz Kontynuuj oglądanie nad ulubionymi
+Puts the Continue Watching row above Favourites	Przenosi sekcję Kontynuuj oglądanie nad ulubione
 QR Code for {1}	Kod QR dla {1}
 Qatar	Katar
 Qualifying	Kwalifikacje
@@ -978,35 +984,35 @@ Record	Nagraj
 Record Buttons in the Player	Przyciski nagrywania w odtwarzaczu
 Record Now	Nagraj teraz
 Record Series: {1}	Nagrywaj serial: {1}
-Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	Nagrywaj i Zatrzymaj nagrywanie w odtwarzaczu na żywo. Wyłączenie ukrywa tylko przyciski: nagrywanie z przewodnika i pobieranie catch-up nadal działają.
+Record and Stop Recording in the live player. Off hides only the buttons: recording from the guide and catch-up downloads still work.	Nagrywaj i Zatrzymaj nagrywanie w odtwarzaczu na żywo. Wyłączenie ukrywa tylko przyciski: nagrywanie z przewodnika i pobieranie z archiwum nadal działają.
 Record live channels from the guide (right-click a channel)	Nagrywaj kanały na żywo z przewodnika (kliknij kanał prawym przyciskiem)
-Record on {1}	Nagraj: {1}
+Record on {1}	Nagraj na {1}
 Record {1}	Nagraj {1}
 Record {1}?	Nagrać kanał {1}?
 Recorded	Nagrane
 Recording	Nagrywanie
 Recording & Live Pause	Nagrywanie i pauza na żywo
-Recording needs your only connection, so watching will stop.	Nagrywanie wymaga jedynego połączenia, więc oglądanie zostanie zatrzymane.
+Recording needs your only connection, so watching will stop.	Nagrywanie zajmie jedyne połączenie i zatrzyma obecne oglądanie.
 Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.	Nagrywanie jednego kanału podczas oglądania innego wymaga dwóch połączeń od dostawcy. Logowania Xtream podają aplikacji limit, playlisty M3U nie. Godzina w HD zajmuje około 2 GB. Aplikacja musi być otwarta w porze nagrania: gdy jest zamknięta, nagranie przepada.
 Recording starts soon	Nagrywanie wkrótce się rozpocznie
 Recording {1}	Nagrywanie: {1}
 Recording {1} is using your only connection	Nagrywanie {1} zajmuje jedyne połączenie
 Recording {1} on {2} starts in 1 minute. Your login allows one stream, so watching will stop.	Nagrywanie {1} na kanale {2} rozpocznie się za 1 minutę. Twój abonament pozwala na jeden strumień, więc oglądanie zostanie zatrzymane.
-Recording {1} programme	Nagrywane audycje: {1}
-Recording {1} programmes	Nagrywane audycje: {1}
+Recording {1} programme	Nagrywanie {1} audycji
+Recording {1} programmes	Nagrywanie {1} audycji
 Recording {1} — watching stopped	Nagrywanie {1} — oglądanie zatrzymane
 Recording · ends {1}	Nagrywanie · koniec {1}
 Recording · {1}	Nagrywanie · {1}
 Recordings	Nagrania
 Recordings of this playlist are made on this computer. Add an API key to record on the server	Nagrania z tej playlisty powstają na tym komputerze. Dodaj klucz API, aby nagrywać na serwerze
-Records every new episode of a series, or every programme with your words in its title	Nagrywa każdy nowy odcinek serialu lub każdy program z twoimi słowami w tytule
+Records every new episode of a series, or every programme with your words in its title	Nagrywa każdy nowy odcinek serialu lub każdy program z Twoimi słowami w tytule
 Red	Czerwony
 Remind Me	Przypomnij mi
 Reminder	Przypomnienie
 Reminder set: {1} at {2}	Ustawiono przypomnienie: {1} o {2}
 Remove	Usuń
 Remove Logo Pack	Usuń pakiet logo
-Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	Usuwa ostatnio oglądane kanały i „Oglądaj dalej”, z punktami wznowienia i znacznikami obejrzenia, dla wszystkich playlist
+Remove Recently Watched channels and Continue Watching, with resume points and watched ticks, for every playlist	Usuwa historię kanałów, sekcję „Kontynuuj oglądanie”, punkty wznowienia i oznaczenia obejrzanych tytułów ze wszystkich playlist
 Remove Source	Usuń źródło
 Remove Special Characters	Usuń znaki specjalne
 Remove Title Prefixes	Usuń przedrostki tytułów
@@ -1055,7 +1061,7 @@ Right While Watching	W prawo podczas oglądania
 Right for later programmes	W prawo: późniejsze programy
 Romania	Rumunia
 Romanian	Rumuński
-Row {1} of {2} on Home	Rząd {1} z {2} na ekranie głównym
+Row {1} of {2} on Home	Pozycja {1} z {2} na ekranie Start
 Rows and titles	Wiersze i tytuły
 Rugby League	Rugby league
 Rugby Union	Rugby union
@@ -1070,10 +1076,10 @@ Save	Zapisz
 Save Live Pause To	Zapisuj pauzę na żywo w
 Save Recordings To	Zapisuj nagrania w
 Saved {1} to Downloads	Zapisano {1} w Pobranych
-Saved {1} to the USB stick	Zapisano {1} na pamięci USB
+Saved {1} to the USB stick	Zapisano {1} na dysku USB
 Saved {1} to {2}	Zapisano {1} w lokalizacji {2}
 Saving from catch-up	Zapisywanie z oglądania wstecz
-Saving from catch-up · {1}	Zapisywanie z catch-up · {1}
+Saving from catch-up · {1}	Zapisywanie z archiwum · {1}
 Saving guide	Zapisywanie przewodnika
 Saving {1} ({2} of {3})	Zapisywanie {1} ({2} z {3})
 Scan with your phone to fill in the form there.\nOr enter this address manually:\n{1}\nThe phone must be on the same network as the TV.	Zeskanuj telefonem, aby wypełnić formularz na telefonie.\nLub wpisz ten adres ręcznie:\n{1}\nTelefon musi być w tej samej sieci co telewizor.
@@ -1082,7 +1088,7 @@ Scheduled	Zaplanowane
 Scheduled recordings are cancelled and any recording now stops. Your recordings are kept.	Zaplanowane nagrania zostaną anulowane, a trwające nagrywanie zatrzymane. Twoje nagrania zostaną zachowane.
 Scheduled {1}, {2}	Zaplanowano: {1}, {2}
 Scheduled {1}, {2} {3}	Zaplanowano {1}, {2} {3}
-Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	Zaplanowano {1}, {2} {3}. Nakłada się na więcej nagrań, niż playlista pozwala jednocześnie.
+Scheduled {1}, {2} {3}. It overlaps more recordings than your playlist allows at once.	Zaplanowano {1}, {2} {3}. Liczba jednoczesnych nagrań przekracza limit playlisty.
 Score on Posters	Ocena na plakatach
 Scores unavailable right now	Wyniki są teraz niedostępne
 Scotland	Szkocja
@@ -1118,7 +1124,7 @@ Show What's New	Pokazuj nowości
 Show and hide channels, by category	Pokazuj i ukrywaj kanały według kategorii
 Show and hide the playlist's categories	Pokazuj i ukrywaj kategorie playlisty
 Show in Top Menu	Pokaż w górnym menu
-Show live channels' subtitles (in the subtitle language) when the stream has them	Pokazuj napisy kanałów na żywo (w języku napisów), gdy strumień je zawiera
+Show live channels' subtitles (in the subtitle language) when the stream has them	Włącza napisy na kanałach na żywo w wybranym języku, jeśli są dostępne
 Show on Home	Pokaż na stronie głównej
 Show only {1} categories and ones with no language; hide the rest	Pokazuj tylko kategorie w języku {1} i bez języka; resztę ukryj
 Show or hide every category of a language or country	Pokaż lub ukryj wszystkie kategorie danego języka lub kraju
@@ -1127,21 +1133,21 @@ Show the Recently Watched category in the TV guide	Pokazuj kategorię Ostatnio o
 Show the number beside channel names	Pokazuj numer obok nazwy kanału
 Show the time in the top-right corner of full screen	Pokazuje godzinę w prawym górnym rogu na pełnym ekranie
 Show this media server's films and series	Pokaż filmy i seriale z tego serwera multimediów
-Show, hide and reorder categories; languages; your own categories	Pokazywanie, ukrywanie i zmiana kolejności kategorii; języki; własne kategorie
+Show, hide and reorder categories; languages; your own categories	Widoczność i kolejność kategorii, języki oraz własne kategorie
 Shown	Widoczne
 Shown as “{1}”; empty uses the address	Pokazywane jako „{1}”; puste używa adresu
-Shown on Home when it has something in it	Pokazywane na Starcie, gdy coś zawiera
-Shows Continue Watching as landscape pictures instead of posters	Pokazuje Kontynuuj oglądanie jako poziome obrazy zamiast plakatów
+Shown on Home when it has something in it	Widoczna na ekranie Start, gdy nie jest pusta
+Shows Continue Watching as landscape pictures instead of posters	Wyświetla poziome miniatury zamiast pionowych plakatów w Kontynuuj oglądanie
 Shows each movie's and series' TMDB score on its poster and page	Pokazuje ocenę TMDB każdego filmu i serialu na plakacie i stronie
-Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	Pokazuje ocenę TMDB każdego filmu i serialu na jego stronie. Wymaga Twojego własnego, darmowego klucza TMDB.
+Shows each movie's and series' TMDB score on its poster and page. Needs your own free TMDB key.	Wyświetla ocenę TMDB filmu lub serialu na plakacie i stronie tytułu. Wymaga własnego, darmowego klucza TMDB.
 Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it	Zawsze pokazuje listę kategorii obok przewodnika, jeśli okno jest dość szerokie; W lewo z pierwszej kolumny przechodzi do niej
-Shows the list of changes once after an update	Pokazuje raz listę zmian po aktualizacji
+Shows the list of changes once after an update	Jednorazowo wyświetla listę zmian po aktualizacji
 Shows the main actors and the title’s own logo on film and series pages.	Pokazuje głównych aktorów i logo tytułu na stronach filmów i seriali.
 Shows the picture's size and rate, and the sound's kind, in the player	Pokazuje w odtwarzaczu rozmiar i częstotliwość obrazu oraz rodzaj dźwięku
 Shows what the programme is about in the live player	Pokazuje w odtwarzaczu na żywo, o czym jest program
 Shows which episode is next and how many are left on each series	Pokazuje na każdym serialu następny odcinek i ile ich zostało
 Shows which playlist the guide is from, under the clock	Pokazuje pod zegarem, z której playlisty jest przewodnik
-Shows which playlist the playing channel is from, above the channel name	Pokazuje nad nazwą kanału, z której playlisty jest odtwarzany kanał
+Shows which playlist the playing channel is from, above the channel name	Wyświetla nazwę playlisty nad nazwą kanału
 Sign in	Zaloguj się
 Sign in to {1}	Zaloguj się do {1}
 Signs out on this computer. Your history stays on Trakt.	Wylogowuje na tym komputerze. Historia zostaje w Trakt.
@@ -1155,7 +1161,7 @@ Skip Forward	Przeskok do przodu
 Skip Intro	Pomiń czołówkę
 Skip Intros and Recaps	Pomijaj czołówki i przypomnienia
 Skip Recap	Pomiń przypomnienie
-Skipped — you were watching	Pominięte — oglądano w tym czasie
+Skipped — you were watching	Pominięto — trwało oglądanie
 Sleep Timer	Wyłącznik czasowy
 Sleep Timer: {1}	Wyłącznik czasowy: {1}
 Sleep timer: playing stops in 1 minute	Wyłącznik czasowy: odtwarzanie zakończy się za 1 minutę
@@ -1163,11 +1169,12 @@ Slovak	Słowacki
 Slovakia	Słowacja
 Slovenia	Słowenia
 Small	Mały
+Something is being recorded or downloaded. Update when it is done.	Trwa nagrywanie lub pobieranie. Zaktualizuj po jego zakończeniu.
 Sort By	Sortuj według
 Sort By…	Sortuj według…
 Sort manually?	Sortować ręcznie?
-Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	Układa każdy kanał w sport, filmy, wiadomości, dla dzieci i inne według nazwy i przewodnika, nad kategoriami dostawcy
-Sorts movies and series into Horror, Action, Comedy and more, using TMDB	Dzieli filmy i seriale na Horror, Akcję, Komedię i inne, z pomocą TMDB
+Sorts every channel into sports, movies, news, kids and more by its name and guide, above your provider's own categories	Grupuje kanały według tematyki (sport, filmy, wiadomości, dla dzieci i inne) ponad kategoriami dostawcy
+Sorts movies and series into Horror, Action, Comedy and more, using TMDB	Sortuje filmy i seriale na gatunki (horror, akcja, komedia i inne) na podstawie TMDB
 Sound	Dźwięk
 Sound Off	Wyłącz dźwięk
 Sound On	Włącz dźwięk
@@ -1216,7 +1223,7 @@ Stop Recording This	Nie nagrywaj więcej
 Stop being the master?	Przestać być urządzeniem głównym?
 Stop following	Przestań podążać
 Stop following this box	Przestań podążać za tym urządzeniem
-Stop following {1}	Przestań śledzić {1}
+Stop following {1}	Zakończ synchronizację z {1}
 Stop following?	Przestać podążać?
 Stop recording and close?	Zatrzymać nagrywanie i zamknąć?
 Stop recording?	Zatrzymać nagrywanie?
@@ -1247,7 +1254,7 @@ Swedish	Szwedzki
 Switch Channel on Reminders	Przełączaj kanał przy przypomnieniu
 Switch on at least one library	Włącz co najmniej jedną bibliotekę
 Switched On	Włączone
-Switches to it at {1}	Przełączy o {1}
+Switches to it at {1}	Przełączy na kanał o {1}
 Switzerland	Szwajcaria
 Sync	Synchronizacja
 Sync Now	Synchronizuj teraz
@@ -1294,7 +1301,7 @@ That playlist is gone	Tej playlisty już nie ma
 That series isn't in the playlist	Tego serialu nie ma na playliście
 The API key or the API read access token from themoviedb.org › Settings › API (free account).	Klucz API lub token dostępu do odczytu z themoviedb.org › Ustawienia › API (darmowe konto).
 The File’s Own	Domyślny pliku
-The SportsHub tab in the top menu. Scores are only fetched while it is open.	Karta SportsHub w górnym menu. Wyniki są pobierane tylko, gdy jest otwarta.
+The SportsHub tab in the top menu. Scores are only fetched while it is open.	Pokazuje kartę SportsHub w górnym menu. Wyniki pobierają się tylko, gdy karta jest otwarta.
 The TMDB score in the corner of each poster	Ocena TMDB w rogu każdego plakatu
 The TV box's message couldn't be read: pair with it again	Nie udało się odczytać wiadomości urządzenia TV: sparuj je ponownie
 The Theme’s Own	Z motywu
@@ -1313,11 +1320,11 @@ The app's language; System Default follows the computer	Język aplikacji; Domyś
 The backup has no login for it.	Kopia nie zawiera jej danych logowania.
 The backup has no logins. {1} playlists need one.	Kopia nie zawiera danych logowania. Potrzebują ich playlisty: {1}.
 The best match by name	Najlepsze dopasowanie po nazwie
-The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	Kanały są wczytane, ale nie wszystko się udało: {1}. Kolejna próba przy następnej aktualizacji. Jeśli nadal się nie udaje, wyłącz Filmy lub Seriale na stronie playlisty w Ustawieniach.
+The channels are in, but not everything loaded: {1}. It's tried again at the next playlist update. If it keeps failing, switch Movies or Series off on the playlist's page in Settings.	Kanały wczytano, ale wystąpił problem: {1}. Ponowimy próbę przy następnej aktualizacji. Jeśli błąd będzie się powtarzał, wyłącz Filmy lub Seriale w ustawieniach playlisty.
 The clock and date at the top of the screen, and in the player	Zegar i data u góry ekranu oraz w odtwarzaczu
 The connection was lost	Połączenie zostało przerwane
 The countries in your playlists and this computer's country	Kraje z Twoich playlist i kraj tego komputera
-The dark box behind subtitles. Off shows white text with a black outline	Ciemne pole za napisami. Wyłączone: biały tekst z czarnym konturem
+The dark box behind subtitles. Off shows white text with a black outline	Ciemne tło pod napisami. Wył.: biały tekst z czarną obwódką
 The date beside the clock	Data obok zegara
 The episodes couldn't be read. {1}	Nie udało się odczytać odcinków. {1}
 The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back.	Plik, w którym były zapisane, jest uszkodzony. Odłożono go, a aplikacja zaczyna bez niego. Kopia z urządzenia TV przywróci playlisty, ulubione i ustawienia.
@@ -1341,7 +1348,7 @@ The number of channels or titles beside each category name	Liczba kanałów lub 
 The playlist file couldn't be opened	Nie udało się otworzyć pliku playlisty
 The playlist is ready. Its guide is loading.	Playlista jest gotowa. Jej przewodnik się wczytuje.
 The playlist wasn't added. {1}	Playlista nie została dodana. {1}
-The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	Kategorie playlisty w przewodniku TV w kolejności alfabetycznej. Twoje kategorie, Ulubione i Ostatnio oglądane zostają na miejscu
+The playlist's categories in the TV guide in alphabetical order. Your categories, Favourites and Recently Watched stay where they are	Sortuje kategorie playlisty alfabetycznie. Własne kategorie, Ulubione i Ostatnio oglądane zostają na miejscu
 The playlist's name	Nazwa playlisty
 The portal kept sending the app elsewhere	Portal ciągle przekierowuje aplikację gdzie indziej
 The portal stopped accepting this login. Check the MAC address.	Portal przestał przyjmować to logowanie. Sprawdź adres MAC.
@@ -1361,15 +1368,15 @@ The server sent an empty playlist, so nothing was changed	Serwer wysłał pustą
 The server stopped answering	Serwer przestał odpowiadać
 The server's answer to the sign-in couldn't be read	Nie udało się odczytać odpowiedzi serwera na logowanie
 The time at the top of the screen	Godzina u góry ekranu
-The update didn't install ({1}).	Aktualizacja nie zainstalowała się ({1}).
-The usual order, names and look	Zwykła kolejność, nazwy i wygląd
+The update didn't install ({1}).	Nie udało się zainstalować aktualizacji ({1}).
+The usual order, names and look	Przywraca domyślną kolejność, nazwy i wygląd
 The video app they open in	Aplikacja wideo, w której się otwierają
 The wrong code was typed too often	Zbyt wiele razy wpisano zły kod
 Theme	Motyw
 Theme Colour	Kolor motywu
 Theme Mode	Tryb motywu
 Theme, colours, date and time	Motyw, kolory, data i godzina
-Theme, colours, guide layout and clock back to their defaults	Motyw, kolory, układ przewodnika i zegar wracają do domyślnych
+Theme, colours, guide layout and clock back to their defaults	Przywraca domyślny motyw, kolory, układ przewodnika i zegar
 They stay above the playlists in the category list, also when a playlist is closed	Pozostają nad playlistami na liście kategorii, także gdy playlista jest zwinięta
 Third Priority	Trzeci priorytet
 This Channel Only	Tylko ten kanał
@@ -1380,7 +1387,7 @@ This app can't open that kind of address	Aplikacja nie otworzy takiego adresu
 This app can't use these yet: {1}	Aplikacja nie może jeszcze tego użyć: {1}
 This app follows {1}. {2}.	Ta aplikacja podąża za {1}. {2}.
 This backup was made by a newer version of the app	Ta kopia została utworzona w nowszej wersji aplikacji
-This backup: {1} playlist(s) — {2} · settings (theme {3})	Ta kopia: playlist: {1} — {2} · ustawienia (motyw {3})
+This backup: {1} playlist(s) — {2} · settings (theme {3})	Ta kopia (playlisty: {1}) — {2} · ustawienia (motyw {3})
 This can't be downloaded	Tego nie można pobrać
 This channel can't be recorded ({1})	Tego kanału nie można nagrać ({1})
 This channel doesn't say which keys it needs	Ten kanał nie podaje, jakich kluczy potrzebuje
@@ -1392,9 +1399,9 @@ This computer has no place to keep passwords safely (a keyring), so servers have
 This computer isn't in the list? Its firewall may be in the way: let IMD TV{1} through on your home network.	Nie ma tego komputera na liście? Może przeszkadzać zapora: zezwól na IMD TV{1} w sieci domowej.
 This playlist gives no link for past programmes	Ta playlista nie podaje linków do minionych programów
 This playlist has no other category	Ta playlista nie ma innej kategorii
-This rating and above needs the PIN	Ta klasyfikacja i wyższe wymagają PIN-u
+This rating and above needs the PIN	Ta kategoria wiekowa i wyższe wymagają PIN-u
 This sport has no teams to follow.	W tym sporcie nie ma drużyn do obserwowania.
-This week's most popular films and series on TMDB that your playlists have	Najpopularniejsze w tym tygodniu filmy i seriale w TMDB, które są na twoich listach
+This week's most popular films and series on TMDB that your playlists have	Najpopularniejsze w tym tygodniu filmy i seriale z TMDB dostępne w Twoich playlistach
 This zip could not be read	Nie udało się odczytać tego pliku zip
 Tiles	Kafelki
 Time Offset	Przesunięcie czasu
@@ -1439,7 +1446,7 @@ Unsupported DRM type “{1}”	Nieobsługiwany typ DRM „{1}”
 Until the App Closes	Do zamknięcia aplikacji
 Unwatched Favourites	Nieobejrzane ulubione
 Up While Watching	W górę podczas oglądania
-Up on the first channel goes to the last, and Down on the last goes to the first	W górę na pierwszym kanale przechodzi do ostatniego, a W dół na ostatnim do pierwszego
+Up on the first channel goes to the last, and Down on the last goes to the first	Przechodzi z pierwszego kanału na ostatni i odwrotnie
 Up/Down to pick a channel · OK merges {1} into it · Back to cancel	Góra/Dół – wybierz kanał · OK – scal z nim {1} · Wstecz – anuluj
 Upcoming Days to Keep	Dni do przodu do zachowania
 Update Every	Aktualizuj co
@@ -1475,7 +1482,7 @@ Use Username and Password	Użyj nazwy użytkownika i hasła
 Use at least 4 letters	Użyj co najmniej 4 liter
 Use the PIN	Użyj kodu PIN
 Use {1}	Użyj: {1}
-Used when the ones above have none	Używane, gdy powyższe nic nie mają
+Used when the ones above have none	Używane, gdy powyższe źródła nic nie zawierają
 Username	Nazwa użytkownika
 Usual Key	Zwykły klawisz
 Venezuela	Wenezuela
@@ -1497,9 +1504,9 @@ Watch history cleared	Historia oglądania wyczyszczona
 Watch in Multi-Watch ({1})	Oglądaj w Multi-Watch ({1})
 Watch in UHD	Oglądaj w UHD
 Watch in UHD: {1}	Oglądaj w UHD: {1}
-Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	Oglądaj minione programy na kanałach, które to oferują. Wyłączone ukrywa ikony zegara, Od początku i minione programy
+Watch past programmes on channels that offer it. Off hides the clock icons, Restart and past programmes	Pozwala oglądać wcześniejsze programy na obsługiwanych kanałach. Wył.: ukrywa ikony zegara, opcję Od początku i archiwum
 Watched up to Here	Obejrzane do tego miejsca
-Watching needs your only connection, so recording {1} will stop. Stop recording?	Oglądanie wymaga jedynego połączenia, więc nagrywanie {1} zostanie zatrzymane. Zatrzymać nagrywanie?
+Watching needs your only connection, so recording {1} will stop. Stop recording?	Aby włączyć ten kanał, trzeba zwolnić jedyne połączenie i przerwać nagrywanie {1}. Zatrzymać nagrywanie?
 Website	Strona internetowa
 What Esc does in the live TV guide while a channel is playing	Co robi Esc w przewodniku TV, gdy gra kanał
 What it recorded is kept	To, co nagrano, zostaje zachowane
@@ -1508,17 +1515,17 @@ What to do on the other box	Co zrobić na drugim urządzeniu
 What was copied stays, and playlists can be changed here again.	To, co skopiowano, zostaje, a playlisty można tu znowu zmieniać.
 What's Locked	Co jest zablokowane
 What's New in IMD TV {1}	Co nowego w IMD TV {1}
-When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	Gdy zaczyna się program z przypomnieniem, a ty nie odpowiesz, jego kanał otworzy się sam. Tylko przy otwartej aplikacji
+When a programme you set a reminder for starts and you haven't answered, its channel opens by itself. Only while the app is open	Automatycznie przełącza na kanał, gdy zacznie się przypomniany program i nie odpowiesz (tylko gdy aplikacja jest otwarta)
 When an episode ends, the next one starts	Po zakończeniu odcinka zaczyna się następny
-Where guides come from first	Skąd najpierw pochodzą przewodniki
+Where guides come from first	Kolejność źródeł przewodnika TV
 Where live pause keeps the channel: {1}	Gdzie pauza na żywo zapisuje kanał: {1}
-Where logos come from first	Skąd najpierw pochodzą logo
-Where logos come from, in order; your logo pack	Skąd pochodzą logo, w kolejności; Twój pakiet logo
+Where logos come from first	Kolejność źródeł logo
+Where logos come from, in order; your logo pack	Kolejność źródeł logo i własny pakiet logo
 Where new episodes are looked for	Gdzie szukać nowych odcinków
 Where recordings are saved	Gdzie zapisywane są nagrania
-Where these two rows look for programmes	Gdzie te dwa rzędy szukają programów
+Where these two rows look for programmes	Skąd te dwie sekcje biorą programy
 Which playlists merge their channels	Które playlisty scalają swoje kanały
-Which source a merged channel plays: the best resolution, or the one that answers quickest	Które źródło odtwarza scalony kanał: najlepszą rozdzielczość lub to, które odpowiada najszybciej
+Which source a merged channel plays: the best resolution, or the one that answers quickest	Wybór źródła dla scalonego kanału: najwyższa rozdzielczość albo najszybsza odpowiedź
 Wide Continue Watching Cards	Szerokie karty w Kontynuuj oglądanie
 With	Z
 With none picked, the categories named like “Sport”	Gdy nic nie wybrano: kategorie z nazwą podobną do „Sport”
@@ -1532,6 +1539,7 @@ X-Large	Bardzo duży
 Xtream request failed: HTTP {1} {2}	Żądanie Xtream nie powiodło się: HTTP {1} {2}
 Yemen	Jemen
 Yesterday	Wczoraj
+You have the latest version	Masz najnowszą wersję
 Your Categories	Twoje kategorie
 Your Categories in Every Playlist	Twoje kategorie w każdej playliście
 Your EPG Sources	Twoje źródła EPG
@@ -1540,7 +1548,7 @@ Your Jellyfin movies and TV shows, next to your playlist's	Twoje filmy i seriale
 Your Playlists	Twoje playlisty
 Your Plex movies and TV shows, next to your playlist's	Twoje filmy i seriale z Plex obok tych z playlisty
 Your Teams (Click One to Remove It)	Twoje drużyny (kliknij, aby usunąć)
-Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	Twoje kategorie ze wszystkich playlist są widoczne w używanej playliście i mogą zawierać kanały z kilku playlist. Ulubione już tak działają
+Your categories from every playlist show whichever playlist is in use, and can hold channels from several playlists. Favourites already do	Pokazuje własne kategorie niezależnie od wybranej playlisty i pozwala łączyć w nich kanały z różnych playlist (tak jak w Ulubionych)
 Your playlists couldn't be read	Nie udało się odczytać Twoich playlist
 Your playlists, settings and log are in {1}	Twoje playlisty, ustawienia i dziennik są w {1}
 error {1}	błąd {1}
@@ -1563,6 +1571,8 @@ updated {1}	zaktualizowano: {1}
 {1} Seasons	{1} sezonów
 {1} can't be found. Check the address and your internet connection	Nie znaleziono {1}. Sprawdź adres i połączenie z internetem
 {1} can't be used: {2}	Nie można użyć {1}: {2}
+{1} categories	{1} kategorii
+{1} category	{1} kategoria
 {1} channel hidden	{1} kanał ukryty
 {1} channel merged	{1} kanał scalony
 {1} channel shown	{1} kanał widoczny
@@ -1628,7 +1638,7 @@ updated {1}	zaktualizowano: {1}
 • Changes made on a follower are replaced at its next sync. What you watch is shared both ways.	• Zmiany zrobione na urządzeniu podrzędnym są zastępowane przy następnej synchronizacji. To, co oglądasz, jest wymieniane w obie strony.
 • Logins are sent only to boxes you pair, on this network.	• Dane logowania są wysyłane tylko do urządzeń sparowanych w tej sieci.
 • This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours.	• Ten komputer musi być włączony, z otwartym IMD TV. Urządzenie podrzędne otrzyma zmiany przy następnym otwarciu IMD TV albo w ciągu 6 godzin.
-…and end this much later	…i kończą się o tyle później
+…and end this much later	Zapas po planowanym zakończeniu nagrania
 ↑ ↓ to move	↑ ↓, aby przesunąć
 ↑ ↓ to pick a channel	↑ ↓, aby wybrać kanał
 → for the top	→, aby przejść na górę

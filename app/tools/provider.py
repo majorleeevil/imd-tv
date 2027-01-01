@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 import scores
 import streams
-import servers, tmdb
+import release, servers, tmdb
 
 USER, PASS = "user", "pass w0rd"
 FAULTS = {901: "missing", 902: "silent", 903: "cut", 904: "frozen", 905: "refused"}
@@ -153,6 +153,7 @@ class Handler(streams.Handler):
             return self.send(*r) if r else self.send(b"", code=403)
         if p[0] == "online.srt": return self.send(servers.SRT.replace("Beside the film", "From the site").encode(), "text/plain")
         if p[0] == "web":  # the app's --web: every other address
+            if (body := release.answer(u.path.removeprefix("/web/"))): return self.send(body, "application/octet-stream")
             code, body = tmdb.answer(unquote(u.path.removeprefix("/web/")), q)
             if isinstance(body, int): return self.send(png(body, 400, 120) if "logo" in u.path else png(body, 200, 200), "image/png")
             return self.send(json.dumps(body).encode(), code=code)

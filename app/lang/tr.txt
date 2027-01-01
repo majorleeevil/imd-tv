@@ -276,6 +276,7 @@ Copying {1}	{1} kopyalanıyor
 Costa Rica	Kosta Rika
 Couldn't add the server	Sunucu eklenemedi
 Couldn't be loaded: {1}	Yüklenemedi: {1}
+Couldn't check for updates. Check your connection	Güncellemeler denetlenemedi. Bağlantınızı kontrol edin
 Couldn't connect to {1}	{1} ile bağlantı kurulamadı
 Couldn't copy that picture	Bu resim kopyalanamadı
 Couldn't load the playlist: {1}	Oynatma listesi yüklenemedi: {1}
@@ -345,6 +346,7 @@ Downloading	İndiriliyor
 Downloading {1}	{1} indiriliyor
 Downloading {1} ({2} of {3})	{1} indiriliyor ({2} / {3})
 Downloading · {1}	İndiriliyor · {1}
+Downloading…	İndiriliyor…
 Downloading… {1}%	İndiriliyor… %{1}
 Dutch	Felemenkçe
 EPG Logos	EPG logoları
@@ -395,7 +397,6 @@ Europe (Other Countries)	Avrupa (diğer ülkeler)
 Even Logo Sizes	Eşit logo boyutları
 Event Channels: Name as Guide	Etkinlik kanalları: ad rehber olarak
 Every Time	Her seferinde
-Every category detected as {1}	{1} olarak algılanan tüm kategoriler
 Every category is hidden. Settings brings them back.	Tüm kategoriler gizli. Ayarlar'dan geri getirebilirsiniz.
 Every server on this Plex account is already added	Bu Plex hesabındaki tüm sunucular zaten eklendi
 Every shortcut back to its usual key	Tüm kısayollar her zamanki tuşlarına döner
@@ -534,7 +535,8 @@ How to copy	Nasıl kopyalanır
 Hungarian	Macarca
 Hungary	Macaristan
 I forgot the PIN	PIN'i unuttum
-IMD TV for Linux, Windows and macOS	Linux, Windows ve macOS için IMD TV
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV güncellenirken kapanır, sonra yeniden açılır. Oynatma listelerin ve ayarların korunur.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	Linux, Windows ve macOS için IMD TV. Güncellemeleri denetlemek için OK'e bas
 IMD TV is already open.	IMD TV zaten açık.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV için OpenGL gerekir ve bu bilgisayarın ekran kartı sürücüsü bunu sunmuyor.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV, Trakt’ı kullanır ancak Trakt tarafından desteklenmez veya onaylanmaz.
@@ -553,6 +555,7 @@ Indonesia	Endonezya
 Indonesian	Endonezce
 Info Bar Stays For	Bilgi Çubuğunun Süresi
 Info Overlay	Bilgi katmanı
+Installing…	Yükleniyor…
 International	Uluslararası
 Invalid username or password	Kullanıcı adı veya parola geçersiz
 Iran	İran
@@ -576,6 +579,7 @@ Its films, series and watch progress are removed.	Filmleri, dizileri ve izleme i
 Its followers keep what they copied, and have to be paired again to follow it later.	Takipçileri kopyaladıklarını saklar; daha sonra yeniden takip etmeleri için tekrar eşleştirilmeleri gerekir.
 Its guide goes too	Rehberi de silinir
 Its name, then Enter	Adı, sonra Enter
+Its page opens in your browser, to download it from.	İndirme sayfası tarayıcında açılır.
 Its programmes come with the next guide update	Programları bir sonraki rehber güncellemesiyle gelir
 Ivory Coast	Côte d’Ivoire
 Jamaica	Jamaika
@@ -682,6 +686,7 @@ Looking for sources	Kaynaklar aranıyor
 Looking on this network	Bu ağda aranıyor
 Looking…	Aranıyor…
 Looks for a new version when the app opens	Uygulama açıldığında yeni sürüm arar
+Looks for a new version when the app opens. Off: only About › Version looks.	Uygulama açılınca yeni sürüm arar. Kapalı: yalnızca Hakkında › Sürüm arar.
 Looks for masters on this network	Bu ağdaki ana kutuları arar
 Luxembourg	Lüksemburg
 MAC Address	MAC adresi
@@ -810,6 +815,7 @@ None found	Bulunamadı
 None found. The box and this computer must be on the same network, with sync open on the box.	Hiçbiri bulunamadı. Kutu ve bu bilgisayar aynı ağda olmalı, kutuda eşitleme açık olmalıdır.
 None of the leagues or teams you follow play on this day	Bu gün takip ettiğiniz hiçbir lig veya takım oynamıyor
 None of these are in your playlists	Bunların hiçbiri listelerinde yok
+Nordic	İskandinav ülkeleri
 North Macedonia	Kuzey Makedonya
 Norway	Norveç
 Norwegian	Norveççe
@@ -1171,6 +1177,7 @@ Slovakia	Slovakya
 Slovenia	Slovenya
 Small	Küçük
 Somalia	Somali
+Something is being recorded or downloaded. Update when it is done.	Bir kayıt veya indirme sürüyor. Bittiğinde güncelle.
 Sort By	Sırala
 Sort By…	Sırala…
 Sort manually?	Elle sıralansın mı?
@@ -1539,6 +1546,7 @@ Wrong username or password	Kullanıcı adı veya şifre yanlış
 X-Large	Çok büyük
 Xtream request failed: HTTP {1} {2}	Xtream isteği başarısız: HTTP {1} {2}
 Yesterday	Dün
+You have the latest version	En son sürüme sahipsiniz
 Your Categories	Kategorileriniz
 Your Categories in Every Playlist	Kategorileriniz her listede
 Your EPG Sources	EPG kaynaklarınız
@@ -1570,6 +1578,8 @@ updated {1}	güncellendi: {1}
 {1} Seasons	{1} Sezon
 {1} can't be found. Check the address and your internet connection	{1} bulunamıyor. Adresi ve internet bağlantınızı kontrol edin
 {1} can't be used: {2}	{1} kullanılamıyor: {2}
+{1} categories	{1} kategori
+{1} category	{1} kategori
 {1} channel hidden	{1} kanal gizli
 {1} channel merged	{1} kanal birleştirildi
 {1} channel shown	{1} kanal gösteriliyor

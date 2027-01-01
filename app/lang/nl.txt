@@ -259,6 +259,7 @@ Copying from the TV box	Kopiëren van de tv-box
 Copying {1}	{1} kopiëren
 Couldn't add the server	Server toevoegen mislukt
 Couldn't be loaded: {1}	Kon niet worden geladen: {1}
+Couldn't check for updates. Check your connection	Kon niet controleren op updates. Controleer je verbinding
 Couldn't connect to {1}	Kan geen verbinding maken met {1}
 Couldn't copy that picture	Die afbeelding kon niet worden gekopieerd
 Couldn't load the playlist: {1}	Kon de playlist niet laden: {1}
@@ -324,6 +325,7 @@ Downloading	Downloaden
 Downloading {1}	{1} wordt gedownload
 Downloading {1} ({2} of {3})	{1} downloaden ({2} van {3})
 Downloading · {1}	Downloaden · {1}
+Downloading…	Downloaden…
 Downloading… {1}%	Downloaden… {1}%
 Dutch	Nederlands
 EPG Logos	EPG-logo's
@@ -373,7 +375,6 @@ Europe (Other Countries)	Europa (andere landen)
 Even Logo Sizes	Logo’s even groot
 Event Channels: Name as Guide	Evenementzenders: naam als gids
 Every Time	Elke keer
-Every category detected as {1}	Elke categorie herkend als {1}
 Every category is hidden. Settings brings them back.	Elke categorie is verborgen. Via Instellingen haal je ze terug.
 Every server on this Plex account is already added	Alle servers van dit Plex-account zijn al toegevoegd
 Every shortcut back to its usual key	Elke sneltoets terug naar de gewone toets
@@ -511,7 +512,8 @@ How to copy	Zo kopieer je
 Hungarian	Hongaars
 Hungary	Hongarije
 I forgot the PIN	Ik ben de pincode vergeten
-IMD TV for Linux, Windows and macOS	IMD TV voor Linux, Windows en macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV sluit tijdens het bijwerken en opent daarna weer. Je afspeellijsten en instellingen blijven behouden.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV voor Linux, Windows en macOS. Druk op OK om te zoeken naar updates
 IMD TV is already open.	IMD TV is al geopend.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV heeft OpenGL nodig, en de grafische driver van deze computer biedt dat niet.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV gebruikt Trakt, maar wordt niet door Trakt onderschreven of gecertificeerd.
@@ -529,6 +531,7 @@ Indonesia	Indonesië
 Indonesian	Indonesisch
 Info Bar Stays For	Infobalk blijft zichtbaar
 Info Overlay	Info-overlay
+Installing…	Installeren…
 International	Internationaal
 Invalid username or password	Ongeldige gebruikersnaam of ongeldig wachtwoord
 Iraq	Irak
@@ -551,6 +554,7 @@ Its films, series and watch progress are removed.	De films, series en kijkvoortg
 Its followers keep what they copied, and have to be paired again to follow it later.	Volgers houden wat ze hebben gekopieerd en moeten later opnieuw worden gekoppeld om weer te volgen.
 Its guide goes too	De gids gaat ook weg
 Its name, then Enter	De naam, dan Enter
+Its page opens in your browser, to download it from.	De downloadpagina wordt geopend in je browser.
 Its programmes come with the next guide update	De programma's komen met de volgende gidsupdate
 Ivory Coast	Ivoorkust
 Japanese	Japans
@@ -652,6 +656,7 @@ Looking for sources	Bronnen zoeken
 Looking on this network	Zoeken op dit netwerk
 Looking…	Zoeken…
 Looks for a new version when the app opens	Zoekt naar een nieuwe versie als de app opent
+Looks for a new version when the app opens. Off: only About › Version looks.	Zoekt naar een nieuwe versie als de app opent. Uit: alleen via Over › Versie.
 Looks for masters on this network	Zoekt naar masters op dit netwerk
 Luxembourg	Luxemburg
 MAC Address	MAC-adres
@@ -775,6 +780,7 @@ None found	Niets gevonden
 None found. The box and this computer must be on the same network, with sync open on the box.	Niets gevonden. De box en deze computer moeten op hetzelfde netwerk zitten, met synchronisatie geopend op de box.
 None of the leagues or teams you follow play on this day	Geen competitie of team dat je volgt speelt op deze dag
 None of these are in your playlists	Geen van deze staat in je afspeellijsten
+Nordic	Scandinavië
 Normal	Normaal
 North Macedonia	Noord-Macedonië
 Norway	Noorwegen
@@ -1127,6 +1133,7 @@ Slovakia	Slowakije
 Slovenia	Slovenië
 Small	Klein
 Somalia	Somalië
+Something is being recorded or downloaded. Update when it is done.	Er wordt iets opgenomen of gedownload. Werk bij als het klaar is.
 Sort By	Sorteren op
 Sort By…	Sorteren op…
 Sort manually?	Handmatig sorteren?
@@ -1483,6 +1490,7 @@ X-Large	Extra groot
 Xtream request failed: HTTP {1} {2}	Xtream-verzoek mislukt: HTTP {1} {2}
 Yemen	Jemen
 Yesterday	Gisteren
+You have the latest version	Je hebt de nieuwste versie
 Your Categories	Je categorieën
 Your Categories in Every Playlist	Je categorieën in elke playlist
 Your EPG Sources	Je EPG-bronnen
@@ -1512,6 +1520,8 @@ updated {1}	bijgewerkt: {1}
 {1} Seasons	{1} seizoenen
 {1} can't be found. Check the address and your internet connection	{1} is niet gevonden. Controleer het adres en je internetverbinding
 {1} can't be used: {2}	{1} kan niet worden gebruikt: {2}
+{1} categories	{1} categorieën
+{1} category	{1} categorie
 {1} channel hidden	{1} zender verborgen
 {1} channel merged	{1} zender samengevoegd
 {1} channel shown	{1} zender getoond

@@ -263,6 +263,7 @@ Copying from the TV box	Copiando del dispositivo de TV
 Copying {1}	Copiando {1}
 Couldn't add the server	No se pudo añadir el servidor
 Couldn't be loaded: {1}	No se pudo cargar: {1}
+Couldn't check for updates. Check your connection	No se pudo buscar actualizaciones. Comprueba tu conexión
 Couldn't connect to {1}	No se pudo conectar con {1}
 Couldn't copy that picture	No se pudo copiar esa imagen
 Couldn't load the playlist: {1}	No se pudo cargar la lista de reproducción: {1}
@@ -330,6 +331,7 @@ Downloading	Descargando
 Downloading {1}	Descargando {1}
 Downloading {1} ({2} of {3})	Descargando {1} ({2} de {3})
 Downloading · {1}	Descargando · {1}
+Downloading…	Descargando…
 Downloading… {1}%	Descargando… {1}%
 Dutch	Neerlandés
 EPG Logos	Logos de EPG
@@ -378,7 +380,6 @@ Europe (Other Countries)	Europa (otros países)
 Even Logo Sizes	Logos de tamaño uniforme
 Event Channels: Name as Guide	Canales de eventos: nombre como guía
 Every Time	Cada vez
-Every category detected as {1}	Todas las categorías detectadas como {1}
 Every category is hidden. Settings brings them back.	Todas las categorías están ocultas. En Ajustes puedes recuperarlas.
 Every server on this Plex account is already added	Todos los servidores de esta cuenta de Plex ya están añadidos
 Every shortcut back to its usual key	Todos los atajos vuelven a su tecla habitual
@@ -514,7 +515,8 @@ How to copy	Cómo copiar
 Hungarian	Húngaro
 Hungary	Hungría
 I forgot the PIN	He olvidado el PIN
-IMD TV for Linux, Windows and macOS	IMD TV para Linux, Windows y macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV se cierra mientras se actualiza y luego se vuelve a abrir. Tus listas y ajustes se conservan.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV para Linux, Windows y macOS. Pulsa OK para buscar actualizaciones
 IMD TV is already open.	IMD TV ya está abierto.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV necesita OpenGL, y el controlador gráfico de este ordenador no lo ofrece.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV utiliza Trakt, pero no está respaldada ni certificada por Trakt.
@@ -531,6 +533,7 @@ In use	En uso
 Indonesian	Indonesio
 Info Bar Stays For	Duración de la barra de información
 Info Overlay	Superposición de información
+Installing…	Instalando…
 International	Internacional
 Invalid username or password	Usuario o contraseña no válidos
 Iran	Irán
@@ -553,6 +556,7 @@ Its films, series and watch progress are removed.	Se eliminan sus películas, se
 Its followers keep what they copied, and have to be paired again to follow it later.	Sus seguidores conservan lo que copiaron y habrá que emparejarlos de nuevo para seguirlo más adelante.
 Its guide goes too	Su guía también se elimina
 Its name, then Enter	Su nombre y luego Intro
+Its page opens in your browser, to download it from.	La página de descarga se abre en tu navegador.
 Its programmes come with the next guide update	Sus programas llegan con la próxima actualización de la guía
 Ivory Coast	Côte d’Ivoire
 Japan	Japón
@@ -656,6 +660,7 @@ Looking for sources	Buscando fuentes
 Looking on this network	Buscando en esta red
 Looking…	Buscando…
 Looks for a new version when the app opens	Busca una versión nueva al abrir la app
+Looks for a new version when the app opens. Off: only About › Version looks.	Busca una versión nueva al abrir la app. Desactivado: solo desde Acerca de › Versión.
 Looks for masters on this network	Busca maestros en esta red
 Luxembourg	Luxemburgo
 MAC Address	Dirección MAC
@@ -783,6 +788,7 @@ None found	No se encontró nada
 None found. The box and this computer must be on the same network, with sync open on the box.	No se encontró nada. El dispositivo y este ordenador deben estar en la misma red, con la sincronización abierta en el dispositivo.
 None of the leagues or teams you follow play on this day	Ese día no juega ninguna liga ni equipo que sigues
 None of these are in your playlists	Ninguno está en tus listas
+Nordic	Nórdicos
 North Macedonia	Macedonia del Norte
 Norway	Noruega
 Norwegian	Noruego
@@ -1097,7 +1103,7 @@ Show and hide the playlist's categories	Mostrar y ocultar las categorías de la 
 Show in Top Menu	Mostrar en el menú superior
 Show live channels' subtitles (in the subtitle language) when the stream has them	Muestra los subtítulos de los canales en directo (en el idioma de subtítulos) cuando la transmisión los tiene
 Show on Home	Mostrar en Inicio
-Show only {1} categories and ones with no language; hide the rest	Muestra solo las categorías de {1} y las que no tienen idioma; oculta el resto
+Show only {1} categories and ones with no language; hide the rest	Muestra solo las categorías en {1} y las que no tienen idioma; oculta el resto
 Show or hide every category of a language or country	Mostrar u ocultar todas las categorías de un idioma o país
 Show the Add Tile	Mostrar el recuadro de añadir
 Show the Recently Watched category in the TV guide	Muestra la categoría Vistos recientemente en la guía de TV
@@ -1140,6 +1146,7 @@ Slovak	Eslovaco
 Slovakia	Eslovaquia
 Slovenia	Eslovenia
 Small	Pequeño
+Something is being recorded or downloaded. Update when it is done.	Hay una grabación o descarga en curso. Actualiza cuando termine.
 Sort By	Ordenar por
 Sort By…	Ordenar por…
 Sort manually?	¿Ordenar manualmente?
@@ -1509,6 +1516,7 @@ Wrong username or password	Usuario o contraseña incorrectos
 X-Large	Extragrande
 Xtream request failed: HTTP {1} {2}	Error en la solicitud Xtream: HTTP {1} {2}
 Yesterday	Ayer
+You have the latest version	Tienes la última versión
 Your Categories	Tus categorías
 Your Categories in Every Playlist	Tus categorías en todas las listas
 Your EPG Sources	Tus fuentes EPG
@@ -1538,6 +1546,8 @@ updated {1}	actualizada: {1}
 {1} Seasons	{1} temporadas
 {1} can't be found. Check the address and your internet connection	No se encuentra {1}. Revisa la dirección y tu conexión a internet
 {1} can't be used: {2}	No se puede usar {1}: {2}
+{1} categories	{1} categorías
+{1} category	{1} categoría
 {1} channel hidden	{1} canal oculto
 {1} channel merged	{1} canal fusionado
 {1} channel shown	{1} canal visible

@@ -260,6 +260,7 @@ Copying from the TV box	Wird von der TV-Box kopiert
 Copying {1}	{1} wird kopiert
 Couldn't add the server	Server konnte nicht hinzugefügt werden
 Couldn't be loaded: {1}	Konnte nicht geladen werden: {1}
+Couldn't check for updates. Check your connection	Update-Suche fehlgeschlagen. Prüfe deine Verbindung
 Couldn't connect to {1}	Keine Verbindung zu {1}
 Couldn't copy that picture	Dieses Bild konnte nicht kopiert werden
 Couldn't load the playlist: {1}	Playlist konnte nicht geladen werden: {1}
@@ -327,6 +328,7 @@ Downloading	Wird heruntergeladen
 Downloading {1}	Lade {1} herunter
 Downloading {1} ({2} of {3})	Lade {1} herunter ({2} von {3})
 Downloading · {1}	Wird heruntergeladen · {1}
+Downloading…	Lade herunter…
 Downloading… {1}%	Lade herunter… {1}%
 Dutch	Niederländisch
 EPG Logos	EPG-Logos
@@ -375,7 +377,6 @@ Europe (Other Countries)	Europa (andere Länder)
 Even Logo Sizes	Gleichmäßige Logogröße
 Event Channels: Name as Guide	Event-Sender: Name als Programm
 Every Time	Jedes Mal
-Every category detected as {1}	Jede als {1} erkannte Kategorie
 Every category is hidden. Settings brings them back.	Alle Kategorien sind ausgeblendet. Die Einstellungen holen sie zurück.
 Every server on this Plex account is already added	Alle Server dieses Plex-Kontos wurden bereits hinzugefügt
 Every shortcut back to its usual key	Alle Tastenkürzel zurück auf die üblichen Tasten
@@ -510,7 +511,8 @@ How to copy	So kopierst du
 Hungarian	Ungarisch
 Hungary	Ungarn
 I forgot the PIN	Ich habe die PIN vergessen
-IMD TV for Linux, Windows and macOS	IMD TV für Linux, Windows und macOS
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV wird während des Updates geschlossen und danach wieder geöffnet. Deine Playlists und Einstellungen bleiben erhalten.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV für Linux, Windows und macOS. Mit OK nach Updates suchen
 IMD TV is already open.	IMD TV ist bereits geöffnet.
 IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV benötigt OpenGL, das der Grafiktreiber dieses Computers nicht bietet.
 IMD TV uses Trakt but is not endorsed or certified by Trakt.	IMD TV verwendet Trakt, wird aber von Trakt weder unterstützt noch zertifiziert.
@@ -529,6 +531,7 @@ Indonesia	Indonesien
 Indonesian	Indonesisch
 Info Bar Stays For	Infoleiste bleibt für
 Info Overlay	Info-Overlay
+Installing…	Installiere…
 Invalid username or password	Ungültiger Benutzername oder ungültiges Passwort
 Iraq	Irak
 Ireland	Irland
@@ -549,6 +552,7 @@ Its films, series and watch progress are removed.	Filme, Serien und Wiedergabefo
 Its followers keep what they copied, and have to be paired again to follow it later.	Die Follower behalten das Kopierte und müssen später neu gekoppelt werden, um wieder zu folgen.
 Its guide goes too	Das Programm wird auch entfernt
 Its name, then Enter	Den Namen, dann Enter
+Its page opens in your browser, to download it from.	Die Seite zum Herunterladen öffnet sich in deinem Browser.
 Its programmes come with the next guide update	Die Sendungen kommen mit der nächsten Programmaktualisierung
 Ivory Coast	Côte d’Ivoire
 Jamaica	Jamaika
@@ -650,6 +654,7 @@ Looking for sources	Quellen werden gesucht
 Looking on this network	Suche in diesem Netzwerk
 Looking…	Suche…
 Looks for a new version when the app opens	Sucht beim Öffnen der App nach einer neuen Version
+Looks for a new version when the app opens. Off: only About › Version looks.	Sucht beim Öffnen der App nach einer neuen Version. Aus: nur unter Info › Version.
 Looks for masters on this network	Sucht nach Mastern in diesem Netzwerk
 Luxembourg	Luxemburg
 MAC Address	MAC-Adresse
@@ -772,6 +777,7 @@ None found	Nichts gefunden
 None found. The box and this computer must be on the same network, with sync open on the box.	Nichts gefunden. Die Box und dieser Computer müssen im selben Netzwerk sein, und auf der Box muss Sync geöffnet sein.
 None of the leagues or teams you follow play on this day	An diesem Tag spielt keine Liga und kein Team, dem du folgst
 None of these are in your playlists	Nichts davon ist in deinen Playlists
+Nordic	Nordisch
 North Macedonia	Nordmazedonien
 Norway	Norwegen
 Norwegian	Norwegisch
@@ -1121,6 +1127,7 @@ Slovak	Slowakisch
 Slovakia	Slowakei
 Slovenia	Slowenien
 Small	Klein
+Something is being recorded or downloaded. Update when it is done.	Es wird gerade etwas aufgenommen oder heruntergeladen. Aktualisiere, wenn es fertig ist.
 Sort By	Sortieren nach
 Sort By…	Sortieren nach…
 Sort manually?	Manuell sortieren?
@@ -1475,6 +1482,7 @@ X-Large	Sehr groß
 Xtream request failed: HTTP {1} {2}	Xtream-Anfrage fehlgeschlagen: HTTP {1} {2}
 Yemen	Jemen
 Yesterday	Gestern
+You have the latest version	Du hast die neueste Version
 Your Categories	Eigene Kategorien
 Your Categories in Every Playlist	Deine Kategorien in jeder Playlist
 Your EPG Sources	Deine EPG-Quellen
@@ -1506,6 +1514,8 @@ updated {1}	aktualisiert: {1}
 {1} Seasons	{1} Staffeln
 {1} can't be found. Check the address and your internet connection	{1} wurde nicht gefunden. Prüfe die Adresse und deine Internetverbindung
 {1} can't be used: {2}	{1} kann nicht verwendet werden: {2}
+{1} categories	{1} Kategorien
+{1} category	{1} Kategorie
 {1} channel hidden	{1} Sender ausgeblendet
 {1} channel merged	{1} Sender zusammengeführt
 {1} channel shown	{1} Sender sichtbar
