@@ -1,5 +1,3 @@
-size 960 600
-wait 300
 expect page=Home
 key Ctrl+1
 expect guide=0/20
