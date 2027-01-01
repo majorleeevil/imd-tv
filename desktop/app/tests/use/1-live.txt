@@ -1,0 +1,114 @@
+expect guide=0/13
+expect rail=1/8
+# Keys in the guide
+key Down Down
+expect at=UK: Channel 21 HD
+key Right
+refuse focus=-1
+key Right Right
+key Enter
+expect dialog=[
+key Esc
+refuse dialog=
+key Esc
+expect focus=-1
+key End
+expect guide=12/13
+key Home
+expect guide=0/13
+key Up
+expect zone=Top
+key Down
+expect zone=Main
+key Left
+expect zone=Rail
+key Down
+key Enter
+expect guide=0/9
+key Left Up Enter
+expect guide=0/13
+# Playing, full screen, changing
+key Enter
+expect playing=0
+expect opening=false
+expect 1920×1080  50 fps
+key Enter
+expect full=true
+key Down
+expect now=[14
+expect opening=false
+key Up Up
+expect now=[65
+key Esc
+expect full=false
+key 1
+key 4
+expect playing=1
+expect opening=false
+key Enter
+key g
+expect over=true
+shot over.png
+key Down Down
+key Enter
+expect playing=3
+key Esc
+expect over=false
+key Esc
+expect full=false
+key m
+expect toast=[Sound off
+key m
+expect toast=[Sound on
+key -
+expect toast=[Volume 95
+key +
+expect toast=[Volume 100
+key s
+expect video=false
+# Menus
+key Home
+key Menu
+expect menu=[UK: Channel 7 FHD: Watch full screen
+shot menu.png
+pick Add to Favourites
+key Ctrl+1
+expect rail=
+wait 500
+click 150 519
+expect playing=
+right 150 466
+expect Remove from Favourites
+key Esc
+right 150 466
+pick Guide Options
+say
+key Esc
+key Esc
+wheel 700 560 -300
+wait 300
+click 100 395
+expect zone=Rail
+click 100 118
+expect guide=0/1 
+click 100 395
+expect zone=Rail
+click 100 166
+expect guide=0/33
+# Found by number and by search: its category opens, and down goes on from there
+key s
+key 1 5
+expect now=[15 
+expect guide=7/33
+key Ctrl+f
+type channel 16
+expect results=[Channels  1: UK: Channel 16
+key Down
+key Enter
+expect now=[16 
+expect full=true
+key Down
+expect now=[23 
+expect opening=false
+key Esc
+quit

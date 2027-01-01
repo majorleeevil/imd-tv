@@ -1,0 +1,162 @@
+# Every theme: its way about by keys and mouse, the picture, and small and big windows.
+size 1280 720
+expect guide=0/13
+
+# Celestial Retro: no picture beside the guide, numbered categories, then the guide
+theme CELESTIAL_RETRO
+key Enter
+expect full=true
+expect video=true
+key Esc
+expect full=false
+expect video=false
+key Esc
+expect zone=Rail
+key 3
+expect rail=2/8
+expect zone=Main
+expect guide=0/9
+key Esc Up Up Up
+expect zone=Top
+key Right Enter
+expect page=Movies zone=Rail
+key 2
+expect zone=Main
+key Enter
+wait 400
+key Esc Esc
+expect zone=Rail
+# A tab, then a bar with the mouse
+click 226 80
+expect page=Live zone=Rail
+click 640 215
+expect zone=Main
+expect rail=1/8
+
+# Xcube 360: blades with Left and Right, its category list, three posters across
+theme XCUBE_180
+key Enter
+expect video=true
+picture
+key Home Up
+expect zone=Top
+key Right
+expect page=Movies zone=Top
+key Right Right Right
+expect page=Search zone=Top
+key Right
+expect page=Settings
+key Left Left Left Left
+expect page=Movies
+key Down
+expect zone=Main
+key Left
+expect zone=Rail
+key Down
+expect rail=1/4
+expect zone=Rail
+key Right
+wait 500
+key Down Right
+expect poster=1,1
+key Enter
+wait 600
+key Esc
+expect zone=Main
+click 52 200
+expect page=Live
+
+# Gamestation: the cross, a folder, names to pick
+theme GAMESTATION
+key Ctrl+1 Esc
+expect cross=Live
+expect video=false
+key Down Down Enter
+expect rail=3/8
+refuse cross=
+key Down Enter
+expect video=true
+picture
+key Left
+expect cross=Live
+expect video=false
+key Right
+expect cross=Movies
+key Enter
+refuse cross=
+key Down Down Enter
+wait 600
+key Esc
+expect poster=2,0
+key Left Right Right Right
+expect cross=Search
+key Right
+expect cross=Settings/0
+key Down Down Enter
+expect page=Settings
+expect settings=[Live TV
+refuse cross=
+key Esc Esc
+expect cross=Settings/2
+key Left Left
+expect cross=Sports
+key Enter
+expect page=Sports
+refuse cross=
+
+# Teletext's coloured words, Celestial +'s tabs, Celestial Q's column keeps the channel playing
+theme TELETEXT
+key Ctrl+1
+click 60 690
+expect zone=Rail
+key Esc
+theme CELESTIAL_PLUS
+key Home Up
+expect zone=Rail
+key Right
+expect zone=Rail
+key Down
+expect zone=Main
+theme CELESTIAL_Q
+key Enter
+expect video=true
+key Ctrl+2
+expect page=Movies
+picture
+key Ctrl+4
+expect page=Sports
+
+# Each draws small and big, dark, in another colour and in Dosis, and its choices are its own
+theme TV_FRIEND
+key Ctrl+1 Enter
+expect video=true
+size 700 440
+wait 300
+picture
+size 1900 1000
+wait 300
+theme LIQUID_GLASS
+wait 300
+picture
+key Ctrl+6
+section Appearance/App
+expect Theme=Liquid Glass
+expect Theme Colour=Default
+key Home Down Enter
+expect dialog=[Theme Colour
+key Down Enter
+expect Theme Colour=Purple
+key Down Enter Down Enter
+expect Theme Mode=Dark
+key Down Enter Down Enter
+expect Font=Dosis
+theme CELESTIAL_STREAM
+expect Theme Colour=Default
+expect Theme Mode=Light
+theme LIQUID_GLASS
+expect Theme Colour=Purple
+theme CELESTIAL_RETRO
+refuse Theme Colour
+theme CELESTIAL_GLASS
+size 1280 760
+quit

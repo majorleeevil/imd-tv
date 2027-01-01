@@ -1,0 +1,132 @@
+# Media servers: Plex, Jellyfin, Emby and Stremio signed in to, their titles, and what they are told
+key Ctrl+,
+wait 300
+section Playlists & Servers
+expect Playlists=1  ›|Media Servers=0  ›
+key Down Enter
+expect Plex=›|Jellyfin=›|Emby=›|Stremio=›|SMB / NAS=›|Updates|Update Media Servers Every=24 hours
+shot servers.png
+section Playlists & Servers/Media Servers/Plex
+expect Add Plex Server
+key Enter
+expect Code: KX4P
+shot code.png
+key Enter
+expect Would open https://plex.tv/link
+expect Pick a Server
+# One that can't be reached says so, and nothing is left of it
+key Down Enter
+expect Can't reach Far Away from this computer
+key Enter
+refuse dialog=[Add Plex
+key Enter
+expect Pick a Server
+key Enter
+expect Libraries to Load from Living Room Plex
+expect Films[on]|Adult|Shows[on]
+shot libraries.png
+key Down Down Down Enter
+expect Server added
+expect 5 movies, 1 series
+key Enter
+expect Living Room Plex
+shot plex.png
+# Its films beside the playlist's; what was left on Plex is in Continue Watching
+key Ctrl+2
+wait 1500
+expect row=[Continue Watching] poster=0,0 title=[Plex Film 2 / 2002
+shot films.png
+key Enter
+expect details=[Plex Film 2
+expect What happens in Plex Film 2.
+expect Resume from 4m
+wait 600
+shot page.png
+# It plays from there, with the subtitles its server keeps beside it
+key Enter
+expect full=true
+picture
+expect seek=true
+wait 1500
+shot beside.png
+key c
+expect English (SRT External)
+key Esc
+say
+key Esc
+wait 500
+expect full=false
+key Esc
+# The show, and Plex's own marker for its intro
+key Ctrl+f
+type plex show
+expect Plex Show
+wait 400
+key Down Enter
+expect details=[Plex Show
+wait 600
+shot show.png
+key Enter
+expect full=true
+expect seek=true
+expect part=[Skip Intro]
+shot intro.png
+key Enter
+wait 600
+expect 5:0
+key Esc
+wait 500
+# Watched is told too
+key Right Right Right Enter
+expect Play S1 · E2|
+expect Mark E2 Watched
+say
+key Esc
+wait 300
+key Ctrl+2
+wait 600
+key Menu
+expect Remove from Continue Watching
+key Up Enter
+wait 700
+say
+# The server switched off takes its titles away, on brings them back, and it can be deleted
+key Ctrl+,
+wait 300
+section Playlists & Servers/Media Servers/Plex
+key Down Enter
+expect dialog=[Living Room Plex
+shot server.png
+key Down Down Enter
+wait 600
+expect Use This Media Server|
+key Esc
+key Ctrl+2
+wait 800
+refuse Plex Film
+key Ctrl+,
+wait 400
+section Playlists & Servers/Media Servers/Plex
+key Down Enter
+key Down Down Enter
+expect Use This Media Server[on]
+wait 1500
+key Esc
+key Ctrl+2
+wait 800
+expect Plex Film
+key Ctrl+,
+wait 400
+section Playlists & Servers/Media Servers/Plex
+key Down Enter
+expect dialog=[Living
+key End
+key Up Enter
+expect Delete Living Room Plex?
+key Down Enter
+wait 600
+key Ctrl+2
+wait 600
+refuse Living Room Plex
+refuse Plex Film
+quit

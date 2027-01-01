@@ -1,0 +1,58 @@
+# Search as 1.5 has it: a row for each kind, and the result again after Back
+key Ctrl+f
+expect results=[]
+type news
+expect No movies found
+expect TV Guide (EPG) / Today
+say
+wait 800
+shot search.png
+key Down
+expect at=
+say
+# A film: its page, and back to the same poster
+key Ctrl+f
+key Backspace Backspace Backspace Backspace
+expect results=[]
+type film 1
+expect Movies  
+key Down Right Right
+expect at=1,2
+wait 500
+shot search-films.png
+key Enter
+expect details=[
+key Esc
+expect page=Search
+expect at=1,2
+# Up out of the first row types again
+key Up
+expect at=-1
+key Esc
+expect page=Live
+# A channel plays full screen; Esc comes back to it
+key Ctrl+f
+key Backspace Backspace Backspace Backspace Backspace Backspace
+type channel 1
+expect Channels  
+key Down Right
+expect at=0,1
+key Menu
+expect Add to Favourites
+key Esc
+key Enter
+expect full=true
+expect opening=false
+key Esc
+expect page=Search
+expect video=false
+expect at=0,1
+# The mouse: a tile, and the arrow for more
+click 1236 280
+wait 300
+shot search-more.png
+click 120 280
+expect full=true
+key Esc
+expect page=Search
+quit

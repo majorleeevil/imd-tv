@@ -1,0 +1,105 @@
+# Multi-Watch with a film, an episode, a lock and a recording that needs the connection
+key Ctrl+2
+expect rows=3
+key Enter
+expect details=[Film 3
+expect Mark Watched|Add to Multi-Watch
+shot page.png
+key Right Right Right Enter
+expect multi=[Film 3
+expect (sound) ok|+]
+wait 1500
+picture 1
+key Right Enter
+expect panel=[Watch in Multi-Watch (1)|Selected|Film 3
+key Down Down Down Enter
+expect Watch in Multi-Watch (2)
+key Home Enter
+expect UK: Channel 7 FHD
+wait 3000
+picture 1
+picture 2
+shot film.png
+# A click brings the sound
+click 1000 200
+expect tile=1
+move 900 300
+wait 300
+shot back.png
+# Its page again
+click 200 300
+expect tile=0
+key Menu
+pick Watch Full Screen
+refuse multi=[
+expect details=[Film 3
+key Esc
+# Leaving for another page keeps the list, and nothing plays
+key Ctrl+1
+key Enter
+expect opening=false
+key f
+key Menu
+pick Add to Multi-Watch
+expect Film 3
+key Ctrl+3
+expect page=Series
+refuse multi=[
+expect video=false
+# A lock is asked for
+key Ctrl+,
+wait 300
+section Parental Controls
+key Right Enter
+type 1234
+key Enter
+expect toast=[PIN set
+pick Ask for the PIN
+type 1234
+key Enter
+expect dialog=[Ask for the PIN
+key Down Enter
+expect Ask for the PIN=Every Time
+key Ctrl+1
+wait 500
+key Menu
+pick Enable Parental Lock
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+wait 700
+# The locked channel was kept in the list: it asks, and stays closed without an answer. A film, as a programme may be rated.
+key Ctrl+2
+expect rows=3
+key Enter
+expect Add to Multi-Watch
+key Right Right Right Enter
+expect dialog=[Enter the PIN
+expect !Locked
+shot locked.png
+key Esc
+wait 500
+expect !Locked
+expect Film 3: The Harbour (sound) ok
+key 2 Menu
+pick Watch Full Screen
+expect dialog=[Enter the PIN
+key Esc
+expect full=false
+expect video=false
+key Ctrl+2
+wait 500
+key Enter
+expect Add to Multi-Watch
+key Right Right Right Enter
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+refuse Locked
+expect tile=0
+wait 2500
+picture 2
+key Esc
+pick Close Multi-Watch
+refuse multi=[
+quit

@@ -1,0 +1,347 @@
+import { Say, Theme, Look } from "theme.slint";
+import { Words, BackButton, ScrollingText, ScrollingLine, NameCard } from "widgets.slint";
+import { ListView } from "std-widgets.slint";
+import { PersonCard, Person } from "person.slint";
+
+// `done`: how far it was watched, 0 to 1; below 0 = no bar. `label`: the episode that is next.
+// `score`: TMDB's, in the corner.
+export struct Poster { title: string, picture: image, has-picture: bool, done: float, label: string, score: string }
+// `more`: See More comes after the posters.
+export struct PosterRow { title: string, items: [Poster], more: bool, wide: bool }
+// `long`: the last one, which moves when there is no room for it.
+export struct Fact { text: string, gold: bool, boxed: bool, long: bool }
+export struct EpisodeCard { tag: string, title: string, facts: string, about: string, length: string, picture: image, has-picture: bool, done: float, seen: bool }
+export struct EpisodeRow { items: [EpisodeCard] }
+
+// The picture behind the title, faded into the page (VodScreens.kt, Backdrop).
+export component Backdrop inherits Rectangle {
+    in property <length> u;
+    in property <image> picture;
+    // Liquid Glass shows it through its page.
+    if picture.width > 0 && Theme.look != Look.liquid: Rectangle {
+        width: max(700 * u, root.width * 0.729); height: max(410 * u, root.height * 0.72); x: root.width - self.width; y: 0;
+        Image { x: 0; y: 0; width: 100%; height: parent.height - 2px; source: picture; image-fit: cover; }
+        Rectangle { background: @linear-gradient(90deg, Theme.film 0%, Theme.film.with-alpha(0.85) 22%, Theme.film.with-alpha(0.2) 60%, Theme.film.with-alpha(0.15) 100%); }
+        Rectangle { background: @linear-gradient(180deg, Theme.film.with-alpha(0) 45%, Theme.film.with-alpha(0.6) 75%, Theme.film 99%); }
+    }
+}
+
+// A title, its facts and what it is about.
+component Head inherits Rectangle {
+    in property <length> u;
+    in property <string> title;
+    in property <image> logo; // instead of the title
+    in property <[Fact]> facts;
+    in property <string> about;
+    in property <length> about-w: 410 * u;
+    in property <length> about-h: 54 * u;
+    in property <bool> on;
+    property <length> down: logo.width > 0 ? 22 * u : 0px;
+    height: more.y + more.height;
+    if logo.width > 0: Image { x: 0; y: 0; width: min(400 * u, parent.width); height: 64 * u; source: logo; image-fit: contain; horizontal-alignment: left; accessible-role: AccessibleRole.image; accessible-label: title; }
+    if logo.width <= 0: ScrollingLine { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40 * Theme.film-k; weight: 800; gap: 0px; on: root.on; }
+    for f in facts: ScrollingLine { visible: f.long; u: root.u; x: line.preferred-width; y: line.y; width: max(0px, min(self.whole, root.width - self.x)); height: line.height; text: f.long ? f.text : ""; size: 12; ink: #DDDDDD; on: root.on; }
+    line := HorizontalLayout {
+        x: 0; y: down + 53 * u; width: 100%; height: 16 * u; spacing: 8 * u; alignment: start;
+        for f in facts: Rectangle {
+            visible: !f.long; width: f.long ? 0px : word.preferred-width + (f.boxed ? 8 * u : 0px); border-radius: 3 * u; border-width: f.boxed ? 1 * u : 0px; border-color: #FFFFFFB3;
+            word := Words { u: root.u; x: f.boxed ? 4 * u : 0px; width: self.preferred-width; height: 100%; text: f.text; size: f.boxed ? 10 : 12; font-weight: f.boxed ? 600 : 400; color: f.gold ? Theme.accent : f.boxed ? Theme.text : #DDDDDD; overflow: clip; }
+        }
+    }
+    more := ScrollingText { u: root.u; x: 0; y: down + (facts.length > 0 ? 79 * u : 52 * u); width: about-w; room: about-h; text: about; size: 12.5; ink: #D6D6D6; on: root.on; }
+}
+
+export component PosterCard inherits Rectangle {
+    in property <length> u;
+    in property <float> size: 165; // the poster's height
+    in property <bool> wide;
+    in property <Poster> p;
+    in property <bool> here;
+    in property <bool> more; // the See More card instead
+    callback open;
+    callback menu(length, length);
+    callback pointed;
+    property <length> w: (wide ? size * 16 / 9 : size * 2 / 3) * u;
+    property <length> h: size * u;
+    width: w + 6 * u; height: h + 6 * u;
+    accessible-role: list-item; accessible-label: more ? Say.of(Say.lang, "See more") : p.title; accessible-item-selected: here;
+    accessible-action-default => { root.open(); }
+    frame := Rectangle {
+        property <float> grown: here ? 1.06 : 1;
+        width: parent.width * grown; height: parent.height * grown; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        border-radius: 8 * u; border-width: here || more ? 2 * u : 0px; border-color: here ? Theme.mark : #FFFFFF4D;
+        Rectangle {
+            x: 3 * u * frame.grown; y: self.x; width: parent.width - 2 * self.x; height: parent.height - 2 * self.y; border-radius: 6 * u;
+            // Posters come with round corners. shortcut: small ones, wide ones and bars still clip, a layer each; round those pictures too if rows of them stutter.
+            clip: wide || size < 150 || p.label != "" || p.done >= 0;
+            background: !more ? Theme.card : here ? #FFFFFF29 : #FFFFFF0F;
+            if !more && !p.has-picture: Text { x: 6 * u; y: parent.height - self.height - 6 * u; width: parent.width - 12 * u; height: min(self.preferred-height, 42 * u); text: p.title; color: Theme.text; font-size: 11 * u; font-weight: 700; wrap: word-wrap; overflow: elide; }
+            if !more && p.has-picture: Image { width: 100%; height: 100%; source: p.picture; image-fit: cover; }
+            if !more && p.label != "": Rectangle { y: parent.height - self.height; height: 18 * u; background: #000000CC; Words { u: root.u; x: 6 * u; y: 2 * u; width: parent.width - 8 * u; height: 11 * u; text: p.label; size: 9; font-weight: 600; } }
+            if !more && p.score != "": Rectangle {
+                x: parent.width - self.width; y: 0; width: star.width + points.width + 12 * u; height: 14 * u; border-bottom-left-radius: 6 * u; border-top-right-radius: 6 * u; background: #000000CC;
+                star := Words { u: root.u; x: 5 * u; width: self.preferred-width; height: 100%; text: "★"; size: 9; font-weight: 600; color: #FFC107; overflow: clip; }
+                points := Words { u: root.u; x: star.x + star.width + 2 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "TMDB ") + p.score; size: 9; font-weight: 600; overflow: clip; }
+            }
+            if !more && p.done >= 0: Rectangle { y: parent.height - self.height; height: 3 * u; background: #FFFFFF66; Rectangle { x: 0; width: parent.width * min(1, p.done); background: Theme.accent; } }
+            if more: VerticalLayout {
+                alignment: center;
+                Words { u: root.u; text: "→"; size: 30; horizontal-alignment: center; }
+                Words { u: root.u; text: Say.of(Say.lang, "See More"); size: 13; font-weight: 600; horizontal-alignment: center; overflow: clip; }
+            }
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.open(); }
+        moved => { root.pointed(); }
+        changed has-hover => { if (self.has-hover) { root.pointed(); } }
+        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+    }
+}
+
+// The line to search what the rows show.
+export component SearchLine inherits Rectangle {
+    in property <length> u;
+    in-out property <string> text;
+    in property <string> hint;
+    callback edited(string);
+    callback leave(int); // -1 up, 1 down, 0 Esc
+    height: 25 * u; border-radius: 12.5 * u; background: input.has-focus || touch.has-hover ? #FFFFFF38 : #FFFFFF26;
+    border-width: input.has-focus ? 2 * u : 0px; border-color: Theme.mark;
+    public function take() { input.focus(); input.select-all(); }
+    touch := TouchArea { mouse-cursor: MouseCursor.text; clicked => { input.focus(); } }
+    Image { x: 13 * u; y: (parent.height - self.height) / 2; width: 13 * u; height: 13 * u; source: @image-url("icons/search.svg"); colorize: Theme.text; }
+    if input.text == "": Words { u: root.u; x: 34 * u; width: parent.width - 44 * u; height: 100%; text: hint; size: 13; color: #FFFFFFB3; }
+    input := TextInput {
+        x: 34 * u; width: parent.width - 60 * u; height: 100%; vertical-alignment: center; text <=> root.text; font-size: 13 * u; letter-spacing: 0.5 * u; color: Theme.text; single-line: true;
+        selection-background-color: Theme.light; selection-foreground-color: Theme.text;
+        accessible-role: text-input; accessible-label: hint;
+        edited => { root.edited(self.text); }
+        accepted => { root.leave(1); }
+        key-pressed(e) => {
+            if (e.text == Key.Escape) { root.leave(0); return accept; }
+            if (e.text == Key.UpArrow) { root.leave(-1); return accept; }
+            if (e.text == Key.DownArrow || e.text == Key.Tab) { root.leave(1); return accept; }
+            return reject;
+        }
+    }
+    if input.text != "": Rectangle {
+        x: parent.width - 26 * u; width: 22 * u; accessible-role: button; accessible-label: Say.of(Say.lang, "Clear"); accessible-action-default => { root.text = ""; root.edited(""); }
+        Words { u: root.u; width: 100%; height: 100%; text: "✕"; size: 11; horizontal-alignment: center; color: clear.has-hover ? Theme.text : Theme.muted; overflow: clip; }
+        clear := TouchArea { mouse-cursor: pointer; clicked => { root.text = ""; root.edited(""); } }
+    }
+}
+
+// Movies and Series (VodHomeScreen): the highlighted title above, a row of posters for each category or a grid of one below.
+export component VodHome inherits Rectangle {
+    in property <length> u;
+    in property <image> picture;
+    in property <string> title;
+    in property <[Fact]> facts;
+    in property <string> about;
+    in property <string> category; // the one open, or All Movies
+    in property <string> heading; // over a grid
+    in-out property <string> query;
+    in property <[PosterRow]> rows;
+    in property <bool> grid;
+    in property <float> size: 165;
+    in property <float> pitch: 125; // from one poster of a grid to the next
+    in-out property <int> at-row;
+    in-out property <int> at-col;
+    in property <bool> active;
+    in property <string> empty;
+    in property <bool> blade; in property <bool> on-card; // Xcube 360's: a card for the title, the categories at the left
+    // The room for posters, in units.
+    out property <float> across: list.width / u;
+    callback open(int, int);
+    callback menu(int, int, length, length);
+    callback pointed(int, int);
+    callback searched(string);
+    callback leave-search(int);
+    in property <bool> back-on; // in a category. Not for a search alone: the line would move while someone types, and it has its ✕
+    callback back;
+    callback categories;
+    callback sized;
+    changed across => { sized(); }
+    property <length> row-h: grid ? (size + 20) * u : (size + (size < 165 ? 50 : 60)) * u;
+    public function show(r: int) { list.content-y = min(0px, max(-r * row-h, list.visible-height - rows.length * row-h)); }
+    public function top() { list.content-y = 0px; }
+    public function type-search() { line.take(); }
+    background: Theme.ground;
+    clip: true;
+    if !blade: Backdrop { u: root.u; picture: root.picture; }
+    if blade: NameCard {
+        u: root.u; x: 30 * u; y: 89 * u; width: 360 * u; height: 148 * u; here: on-card; tall: true; name: root.title == "" ? "—" : root.title; lines: [facts.length > 0 ? facts[0].text : "", facts.length > 1 ? facts[1].text : "", facts.length > 2 ? facts[2].text : ""];
+        picture: rows[at-row].items[at-col].picture; clicked => { root.open(at-row, at-col); }
+    }
+    if blade: Rectangle { x: 408 * u; y: 58 * u; width: parent.width - self.x - 30 * u; height: 118 * u; border-radius: 8 * u; clip: true; background: #00000033; if root.picture.width > 0: Image { width: 100%; height: 100%; source: root.picture; image-fit: cover; } }
+    if blade: ScrollingText { u: root.u; x: 408 * u; y: 182 * u; width: parent.width - self.x - 30 * u; room: 54 * u; text: about; size: 12; on: root.visible; }
+    out := BackButton { u: root.u; visible: back-on && !blade; x: 50 * u; y: 59.5 * u; clicked => { root.back(); } }
+    line := SearchLine { u: root.u; x: blade ? 30 * u : 50 * u + (back-on ? out.width + 10 * u : 0px); y: blade ? 58 * u : 62 * u; width: blade ? 360 * u : min(410 * u, parent.width - self.x - 50 * u); text <=> query; hint: Say.of(Say.lang, "Search " + category + "…"); edited(t) => { root.searched(t); } leave(by) => { root.leave-search(by); } }
+    HorizontalLayout {
+        x: parent.width - self.width - 50 * u; y: 66 * u; width: self.preferred-width; height: 18 * u; spacing: 4 * u;
+        visible: !blade && self.x > line.x + line.width + 8 * u;
+        Words { u: root.u; text: Say.of(Say.lang, "Category"); size: 11; color: Theme.muted; }
+        Rectangle {
+            width: min(pill.preferred-width + 16 * u, 240 * u); border-radius: 9 * u; background: pill-touch.has-hover ? #FFFFFF38 : #FFFFFF1A;
+            accessible-role: button; accessible-label: Say.of(Say.lang, "Categories: ") + category; accessible-action-default => { root.categories(); }
+            pill := Words { u: root.u; x: 8 * u; width: parent.width - 16 * u; height: 100%; text: "◀ " + category; size: 11; font-weight: 500; }
+            pill-touch := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
+        }
+    }
+    if !blade: Head { u: root.u; x: 50 * u; y: 100 * u; width: min(560 * u, parent.width - 100 * u); about-w: min(410 * u, self.width); on: root.visible; title: root.title; facts: root.facts; about: root.about; }
+    if grid && heading != "" && !blade: Words { u: root.u; x: 50 * u; y: 260 * u; width: parent.width - 100 * u; height: 18 * u; text: heading; size: 14; font-weight: 600; }
+    list := ListView {
+        x: (blade ? 344 : 42) * u; y: blade ? 246 * u : 260 * u + (grid && heading != "" ? 18 * u : 0px); width: parent.width - self.x - (blade ? 24 * u : 0px); height: max(0px, parent.height - self.y);
+        for shelf[r] in rows: Rectangle {
+            height: row-h;
+            if !grid: Words { u: root.u; x: 8 * u; y: 0; width: parent.width - 58 * u; height: 18 * u; text: shelf.title; size: 14; font-weight: 600; }
+            for p[c] in shelf.items: PosterCard {
+                x: (grid ? 8 + c * pitch : 8 + c * ((shelf.wide ? size * 16 / 9 : size * 2 / 3) + 17)) * u; y: (grid ? 6 : 30) * u;
+                u: root.u; size: root.size; wide: shelf.wide; p: p; here: active && r == at-row && c == at-col;
+                open => { root.open(r, c); } menu(x, y) => { root.menu(r, c, x, y); } pointed => { root.pointed(r, c); }
+            }
+            if shelf.more: PosterCard {
+                x: (8 + shelf.items.length * ((shelf.wide ? size * 16 / 9 : size * 2 / 3) + 17)) * u; y: 30 * u;
+                u: root.u; size: root.size; more: true; here: active && r == at-row && shelf.items.length == at-col;
+                open => { root.open(r, shelf.items.length); } pointed => { root.pointed(r, shelf.items.length); }
+            }
+        }
+    }
+    if rows.length == 0 && empty != "": Words { u: root.u; x: (blade ? 352 : 50) * u; y: 290 * u; width: parent.width - self.x - 50 * u; height: self.preferred-height; text: empty; size: 15; color: Theme.muted; wrap: word-wrap; }
+}
+
+component Btn inherits Rectangle {
+    in property <length> u;
+    in property <string> text;
+    in property <bool> here;
+    callback clicked;
+    property <float> grown: here ? 1.05 : 1;
+    width: word.preferred-width + 32 * u; height: 31 * u;
+    accessible-role: button; accessible-label: text; accessible-action-default => { root.clicked(); }
+    Rectangle { width: parent.width * grown; height: parent.height * grown; x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; border-radius: 6 * u; background: here ? Theme.mark : touch.has-hover ? #FFFFFF45 : #FFFFFF1F; }
+    word := Words { u: root.u; x: 16 * u; width: self.preferred-width; height: 100%; text: root.text; size: 12; font-weight: 600; color: here ? Theme.on-mark : Theme.text; overflow: clip; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component Chip inherits Rectangle {
+    in property <length> u;
+    in property <string> text;
+    width: word.preferred-width + 10 * u; height: 14 * u; border-radius: 3 * u; background: #00000099;
+    word := Words { u: root.u; x: 5 * u; width: self.preferred-width; height: 100%; text: root.text; size: 9; font-weight: 700; overflow: clip; }
+}
+
+component EpisodeTile inherits Rectangle {
+    in property <length> u;
+    in property <EpisodeCard> e;
+    in property <bool> here;
+    callback open;
+    callback menu(length, length);
+    width: 216 * u; height: 178 * u;
+    accessible-role: list-item; accessible-label: e.tag + " " + e.title; accessible-item-selected: here; accessible-action-default => { root.open(); }
+    frame := Rectangle {
+        property <float> grown: here ? 1.06 : 1;
+        width: 216 * u * grown; height: 124 * u * grown; x: (parent.width - self.width) / 2; y: (124 * u - self.height) / 2;
+        border-radius: 8 * u; border-width: here ? 2 * u : 0px; border-color: Theme.mark;
+        Rectangle {
+            x: 3 * u * frame.grown; y: self.x; width: parent.width - 2 * self.x; height: parent.height - 2 * self.y; border-radius: 6 * u; clip: true; background: Theme.card;
+            if e.has-picture: Image { width: 100%; height: 100%; source: e.picture; image-fit: cover; }
+            if touch.has-hover && !here: Rectangle { background: #FFFFFF1A; }
+            Chip { u: root.u; x: 7 * u; y: parent.height - self.height - 7 * u; text: e.tag; }
+            if e.length != "": Chip { u: root.u; x: parent.width - self.width - 7 * u; y: parent.height - self.height - 7 * u; text: e.length; }
+            if e.seen: Chip { u: root.u; x: parent.width - self.width - 7 * u; y: 7 * u; text: "✓"; }
+            if e.done >= 0: Rectangle { y: parent.height - self.height; height: 3 * u; background: #FFFFFF66; Rectangle { x: 0; width: parent.width * min(1, e.done); background: Theme.accent; } }
+        }
+    }
+    Words { u: root.u; y: 131 * u; width: 100%; height: 16 * u; text: e.title; size: 12; font-weight: 600; }
+    if e.facts != "": Words { u: root.u; y: 147 * u; width: 100%; height: 12 * u; text: e.facts; size: 9.5; color: Theme.muted; }
+    if here: ScrollingText { u: root.u; y: (e.facts == "" ? 148 : 160) * u; width: 100%; room: 26 * u; text: e.about; size: 9.5; ink: Theme.muted; on: true; }
+    if !here: Text { y: (e.facts == "" ? 148 : 160) * u; width: 100%; height: min(self.preferred-height, 26 * u); text: e.about; color: Theme.muted; font-size: 9.5 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.open(); }
+        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+    }
+}
+
+// A film's or series' page (VodDetailScreen). `row`: 0 the buttons; then a film's More Like This, or a series' seasons and its episodes.
+export component Details inherits Rectangle {
+    in property <length> u;
+    in property <image> picture;
+    in property <string> title;
+    in property <[Fact]> facts;
+    in property <string> about;
+    in property <string> credits;
+    in property <string> note; // still loading, or what went wrong
+    in property <[string]> buttons;
+    in property <PosterRow> more;
+    in property <[string]> seasons;
+    in property <int> season;
+    in property <[EpisodeRow]> episodes;
+    in property <bool> series;
+    in property <image> logo;
+    in property <[Person]> cast; // beside the title: row -1
+    in-out property <int> at-row;
+    in-out property <int> at-col;
+    in property <bool> active;
+    callback pressed(int);
+    callback more-open(int);
+    callback more-menu(int, length, length);
+    callback season-chosen(int);
+    callback episode-open(int, int);
+    callback episode-menu(int, int, length, length);
+    callback person-open(int);
+    callback back;
+    public function show(r: int) { list.content-y = min(0px, max(-(r - 2) * 190 * u, list.visible-height - episodes.length * 190 * u)); }
+    public function show-season(i: int) {
+        if (i * 84 * u + chips.content-x < 0px) { chips.content-x = -i * 84 * u; }
+        else if ((i + 1) * 84 * u + chips.content-x > chips.width) { chips.content-x = chips.width - (i + 1) * 84 * u; }
+    }
+    background: Theme.look == Look.xcube ? Theme.film : Theme.ground;
+    clip: true;
+    // What is behind stays out of reach.
+    TouchArea { scroll-event(e) => { return accept; } }
+    Backdrop { u: root.u; picture: root.picture; }
+    BackButton { u: root.u; x: 50 * u; y: 18 * u; clicked => { root.back(); } }
+    head := Head { u: root.u; x: 50 * u; y: 55 * u; width: cast.length > 1 ? min(430 * u, max(200 * u, stars.x - self.x - 16 * u)) : min(560 * u, parent.width - 100 * u); logo: root.logo; about-w: min(430 * u, self.width); on: root.visible; about-h: 54 * u + (series ? 0px : max(0px, parent.height - 540 * u)); title: root.title; facts: root.facts; about: root.about; }
+    stars := HorizontalLayout {
+        visible: cast.length > 0; x: parent.width - self.width - 50 * u; y: 44 * u; width: self.preferred-width; height: 90 * u; spacing: 6 * u;
+        for p[i] in cast: PersonCard { u: root.u; p: p; here: active && at-row == -1 && at-col == i; open => { root.person-open(i); } }
+    }
+    if credits != "": Words { u: root.u; x: 50 * u; y: head.y + head.height + 9 * u; width: min(430 * u, parent.width - 100 * u); height: 13 * u; text: credits; size: 10.5; color: Theme.muted; }
+    HorizontalLayout {
+        x: 50 * u; y: head.y + head.height + (credits != "" ? 38 * u : 16 * u); spacing: 8 * u; width: self.preferred-width; height: 31 * u;
+        for b[i] in buttons: Btn { u: root.u; text: b; here: active && at-row == 0 && at-col == i; clicked => { root.pressed(i); } }
+    }
+    if !series && more.items.length > 0: Rectangle {
+        x: 42 * u; y: parent.height - self.height - 20 * u; width: parent.width - self.x; height: 203 * u;
+        Words { u: root.u; x: 8 * u; y: 0; width: parent.width - 58 * u; height: 18 * u; text: Say.of(Say.lang, "More Like This"); size: 14; font-weight: 600; }
+        for p[c] in more.items: PosterCard { u: root.u; x: (8 + c * 127) * u; y: 26 * u; p: p; here: active && at-row == 1 && c == at-col; open => { root.more-open(c); } menu(x, y) => { root.more-menu(c, x, y); } }
+        if more.more: PosterCard { u: root.u; x: (8 + more.items.length * 127) * u; y: 26 * u; more: true; here: active && at-row == 1 && more.items.length == at-col; open => { root.more-open(more.items.length); } }
+    }
+    if note != "": Words { u: root.u; x: 50 * u; y: series ? 300 * u : head.y + head.height + 76 * u; width: parent.width - 100 * u; height: 16 * u; text: note; size: 12; color: Theme.muted; }
+    chips := Flickable {
+        visible: series && note == ""; x: 50 * u; y: 298 * u; width: parent.width - 100 * u; height: 30 * u; content-width: max(self.width, line.preferred-width);
+        line := HorizontalLayout {
+            alignment: start; spacing: 6 * u;
+            for s[i] in seasons: Rectangle {
+                width: word.preferred-width + 30 * u; border-radius: 15 * u; border-width: active && at-row == 1 && at-col == i ? 1.5 * u : 0px; border-color: Theme.mark;
+                accessible-role: AccessibleRole.tab; accessible-label: s; accessible-item-selected: i == season; accessible-action-default => { root.season-chosen(i); }
+                Rectangle { x: 2 * u; y: 2 * u; width: parent.width - 4 * u; height: parent.height - 4 * u; border-radius: 13 * u; background: i == season ? Theme.mark : chip-touch.has-hover ? #FFFFFF38 : #FFFFFF14; }
+                word := Words { u: root.u; x: 15 * u; width: self.preferred-width; height: 100%; text: s; size: 11.5; font-weight: 500; color: i == season ? Theme.on-mark : Theme.muted; overflow: clip; }
+                chip-touch := TouchArea { mouse-cursor: pointer; clicked => { root.season-chosen(i); } }
+            }
+        }
+    }
+    list := ListView {
+        visible: series; x: 42 * u; y: 335 * u; width: parent.width - self.x; height: max(0px, parent.height - self.y);
+        for shelf[r] in episodes: Rectangle {
+            height: 190 * u;
+            for e[c] in shelf.items: EpisodeTile {
+                u: root.u; x: (8 + c * 229) * u; y: 5 * u; e: e; here: active && r + 2 == at-row && c == at-col;
+                open => { root.episode-open(r, c); } menu(x, y) => { root.episode-menu(r, c, x, y); }
+            }
+        }
+    }
+}

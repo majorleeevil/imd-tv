@@ -1,0 +1,124 @@
+# The key, and what it brings: scores, casts, recommendations, genres, episodes and skipped intros
+key Ctrl+,
+wait 300
+section Movies & Series/TMDB Ratings
+expect TMDB Ratings]
+key Right Enter
+expect Key Status=Not set
+refuse Automatic
+# A wrong key says so, and nothing asks with it
+key Down Down Down Down Enter
+expect dialog=[TMDB API Key
+type wrong
+key Enter
+expect Key Status=Key Invalid
+key Enter
+expect dialog=[TMDB API Key
+type good
+key Enter
+expect Key Status=Connected
+key Up Up Up Enter
+expect Cast & Title Logos[on]
+key Down Down Enter
+expect Skip Intros and Recaps[on]
+wait 300
+shot settings.png
+section Movies & Series
+expect Trending|Automatic Library
+refuse All Playlists
+key Down Down Down Down Down Down Down Down Down Enter
+expect Trending[on]
+key Down Enter
+expect Automatic Library[on]|All Playlists[on]
+# Scores on posters; Trending and the genres before the playlist's categories
+key Ctrl+2
+expect rows=7 row=[Trending]
+expect score=[5.5]
+shot films.png
+say
+key Down
+expect row=[Action]
+key Down
+expect row=[Comedy]
+key Down
+expect row=[Horror]
+key Up Up Up
+key Enter
+# TMDB's film 5: its score, plot, logo, four of the cast, everyone else behind the last
+expect details=[Film 5
+expect TMDB 5.5
+expect cast=[Ada Harbour as Role 1|Ben Quay as Role 2|Cleo Marsh as Role 3|Dev Lock as Role 4|Starring +4]
+expect logo=true
+wait 500
+shot film.png
+key Up
+expect at=-1,0
+key Right Right Right Right Enter
+expect over=[Film 5: The Harbour: Director & Producers ; Hal Mooring (Director, Producer) ; Starring ; Ada Harbour (Role 1)|Ben Quay (Role 2)
+wait 400
+shot people.png
+key Down
+expect over-at=1
+key Enter
+# What Ada was in or directed, of the playlists; not a talk show, nor what they only produced
+expect over=[Ada Harbour: Series 2: Night Shift|Film 7: The Harbour|Film 9: The Harbour]
+wait 400
+shot titles.png
+key Enter
+expect details=[Series 2
+expect pages=1
+expect tiles=[Part 1: ★ 8.1 · 18 Feb 2022|
+wait 400
+shot series.png
+key Esc
+expect over=[Ada Harbour
+expect over-at=0
+key Esc
+expect over=[Film 5
+expect over-at=1
+key Esc
+refuse over=[
+expect details=[Film 5
+key Esc
+refuse details=
+expect row=[Trending]
+# An episode's recap and intro
+key Ctrl+3
+expect row=[Trending]
+key Enter
+expect details=[Series 5
+expect More Like This
+key Enter
+expect full=true
+expect opening=false
+expect part=[Skip Recap]
+wait 300
+shot skip.png
+key Enter
+expect part=[]
+wait 6000
+expect part=[Skip Intro]
+key Enter
+expect part=[]
+key Esc
+expect full=false
+key Esc
+# Someone's titles in the search
+key Ctrl+f
+type ada harbour
+expect With Ada Harbour  3: Series 2: Night Shift|Film 7: The Harbour|Film 9: The Harbour
+wait 400
+shot search.png
+say
+# Off again: the rows go
+key Ctrl+,
+wait 300
+section Movies & Series
+key Right Down Down Down Down Down Down Down Down Down Enter
+key Down Enter
+refuse Automatic Library[on]
+key Ctrl+2
+expect rows=3
+refuse Trending
+say
+quit

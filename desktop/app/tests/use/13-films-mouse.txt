@@ -1,0 +1,70 @@
+# Films and series with the mouse alone, at the size the window opens and in a small and a big one.
+expect guide=0/13
+click 505 52
+expect page=Movies
+expect rows=3
+move 480 500
+expect poster=0,2
+expect title=[Film 9
+wait 700
+click 480 500
+expect details=[Film 9
+click 92 43
+refuse details=
+right 480 500
+expect menu=[Film 9
+key Esc
+# See More, the category's name, a category, and beside the list to close it
+click 1160 500
+expect grid=[Drama] titles=26
+wheel 600 600 -300
+wait 300
+click 1140 98
+expect zone=Rail
+click 900 600
+expect zone=Main
+click 1140 98
+expect zone=Rail
+click 100 214
+expect grid=[Comedy] titles=27
+click 1140 98
+click 100 118
+expect rows=3
+# Typed into with the mouse
+click 300 98
+type film 80
+expect titles=1
+click 588 98
+expect rows=3
+# Its buttons
+click 150 500
+expect details=[Film 3
+click 260 265
+expect ★  Favourited
+key Esc
+expect rows=4
+# Series: a season, an episode
+key Ctrl+3
+expect rows=2
+click 150 500
+expect episodes=6
+click 270 418
+expect season=1
+click 150 500
+expect full=true
+expect S2 E1
+key Esc
+expect full=false
+size 640 420
+wait 500
+shot small-films.png
+key Esc
+wait 300
+shot small-rows.png
+size 1900 1000
+wait 700
+shot big-rows.png
+key Enter
+wait 700
+shot big-page.png
+quit

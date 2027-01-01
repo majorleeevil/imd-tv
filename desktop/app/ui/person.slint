@@ -1,0 +1,26 @@
+import { Theme } from "theme.slint";
+import { Words } from "widgets.slint";
+
+export struct Person { name: string, role: string, photo: image, has-photo: bool, initial: string }
+
+// A round photo with the name under it (VodScreens.kt, Person).
+export component PersonCard inherits Rectangle {
+    in property <length> u;
+    in property <float> size: 58;
+    in property <Person> p;
+    in property <bool> here;
+    callback open;
+    width: (size + 16) * u; height: (size + 32) * u;
+    accessible-role: list-item; accessible-label: p.name; accessible-description: p.role; accessible-item-selected: here; accessible-action-default => { root.open(); }
+    Rectangle {
+        x: 8 * u; y: 0; width: size * u; height: self.width; border-radius: self.width / 2; border-width: here ? 2 * u : 0px; border-color: Theme.mark;
+        Rectangle {
+            x: here ? 5 * u : 0px; y: self.x; width: parent.width - 2 * self.x; height: self.width; border-radius: self.width / 2; clip: true; background: touch.has-hover ? #FFFFFF38 : Theme.card;
+            Words { u: root.u; width: 100%; height: 100%; text: p.initial; size: 20; horizontal-alignment: center; overflow: clip; }
+            if p.has-photo: Image { width: 100%; height: 100%; source: p.photo; image-fit: cover; }
+        }
+    }
+    Words { u: root.u; x: 0; y: (size + 4) * u; width: 100%; height: 13 * u; text: p.name; size: 10; font-weight: 600; horizontal-alignment: center; }
+    Words { u: root.u; x: 0; y: (size + 17) * u; width: 100%; height: 12 * u; text: p.role; size: 9; color: #FFFFFFBF; horizontal-alignment: center; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.open(); } }
+}

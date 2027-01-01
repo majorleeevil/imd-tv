@@ -1,0 +1,48 @@
+# A new computer: the form, a wrong password, the right one, then no guides from the internet for the other tests.
+expect dialog=[Add a playlist
+expect hero=[ /
+key Enter
+expect dialog=[Type
+key Esc
+click 700 166
+type 127.0.0.1:8099
+key Down
+type user
+key Down
+type wrong
+key Enter
+expect starting with http
+# The message is a row more
+key Down
+type http://127.0.0.1:8099
+key Enter
+expect Invalid username or password
+key Down Down Down
+type pass w0rd
+key Enter
+# It opens on Home; the other tests begin on Live TV, 20-home switches it on again
+expect page=Home
+expect empty=[Nothing here yet.
+expect guide=0/13
+expect UK: Channel 7 FHD / 
+key Ctrl+,
+wait 300
+section Home
+expect settings=[Home: Home Page[on]|Sport On Now|Show on Home[on]|Position=1  Sport On Now
+key Right Enter
+expect settings=[Home: Home Page]
+section TV Guide (EPG)
+expect Third Priority=Open-Source Guide
+key Right
+key Down Down Down
+key Enter
+expect dialog=[Third Priority
+key Down Enter
+expect Third Priority=None
+wait 500
+wait 25000
+expect busy=[]
+key Ctrl+1
+expect hero=[7  UK: Channel 7 FHD
+refuse hero=[7  UK: Channel 7 FHD /  /
+quit

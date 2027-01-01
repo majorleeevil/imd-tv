@@ -1,0 +1,121 @@
+# Jellyfin by code and by password, Emby, Stremio by account and by address
+key Ctrl+,
+wait 300
+section Playlists & Servers/Media Servers/Jellyfin
+expect Add Jellyfin Server
+key Enter
+expect Jellyfin Server Address
+type 127.0.0.1:1
+key Down Enter
+expect Couldn't add the server
+expect Can't reach
+key Enter
+wait 300
+key Enter
+expect Jellyfin Server Address
+type 127.0.0.1:8099/jf
+key Down Enter
+expect Code: 482913
+shot jf-code.png
+expect Libraries to Load from Jelly House
+expect Jelly Films[on]|Jelly Shows[on]
+key Down Down Enter
+expect 3 movies, 1 series
+key Enter
+expect Jelly House
+# Emby: signed in to with a name, wrong first
+key Ctrl+,
+wait 300
+section Playlists & Servers/Media Servers/Emby
+key Enter
+expect Emby Server Address
+type 127.0.0.1:8099
+key Down Enter
+expect Sign in to Emby House
+type user
+key Down
+type bad
+key Enter Enter
+expect Wrong username or password
+shot wrong.png
+key Down
+type good
+key Enter Enter
+expect Libraries to Load from Emby House
+key Down Down Enter
+expect 3 movies, 1 series
+key Enter
+# Stremio, with an account
+section Playlists & Servers/Media Servers/Stremio
+expect Add Add-Ons by URL
+key Enter
+expect Code: GQ7X
+shot stremio-code.png
+expect Libraries to Load from Stremio
+key Down Down Enter
+expect Server added
+key Enter
+key Ctrl+2
+wait 800
+key Ctrl+f
+type stremio film
+expect Stremio Film 2
+wait 400
+key Down Enter
+expect details=[Stremio Film
+expect Choose Source
+shot stremio-page.png
+key Right Right Right Enter
+expect HD · First copy 1 GB|4K · Second copy
+shot sources.png
+key Down Enter
+expect full=true
+expect seek=true
+picture
+key Esc
+wait 300
+key Esc
+# One with only torrents says so
+key Ctrl+f
+key Ctrl+a
+type stremio film 2
+wait 500
+key Down Enter
+expect details=[Stremio Film 2
+key Enter
+expect No playable stream
+wait 300
+key Esc
+# Add-ons by their address: a wrong one, then two
+key Ctrl+,
+wait 300
+section Playlists & Servers/Media Servers/Stremio
+key Down Enter
+expect Add-on Address
+type 127.0.0.1:8099/nothing
+key Down Enter
+expect No Stremio add-on answered
+type http://127.0.0.1:8099/addon/cine/manifest.json
+key Down Enter
+expect dialog=[Add Stremio Account: Stremio Add-ons|Titles
+key Down Enter
+expect Add-on Address
+type http://127.0.0.1:8099/addon/links/manifest.json
+key Down Enter
+expect Titles, Links
+key Enter
+expect Libraries to Load from Stremio add-ons
+key Down Down Enter
+expect 4 movies, 1 series
+key Enter
+refuse Add Add-Ons by URL
+section Playlists & Servers/Media Servers/Stremio
+# Left halfway: nothing is added, and nothing comes back on screen
+key Enter
+expect Code: GQ7X
+key Esc
+refuse dialog=
+wait 5000
+refuse dialog=
+say
+quit

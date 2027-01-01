@@ -1,0 +1,569 @@
+1 Season	1 stagione
+1. On the other box, open IMD TV › Settings › Backup & Sync › Sync.	1. Sull'altro box, apri IMD TV › Impostazioni › Backup & sincronizzazione › Sincronizzazione.
+2. Set Role to Follower, then choose Turn On and OK.	2. Imposta Ruolo su Follower, poi scegli Attiva e OK.
+3. Still on the other box, choose Master, then pick this computer from the list.	3. Sempre sull'altro box, scegli Master, poi questo computer dall'elenco.
+4 to 8 digits	Da 4 a 8 cifre
+4. A six-digit code appears here. Type it on the other box and choose Pair.	4. Qui appare un codice di sei cifre. Digitalo sull'altro box e scegli Associa.
+A .zip file of pictures named like your channels	Un file .zip di immagini con i nomi dei tuoi canali
+A ClearKey key is neither hex nor base64	Una chiave ClearKey non è né esadecimale né base64
+A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it.	Un PIN impedisce di guardare senza di esso categorie, canali e programmi bloccati. Non è una cassaforte: chi può usare i file di questo computer può aggirarlo.
+A backup saved by IMD TV on a TV box	Un backup salvato da IMD TV su un box TV
+A media server has to load something	Un server multimediale deve caricare qualcosa
+A playlist has to load something	Una playlist deve caricare qualcosa
+A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open	Un avviso 5 minuti prima che giochi una squadra seguita. I risultati vengono scaricati mentre l'app è aperta
+A recording is using this playlist's connection	Una registrazione sta usando la connessione di questa playlist
+A to Z	Dalla A alla Z
+About this programme	Informazioni sul programma
+Add a playlist	Aggiungi una playlist
+Add a playlist first.	Aggiungi prima una playlist.
+Add a playlist to start: Settings › Playlists & Servers	Aggiungi una playlist per iniziare: Impostazioni › Playlist e server
+Add channels by right-clicking them in the guide. Move up and Move down there change their order.	Aggiungi canali con il clic destro nella guida. Sposta su e Sposta giù ne cambiano l'ordine.
+Add channels to it from their menu	Aggiungi canali dal loro menu
+Added. Update the guide to read it	Aggiunta. Aggiorna la guida per leggerla
+Address, login and name	Indirizzo, accesso e nome
+Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved	Aggiunge un pulsante ↗ accanto a Riproduci, e Lettore esterno nei menu, per aprire film, episodi e canali in diretta in un'altra app video. Il punto in cui eri non viene salvato
+Adults	Adulti
+Aired	Trasmesso
+Also in the player, under Sound and subtitles	Anche nel lettore, in Audio e sottotitoli
+Another App	Un'altra app
+Another app can't play this	Un'altra app non può riprodurlo
+Another channel	Un altro canale
+Another channel, or one of your guides	Un altro canale, o una delle tue guide
+Arabic	Arabo
+As the guide	Come la guida
+Asking for its playlists	Richiesta delle playlist
+Aspect Ratio	Proporzioni
+At least 4 letters	Almeno 4 lettere
+Azerbaijan	Azerbaigian
+Back in	Indietro in
+Back to the menu	Torna al menu
+Backup word set	Parola del backup impostata
+Bahrain	Bahrein
+Belarus	Bielorussia
+Belgium	Belgio
+Bosnia and Herzegovina	Bosnia ed Erzegovina
+Brazil	Brasile
+Bulgarian	Bulgaro
+By hand	A mano
+Can't reach {1} from this computer	Impossibile raggiungere {1} da questo computer
+Category before	Categoria precedente
+Channels go back to their other logos.	I canali tornano agli altri loghi.
+Channels shown	Canali mostrati
+Channels with no guide whose name looks like an event (it has "vs", "PPV", "Event" or a time, e.g. "ESPN+ 07: Duke vs UNC 7:00 PM") show that name as the programme	I canali senza guida il cui nome sembra un evento (con «vs», «PPV», «Event» o un orario, ad es. «ESPN+ 07: Duke vs UNC 7:00 PM») mostrano quel nome come programma
+Chile	Cile
+China	Cina
+Choose a PIN	Scegli un PIN
+Choose one, then press its new key. The arrows, Enter, Esc, the numbers and the menu key always do the same.	Scegline una, poi premi il nuovo tasto. Frecce, Invio, Esc, numeri e tasto Menu fanno sempre la stessa cosa.
+Choose up to 4 channels	Scegli fino a 4 canali
+Clear	Cancella
+Clear guide data?	Cancellare i dati della guida?
+Clear watch history?	Cancellare la cronologia di visione?
+Close the App	Chiudi l'app
+Code	Codice
+Competition	Competizione
+Competitions	Competizioni
+Copied from the TV box	Copiato dal box TV
+Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master.	Copia playlist, preferiti, categorie e impostazioni da un box IMD TV su questa rete. Sul box, apri Impostazioni › Backup & sincronizzazione › Sincronizzazione e imposta Ruolo su Master.
+Copy once	Copia una volta
+Copy the box's playlists and settings now	Copia ora playlist e impostazioni del box
+Copying from the TV box	Copia dal box TV
+Couldn't be loaded: {1}	Impossibile caricare: {1}
+Couldn't connect to {1}	Impossibile connettersi a {1}
+Couldn't copy that picture	Impossibile copiare quell'immagine
+Couldn't reach the network share	Impossibile raggiungere la condivisione di rete
+Couldn’t connect to Trakt.	Impossibile connettersi a Trakt.
+Counts channels by their place in the category instead of the playlist's numbers. The number keys follow it	Numera i canali in base al posto nella categoria invece che con i numeri della playlist. I tasti numerici si adeguano
+Croatia	Croazia
+Croatian	Croato
+Cyprus	Cipro
+Czech	Ceco
+Czechia	Cechia
+Danish	Danese
+Delete “{1}”?	Eliminare «{1}»?
+Denmark	Danimarca
+Disconnect	Disconnetti
+Disconnect Trakt?	Disconnettere Trakt?
+Dispatcharr's network access settings block this computer (Settings › Network Access › M3U/EPG)	Le impostazioni di accesso alla rete di Dispatcharr bloccano questo computer (Settings › Network Access › M3U/EPG)
+Dominican Republic	Repubblica Dominicana
+Downloading	Download in corso
+Dutch	Olandese
+Edit playlist	Modifica playlist
+Egypt	Egitto
+English	Inglese
+Enter a number from 1 to 99999	Inserisci un numero da 1 a 99999
+Enter checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.	Invio controlla di nuovo. Questo prodotto usa l'API di TMDB ma non è approvato né certificato da TMDB.
+Enter or a click merges {1} into it	Invio o un clic unisce {1} a questo
+Enter or a click on a tile › Add Channel	Invio o un clic su un riquadro › Aggiungi canale
+Enter six letters and digits, such as #E5A00D	Inserisci sei lettere e cifre, come #E5A00D
+Enter the MAC address as six pairs, like 00:1A:79:12:34:56	Inserisci l'indirizzo MAC in sei coppie, come 00:1A:79:12:34:56
+Enter the PIN	Inserisci il PIN
+Enter the backup word	Inserisci la parola del backup
+Enter the full address, starting with http:// or https://	Inserisci l'indirizzo completo, che inizia con http:// o https://
+Enter the username and password	Inserisci nome utente e password
+Enter to drop, or click its new place	Invio per rilasciare, o clicca sulla nuova posizione
+Episode {1}	Episodio {1}
+Esc to cancel	Esc per annullare
+Esc to leave	Esc per uscire
+Estonian	Estone
+Ethiopia	Etiopia
+Every category is hidden. Settings brings them back.	Tutte le categorie sono nascoste. Puoi recuperarle dalle Impostazioni.
+Every shortcut back to its usual key	Tutte le scorciatoie tornano al tasto abituale
+Failed — couldn't save to the folder: {1}	Non riuscita — impossibile salvare nella cartella: {1}
+Failed — no catch-up for this programme	Non riuscita — nessun catch-up per questo programma
+Failed — no stream link	Non riuscita — nessun link dello streaming
+Failed — the channel didn't start	Non riuscita — il canale non è partito
+Failed — the channel didn't start{1}	Non riuscita — il canale non è partito{1}
+Failed — {1}	Non riuscita — {1}
+Fast-forward Live TV	Avanti veloce nella TV in diretta
+Final	Finale
+Find	Trova
+Find a guide	Trova una guida
+Finished	Terminato
+Finland	Finlandia
+Finnish	Finlandese
+Follow it	Seguilo
+For catch-up that plays the wrong part of a programme	Per il catch-up che riproduce la parte sbagliata di un programma
+For events named after what is on	Per gli eventi che prendono il nome da ciò che va in onda
+Forward	Avanti
+Four are chosen already	Ne hai già scelti quattro
+France	Francia
+Free and open source software. It comes with no warranty	Software libero e open source. Senza alcuna garanzia
+French	Francese
+From your account on the subtitle site. Kept on this computer only, not in backups	Dal tuo account sul sito dei sottotitoli. Conservato solo su questo computer, non nei backup
+German	Tedesco
+Germany	Germania
+Go full screen after this long without a key or a click in the TV guide	Passa a schermo intero dopo questo tempo senza tasti o clic nella guida TV
+Go to link.stremio.com on your phone or computer, sign in and enter this code.	Vai su link.stremio.com dal telefono o dal computer, accedi e inserisci questo codice.
+Greece	Grecia
+Greek	Greco
+Guide	Guida
+Guide Time Offset	Differenza oraria della guida
+Guide addresses	Indirizzi delle guide
+Hebrew	Ebraico
+Hidden. Settings › Channels & Categories › Categories brings it back	Nascosta. Puoi recuperarla in Impostazioni › Canali & categorie › Categorie
+Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back	Nascosto. Puoi recuperarlo in Impostazioni › Canali & categorie › Canali › Gestisci canali
+Hide Every {1} Category	Nascondi tutte le categorie: {1}
+Hide this category	Nascondi questa categoria
+Hides every category that isn't {1} again	Nasconde di nuovo ogni categoria che non sia {1}
+Hong Kong	RAS di Hong Kong
+How far Left jumps back in movies, series and catch-up. Default: 5 s.	Di quanto Sinistra torna indietro in film, serie e catch-up. Predefinito: 5 s.
+How far Right jumps in movies, series and catch-up. Default: 15 s.	Di quanto Destra va avanti in film, serie e catch-up. Predefinito: 15 s.
+How long the channel info stays on screen in full screen, after a key, the mouse or a channel change	Per quanto restano visibili le informazioni del canale a schermo intero, dopo un tasto, il mouse o un cambio di canale
+How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more	Quante righe di canali mostra la guida insieme; con più righe sono più basse e con testo più piccolo. Una finestra grande ne contiene di più
+How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top	Quanto spazio dà la guida ai nomi dei canali; il resto va ai programmi. Grande e Molto grande mostrano il nome anche accanto al logo in alto
+How to copy	Come copiare
+Hungarian	Ungherese
+Hungary	Ungheria
+I forgot the PIN	Ho dimenticato il PIN
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV si chiude durante l'aggiornamento, poi si riapre. Le tue playlist e impostazioni restano.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	IMD TV per Linux, Windows e macOS. Premi OK per cercare aggiornamenti
+IMD TV is already open.	IMD TV è già aperto.
+IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV richiede OpenGL, che il driver grafico di questo computer non offre.
+Iceland	Islanda
+In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen	Nella TV in diretta a schermo intero, Esc passa tra gli ultimi due canali. Il tasto Schermo intero o un doppio clic esce dallo schermo intero
+In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.	In film, serie e catch-up, Sinistra e Destra saltano subito se i comandi sono nascosti. Disattivato: mostrano prima i comandi. Invio li mostra sempre.
+In the list of playlists	Nell'elenco delle playlist
+In use	In uso
+Indonesian	Indonesiano
+Ireland	Irlanda
+Israel	Israele
+It has {1} playlist. Playlists here with the same address take its settings; others stay.	Contiene {1} playlist. Le playlist qui con lo stesso indirizzo ne prendono le impostazioni; le altre restano.
+It has {1} playlists. Playlists here with the same address take its settings; others stay.	Contiene {1} playlist. Le playlist qui con lo stesso indirizzo ne prendono le impostazioni; le altre restano.
+It keeps what it copied, but no longer follows this computer.	Conserva ciò che ha copiato, ma non segue più questo computer.
+It may also need a serial number and a device ID. Copy them from the app or box where the portal works.	Potrebbero servire anche un numero di serie e un ID dispositivo. Copiali dall'app o dal box in cui il portale funziona.
+It overlaps more recordings than your playlist allows at once.	Si sovrappone a più registrazioni di quante la playlist ne consenta insieme.
+It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add.	Usa mpv e FFmpeg per la riproduzione, Slint per le schermate, SQLite, e loghi del progetto tv-logo. IMD TV non fornisce canali: riproduce le playlist che aggiungi.
+Italian	Italiano
+Italy	Italia
+Its channels open first	I suoi canali si aprono per primi
+Its channels stay in the playlist.	I suoi canali restano nella playlist.
+Its channels stay in their own categories.	I suoi canali restano nelle loro categorie.
+Its channels, favourites, your categories and guide links are removed.	Canali, preferiti, le tue categorie e i collegamenti alla guida vengono rimossi.
+Its file is deleted too.	Viene eliminato anche il file.
+Its films, series and watch progress are removed.	Film, serie e avanzamento di visione vengono rimossi.
+Its followers keep what they copied, and have to be paired again to follow it later.	I follower conservano ciò che hanno copiato e andranno associati di nuovo per seguirlo in futuro.
+Its guide goes too	Viene rimossa anche la sua guida
+Its name, then Enter	Il nome, poi Invio
+Its page opens in your browser, to download it from.	La pagina per scaricarlo si apre nel browser.
+Its programmes come with the next guide update	I suoi programmi arrivano con il prossimo aggiornamento della guida
+Ivory Coast	Costa d’Avorio
+Jamaica	Giamaica
+Japan	Giappone
+Japanese	Giapponese
+Jordan	Giordania
+Kazakhstan	Kazakistan
+Keep a favourite team's game in the favourites box after full time	Tiene la partita di una squadra preferita nel riquadro dei preferiti dopo la fine
+Keep at the bottom	Tieni in fondo
+Keep at the top	Tieni in cima
+Keep the Computer Awake While Recording	Tieni attivo il computer durante la registrazione
+Keep with the others	Tieni con le altre
+Keeps the channel you are watching on this computer (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when the disk is nearly full.	Conserva su questo computer il canale che guardi (circa 4 GB all'ora in HD), così puoi mettere in pausa e tornare indietro. Funziona con canali MPEG-TS (.ts) e HLS (.m3u8), dal prossimo canale che apri. Conserva meno, o nulla, se il disco è quasi pieno.
+Keyboard	Tastiera
+Korean	Coreano
+Last copied {1} {2}	Ultima copia: {1} {2}
+Last synced {1} {2}	Ultima sincronizzazione: {1} {2}
+Latvia	Lettonia
+Leave Full Screen	Esci da schermo intero
+Leave empty for the address	Lascia vuoto per l'indirizzo
+Leave it out	Non includerlo
+Leave out the =	Non inserire il segno =
+Lebanon	Libano
+Left for categories	Sinistra per le categorie
+Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide	Permette a nomi dei canali e titoli dei programmi di andare su 2 righe nella guida. Servono righe più alte: pochi canali nella guida
+Libya	Libia
+Lithuania	Lituania
+Live TV shows big tiles beside the category list instead of the guide	La TV in diretta mostra grandi riquadri accanto all'elenco delle categorie invece della guida
+Live pause can't keep this channel	La pausa dirette non può conservare questo canale
+Loading	Caricamento
+Loading the playlist	Caricamento della playlist
+Lock a category or a channel from its menu: right-click it.	Blocca una categoria o un canale dal suo menu: clic destro.
+Lock category	Blocca categoria
+Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller	Logo nell'intestazione della guida. Con intestazione Media ogni dimensione è un po' più piccola; con intestazione Piccola resta Medio. Piccolo riduce anche i loghi della guida
+Logo pack	Pacchetto loghi
+Look	Aspetto
+Look again	Cerca di nuovo
+Look for sport in this category	Cerca sport in questa categoria
+Looking for sources	Ricerca delle sorgenti
+Looking on this network	Ricerca su questa rete
+Looks for a new version when the app opens	Cerca una nuova versione all'apertura dell'app
+Looks for masters on this network	Cerca master su questa rete
+Luxembourg	Lussemburgo
+Match Desktop Language	Come la lingua del computer
+Matching the guide	Abbinamento della guida
+Menu key or right-click to watch in UHD	Tasto Menu o clic destro per guardare in UHD
+Mexico	Messico
+Missed — the app wasn't open	Persa — l'app non era aperta
+Moldova	Moldavia
+More of	Altro da
+Morocco	Marocco
+Move Down	Sposta giù
+Move Up	Sposta su
+Move down	Sposta giù
+Move up	Sposta su
+Moves every programme of this guide	Sposta nel tempo ogni programma di questa guida
+Moves the sound earlier (−) or later (+) to match the picture	Anticipa (−) o ritarda (+) l'audio per allinearlo all'immagine
+Moves this channel's programmes	Sposta nel tempo i programmi di questo canale
+Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter	Passando su una categoria con le frecce, i suoi canali appaiono subito nella guida, senza premere Invio
+Netherlands	Paesi Bassi
+New Zealand	Nuova Zelanda
+Next category	Categoria successiva
+No Key	Nessun tasto
+No channels here	Nessun canale qui
+No connection	Nessuna connessione
+No episodes	Nessun episodio
+No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.	Ancora nessun follower. Sull'altro box, imposta Ruolo su Follower, poi scegli Master e questo computer.
+No guide	Nessuna guida
+No guide with a name like that	Nessuna guida con un nome simile
+No guide, by choice	Nessuna guida, per scelta
+No longer the key for	Non è più il tasto per
+No recordings yet. Right-click a channel in the guide to record it.	Ancora nessuna registrazione. Fai clic destro su un canale nella guida per registrarlo.
+No subtitles	Nessun sottotitolo
+No video app was found. Pick one in Settings › Movies & Series › Player App	Nessuna app video trovata. Scegline una in Impostazioni › Film e serie › App di riproduzione
+None found. The box and this computer must be on the same network, with sync open on the box.	Nessun risultato. Il box e questo computer devono essere sulla stessa rete, con la sincronizzazione aperta sul box.
+Normal	Normale
+North Macedonia	Macedonia del Nord
+Norway	Norvegia
+Norwegian	Norvegese
+Not Here Yet	Non ancora disponibile qui
+Not in the desktop app yet	Non ancora nell'app desktop
+Not paired with a TV box	Non associato a un box TV
+Not supported	Non supportato
+Nothing copied yet	Ancora nulla copiato
+Off: kept, but not shown or updated	Disattivato: conservato, ma non mostrato né aggiornato
+On This Computer	Su questo computer
+On time	In orario
+On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories	Attivo: ogni playlist è elencata sotto le categorie della guida TV. Disattivo: solo le categorie di questa playlist
+One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews	Una pressione di Invio o un clic su un canale va subito a schermo intero; se disattivato, la prima volta mostra l'anteprima
+Open	Apri
+Open Recordings	Apri registrazioni
+Open a Page	Apri una pagina
+Open the Page	Apri la pagina
+Open the app when the computer starts	Apri l'app all'avvio del computer
+Open the last live channel when the app starts	Apri l'ultimo canale in diretta all'avvio dell'app
+Open {1} in your browser	Apri {1} nel browser
+Opening in {1}	Apertura in {1}
+Optional	Facoltativo
+Optional: XMLTV, with spaces between	Facoltativo: XMLTV, separati da spazi
+Options	Opzioni
+Other boxes can't follow this computer: {1}	Gli altri box non possono seguire questo computer: {1}
+Other boxes copy this computer	Altri box copiano questo computer
+PIN set	PIN impostato
+Pair with {1} again	Associa di nuovo con {1}
+Paired	Associato
+Panama	Panamá
+Persian	Persiano
+Peru	Perù
+Philippines	Filippine
+Pick a category to show or hide its channels. To move a channel, right-click it in the guide.	Scegli una categoria per mostrare o nascondere i suoi canali. Per spostare un canale, fai clic destro su di esso nella guida.
+Pick a guide	Scegli una guida
+Pick another kind of logo under Channel Logos first	Scegli prima un altro tipo di logo in Loghi dei canali
+Pick by itself	Scelta automatica
+Pick its program file	Scegli il file del programma
+Pick the channel it is merged into	Scegli il canale con cui unirlo
+Picture Shape	Forma dell'immagine
+Picture: {1}	Immagine: {1}
+Play or Pause	Riproduci o metti in pausa
+Player App	App di riproduzione
+Playlist address	Indirizzo della playlist
+Playlist's order	Ordine della playlist
+Playlists and guides	Playlist e guide
+Playlists come from the TV box this app follows. Change them there.	Le playlist vengono dal box TV che questa app segue. Modificale lì.
+Playlists it doesn't have are removed here, then both go their own way	Le playlist che non ha vengono rimosse qui, poi ognuno va per la sua strada
+Plex gave no code	Plex non ha fornito alcun codice
+Poland	Polonia
+Polish	Polacco
+Portal address	Indirizzo del portale
+Portugal	Portogallo
+Portuguese	Portoghese
+Press Enter to view	Premi Invio per guardare
+Press the new key, by itself or with Ctrl.	Premi il nuovo tasto, da solo o con Ctrl.
+Preview the focused channel after a short pause; when off, press Enter or click to preview	Anteprima del canale selezionato dopo una breve pausa; se disattivato, premi Invio o clicca
+Programmes the guide gives no age rating need the PIN too.	Anche i programmi senza classificazione per età nella guida richiedono il PIN.
+Puts every Appearance setting back to its default.	Riporta tutte le impostazioni di Aspetto ai valori predefiniti.
+Reading the backup	Lettura del backup
+Ready: this server records this playlist's channels. Other playlists' channels record on this computer.	Pronto: questo server registra i canali di questa playlist. I canali delle altre playlist si registrano su questo computer.
+Recently watched channels, and where every film and episode was left.	I canali guardati di recente e il punto in cui hai lasciato film ed episodi.
+Record live channels from the guide (right-click a channel)	Registra canali in diretta dalla guida (clic destro su un canale)
+Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.	Registrare un canale mentre ne guardi un altro richiede due connessioni dal tuo fornitore. Gli accessi Xtream comunicano il limite all'app; le playlist M3U no. Un'ora in HD occupa circa 2 GB. L'app deve essere aperta quando inizia una registrazione: se è chiusa, la registrazione va persa.
+Recordings of this playlist are made on this computer. Add an API key to record on the server	Le registrazioni di questa playlist si fanno su questo computer. Aggiungi una chiave API per registrare sul server
+Reminder set: {1} at {2}	Promemoria impostato: {1} alle {2}
+Remove from Recently Watched	Rimuovi da Guardati di recente
+Remove your logo pack?	Rimuovere il tuo pacchetto loghi?
+Reset Appearance?	Ripristinare l'aspetto?
+Reset Shortcuts	Ripristina scorciatoie
+Resting on a game switches the preview to it. Off: right-click a game and choose Preview.	Fermandoti su una partita, l'anteprima passa a quella. Disattivato: clic destro su una partita e scegli Anteprima.
+Resting on a tab with the arrow keys opens it, without pressing Enter. Search and Settings still need Enter	Fermandoti su una scheda con le frecce, si apre senza premere Invio. Cerca e Impostazioni richiedono comunque Invio
+Restore a backup	Ripristina un backup
+Restore it	Ripristinalo
+Restore this backup?	Ripristinare questo backup?
+Restored	Ripristinato
+Restoring	Ripristino
+Resume	Riprendi
+Rewind Live TV	Riavvolgi TV in diretta
+Right for later programmes	Destra per i programmi successivi
+Romanian	Rumeno
+Russian	Russo
+Saving from catch-up	Salvataggio dal catch-up
+Saving guide	Salvataggio della guida
+Scheduled {1}, {2}	Programmata: {1}, {2}
+Search everything	Cerca ovunque
+Searching	Ricerca in corso
+Serial number	Numero di serie
+Set	Impostato
+Shortcuts	Scorciatoie
+Show Every {1} Category	Mostra tutte le categorie: {1}
+Show and hide channels, by category	Mostra e nascondi canali, per categoria
+Show and hide the playlist's categories	Mostra e nascondi le categorie della playlist
+Shows each movie's and series' TMDB score on its poster and page	Mostra il voto TMDB di ogni film e serie sulla locandina e nella pagina
+Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it	Mostra sempre l'elenco delle categorie accanto alla guida se la finestra è abbastanza larga; Sinistra dalla prima colonna vi entra
+Shows the picture's size and rate, and the sound's kind, in the player	Mostra nel lettore dimensioni e frequenza dell'immagine e il tipo di audio
+Shows which playlist the guide is from, under the clock	Mostra sotto l'orologio da quale playlist viene la guida
+Signs out on this computer. Your history stays on Trakt.	Esce su questo computer. La cronologia resta su Trakt.
+Sleep timer: playing stops in 1 minute	Timer di spegnimento: la riproduzione si ferma tra 1 minuto
+Slovak	Slovacco
+Slovakia	Slovacchia
+Something is being recorded or downloaded. Update when it is done.	È in corso una registrazione o un download. Aggiorna quando è finito.
+Sound Off	Disattiva audio
+Sound On	Attiva audio
+Sound On or Off	Attiva o disattiva audio
+Sound and Subtitles	Audio e sottotitoli
+Sound off	Audio disattivato
+Sound on	Audio attivo
+Sound, Subtitles and Picture	Audio, sottotitoli e immagine
+Sound: {1}	Audio: {1}
+South Africa	Sudafrica
+South Korea	Corea del Sud
+Space	Spazio
+Spain	Spagna
+Spanish	Spagnolo
+Specials	Speciali
+Speed	Velocità
+Speed: {1}	Velocità: {1}
+Sport On Now on Home	Sport in onda nella Home
+SportsHub needs at least one sport	SportsHub ha bisogno di almeno uno sport
+Stalker portal	Portale Stalker
+Start again	Ricomincia
+Started	Iniziato
+Started at {1}	Iniziato alle {1}
+Starts	Inizia
+Stop	Interrompi
+Stop being the master?	Smettere di essere il master?
+Stop following	Smetti di seguire
+Stop following this box	Smetti di seguire questo box
+Stop following?	Smettere di seguire?
+Stop recording and close?	Interrompere la registrazione e chiudere?
+Stopped — {1}	Interrotta — {1}
+Stops the computer sleeping mid-recording; the screen may go dark	Impedisce al computer di andare in sospensione durante una registrazione; lo schermo può spegnersi
+Stremio gave no code	Stremio non ha fornito alcun codice
+Stremio: no add-on answered	Stremio: nessun componente aggiuntivo ha risposto
+Subtitle Language	Lingua dei sottotitoli
+Subtitles show only when there are some in this language	I sottotitoli appaiono solo se ce ne sono in questa lingua
+Subtitles: {1}	Sottotitoli: {1}
+Sweden	Svezia
+Swedish	Svedese
+Switch on at least one library	Attiva almeno una libreria
+Switched On	Attivato
+Switzerland	Svizzera
+Syria	Siria
+TMDB didn't answer	TMDB non ha risposto
+TV Guide over the Picture	Guida TV sopra l'immagine
+TV boxes	Box TV
+TV boxes, iPhones and iPads on this network can copy this computer	I box TV, iPhone e iPad su questa rete possono copiare questo computer
+Teams	Squadre
+Thailand	Thailandia
+That can't be used here	Non può essere usato qui
+That category is gone	Quella categoria non c'è più
+That channel is no longer in the playlist	Quel canale non è più nella playlist
+That code wasn't accepted	Quel codice non è stato accettato
+That film is no longer in the playlist	Quel film non è più nella playlist
+That film isn't in the playlist	Quel film non è nella playlist
+That is no longer on the server	Non è più sul server
+That is no longer on the share	Non è più sulla condivisione
+That isn't a web address	Non è un indirizzo web
+That isn't the PIN	Non è il PIN
+That isn't the backup word	Non è la parola del backup
+That key moves through the lists. Pick another	Quel tasto scorre gli elenchi. Scegline un altro
+That playlist is gone	Quella playlist non c'è più
+That series isn't in the playlist	Quella serie non è nella playlist
+The TV box's message couldn't be read: pair with it again	Impossibile leggere il messaggio del box TV: associalo di nuovo
+The add-ons have no details for that	I componenti aggiuntivi non hanno dettagli in merito
+The answer couldn't be read	Impossibile leggere la risposta
+The answer couldn't be read (line {1}, column {2})	Impossibile leggere la risposta (riga {1}, colonna {2})
+The answer was far bigger than expected	La risposta era molto più grande del previsto
+The app is closing	L'app si sta chiudendo
+The app starts in Favourites instead of the last category	L'app si avvia in Preferiti invece che nell'ultima categoria
+The app's database had a problem: {1}	Il database dell'app ha avuto un problema: {1}
+The app's database is damaged	Il database dell'app è danneggiato
+The app's language; System Default follows the computer	La lingua dell'app; Predefinita di sistema segue il computer
+The backup has no login for it.	Il backup non contiene i suoi dati di accesso.
+The backup has no logins. {1} playlists need one.	Il backup non contiene dati di accesso. {1} playlist ne hanno bisogno.
+The best match by name	La migliore corrispondenza per nome
+The connection was lost	La connessione è stata persa
+The countries in your playlists and this computer's country	I paesi delle tue playlist e il paese di questo computer
+The episodes couldn't be read. {1}	Impossibile leggere gli episodi. {1}
+The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back.	Il file in cui erano salvati è danneggiato. È stato messo da parte e l'app riparte senza. Un backup da un box TV recupera playlist, preferiti e impostazioni.
+The game before	La partita precedente
+The guide file is damaged or was cut short	Il file della guida è danneggiato o incompleto
+The guide file is in an encoding this app can't read	Il file della guida ha una codifica che l'app non può leggere
+The guide has no past programmes for this channel	La guida non ha programmi passati per questo canale
+The guide is empty	La guida è vuota
+The guide says nothing more about it.	La guida non dice altro.
+The guide stays empty until the next update.	La guida resta vuota fino al prossimo aggiornamento.
+The key hints in the TV guide and on Home	I suggerimenti dei tasti nella guida TV e nella Home
+The licence server refused (HTTP {1})	Il server delle licenze ha rifiutato (HTTP {1})
+The login couldn't be encrypted, so it wasn't saved	Impossibile cifrare i dati di accesso, quindi non sono stati salvati
+The message couldn't be encrypted	Impossibile cifrare il messaggio
+The next game	La partita successiva
+The playlist file couldn't be opened	Impossibile aprire il file della playlist
+The playlist is ready. Its guide is loading.	La playlist è pronta. La guida si sta caricando.
+The playlist wasn't added. {1}	La playlist non è stata aggiunta. {1}
+The playlist's name	Il nome della playlist
+The portal kept sending the app elsewhere	Il portale ha continuato a reindirizzare l'app
+The portal stopped accepting this login. Check the MAC address.	Il portale non accetta più questo accesso. Controlla l'indirizzo MAC.
+The provider didn't answer. Enter tries again.	Il fornitore non ha risposto. Invio riprova.
+The server answered with error {1}	Il server ha risposto con l'errore {1}
+The server doesn't have this any more	Il server non ce l'ha più
+The server gave no code	Il server non ha fornito alcun codice
+The server gave no recording	Il server non ha fornito alcuna registrazione
+The server has no share of that name	Il server non ha condivisioni con quel nome
+The server isn't answering	Il server non risponde
+The server refused it: the login may have ended, or too many devices are watching	Il server ha rifiutato: l'accesso potrebbe essere scaduto, o ci sono troppi dispositivi collegati
+The server refused the login	Il server ha rifiutato l'accesso
+The server sent a web page instead of the playlist	Il server ha inviato una pagina web al posto della playlist
+The server sent an empty playlist, so nothing was changed	Il server ha inviato una playlist vuota, quindi non è cambiato nulla
+The server stopped answering	Il server ha smesso di rispondere
+The server's answer to the sign-in couldn't be read	Impossibile leggere la risposta del server all'accesso
+The video app they open in	L'app video in cui si aprono
+The wrong code was typed too often	È stato inserito un codice errato troppe volte
+This Computer's ({1})	Quella di questo computer ({1})
+This app becomes a copy: playlists it doesn't have are removed here	Questa app diventa una copia: le playlist che non ha vengono rimosse qui
+This app can't open that kind of address	Questa app non può aprire quel tipo di indirizzo
+This app can't use these yet: {1}	Questa app non può ancora usare: {1}
+This app follows {1}. {2}.	Questa app segue {1}. {2}.
+This can't be downloaded	Non può essere scaricato
+This channel doesn't say which keys it needs	Questo canale non indica quali chiavi servono
+This channel is protected with Widevine, which this app can't play	Questo canale è protetto con Widevine, che l'app non può riprodurre
+This channel isn't on the server now	Questo canale ora non è sul server
+This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.	Questo computer non ha un posto sicuro per le password (un portachiavi), quindi dovrai accedere di nuovo alle playlist dopo la chiusura dell'app.
+This computer has no place to keep passwords safely (a keyring), so servers have to be signed in to again after the app closes.	Questo computer non ha un posto sicuro per le password (un portachiavi), quindi dovrai accedere di nuovo ai server dopo la chiusura dell'app.
+This computer isn't in the list? Its firewall may be in the way: let IMD TV{1} through on your home network.	Questo computer non è nell'elenco? Forse il firewall lo blocca: consenti IMD TV{1} sulla tua rete domestica.
+This playlist gives no link for past programmes	Questa playlist non fornisce link per i programmi passati
+This playlist has no other category	Questa playlist non ha altre categorie
+Time Offset	Differenza oraria
+To move a category, right-click it in the category list.	Per spostare una categoria, fai clic destro su di essa nell'elenco delle categorie.
+To pause live TV, switch on Live Pause: Settings › Recording & Live Pause	Per mettere in pausa la TV in diretta, attiva Pausa dirette: Impostazioni › Registrazione e pausa in diretta
+Track {1}	Traccia {1}
+Trakt gave no code	Trakt non ha fornito alcun codice
+Trakt gave no sign-in	Trakt non ha fornito l'accesso
+Turkey	Turchia
+Turkish	Turco
+Type	Tipo
+Type or paste an XMLTV guide URL	Digita o incolla l'URL di una guida XMLTV
+Type part of a name	Digita parte di un nome
+Type this code on {1} to let it copy this computer's playlists, logins and settings	Digita questo codice su {1} per consentirgli di copiare playlist, accessi e impostazioni di questo computer
+Ukraine	Ucraina
+United Arab Emirates	Emirati Arabi Uniti
+United Kingdom	Regno Unito
+United States	Stati Uniti
+Unlock category	Sblocca categoria
+Update Everything Now	Aggiorna tutto ora
+Update the playlist to load it	Aggiorna la playlist per caricarla
+Updated	Aggiornato
+Updated from Trakt	Aggiornato da Trakt
+Updating from Trakt	Aggiornamento da Trakt
+Use 4 to 8 digits	Usa da 4 a 8 cifre
+Use at least 4 letters	Usa almeno 4 lettere
+Use the PIN	Usa il PIN
+Usual Key	Tasto abituale
+Volume Down	Abbassa volume
+Volume Up	Alza volume
+Watch in UHD: {1}	Guarda in UHD: {1}
+What Esc does in the live TV guide while a channel is playing	Cosa fa Esc nella guida della TV in diretta mentre un canale è in riproduzione
+What it recorded is kept	Quanto già registrato viene conservato
+What to do on the other box	Cosa fare sull'altro box
+What was copied stays, and playlists can be changed here again.	Ciò che è stato copiato resta, e qui le playlist si possono di nuovo modificare.
+Where live pause keeps the channel: {1}	Dove la pausa dirette conserva il canale: {1}
+Where new episodes are looked for	Dove cercare i nuovi episodi
+With	Con
+With none picked, the categories named like “Sport”	Se non ne scegli nessuna, le categorie con nomi come «Sport»
+Write each as find=replace	Scrivi ciascuno come trova=sostituisci
+Your Teams (Click One to Remove It)	Le tue squadre (clicca per rimuoverne una)
+Your playlists couldn't be read	Impossibile leggere le tue playlist
+Your playlists, settings and log are in {1}	Playlist, impostazioni e registro sono in {1}
+hidden	nascosto
+http://… or the full path of a file	http://… o il percorso completo di un file
+not loaded yet	non ancora caricata
+picked by hand	scelto a mano
+switched off	disattivato
+updated {1}	aggiornata: {1}
+{1} can't be found. Check the address and your internet connection	{1} non è stato trovato. Controlla l'indirizzo e la connessione a Internet
+{1} can't be used: {2}	{1} non può essere usato: {2}
+{1} channels	{1} canali
+{1} didn't answer in time	{1} non ha risposto in tempo
+{1} has a security certificate that can't be trusted	{1} ha un certificato di sicurezza non attendibile
+{1} is being recorded or downloaded. What was saved so far is kept.	{1} è in registrazione o in download. Quanto salvato finora viene conservato.
+{1} is blocked on your network, probably by an ad blocker	{1} è bloccato sulla tua rete, probabilmente da un blocco pubblicità
+{1} is merged into {2}	{1} è stato unito a {2}
+{1} kept sending the app elsewhere	{1} ha continuato a reindirizzare l'app
+{1} logos read, {2} channels matched	{1} loghi letti, {2} canali abbinati
+{1} movies, {2} series	{1} film, {2} serie
+{1} no longer allows this computer: pair with it again	{1} non consente più questo computer: associalo di nuovo
+{1} no longer exist in the playlists	{1} non esistono più nelle playlist
+{1} sent an answer the app couldn't read	{1} ha inviato una risposta che l'app non ha potuto leggere
+{1} starts at {2} on {3}	{1} inizia alle {2} su {3}
+{1} things are being recorded or downloaded. What was saved so far is kept.	{1} elementi sono in registrazione o in download. Quanto salvato finora viene conservato.
+{1} things were restored.	{1} elementi ripristinati.
+{1} things were restored{2}.	{1} elementi ripristinati{2}.
+{1} v {2} starts at {3}	{1} – {2} inizia alle {3}
+{1} v {2} starts at {3} on {4}	{1} – {2} inizia alle {3} su {4}
+{1}, {2} channels, {3}	{1}, {2} canali, {3}
+{1}. Nothing was saved.	{1}. Non è stato salvato nulla.
+{1}. Recordings another IMD TV saves there are listed too	{1}. Sono elencate anche le registrazioni salvate lì da un altro IMD TV
+• A follower becomes a copy of this computer: it takes its playlists, favourites, categories and settings. Playlists that aren't here are removed from it.	• Un follower diventa una copia di questo computer: ne prende playlist, preferiti, categorie e impostazioni. Le playlist che qui non ci sono vengono rimosse.
+• Changes made on a follower are replaced at its next sync. What you watch is shared both ways.	• Le modifiche fatte su un follower vengono sostituite alla sincronizzazione successiva. Ciò che guardi è condiviso in entrambe le direzioni.
+• Logins are sent only to boxes you pair, on this network.	• Gli accessi vengono inviati solo ai box che associ, su questa rete.
+• This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours.	• Questo computer deve essere acceso, con IMD TV aperto. Un follower riceve le modifiche alla successiva apertura di IMD TV, o entro 6 ore.
+↑ ↓ to move	↑ ↓ per spostare
+↑ ↓ to pick a channel	↑ ↓ per scegliere un canale
+→ for the top	→ per andare in cima
+↗  External Player	↗  Lettore esterno

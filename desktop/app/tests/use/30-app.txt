@@ -1,0 +1,34 @@
+# Start on Boot writes its file, and takes it away
+key Ctrl+,
+wait 300
+section App
+expect Simple Mode|Start on Boot|
+pick Start on Boot
+expect Start on Boot[on]
+shot app.png
+# Simple Mode: few settings, no SportsHub, short menus
+pick Simple Mode
+expect settings=[App: General|Simple Mode[on]|Language=System Default]
+expect tabs=[Live|Movies|Series|Search|Settings]
+wait 300
+shot simple.png
+key Left Up
+expect settings=[Playlists & Servers
+key Down Down
+expect settings=[About
+key Ctrl+1
+wait 300
+key Menu
+expect menu=[UK: Channel 7 FHD: Watch full screen|Add to Favourites|Watch from the Start|Catch-Up]
+key Esc Left Menu
+refuse menu=
+key Ctrl+4
+expect page=Live
+key Ctrl+,
+wait 300
+section App
+pick Simple Mode
+expect Start on Boot[on]
+expect tabs=[Live|Movies|Series|SportsHub|Search|Settings]
+say
+quit

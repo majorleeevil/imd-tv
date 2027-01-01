@@ -1,0 +1,20 @@
+expect guide=1/13
+expect dialog=[Enter the PIN
+expect video=false
+key Esc
+expect video=false
+type 14
+key Enter
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+expect now=[14 
+expect opening=false
+# Closed while everything is being updated
+key Ctrl+,
+wait 300
+section Playlists & Servers/Playlists
+expect Your Playlists
+key Down Down Down Enter
+wait 60
+quit

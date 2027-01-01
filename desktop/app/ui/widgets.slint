@@ -1,0 +1,306 @@
+import { Say, Theme } from "theme.slint";
+import { ListView } from "std-widgets.slint";
+
+export component Label inherits Text { color: Theme.text; font-size: 14px; vertical-alignment: center; overflow: elide; }
+
+// Text as 1.5 sets it. `u`: how big one of its units is here.
+export component Words inherits Label {
+    in property <length> u;
+    in property <float> size: 14;
+    font-size: size * u;
+    letter-spacing: 0.5 * u;
+}
+
+// Liquid Glass's panel (Glass.kt): the page out of focus, a white tint and an edge lit from the top left. `clear`: the tint and the edge only.
+export component GlassPanel inherits Rectangle {
+    in property <length> u;
+    in property <length> round: 16 * u;
+    in property <bool> clear;
+    Rectangle {
+        border-radius: round; clip: true;
+        if !clear && Theme.win-w > 0px: Image { x: -root.absolute-position.x; y: -root.absolute-position.y; width: Theme.win-w; height: Theme.win-h; source: Theme.soft; image-fit: fill; }
+        Rectangle { background: Theme.panel; }
+    }
+    Rectangle { border-radius: round; border-width: 1 * u; border-color: @linear-gradient(135deg, #FFFFFFB3 0%, #FFFFFF26 100%); }
+}
+
+// Out of a page, for the mouse: what Esc does.
+export component BackButton inherits Rectangle {
+    in property <length> u;
+    callback clicked;
+    width: 40 * u + word.preferred-width; height: 30 * u; border-radius: 15 * u;
+    background: touch.has-hover ? Theme.mark : #FFFFFF2E; border-width: 1 * u; border-color: #FFFFFF40;
+    property <color> ink: touch.has-hover ? Theme.on-mark : Theme.text;
+    accessible-role: button; accessible-label: Say.of(Say.lang, "Back"); accessible-action-default => { root.clicked(); }
+    Image { x: 11 * u; y: (parent.height - self.height) / 2; width: 14 * u; height: 14 * u; source: @image-url("icons/back.svg"); colorize: ink; }
+    word := Words { u: root.u; x: 28 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "Back"); size: 13; font-weight: 600; color: ink; overflow: clip; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// 1.5's ScrollingText: as many whole lines as `room` has. A longer text waits, moves up to its end, waits and starts again.
+export component ScrollingText inherits Rectangle {
+    in property <length> u;
+    in property <float> size: 14;
+    in property <string> text;
+    in property <color> ink: Theme.text;
+    in property <length> room;
+    in property <bool> on; // it can be seen
+    property <length> over: words.preferred-height - root.height;
+    property <bool> down;
+    property <duration> run: down ? over / u * 50ms : 600ms;
+    height: text == "" ? 0px : min(words.preferred-height, max(0, floor((room + 0.5px) / line.preferred-height)) * line.preferred-height);
+    clip: true;
+    changed text => { down = false; wait.restart(); }
+    changed on => { down = false; }
+    wait := Timer { interval: run + Theme.scroll-wait; running: on && over > 1px; triggered => { down = !down; } }
+    line := Text { visible: false; text: "A"; font-size: size * u; }
+    words := Text { x: 0; y: down ? -over : 0px; width: 100%; height: self.preferred-height; text: root.text; color: ink; font-size: size * u; letter-spacing: 0.5 * u; wrap: word-wrap; animate y { duration: run; easing: linear; } }
+}
+
+// 1.5's ScrollingLine: one line. A longer text waits, moves to its end, waits and moves back.
+export component ScrollingLine inherits Rectangle {
+    in property <length> u;
+    in property <float> size: 14;
+    in property <string> text;
+    in property <color> ink: Theme.text;
+    in property <int> weight: 400;
+    in property <length> gap: 0.5 * u; // between letters
+    in property <bool> on; // it can be seen
+    out property <length> whole: words.preferred-width;
+    property <length> over: max(0px, whole - root.width);
+    property <bool> away;
+    property <duration> run: still ? 0ms : over / u * 24ms;
+    property <bool> still: true; // it hasn't moved yet; another text starts at its beginning at once
+    clip: true;
+    accessible-role: AccessibleRole.text; accessible-label: text;
+    changed text => { still = true; away = false; wait.restart(); }
+    changed on => { still = true; away = false; }
+    wait := Timer { interval: run + Theme.scroll-wait; running: on && over > 1px; triggered => { still = false; away = !away; } }
+    words := Text { x: away ? -over : 0px; y: 0; width: self.preferred-width; height: 100%; vertical-alignment: center; text: root.text; color: ink; font-size: size * u; font-weight: weight; letter-spacing: gap; wrap: no-wrap; animate x { duration: run; easing: linear; } }
+}
+
+// A channel's logo. "Even": never over half its space's area, so a square one looks no bigger than a wide one.
+export component Logo inherits Rectangle {
+    in property <image> source;
+    property <float> w: max(1, source.width);
+    property <float> h: max(1, source.height);
+    property <float> fit: min(root.width / 1px / w, root.height / 1px / h);
+    property <float> k: Theme.logo-even ? min(fit, sqrt(min(root.width / 1px, root.height / 1px * 3) * (root.height / 1px) / 2 / (w * h))) : fit;
+    if source.width > 0: Image { width: w * k * 1px; height: h * k * 1px; x: Theme.logo-left ? 0px : (parent.width - self.width) / 2; source: root.source; image-fit: fill; }
+}
+
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> current;
+    in property <bool> strong;
+    in property <bool> enabled: true;
+    callback clicked;
+    min-width: label.preferred-width + 28px;
+    horizontal-stretch: 0;
+    height: 34px;
+    border-radius: 8px;
+    background: current ? Theme.focus : strong ? Theme.accent : touch.has-hover && enabled ? Theme.light : Theme.cell;
+    opacity: enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-enabled: enabled;
+    accessible-action-default => { if (enabled) { clicked(); } }
+    label := Label { x: 14px; width: parent.width - 28px; horizontal-alignment: center; text: root.text; color: current || strong ? Theme.on-focus : Theme.text; font-weight: 600; }
+    touch := TouchArea { mouse-cursor: enabled ? pointer : default; clicked => { if (enabled) { root.clicked(); } } }
+}
+
+export component Field inherits Rectangle {
+    in-out property <string> text;
+    in property <string> hint;
+    in property <bool> secret;
+    in property <bool> current;
+    out property <bool> has-focus: input.has-focus;
+    callback edited(string);
+    callback accepted;
+    callback cancelled;
+    callback leave(int); // up or down out of the field
+    height: 36px;
+    border-radius: 8px;
+    border-width: input.has-focus || current ? 2px : 1px;
+    border-color: input.has-focus || current ? Theme.focus : Theme.cell;
+    background: Theme.panel;
+    clip: true;
+    forward-focus: input;
+    public function take() { input.focus(); input.select-all(); }
+    public function drop() { input.clear-focus(); }
+    if input.text == "": Label { x: 12px; width: parent.width - 24px; height: 100%; text: hint; color: Theme.muted; }
+    input := TextInput {
+        x: 12px; width: parent.width - 24px; height: 100%;
+        vertical-alignment: center;
+        text <=> root.text;
+        font-size: 15px;
+        color: Theme.text;
+        selection-background-color: Theme.light;
+        selection-foreground-color: Theme.text;
+        single-line: true;
+        input-type: secret ? InputType.password : InputType.text;
+        accessible-role: text-input;
+        accessible-label: hint;
+        edited => { root.edited(self.text); }
+        accepted => { root.accepted(); }
+        key-pressed(e) => {
+            if (e.text == Key.Escape) { root.cancelled(); return accept; }
+            if (e.text == Key.UpArrow) { root.leave(-1); return accept; }
+            if (e.text == Key.DownArrow || e.text == Key.Tab) { root.leave(1); return accept; }
+            return reject;
+        }
+    }
+}
+
+// What a settings page, a playlist's form or a question is made of.
+export enum RowKind { info, header, button, switch, choice, field }
+export struct FormRow { kind: RowKind, id: int, title: string, note: string, value: string, on: bool, secret: bool, off: bool, logo: image }
+
+export component Form inherits Rectangle {
+    in property <[FormRow]> rows;
+    in-out property <int> current: -1;
+    in property <bool> active: true;
+    // `by` is -1 or 1 for a choice stepped with the arrows, 0 for a click or Enter.
+    callback chosen(int, int);
+    callback edited(int, string);
+    callback accepted;
+    callback cancelled;
+    callback leave(int);
+    callback menu(int, length, length);
+    // Set from outside when a row should take the typing.
+    in-out property <int> typing: -1;
+    in-out property <length> content-y <=> list.content-y;
+    public function show(row: int) {
+        if (row * 56px + list.content-y < 0px) { list.content-y = -row * 56px; }
+        else if ((row + 1) * 56px + list.content-y > list.visible-height) { list.content-y = min(0px, list.visible-height - (row + 1) * 56px); }
+    }
+    list := ListView {
+        for row[i] in rows: Rectangle {
+            height: row.kind == RowKind.info ? max(56px, info.preferred-height + 16px) : row.kind == RowKind.header && row.value != "" ? 72px : 56px;
+            info := Text { visible: row.kind == RowKind.info; x: 14px; y: 8px; width: parent.width - 38px; text: row.kind == RowKind.info ? row.title : ""; color: Theme.muted; font-size: 14px; wrap: word-wrap; }
+            property <bool> here: active && i == current && row.kind != RowKind.info && row.kind != RowKind.header;
+            property <bool> press: row.kind == RowKind.button || row.kind == RowKind.switch || row.kind == RowKind.choice;
+            Rectangle {
+                x: 2px; y: 2px; width: parent.width - 14px; height: parent.height - 4px;
+                border-radius: 8px;
+                background: row.kind == RowKind.info || row.kind == RowKind.header ? transparent : here ? Theme.focus : touch.has-hover ? Theme.cell : Theme.cell-dim;
+                property <color> ink: here && row.kind != RowKind.field ? Theme.on-focus : Theme.text;
+                accessible-role: list-item;
+                accessible-label: row.title;
+                accessible-description: row.note;
+                accessible-value: row.value;
+                accessible-checkable: row.kind == RowKind.switch;
+                accessible-checked: row.on;
+                accessible-action-default => { if (press) { root.current = i; root.chosen(row.id, 0); } }
+                if row.kind == RowKind.header: Label { x: 12px; height: 100%; text: row.title; font-size: row.value != "" ? 40px : 17px; font-weight: 700; color: Theme.accent; }
+                if row.logo.width > 0: Rectangle { x: 10px; y: 4px; width: 62px; height: parent.height - 8px; border-radius: 4px; background: #00000040; Logo { x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px; source: row.logo; } }
+                if press: VerticalLayout {
+                    x: row.logo.width > 0 ? 82px : 14px; width: parent.width - self.x - 14px - (row.kind == RowKind.button && row.value == "" ? 0px : 260px); height: 100%;
+                    alignment: center; spacing: 2px;
+                    Label { text: row.title; font-size: 15px; font-weight: 600; color: ink; }
+                    if row.note != "": Label { text: row.note; font-size: 12px; color: ink.with-alpha(0.7); }
+                }
+                if row.kind == RowKind.choice || (row.kind == RowKind.button && row.value != ""): Label { x: parent.width - 264px; width: 250px; height: 100%; horizontal-alignment: right; text: row.kind == RowKind.choice ? "‹  " + row.value + "  ›" : row.value; color: ink; }
+                if row.kind == RowKind.switch: Rectangle {
+                    x: parent.width - 58px; width: 44px; height: 24px; border-radius: 12px;
+                    background: row.on ? Theme.accent : here ? Theme.on-focus.with-alpha(0.3) : Theme.panel;
+                    Rectangle { x: row.on ? 22px : 2px; y: 2px; width: 20px; height: 20px; border-radius: 10px; background: white; animate x { duration: 120ms; } }
+                }
+                touch := TouchArea { enabled: press; mouse-cursor: press ? pointer : default; clicked => { root.current = i; root.chosen(row.id, 0); } pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.current = i; root.menu(row.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
+                if row.kind == RowKind.field: HorizontalLayout {
+                    padding-left: 14px; padding-right: 8px; padding-top: 8px; padding-bottom: 8px; spacing: 12px;
+                    Label { width: 170px; text: row.title; color: here ? Theme.on-focus : Theme.text; }
+                    f := Field {
+                        horizontal-stretch: 1;
+                        hint: row.note; secret: row.secret; current: here;
+                        text: row.value;
+                        edited(t) => { root.edited(row.id, t); }
+                        accepted => { root.accepted(); }
+                        cancelled => { root.cancelled(); }
+                        leave(by) => { root.leave(by); }
+                        property <bool> wanted: root.typing == i && root.active;
+                        changed wanted => { if (wanted && !self.has-focus) { self.take(); } }
+                        // Clicked with the mouse.
+                        changed has-focus => { if (self.has-focus) { root.current = i; root.typing = i; } }
+                        init => { if (wanted) { self.take(); } }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export struct MenuItem { id: int, text: string, checked: bool, enabled: bool }
+
+export component ContextMenu inherits Rectangle {
+    in property <string> title;
+    in property <[MenuItem]> items;
+    in-out property <int> current: 0;
+    in property <length> at-x;
+    in property <length> at-y;
+    callback chosen(int);
+    callback closed;
+    property <length> row-h: 34px;
+    property <length> menu-w: min(320px, root.width - 16px);
+    property <length> menu-h: min(root.height - 16px, 46px + items.length * row-h);
+    // Anything outside closes it.
+    TouchArea { clicked => { closed(); } pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { closed(); } } scroll-event(e) => { return accept; } }
+    Rectangle {
+        x: clamp(at-x, 8px, root.width - menu-w - 8px);
+        y: clamp(at-y, 8px, root.height - menu-h - 8px);
+        width: menu-w; height: menu-h;
+        border-radius: 10px; border-width: 1px; border-color: Theme.cell;
+        background: Theme.menu;
+        drop-shadow-blur: 20px; drop-shadow-color: #00000080;
+        TouchArea { }
+        Label { x: 14px; y: 6px; width: parent.width - 28px; height: 28px; text: title; color: Theme.muted; font-size: 13px; }
+        ListView {
+            y: 38px; height: parent.height - 46px; width: 100%;
+            for item[i] in items: Rectangle {
+                height: row-h;
+                Rectangle {
+                    x: 6px; width: parent.width - 12px; border-radius: 6px;
+                    background: i == current ? Theme.focus : transparent;
+                    opacity: item.enabled ? 1 : 0.45;
+                    accessible-role: button; accessible-label: item.text; accessible-enabled: item.enabled;
+                    accessible-action-default => { if (item.enabled) { root.chosen(item.id); } }
+                    Label { x: 10px; width: 18px; height: 100%; text: item.checked ? "✓" : ""; color: i == current ? Theme.on-focus : Theme.accent; }
+                    Label { x: 30px; width: parent.width - 40px; height: 100%; text: item.text; color: i == current ? Theme.on-focus : Theme.text; }
+                }
+                t := TouchArea { mouse-cursor: pointer; clicked => { if (item.enabled) { root.chosen(item.id); } } changed has-hover => { if (self.has-hover) { root.current = i; } } }
+            }
+        }
+    }
+}
+
+// Xcube 360's card: a gold line with the name, a picture and what is known (ChannelCard).
+export component NameCard inherits Rectangle {
+    in property <length> u; in property <bool> here;
+    in property <string> name; in property <image> picture; in property <bool> tall; // a poster, not a logo
+    in property <string> title; in property <[string]> lines; in property <float> done: -1; in property <[string]> badges; in property <string> next;
+    callback clicked;
+    property <color> ink: #1A3A0E;
+    border-radius: 10 * u; border-width: here ? 2 * u : 0px; border-color: white;
+    accessible-role: button; accessible-label: name; accessible-action-default => { root.clicked(); }
+    Rectangle {
+        x: root.border-width; y: self.x; width: parent.width - 2 * self.x; height: parent.height - 2 * self.y; border-radius: 9 * u; clip: true; background: @linear-gradient(180deg, #F4F8F0 0%, #D5E8C8 100%);
+        Rectangle { y: 0; height: 32 * u; background: @linear-gradient(90deg, #E9D58A 0%, #F8F3D0 100%); Words { u: root.u; x: 12 * u; width: parent.width - 24 * u; height: 100%; text: name; size: 16 * (tall ? Theme.film-k : Theme.title-k); font-weight: 600; color: ink; } }
+        tile := Rectangle {
+            x: 10 * u; y: 42 * u; width: (tall ? 64 : 70) * u; height: (tall ? 96 : 52) * u; border-radius: 4 * u; background: #3A4A30; clip: true;
+            if tall && picture.width > 0: Image { width: 100%; height: 100%; source: picture; image-fit: cover; }
+            if !tall && picture.width > 0: Logo { x: 4 * u; y: 4 * u; width: parent.width - 8 * u; height: parent.height - 8 * u; source: picture; }
+        }
+        VerticalLayout {
+            x: tile.x + tile.width + 10 * u; y: 42 * u; width: parent.width - self.x - 10 * u; height: self.preferred-height; spacing: 3 * u;
+            if title != "": Words { u: root.u; height: 19 * u; text: title; size: 14 * Theme.title-k; font-weight: 600; color: ink; }
+            for l in lines: Words { u: root.u; height: l == "" ? 0px : 17 * u; text: l; size: 12; color: ink.with-alpha(0.8); }
+            if done >= 0: Rectangle { height: 4 * u; border-radius: 2 * u; background: #2E8B1E33; Rectangle { x: 0; width: parent.width * min(1, done); border-radius: 2 * u; background: #2E8B1E; } }
+            if badges.length > 0: HorizontalLayout {
+                height: 17 * u; spacing: 5 * u; alignment: start;
+                for b in badges: Rectangle { width: word.preferred-width + 8 * u; border-radius: 3 * u; border-width: 1 * u; border-color: ink.with-alpha(0.6); word := Words { u: root.u; x: 4 * u; width: self.preferred-width; height: 100%; text: b; size: 10; font-weight: 600; color: ink; overflow: clip; } }
+            }
+        }
+        if next != "": Words { u: root.u; x: 12 * u; y: parent.height - 24 * u; width: parent.width - 24 * u; height: 17 * u; text: next; size: 12; color: ink.with-alpha(0.8); }
+    }
+    TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}

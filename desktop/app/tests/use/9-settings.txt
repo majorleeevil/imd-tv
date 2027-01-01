@@ -1,0 +1,177 @@
+expect guide=0/13
+# Merging: 49 is channel 7 again
+key Ctrl+,
+wait 300
+section Channels & Categories/Channels
+expect Manage Channels=›
+key Right Down Enter
+expect Merge Channels[on]
+expect Merge Options=›
+key Left
+expect settings=[Channels & Categories: Channels=›
+section Channels & Categories/Categories
+expect Recently Watched[on]
+key Down Down Down Down Down Enter
+expect All Channels[on]
+key Ctrl+1
+expect guide=0/12
+expect rail=2/9
+key Menu
+expect Merge Options
+key Esc
+key Enter
+expect opening=false
+key s
+# Rename and renumber
+key Menu
+pick Rename
+expect dialog=[Rename Channel
+type My first
+key Enter
+expect at=My first
+key Menu
+pick Change Channel Number
+expect dialog=[Change Channel Number
+type 500
+key Enter
+expect hero=[500  My first
+key 5 0 0
+expect playing=
+expect now=[500 
+key s
+# A category of one's own
+key Menu
+pick Add to Category
+expect dialog=[Add My first to
+key Enter
+expect dialog=[New Category
+type Mine
+key Enter
+expect rail=3/10
+key Ctrl+1
+click 100 395
+expect zone=Rail
+click 100 118
+wait 500
+say
+# Hide a category and bring it back
+key Ctrl+,
+wait 300
+section Channels & Categories/Categories/Manage Provider Categories/Live
+expect Hide All
+key Down Down Down
+key Enter
+expect UK: News|UK: Sport[on]
+key Enter
+expect UK: News[on]
+# Back out, a page at a time
+key Left
+expect settings=[Channels & Categories › Categories › Manage Provider Categories: Live=›
+key Down Enter
+expect Drama[on]
+# The clock, and the guide's times with it
+key Left Left Left Left
+expect zone=Rail
+section Appearance/App/Date and Time
+expect 24-Hour Clock[on]
+key Down Down Enter
+expect Colon in Times
+key Enter
+expect 24-Hour Clock[on]
+# A second playlist, from the same server
+key Ctrl+,
+wait 300
+section Playlists & Servers/Playlists
+expect settings=[Playlists & Servers › Playlists
+key Enter
+expect dialog=[Add a playlist
+key Down
+type http://127.0.0.1:8099/
+key Down
+type user
+key Down
+type pass w0rd
+key Down Down
+type Second
+key Enter
+wait 3000
+expect page=Live
+wait 1500
+say
+# Two playlists: a name opens and closes its categories
+key Left
+expect zone=Rail
+expect list=[Second⌃|
+key Home Enter
+expect list=[Second⌄|127.0.0.1⌄]
+expect guide=0/12
+key Down Right
+expect list=[Second⌄|127.0.0.1⌃|
+shot folds.png
+key Enter Up Enter
+expect list=[Second⌃|Catch-Up|
+expect |127.0.0.1⌄]
+click 100 118
+expect list=[Second⌄|127.0.0.1⌄]
+key Ctrl+3
+wait 500
+key Left
+expect |127.0.0.1⌄]
+say
+key Ctrl+,
+wait 300
+section Channels & Categories/Categories
+pick Favourites and Your Categories First
+key Ctrl+1
+wait 500
+expect list=[Catch-Up|All Channels|Second⌄|127.0.0.1⌄]
+key Ctrl+,
+wait 300
+section Playlists & Servers/Playlists
+expect Second=In use
+key End
+key Enter
+expect dialog=[Second
+say
+key Enter
+wait 500
+say
+key Esc
+# Remove both
+key Ctrl+,
+wait 300
+section Playlists & Servers/Playlists
+expect Your Playlists
+key End Enter
+expect Delete Playlist
+key End Up Enter
+expect dialog=[Delete 
+key Down Enter
+wait 800
+key End Enter
+expect Delete Playlist
+key End Up Enter
+expect dialog=[Delete 
+key Down Enter
+wait 800
+say
+key Ctrl+1
+expect guide=0/0
+expect rail=0/0
+key Down Up Enter Right Left Menu
+key Esc
+key PageDown End
+key 5
+wait 2000
+key Ctrl+2
+wait 300
+key Down Enter Right Menu
+key Esc
+key Ctrl+f
+type news
+wait 600
+shot none.png
+key Ctrl+1
+wait 300
+shot none-live.png
+quit

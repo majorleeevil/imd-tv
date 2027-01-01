@@ -1,0 +1,105 @@
+expect page=Live
+expect guide=0/13
+# Something to show: a favourite, a channel watched, a film begun
+key Down Menu
+pick Add to Favourites
+wait 500
+key Up Enter
+expect opening=false
+wait 12000
+key Ctrl+2
+expect rows=
+key Enter
+expect details=[
+key Enter
+expect opening=false
+expect seek=true
+key Right Right Right
+wait 2500
+key Esc
+expect full=false
+wait 500
+key Ctrl+,
+wait 300
+section Home
+key Right Enter
+expect Home Page[on]
+key Ctrl+0
+expect page=Home
+expect Favourites On Now: 
+expect Recently Watched: 
+expect Continue Watching · Movies: Film
+expect told=[
+say
+wait 1500
+shot home.png
+# Down, and back to the top
+key Down
+expect at=1,0
+key Down
+expect at=2,0
+key Esc
+expect at=0,0
+key Up
+expect zone=Top
+key Down
+expect zone=Main
+# A channel, full screen; Esc comes back here with it in the corner
+key Enter
+expect full=true
+expect opening=false
+key Esc
+expect full=false
+expect page=Home
+expect video=true
+wait 1200
+shot preview.png
+key Menu
+expect Remove from Favourites
+key Esc
+# The film's page and back
+key End
+key Down Down Down Down Down Down Down
+expect on=[Create Your Own Multi-Watch]
+key Up
+expect on=[Film
+expect told=[ / Film
+wait 1200
+shot film.png
+key Enter
+expect details=[Film
+key Esc
+expect page=Home
+expect on=[Film
+key Menu
+expect Remove from Continue Watching
+key Down Down Enter
+refuse Continue Watching · Movies
+# A programme still to come says what it is
+key Ctrl+,
+wait 300
+section Home
+key Ctrl+0
+expect page=Home
+size 640 420
+wait 500
+shot small.png
+size 1920 1080
+wait 700
+shot big.png
+size 1280 760
+# Rows: hidden, and moved
+key Ctrl+,
+wait 300
+section Home
+expect Show on Home[on]|Position=2  Favourites On Now
+key Right Down Down Down Enter
+expect Favourites On Now|Show on Home|Position=2
+key Down Enter
+expect dialog=[Position
+key End Enter
+expect Position=8  Favourites On Now
+key Ctrl+0
+expect home=[Starting Soon
+refuse Favourites On Now
+quit

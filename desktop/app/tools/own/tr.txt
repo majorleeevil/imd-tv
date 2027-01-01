@@ -1,0 +1,604 @@
+1 Season	1 sezon
+1. On the other box, open IMD TV › Settings › Backup & Sync › Sync.	1. Diğer kutuda IMD TV › Ayarlar › Yedekleme & eşitleme › Eşitleme bölümünü açın.
+2. Set Role to Follower, then choose Turn On and OK.	2. Rol ayarını Takipçi yapın, sonra Aç ve Tamam'ı seçin.
+3. Still on the other box, choose Master, then pick this computer from the list.	3. Yine diğer kutuda Ana kutu'yu seçin, sonra listeden bu bilgisayarı seçin.
+4 to 8 digits	4 ila 8 rakam
+4. A six-digit code appears here. Type it on the other box and choose Pair.	4. Burada altı haneli bir kod görünür. Diğer kutuda yazın ve Eşleştir'i seçin.
+A .zip file of pictures named like your channels	Kanallarınızla aynı adı taşıyan resimlerden oluşan bir .zip dosyası
+A ClearKey key is neither hex nor base64	Bir ClearKey anahtarı ne onaltılık ne de base64
+A PIN keeps locked categories, channels and programmes from being watched without it. It is not a safe: someone who can use this computer's files can get round it.	PIN, kilitli kategorilerin, kanalların ve programların onsuz izlenmesini engeller. Bir kasa değildir: bu bilgisayarın dosyalarına erişebilen biri onu aşabilir.
+A backup saved by IMD TV on a TV box	IMD TV'nin bir TV kutusunda kaydettiği yedek
+A media server has to load something	Bir medya sunucusu bir şey yüklemek zorundadır
+A playlist has to load something	Bir oynatma listesi bir şey yüklemek zorundadır
+A popup 5 minutes before a followed team plays. Scores are then fetched while the app is open	Takip edilen bir takımın maçından 5 dakika önce bildirim. Skorlar bu durumda uygulama açıkken alınır
+A recording is using this playlist's connection	Bir kayıt bu listenin bağlantısını kullanıyor
+A to Z	A'dan Z'ye
+About this programme	Bu program hakkında
+Add a playlist	Oynatma listesi ekle
+Add a playlist first.	Önce bir oynatma listesi ekleyin.
+Add a playlist to start: Settings › Playlists & Servers	Başlamak için bir liste ekleyin: Ayarlar › Oynatma listeleri ve sunucular
+Add channels by right-clicking them in the guide. Move up and Move down there change their order.	Kanalları rehberde sağ tıklayarak ekleyin. Oradaki Yukarı taşı ve Aşağı taşı sıralarını değiştirir.
+Add channels to it from their menu	Kanalları kendi menülerinden ekleyin
+Added. Update the guide to read it	Eklendi. Okumak için rehberi güncelleyin
+Address, login and name	Adres, giriş ve ad
+Adds a ↗ button next to Play, and External Player to the menus, to open films, episodes and live channels in another video app. Where you left off isn't saved	Filmleri, bölümleri ve canlı kanalları başka bir video uygulamasında açmak için Oynat'ın yanına ↗ düğmesi, menülere de Harici oynatıcı ekler. Kaldığınız yer kaydedilmez
+Adults	Yetişkinler
+Afghanistan	Afganistan
+Aired	Yayınlandı
+Albania	Arnavutluk
+Algeria	Cezayir
+Also in the player, under Sound and subtitles	Oynatıcıda Ses ve altyazılar altında da bulunur
+Another App	Başka uygulama
+Another app can't play this	Başka bir uygulama bunu oynatamaz
+Another channel	Başka kanal
+Another channel, or one of your guides	Başka bir kanal ya da rehberlerinizden biri
+Arabic	Arapça
+Armenia	Ermenistan
+As the guide	Rehberdeki gibi
+Asking for its playlists	Listeleri isteniyor
+Aspect Ratio	En boy oranı
+At least 4 letters	En az 4 harf
+Australia	Avustralya
+Austria	Avusturya
+Azerbaijan	Azerbaycan
+Back in	Geri dönüş:
+Back to the menu	Menüye dön
+Backup	Yedek
+Backup word set	Yedek kelimesi ayarlandı
+Bahrain	Bahreyn
+Bangladesh	Bangladeş
+Belgium	Belçika
+Bolivia	Bolivya
+Bosnia and Herzegovina	Bosna-Hersek
+Brazil	Brezilya
+Bulgaria	Bulgaristan
+Bulgarian	Bulgarca
+By hand	Elle
+Can't reach {1} from this computer	Bu bilgisayardan {1} adresine ulaşılamıyor
+Canada	Kanada
+Cast	Oyuncular
+Category before	Önceki kategori
+Channels go back to their other logos.	Kanallar diğer logolarına döner.
+Channels shown	Gösterilen kanallar
+Channels with no guide whose name looks like an event (it has "vs", "PPV", "Event" or a time, e.g. "ESPN+ 07: Duke vs UNC 7:00 PM") show that name as the programme	Rehberi olmayan ve adı bir etkinliğe benzeyen kanallar ("vs", "PPV", "Event" ya da bir saat içerenler, ör. "ESPN+ 07: Duke vs UNC 7:00 PM") bu adı program olarak gösterir
+Chile	Şili
+China	Çin
+Choose a PIN	Bir PIN seçin
+Choose one, then press its new key. The arrows, Enter, Esc, the numbers and the menu key always do the same.	Birini seçin, sonra yeni tuşuna basın. Oklar, Enter, Esc, rakamlar ve menü tuşu her zaman aynı işi yapar.
+Choose up to 4 channels	En fazla 4 kanal seçin
+Clear	Temizle
+Clear guide data?	Rehber verileri temizlensin mi?
+Clear watch history?	İzleme geçmişi temizlensin mi?
+Close the App	Uygulamayı kapat
+Code	Kod
+Colombia	Kolombiya
+Competition	Turnuva
+Competitions	Turnuvalar
+Copied from the TV box	TV kutusundan kopyalandı
+Copies playlists, favourites, categories and settings from an IMD TV box on this network. On the box, open Settings › Backup & Sync › Sync and set Role to Master.	Bu ağdaki bir IMD TV kutusundan listeleri, favorileri, kategorileri ve ayarları kopyalar. Kutuda Ayarlar › Yedekleme & eşitleme › Eşitleme bölümünü açın ve Rol ayarını Ana kutu yapın.
+Copy once	Bir kez kopyala
+Copy the box's playlists and settings now	Kutunun listelerini ve ayarlarını şimdi kopyala
+Copying from the TV box	TV kutusundan kopyalanıyor
+Costa Rica	Kosta Rika
+Couldn't be loaded: {1}	Yüklenemedi: {1}
+Couldn't connect to {1}	{1} ile bağlantı kurulamadı
+Couldn't copy that picture	Bu resim kopyalanamadı
+Couldn't reach the network share	Ağ paylaşımına ulaşılamadı
+Couldn’t connect to Trakt.	Trakt'a bağlanılamadı.
+Counts channels by their place in the category instead of the playlist's numbers. The number keys follow it	Kanalları listenin numaraları yerine kategorideki sıralarına göre numaralar. Rakam tuşları da buna uyar
+Croatia	Hırvatistan
+Croatian	Hırvatça
+Cuba	Küba
+Cyprus	Kıbrıs
+Czech	Çekçe
+Czechia	Çekya
+Danish	Danca
+Delete “{1}”?	“{1}” silinsin mi?
+Denmark	Danimarka
+Disconnect	Bağlantıyı kes
+Disconnect Trakt?	Trakt bağlantısı kesilsin mi?
+Dispatcharr's network access settings block this computer (Settings › Network Access › M3U/EPG)	Dispatcharr'ın ağ erişim ayarları bu bilgisayarı engelliyor (Settings › Network Access › M3U/EPG)
+Dominican Republic	Dominik Cumhuriyeti
+Downloading	İndiriliyor
+Dutch	Felemenkçe
+Ecuador	Ekvador
+Edit playlist	Listeyi düzenle
+Egypt	Mısır
+English	İngilizce
+Enter a number from 1 to 99999	1 ile 99999 arasında bir sayı girin
+Enter checks again. This product uses the TMDB API but is not endorsed or certified by TMDB.	Enter yeniden kontrol eder. Bu ürün TMDB API'sini kullanır ancak TMDB tarafından desteklenmez veya onaylanmaz.
+Enter or a click merges {1} into it	Enter ya da bir tıklama {1} kanalını onunla birleştirir
+Enter or a click on a tile › Add Channel	Enter ya da bir kutuya tıklama › Kanal ekle
+Enter six letters and digits, such as #E5A00D	Altı harf ve rakam girin, örneğin #E5A00D
+Enter the MAC address as six pairs, like 00:1A:79:12:34:56	MAC adresini altı çift olarak girin, örneğin 00:1A:79:12:34:56
+Enter the PIN	PIN'i girin
+Enter the backup word	Yedek kelimesini girin
+Enter the full address, starting with http:// or https://	http:// veya https:// ile başlayan tam adresi girin
+Enter the username and password	Kullanıcı adını ve parolayı girin
+Enter to drop, or click its new place	Bırakmak için Enter ya da yeni yerine tıklayın
+Episode {1}	Bölüm {1}
+Esc to cancel	İptal için Esc
+Esc to leave	Çıkmak için Esc
+Estonia	Estonya
+Estonian	Estonca
+Ethiopia	Etiyopya
+Every category is hidden. Settings brings them back.	Tüm kategoriler gizli. Ayarlar'dan geri getirebilirsiniz.
+Every shortcut back to its usual key	Tüm kısayollar her zamanki tuşlarına döner
+Failed — couldn't save to the folder: {1}	Başarısız — klasöre kaydedilemedi: {1}
+Failed — no catch-up for this programme	Başarısız — bu program için geri izleme yok
+Failed — no stream link	Başarısız — yayın bağlantısı yok
+Failed — the channel didn't start	Başarısız — kanal başlamadı
+Failed — the channel didn't start{1}	Başarısız — kanal başlamadı{1}
+Failed — {1}	Başarısız — {1}
+Fast-forward Live TV	Canlı TV'yi ileri sar
+Find	Bul
+Find a guide	Rehber bul
+Finished	Bitti
+Finland	Finlandiya
+Finnish	Fince
+Follow it	Takip et
+For catch-up that plays the wrong part of a programme	Bir programın yanlış bölümünü oynatan geri izleme için
+For events named after what is on	Adını yayındakinden alan etkinlikler için
+Forward	İleri
+Four are chosen already	Zaten dört tane seçildi
+France	Fransa
+Free and open source software. It comes with no warranty	Özgür ve açık kaynaklı yazılım. Hiçbir garantisi yoktur
+French	Fransızca
+From your account on the subtitle site. Kept on this computer only, not in backups	Altyazı sitesindeki hesabınızdan. Yalnızca bu bilgisayarda saklanır, yedeklere girmez
+Georgia	Gürcistan
+German	Almanca
+Germany	Almanya
+Go full screen after this long without a key or a click in the TV guide	TV rehberinde bu süre boyunca tuş ya da tıklama olmazsa tam ekrana geç
+Go to link.stremio.com on your phone or computer, sign in and enter this code.	Telefonunuzda ya da bilgisayarınızda link.stremio.com adresine gidin, oturum açın ve bu kodu girin.
+Greece	Yunanistan
+Greek	Yunanca
+Guide	Rehber
+Guide Time Offset	Rehber saat farkı
+Guide addresses	Rehber adresleri
+Hebrew	İbranice
+Hidden. Settings › Channels & Categories › Categories brings it back	Gizli. Ayarlar › Kanallar & kategoriler › Kategoriler bölümünden geri getirebilirsiniz
+Hidden. Settings › Channels & Categories › Channels › Manage Channels brings it back	Gizli. Ayarlar › Kanallar & kategoriler › Kanallar › Kanalları yönet bölümünden geri getirebilirsiniz
+Hide Every {1} Category	Tüm kategorileri gizle: {1}
+Hide this category	Bu kategoriyi gizle
+Hides every category that isn't {1} again	{1} olmayan tüm kategorileri yeniden gizler
+Hindi	Hintçe
+Hong Kong	Çin Hong Kong ÖİB
+How far Left jumps back in movies, series and catch-up. Default: 5 s.	Filmlerde, dizilerde ve geri izlemede Sol tuşunun ne kadar geri gideceği. Varsayılan: 5 sn.
+How far Right jumps in movies, series and catch-up. Default: 15 s.	Filmlerde, dizilerde ve geri izlemede Sağ tuşunun ne kadar ileri gideceği. Varsayılan: 15 sn.
+How long the channel info stays on screen in full screen, after a key, the mouse or a channel change	Bir tuş, fare ya da kanal değişikliğinden sonra kanal bilgisinin tam ekranda ne kadar kalacağı
+How many channel rows the guide shows at once; more rows are shorter with smaller text. A big window has room for more	Rehberin aynı anda kaç kanal satırı göstereceği; satır arttıkça satırlar kısalır ve yazı küçülür. Büyük bir pencereye daha fazlası sığar
+How much room the guide gives channel names; the programmes get the rest. Large and X-Large also show the channel name beside its logo at the top	Rehberin kanal adlarına ne kadar yer vereceği; kalanı programlarındır. Büyük ve Çok büyük, üstte logonun yanında kanal adını da gösterir
+How to copy	Nasıl kopyalanır
+Hungarian	Macarca
+Hungary	Macaristan
+I forgot the PIN	PIN'i unuttum
+IMD TV closes while it updates, then opens again. Your playlists and settings stay.	IMD TV güncellenirken kapanır, sonra yeniden açılır. Oynatma listelerin ve ayarların korunur.
+IMD TV for Linux, Windows and macOS. Press OK to check for updates	Linux, Windows ve macOS için IMD TV. Güncellemeleri denetlemek için OK'e bas
+IMD TV is already open.	IMD TV zaten açık.
+IMD TV needs OpenGL, and this computer's graphics driver doesn't offer it.	IMD TV için OpenGL gerekir ve bu bilgisayarın ekran kartı sürücüsü bunu sunmuyor.
+Iceland	İzlanda
+In full screen Live TV, Esc flips between the last two channels. The Full Screen key or a double click leaves full screen	Tam ekran canlı TV'de Esc son iki kanal arasında geçiş yapar. Tam ekran tuşu ya da çift tıklama tam ekrandan çıkar
+In movies, series and catch-up, Left and Right skip straight away while the controls are hidden. Off: they show the controls first. Enter always shows them.	Filmlerde, dizilerde ve geri izlemede kontroller gizliyken Sol ve Sağ hemen atlar. Kapalı: önce kontrolleri gösterirler. Enter onları her zaman gösterir.
+In the list of playlists	Oynatma listeleri arasında
+In use	Kullanımda
+India	Hindistan
+Indonesia	Endonezya
+Indonesian	Endonezce
+Iran	İran
+Iraq	Irak
+Ireland	İrlanda
+Israel	İsrail
+It has {1} playlist. Playlists here with the same address take its settings; others stay.	İçinde {1} liste var. Buradaki aynı adresli listeler onun ayarlarını alır; diğerleri kalır.
+It has {1} playlists. Playlists here with the same address take its settings; others stay.	İçinde {1} liste var. Buradaki aynı adresli listeler onların ayarlarını alır; diğerleri kalır.
+It keeps what it copied, but no longer follows this computer.	Kopyaladıklarını saklar ama artık bu bilgisayarı takip etmez.
+It may also need a serial number and a device ID. Copy them from the app or box where the portal works.	Bir seri numarası ve cihaz kimliği de gerekebilir. Bunları portalın çalıştığı uygulamadan ya da kutudan kopyalayın.
+It overlaps more recordings than your playlist allows at once.	Listenizin aynı anda izin verdiğinden fazla kayıtla çakışıyor.
+It uses mpv and FFmpeg to play, Slint for its screens, SQLite, and logos from the tv-logo project. IMD TV gives no channels: it plays the playlists you add.	Oynatmak için mpv ve FFmpeg, ekranları için Slint, ayrıca SQLite ve tv-logo projesinin logolarını kullanır. IMD TV kanal sağlamaz: eklediğiniz listeleri oynatır.
+Italian	İtalyanca
+Italy	İtalya
+Its channels open first	Önce onun kanalları açılır
+Its channels stay in the playlist.	Kanalları listede kalır.
+Its channels stay in their own categories.	Kanalları kendi kategorilerinde kalır.
+Its channels, favourites, your categories and guide links are removed.	Kanalları, favorileri, kategorileriniz ve rehber bağlantıları kaldırılır.
+Its file is deleted too.	Dosyası da silinir.
+Its films, series and watch progress are removed.	Filmleri, dizileri ve izleme ilerlemesi kaldırılır.
+Its followers keep what they copied, and have to be paired again to follow it later.	Takipçileri kopyaladıklarını saklar; daha sonra yeniden takip etmeleri için tekrar eşleştirilmeleri gerekir.
+Its guide goes too	Rehberi de silinir
+Its name, then Enter	Adı, sonra Enter
+Its page opens in your browser, to download it from.	İndirme sayfası tarayıcında açılır.
+Its programmes come with the next guide update	Programları bir sonraki rehber güncellemesiyle gelir
+Ivory Coast	Côte d’Ivoire
+Jamaica	Jamaika
+Japan	Japonya
+Japanese	Japonca
+Jordan	Ürdün
+Kazakhstan	Kazakistan
+Keep a favourite team's game in the favourites box after full time	Favori bir takımın maçını bittikten sonra favoriler kutusunda tutar
+Keep at the bottom	Altta tut
+Keep at the top	Üstte tut
+Keep the Computer Awake While Recording	Kayıt sırasında bilgisayarı uyanık tut
+Keep with the others	Diğerleriyle birlikte tut
+Keeps the channel you are watching on this computer (about 4 GB an hour in HD), so you can pause and go back. Works on MPEG-TS (.ts) and HLS (.m3u8) channels, from the next channel you open. Keeps less, or nothing, when the disk is nearly full.	İzlediğiniz kanalı bu bilgisayarda saklar (HD'de saatte yaklaşık 4 GB); böylece duraklatıp geri gidebilirsiniz. MPEG-TS (.ts) ve HLS (.m3u8) kanallarında, açacağınız bir sonraki kanaldan itibaren çalışır. Disk neredeyse doluyken daha az saklar ya da hiç saklamaz.
+Keyboard	Klavye
+Korean	Korece
+Kosovo	Kosova
+Kuwait	Kuveyt
+Last copied {1} {2}	Son kopyalama: {1} {2}
+Last synced {1} {2}	Son eşitleme: {1} {2}
+Latvia	Letonya
+Leave Full Screen	Tam ekrandan çık
+Leave empty for the address	Adresi kullanmak için boş bırakın
+Leave it out	Dahil etme
+Leave out the =	= işaretini yazmayın
+Lebanon	Lübnan
+Left for categories	Kategoriler için sol
+Let channel names and programme titles wrap onto 2 lines in the guide. This needs taller rows: few channels in the guide	Rehberde kanal adlarının ve program başlıklarının 2 satıra taşmasına izin verir. Daha yüksek satırlar gerekir: rehberde az kanal
+Lithuania	Litvanya
+Live TV shows big tiles beside the category list instead of the guide	Canlı TV, rehber yerine kategori listesinin yanında büyük kutular gösterir
+Live pause can't keep this channel	Canlı duraklatma bu kanalı saklayamıyor
+Loading	Yükleniyor
+Loading the playlist	Oynatma listesi yükleniyor
+Lock a category or a channel from its menu: right-click it.	Bir kategoriyi ya da kanalı menüsünden kilitleyin: sağ tıklayın.
+Lock category	Kategoriyi kilitle
+Logo in the guide header. A Medium header shows each size a little smaller; a Small header stays at Medium. Small also makes the guide's logos smaller	Rehber başlığındaki logo. Orta başlık her boyutu biraz daha küçük gösterir; Küçük başlık Orta'da kalır. Küçük, rehberdeki logoları da küçültür
+Logo pack	Logo paketi
+Look	Görünüş
+Look again	Yeniden ara
+Look for sport in this category	Bu kategoride spor ara
+Looking for sources	Kaynaklar aranıyor
+Looking on this network	Bu ağda aranıyor
+Looks for a new version when the app opens	Uygulama açıldığında yeni sürüm arar
+Looks for masters on this network	Bu ağdaki ana kutuları arar
+Luxembourg	Lüksemburg
+Malaysia	Malezya
+Match Desktop Language	Bilgisayarın diliyle aynı
+Matching the guide	Rehber eşleştiriliyor
+Menu	Menü
+Menu key or right-click to watch in UHD	UHD izlemek için menü tuşu ya da sağ tık
+Mexico	Meksika
+Missed — the app wasn't open	Kaçırıldı — uygulama açık değildi
+Montenegro	Karadağ
+More of	Daha fazlası:
+Morocco	Fas
+Move Down	Aşağı taşı
+Move Up	Yukarı taşı
+Move down	Aşağı taşı
+Move up	Yukarı taşı
+Moves every programme of this guide	Bu rehberin tüm programlarını kaydırır
+Moves the sound earlier (−) or later (+) to match the picture	Görüntüye uyması için sesi öne (−) ya da geriye (+) alır
+Moves this channel's programmes	Bu kanalın programlarını kaydırır
+Moving onto a category with the arrow keys shows its channels in the guide straight away, without pressing Enter	Ok tuşlarıyla bir kategoriye gelince kanalları Enter'a basmadan hemen rehberde gösterilir
+Netherlands	Hollanda
+New Zealand	Yeni Zelanda
+Next category	Sonraki kategori
+Nigeria	Nijerya
+No Key	Tuş yok
+No channels here	Burada kanal yok
+No connection	Bağlantı yok
+No episodes	Bölüm yok
+No followers yet. On the other box, set Role to Follower, then choose Master and pick this computer.	Henüz takipçi yok. Diğer kutuda Rol ayarını Takipçi yapın, sonra Ana kutu'yu ve bu bilgisayarı seçin.
+No guide	Rehber yok
+No guide with a name like that	Bu adda bir rehber yok
+No guide, by choice	Rehber yok, sizin seçiminiz
+No longer the key for	Artık şunun tuşu değil:
+No recordings yet. Right-click a channel in the guide to record it.	Henüz kayıt yok. Kaydetmek için rehberde bir kanala sağ tıklayın.
+No subtitles	Altyazı yok
+No video app was found. Pick one in Settings › Movies & Series › Player App	Video uygulaması bulunamadı. Ayarlar › Filmler ve Diziler › Oynatıcı uygulaması bölümünden birini seçin
+None found. The box and this computer must be on the same network, with sync open on the box.	Hiçbiri bulunamadı. Kutu ve bu bilgisayar aynı ağda olmalı, kutuda eşitleme açık olmalıdır.
+North Macedonia	Kuzey Makedonya
+Norway	Norveç
+Norwegian	Norveççe
+Not Here Yet	Burada henüz yok
+Not in the desktop app yet	Masaüstü uygulamasında henüz yok
+Not paired with a TV box	Bir TV kutusuyla eşleştirilmedi
+Not supported	Desteklenmiyor
+Nothing copied yet	Henüz hiçbir şey kopyalanmadı
+Off: kept, but not shown or updated	Kapalı: saklanır ama gösterilmez ve güncellenmez
+Oman	Umman
+On This Computer	Bu bilgisayarda
+On time	Zamanında
+On: every playlist is listed under the TV guide's categories. Off: only this playlist's categories	Açık: tüm listeler TV rehberinin kategorileri altında gösterilir. Kapalı: yalnızca bu listenin kategorileri
+One press of Enter or one click on a channel goes straight to full screen; when off, the first one previews	Bir kanalda tek Enter ya da tek tıklama doğrudan tam ekrana geçer; kapalıyken ilki önizleme gösterir
+Open	Aç
+Open Recordings	Kayıtları aç
+Open a Page	Sayfa aç
+Open the Page	Sayfayı aç
+Open the app when the computer starts	Bilgisayar açıldığında uygulamayı aç
+Open the last live channel when the app starts	Uygulama açıldığında son canlı kanalı aç
+Open {1} in your browser	{1} adresini tarayıcınızda açın
+Opening in {1}	{1} ile açılıyor
+Optional	İsteğe bağlı
+Optional: XMLTV, with spaces between	İsteğe bağlı: XMLTV, aralarında boşlukla
+Options	Seçenekler
+Other boxes can't follow this computer: {1}	Diğer kutular bu bilgisayarı takip edemiyor: {1}
+Other boxes copy this computer	Diğer kutular bu bilgisayarı kopyalar
+PIN set	PIN ayarlandı
+Pair with {1} again	{1} ile yeniden eşleştirin
+Paired	Eşleştirildi
+Persian	Farsça
+Philippines	Filipinler
+Pick a category to show or hide its channels. To move a channel, right-click it in the guide.	Kanallarını göstermek ya da gizlemek için bir kategori seçin. Bir kanalı taşımak için rehberde sağ tıklayın.
+Pick a guide	Rehber seç
+Pick another kind of logo under Channel Logos first	Önce Kanal logoları altında başka bir logo türü seçin
+Pick by itself	Otomatik seç
+Pick its program file	Program dosyasını seç
+Pick the channel it is merged into	Birleştirileceği kanalı seçin
+Picture Shape	Görüntü biçimi
+Picture: {1}	Görüntü: {1}
+Play or Pause	Oynat ya da duraklat
+Player App	Oynatıcı uygulaması
+Playlist address	Oynatma listesi adresi
+Playlist's order	Listenin sırası
+Playlists and guides	Listeler ve rehberler
+Playlists come from the TV box this app follows. Change them there.	Listeler bu uygulamanın takip ettiği TV kutusundan gelir. Onları orada değiştirin.
+Playlists it doesn't have are removed here, then both go their own way	Onda olmayan listeler buradan kaldırılır, sonra ikisi ayrı yollarına gider
+Plex gave no code	Plex kod vermedi
+Poland	Polonya
+Polish	Lehçe
+Portal address	Portal adresi
+Portugal	Portekiz
+Portuguese	Portekizce
+Press Enter to view	İzlemek için Enter'a basın
+Press the new key, by itself or with Ctrl.	Yeni tuşa tek başına ya da Ctrl ile basın.
+Preview the focused channel after a short pause; when off, press Enter or click to preview	Seçili kanalı kısa bir bekleyişten sonra önizler; kapalıyken önizleme için Enter'a basın ya da tıklayın
+Programmes the guide gives no age rating need the PIN too.	Rehberde yaş derecesi olmayan programlar için de PIN gerekir.
+Puts every Appearance setting back to its default.	Tüm Görünüm ayarlarını varsayılana döndürür.
+Qatar	Katar
+Reading the backup	Yedek okunuyor
+Ready: this server records this playlist's channels. Other playlists' channels record on this computer.	Hazır: bu listenin kanallarını bu sunucu kaydeder. Diğer listelerin kanalları bu bilgisayarda kaydedilir.
+Recently watched channels, and where every film and episode was left.	Son izlenen kanallar ve her film ile bölümde kalınan yer.
+Record live channels from the guide (right-click a channel)	Canlı kanalları rehberden kaydedin (bir kanala sağ tıklayın)
+Recording one channel while you watch another needs two connections from your provider. Xtream logins tell the app their limit; M3U playlists don't. An hour of HD takes about 2 GB. The app has to be open when a recording is due: a recording that comes while it is closed is missed.	Birini izlerken başka bir kanalı kaydetmek için sağlayıcınızdan iki bağlantı gerekir. Xtream girişleri sınırlarını uygulamaya bildirir; M3U listeleri bildirmez. HD'de bir saat yaklaşık 2 GB tutar. Kayıt zamanı geldiğinde uygulama açık olmalıdır: kapalıyken gelen kayıt kaçırılır.
+Recordings of this playlist are made on this computer. Add an API key to record on the server	Bu listenin kayıtları bu bilgisayarda yapılır. Sunucuda kaydetmek için bir API anahtarı ekleyin
+Reminder set: {1} at {2}	Hatırlatıcı ayarlandı: {1}, {2}
+Remove from Recently Watched	Son izlenenlerden kaldır
+Remove your logo pack?	Logo paketiniz kaldırılsın mı?
+Reset Appearance?	Görünüm sıfırlansın mı?
+Reset Shortcuts	Kısayolları sıfırla
+Resting on a game switches the preview to it. Off: right-click a game and choose Preview.	Bir maçın üzerinde durmak önizlemeyi ona geçirir. Kapalı: maça sağ tıklayıp Önizleme'yi seçin.
+Resting on a tab with the arrow keys opens it, without pressing Enter. Search and Settings still need Enter	Ok tuşlarıyla bir sekmede durmak onu Enter'a basmadan açar. Ara ve Ayarlar için yine Enter gerekir
+Restore a backup	Yedeği geri yükle
+Restore it	Geri yükle
+Restore this backup?	Bu yedek geri yüklensin mi?
+Restored	Geri yüklendi
+Restoring	Geri yükleniyor
+Resume	Devam et
+Rewind Live TV	Canlı TV'yi geri sar
+Right for later programmes	Sonraki programlar için sağ
+Romania	Romanya
+Romanian	Rumence
+Russia	Rusya
+Russian	Rusça
+Saving from catch-up	Geri izlemeden kaydediliyor
+Saving guide	Rehber kaydediliyor
+Scheduled {1}, {2}	Planlandı: {1}, {2}
+Search everything	Her yerde ara
+Searching	Aranıyor
+Serbia	Sırbistan
+Serial number	Seri numarası
+Set	Ayarlandı
+Shortcuts	Kısayollar
+Show Every {1} Category	Tüm kategorileri göster: {1}
+Show and hide channels, by category	Kanalları kategoriye göre göster ve gizle
+Show and hide the playlist's categories	Listenin kategorilerini göster ve gizle
+Shows each movie's and series' TMDB score on its poster and page	Her film ve dizinin TMDB puanını afişinde ve sayfasında gösterir
+Shows the category list beside the guide all the time, where the window is wide enough; Left from the first column moves into it	Pencere yeterince genişse kategori listesini her zaman rehberin yanında gösterir; ilk sütundan Sol tuşu listeye geçer
+Shows the picture's size and rate, and the sound's kind, in the player	Oynatıcıda görüntünün boyutunu ve hızını, sesin türünü gösterir
+Shows which playlist the guide is from, under the clock	Rehberin hangi listeden olduğunu saatin altında gösterir
+Signs out on this computer. Your history stays on Trakt.	Bu bilgisayarda oturumu kapatır. Geçmişiniz Trakt'ta kalır.
+Singapore	Singapur
+Sleep timer: playing stops in 1 minute	Uyku zamanlayıcı: oynatma 1 dakika içinde duracak
+Slovak	Slovakça
+Slovakia	Slovakya
+Slovenia	Slovenya
+Somalia	Somali
+Something is being recorded or downloaded. Update when it is done.	Bir kayıt veya indirme sürüyor. Bittiğinde güncelle.
+Sound Off	Sesi kapat
+Sound On	Sesi aç
+Sound On or Off	Sesi aç ya da kapat
+Sound and Subtitles	Ses ve altyazılar
+Sound off	Ses kapalı
+Sound on	Ses açık
+Sound, Subtitles and Picture	Ses, altyazılar ve görüntü
+Sound: {1}	Ses: {1}
+South Africa	Güney Afrika
+South Korea	Güney Kore
+Space	Boşluk
+Spain	İspanya
+Spanish	İspanyolca
+Specials	Özel bölümler
+Speed	Hız
+Speed: {1}	Hız: {1}
+Sport On Now on Home	Ana Sayfa'da şu anki spor
+SportsHub needs at least one sport	SportsHub için en az bir spor gerekir
+Stalker portal	Stalker portalı
+Start again	Baştan başla
+Started	Başladı
+Started at {1}	Başlangıç: {1}
+Starts	Başlangıç
+Stop	Durdur
+Stop being the master?	Ana kutu olmaktan çıkılsın mı?
+Stop following	Takibi bırak
+Stop following this box	Bu kutuyu takip etmeyi bırak
+Stop following?	Takip bırakılsın mı?
+Stop recording and close?	Kayıt durdurulup kapatılsın mı?
+Stopped — {1}	Durduruldu — {1}
+Stops the computer sleeping mid-recording; the screen may go dark	Kayıt sırasında bilgisayarın uykuya geçmesini önler; ekran kararabilir
+Stremio gave no code	Stremio kod vermedi
+Stremio: no add-on answered	Stremio: hiçbir eklenti yanıt vermedi
+Subtitle Language	Altyazı dili
+Subtitles show only when there are some in this language	Altyazılar yalnızca bu dilde varsa gösterilir
+Subtitles: {1}	Altyazılar: {1}
+Sweden	İsveç
+Swedish	İsveççe
+Switch on at least one library	En az bir kitaplığı açın
+Switched On	Açık
+Switzerland	İsviçre
+Syria	Suriye
+TMDB didn't answer	TMDB yanıt vermedi
+TV Guide over the Picture	Görüntü üzerinde TV rehberi
+TV boxes	TV kutuları
+TV boxes, iPhones and iPads on this network can copy this computer	Bu ağdaki TV kutuları, iPhone'lar ve iPad'ler bu bilgisayarı kopyalayabilir
+Taiwan	Tayvan
+Teams	Takımlar
+Thai	Tayca
+Thailand	Tayland
+That can't be used here	Bu burada kullanılamaz
+That category is gone	O kategori artık yok
+That channel is no longer in the playlist	Bu kanal artık listede yok
+That code wasn't accepted	Bu kod kabul edilmedi
+That film is no longer in the playlist	Bu film artık listede yok
+That film isn't in the playlist	Bu film listede yok
+That is no longer on the server	Bu artık sunucuda yok
+That is no longer on the share	Bu artık paylaşımda yok
+That isn't a web address	Bu bir web adresi değil
+That isn't the PIN	PIN bu değil
+That isn't the backup word	Yedek kelimesi bu değil
+That key moves through the lists. Pick another	Bu tuş listelerde gezinmek için kullanılır. Başka birini seçin
+That playlist is gone	Bu oynatma listesi artık yok
+That series isn't in the playlist	Bu dizi listede yok
+The TV box's message couldn't be read: pair with it again	TV kutusunun iletisi okunamadı: yeniden eşleştirin
+The add-ons have no details for that	Eklentilerde bununla ilgili ayrıntı yok
+The answer couldn't be read	Yanıt okunamadı
+The answer couldn't be read (line {1}, column {2})	Yanıt okunamadı (satır {1}, sütun {2})
+The answer was far bigger than expected	Yanıt beklenenden çok daha büyüktü
+The app is closing	Uygulama kapanıyor
+The app starts in Favourites instead of the last category	Uygulama son kategori yerine Favoriler'de başlar
+The app's database had a problem: {1}	Uygulamanın veritabanında bir sorun oluştu: {1}
+The app's database is damaged	Uygulamanın veritabanı bozuk
+The app's language; System Default follows the computer	Uygulamanın dili; Sistem varsayılanı bilgisayarı izler
+The backup has no login for it.	Yedekte bunun giriş bilgileri yok.
+The backup has no logins. {1} playlists need one.	Yedekte giriş bilgileri yok. {1} liste için gerekiyor.
+The best match by name	Ada göre en iyi eşleşme
+The connection was lost	Bağlantı koptu
+The countries in your playlists and this computer's country	Listelerinizdeki ülkeler ve bu bilgisayarın ülkesi
+The episodes couldn't be read. {1}	Bölümler okunamadı. {1}
+The file they were kept in is damaged. It was set aside, and the app starts again without it. A backup from a TV box brings playlists, favourites and settings back.	Saklandıkları dosya bozuk. Dosya kenara kondu ve uygulama onsuz yeniden başlıyor. Bir TV kutusunun yedeği listeleri, favorileri ve ayarları geri getirir.
+The game before	Önceki maç
+The guide file is damaged or was cut short	Rehber dosyası bozuk ya da yarım kalmış
+The guide file is in an encoding this app can't read	Rehber dosyası, uygulamanın okuyamadığı bir kodlamada
+The guide has no past programmes for this channel	Rehberde bu kanalın geçmiş programları yok
+The guide is empty	Rehber boş
+The guide says nothing more about it.	Rehberde bununla ilgili başka bilgi yok.
+The guide stays empty until the next update.	Rehber bir sonraki güncellemeye kadar boş kalır.
+The key hints in the TV guide and on Home	TV rehberindeki ve Ana Sayfa'daki tuş ipuçları
+The licence server refused (HTTP {1})	Lisans sunucusu reddetti (HTTP {1})
+The login couldn't be encrypted, so it wasn't saved	Giriş bilgileri şifrelenemediği için kaydedilmedi
+The message couldn't be encrypted	İleti şifrelenemedi
+The next game	Sonraki maç
+The playlist file couldn't be opened	Oynatma listesi dosyası açılamadı
+The playlist is ready. Its guide is loading.	Liste hazır. Rehberi yükleniyor.
+The playlist wasn't added. {1}	Liste eklenmedi. {1}
+The playlist's name	Listenin adı
+The portal kept sending the app elsewhere	Portal uygulamayı sürekli başka yere yönlendirdi
+The portal stopped accepting this login. Check the MAC address.	Portal bu girişi artık kabul etmiyor. MAC adresini kontrol edin.
+The provider didn't answer. Enter tries again.	Sağlayıcı yanıt vermedi. Enter yeniden dener.
+The server answered with error {1}	Sunucu {1} hatasıyla yanıt verdi
+The server doesn't have this any more	Sunucuda bu artık yok
+The server gave no code	Sunucu kod vermedi
+The server gave no recording	Sunucu kayıt vermedi
+The server has no share of that name	Sunucuda bu adda bir paylaşım yok
+The server isn't answering	Sunucu yanıt vermiyor
+The server refused it: the login may have ended, or too many devices are watching	Sunucu reddetti: giriş süresi dolmuş olabilir ya da çok fazla cihaz izliyor
+The server refused the login	Sunucu girişi reddetti
+The server sent a web page instead of the playlist	Sunucu, oynatma listesi yerine bir web sayfası gönderdi
+The server sent an empty playlist, so nothing was changed	Sunucu boş bir liste gönderdi, bu yüzden hiçbir şey değiştirilmedi
+The server stopped answering	Sunucu yanıt vermeyi kesti
+The server's answer to the sign-in couldn't be read	Sunucunun oturum açma yanıtı okunamadı
+The video app they open in	Açıldıkları video uygulaması
+The wrong code was typed too often	Yanlış kod çok fazla kez girildi
+This Computer's ({1})	Bu bilgisayarınki ({1})
+This app becomes a copy: playlists it doesn't have are removed here	Bu uygulama bir kopya olur: onda olmayan listeler buradan kaldırılır
+This app can't open that kind of address	Bu uygulama bu tür bir adresi açamaz
+This app can't use these yet: {1}	Bu uygulama bunları henüz kullanamıyor: {1}
+This app follows {1}. {2}.	Bu uygulama {1} kutusunu takip ediyor. {2}.
+This can't be downloaded	Bu indirilemez
+This channel doesn't say which keys it needs	Bu kanal hangi anahtarlara ihtiyaç duyduğunu belirtmiyor
+This channel is protected with Widevine, which this app can't play	Bu kanal Widevine ile korunuyor; bu uygulama onu oynatamaz
+This channel isn't on the server now	Bu kanal şu anda sunucuda yok
+This computer has no place to keep passwords safely (a keyring), so playlists have to be signed in to again after the app closes.	Bu bilgisayarda parolaları güvenle saklayacak bir yer (anahtarlık) yok; uygulama kapandıktan sonra listelerde yeniden oturum açmak gerekir.
+This computer has no place to keep passwords safely (a keyring), so servers have to be signed in to again after the app closes.	Bu bilgisayarda parolaları güvenle saklayacak bir yer (anahtarlık) yok; uygulama kapandıktan sonra sunucularda yeniden oturum açmak gerekir.
+This computer isn't in the list? Its firewall may be in the way: let IMD TV{1} through on your home network.	Bu bilgisayar listede yok mu? Güvenlik duvarı engelliyor olabilir: ev ağınızda IMD TV{1} için izin verin.
+This playlist gives no link for past programmes	Bu liste geçmiş programlar için bağlantı vermiyor
+This playlist has no other category	Bu listede başka kategori yok
+Time Offset	Saat farkı
+To move a category, right-click it in the category list.	Bir kategoriyi taşımak için kategori listesinde sağ tıklayın.
+To pause live TV, switch on Live Pause: Settings › Recording & Live Pause	Canlı TV'yi duraklatmak için Canlı duraklatma'yı açın: Ayarlar › Kayıt ve canlı duraklatma
+Track {1}	Parça {1}
+Trakt gave no code	Trakt kod vermedi
+Trakt gave no sign-in	Trakt oturum açmaya izin vermedi
+Tunisia	Tunus
+Turkey	Türkiye
+Turkish	Türkçe
+Type	Tür
+Type or paste an XMLTV guide URL	Bir XMLTV rehber URL'si yazın ya da yapıştırın
+Type part of a name	Bir adın bir kısmını yazın
+Type this code on {1} to let it copy this computer's playlists, logins and settings	Bu bilgisayarın listelerini, girişlerini ve ayarlarını kopyalaması için bu kodu {1} üzerinde girin
+Ukraine	Ukrayna
+United Arab Emirates	Birleşik Arap Emirlikleri
+United Kingdom	Birleşik Krallık
+United States	Amerika Birleşik Devletleri
+Unlock category	Kategorinin kilidini aç
+Update Everything Now	Her şeyi şimdi güncelle
+Update the playlist to load it	Yüklemek için listeyi güncelleyin
+Updated	Güncellendi
+Updated from Trakt	Trakt'tan güncellendi
+Updating from Trakt	Trakt'tan güncelleniyor
+Use 4 to 8 digits	4 ila 8 rakam kullanın
+Use at least 4 letters	En az 4 harf kullanın
+Use the PIN	PIN'i kullan
+Usual Key	Her zamanki tuş
+Volume	Ses düzeyi
+Volume Down	Sesi azalt
+Volume Up	Sesi artır
+Volume {1}	Ses düzeyi {1}
+Watch in UHD: {1}	UHD izle: {1}
+What Esc does in the live TV guide while a channel is playing	Bir kanal oynarken canlı TV rehberinde Esc'in ne yapacağı
+What it recorded is kept	Kaydedilen kısım saklanır
+What to do on the other box	Diğer kutuda yapılacaklar
+What was copied stays, and playlists can be changed here again.	Kopyalananlar kalır ve listeler burada yeniden değiştirilebilir.
+Where live pause keeps the channel: {1}	Canlı duraklatmanın kanalı sakladığı yer: {1}
+Where new episodes are looked for	Yeni bölümlerin arandığı yer
+With	Şununla:
+With none picked, the categories named like “Sport”	Hiçbiri seçilmezse, adı “Sport” benzeri olan kategoriler
+Write each as find=replace	Her birini bul=değiştir biçiminde yazın
+Your Teams (Click One to Remove It)	Takımlarınız (kaldırmak için tıklayın)
+Your playlists couldn't be read	Listeleriniz okunamadı
+Your playlists, settings and log are in {1}	Listeleriniz, ayarlarınız ve günlük dosyası şurada: {1}
+hidden	gizli
+http://… or the full path of a file	http://… ya da bir dosyanın tam yolu
+not loaded yet	henüz yüklenmedi
+picked by hand	elle seçildi
+switched off	kapalı
+updated {1}	güncellendi: {1}
+{1} can't be found. Check the address and your internet connection	{1} bulunamıyor. Adresi ve internet bağlantınızı kontrol edin
+{1} can't be used: {2}	{1} kullanılamıyor: {2}
+{1} channels	{1} kanal
+{1} didn't answer in time	{1} zamanında yanıt vermedi
+{1} has a security certificate that can't be trusted	{1} güvenilmeyen bir güvenlik sertifikası kullanıyor
+{1} is being recorded or downloaded. What was saved so far is kept.	{1} kaydediliyor ya da indiriliyor. Şimdiye kadar kaydedilen saklanır.
+{1} is blocked on your network, probably by an ad blocker	{1} ağınızda engelleniyor, büyük olasılıkla bir reklam engelleyici yüzünden
+{1} is merged into {2}	{1}, {2} ile birleştirildi
+{1} kept sending the app elsewhere	{1} uygulamayı sürekli başka yere yönlendirdi
+{1} logos read, {2} channels matched	{1} logo okundu, {2} kanal eşleşti
+{1} movies, {2} series	{1} film, {2} dizi
+{1} no longer allows this computer: pair with it again	{1} artık bu bilgisayara izin vermiyor: yeniden eşleştirin
+{1} no longer exist in the playlists	{1} tanesi artık listelerde yok
+{1} sent an answer the app couldn't read	{1} uygulamanın okuyamadığı bir yanıt gönderdi
+{1} starts at {2} on {3}	{1} başlangıç: {2}, {3}
+{1} things are being recorded or downloaded. What was saved so far is kept.	{1} öğe kaydediliyor ya da indiriliyor. Şimdiye kadar kaydedilenler saklanır.
+{1} things were restored.	{1} öğe geri yüklendi.
+{1} things were restored{2}.	{1} öğe geri yüklendi{2}.
+{1} v {2} starts at {3}	{1} – {2} başlangıç: {3}
+{1} v {2} starts at {3} on {4}	{1} – {2} başlangıç: {3}, {4}
+{1}, {2} channels, {3}	{1}, {2} kanal, {3}
+{1}. Nothing was saved.	{1}. Hiçbir şey kaydedilmedi.
+{1}. Recordings another IMD TV saves there are listed too	{1}. Başka bir IMD TV'nin oraya kaydettiği kayıtlar da listelenir
+• A follower becomes a copy of this computer: it takes its playlists, favourites, categories and settings. Playlists that aren't here are removed from it.	• Takipçi, bu bilgisayarın bir kopyası olur: listelerini, favorilerini, kategorilerini ve ayarlarını alır. Burada olmayan listeler ondan kaldırılır.
+• Changes made on a follower are replaced at its next sync. What you watch is shared both ways.	• Takipçide yapılan değişiklikler bir sonraki eşitlemede değiştirilir. İzledikleriniz iki yönde de paylaşılır.
+• Logins are sent only to boxes you pair, on this network.	• Giriş bilgileri yalnızca bu ağda eşleştirdiğiniz kutulara gönderilir.
+• This computer must be on, with IMD TV open. A follower gets changes the next time it opens IMD TV, or within 6 hours.	• Bu bilgisayar açık ve IMD TV çalışıyor olmalıdır. Takipçi değişiklikleri IMD TV'yi bir sonraki açışında ya da 6 saat içinde alır.
+↑ ↓ to move	Taşımak için ↑ ↓
+↑ ↓ to pick a channel	Kanal seçmek için ↑ ↓
+→ for the top	En üst için →
+↗  External Player	↗  Harici oynatıcı

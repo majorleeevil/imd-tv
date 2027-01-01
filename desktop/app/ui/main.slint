@@ -1,0 +1,579 @@
+import { Say, Theme, Look, Grid } from "theme.slint";
+import { Label, Words, Logo, Button, Field, Form, FormRow, RowKind, ContextMenu, MenuItem, GlassPanel, ScrollingText, NameCard } from "widgets.slint";
+import { Rail, RailRow, Guide, GuideRow, Cell, Hero } from "live.slint";
+import { VodHome, PosterRow, Poster, Fact, EpisodeCard, EpisodeRow, Details } from "vod.slint";
+import { Over, OverRow } from "over.slint";
+import { Person } from "person.slint";
+import { SportsHub, MatchView, SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine } from "sports.slint";
+import { TopBar, SideMenu, Brand, Page, TabLook } from "top.slint";
+import { VideoFrame, ProgrammePicture, Tabs, PlusHero, PageLine, TextHero, Fastext, Column, RetroMenu, RetroBands, Blades, Cross, ChannelFolder, TitleFolder } from "themes.slint";
+import { SettingsView } from "settings.slint";
+import { HomeView } from "home.slint";
+import { RecordingsView, RecLine } from "recordings.slint";
+import { SearchView, HitRow, HitKind, Hit } from "search.slint";
+import "inter.ttf";
+import "roboto.ttf";
+import "dosis.ttf";
+import "bedstead.otf";
+import { MultiView, MultiTile, MultiRow, MultiRowKind } from "multi.slint";
+import { Tiles, Controls, Playing, OsdButton, OsdCard, UpRow, Osd } from "player.slint";
+
+export { Theme, Say, Look, Grid, Page, TabLook, RowKind, FormRow, MenuItem, RailRow, GuideRow, Cell, Poster, PosterRow, Fact, EpisodeCard, EpisodeRow, Playing, OsdButton, OsdCard, UpRow, Osd }
+export { SportsPart, GameRow, GameCard, HeroGame, GamePane, TeamLine, TeamPick, CompLine, CompPick, TableLine, TableKind, WatchRow, WatchChip, MatchPage, MatchTeam, FormLine, PitchPlayer, SubPlayer, StatLine, EventLine, EventMark, OrderLine }
+export { HitRow, HitKind, Hit, RecLine, MultiTile, MultiRow, MultiRowKind }
+
+export enum Zone { top, rail, main }
+// Where something is.
+struct Spot { x: length, y: length, w: length, h: length }
+
+export component MainWindow inherits Window {
+    title: Say.of(Say.lang, "IMD TV");
+    icon: @image-url("icon.png");
+    preferred-width: 1280px;
+    preferred-height: 760px;
+    min-width: 640px;
+    min-height: 420px;
+    default-font-family: Theme.font;
+    default-font-size: 14px;
+    // The video is drawn before this. Until there is one, a hole would show the desktop.
+    background: video ? transparent : Theme.deep;
+    full-screen: full || multi-full;
+
+    in-out property <Page> page: live;
+    in-out property <Zone> zone: main;
+    in-out property <int> tab: 0;
+    in-out property <bool> full;
+    in-out property <bool> guide-over; // the guide, see-through, over full-screen video
+    in property <bool> video; // something plays, so the hole is real
+    in property <bool> ready: true; // there is a playlist
+    in property <string> clock;
+    in property <string> clock-time; in property <string> clock-date; in property <string> clock-seconds; // its two halves, and with the seconds for Teletext
+    in property <string> clock-note; in property <color> clock-dot; // the playlist and the ping
+    in property <[TabLook]> tabs;
+    in property <bool> menu-dim; in property <bool> menu-hides; out property <bool> top-seen: bar.used;
+    in property <int> header-size; in property <float> header-shift; in property <bool> preview-fade: true;
+    in property <string> busy; // what an update is doing
+
+    // Live
+    in property <[RailRow]> rail-rows;
+    in-out property <int> rail-current;
+    in property <bool> rail-docked;
+    in property <bool> tiled; // channels as tiles in place of the guide
+    in property <string> category;
+    in property <[GuideRow]> guide-rows;
+    in property <[string]> guide-times;
+    in property <string> guide-day;
+    in property <float> guide-now;
+    in-out property <int> guide-current;
+    in property <int> guide-focus: -1;
+    in property <int> guide-playing: -1;
+    in property <string> guide-empty;
+    in property <string> hero-channel; in property <string> hero-title; in property <string> hero-line; in property <string> hero-note; in property <string> hero-about; in property <[string]> hero-badges;
+    in property <float> hero-done: -1;
+    in property <image> hero-logo; in property <string> hero-start; in property <string> hero-times; in property <image> hero-picture;
+
+    // Films and series
+    in property <[PosterRow]> posters;
+    in property <bool> poster-grid;
+    in property <float> poster-size: 165; in property <float> poster-pitch: 125; in property <int> poster-columns: 7;
+    in-out property <int> poster-row; in-out property <int> poster-col;
+    out property <float> poster-across: xcube ? (root.width / u - 42) : vod.across;
+    in property <string> poster-empty;
+    in-out property <string> vod-query;
+    in property <string> vod-category; in property <string> vod-heading; in property <string> vod-title; in property <[Fact]> vod-facts; in property <string> vod-about; in property <image> vod-picture;
+    in property <bool> details;
+    in property <bool> details-series;
+    in property <string> details-title; in property <[Fact]> details-facts; in property <string> details-about; in property <string> details-credits; in property <string> details-note; in property <image> details-picture;
+    in property <[string]> details-buttons; in property <PosterRow> details-more; in property <[string]> details-seasons; in property <int> details-season; in property <[EpisodeRow]> details-episodes;
+    in-out property <int> details-row; in-out property <int> details-col; in property <image> details-logo; in property <[Person]> details-cast;
+    // Over a title's page: the people in it, or titles.
+    in property <bool> over; in property <string> over-title; in property <string> over-note; in property <[OverRow]> over-rows; in property <int> over-at; in property <float> person-pitch: 100;
+
+    // SportsHub
+    in property <SportsPart> sports-part; in property <string> sports-sport; in property <int> spot-row; in property <int> spot-col;
+    in property <[string]> sports-days; in property <int> sports-day; in property <string> sports-stale;
+    in property <[HeroGame]> sports-heroes; in property <int> sports-hero; in property <string> sports-hero-empty; in property <GamePane> sports-pane;
+    in property <[GameRow]> sports-rows; in property <string> sports-empty;
+    in property <[string]> sports-leagues; in property <int> sports-league; in property <[string]> sports-mine; in property <[TeamLine]> sports-teams; in property <string> sports-teams-note; in property <string> sports-teams-empty;
+    in property <[CompLine]> sports-comps; in property <float> sports-comps-h;
+    in property <string> sports-table-league; in property <[TableLine]> sports-table; in property <string> sports-table-empty; in property <int> sports-bold;
+    in property <[FormRow]> sports-settings; in-out property <int> sports-settings-current;
+    in property <bool> game-open; in property <bool> game-waiting; in property <MatchPage> game-page; in property <[WatchRow]> game-watch;
+    out property <int> sports-across: hub.across; out property <int> sports-teams-across: hub.teams-across;
+
+    // Search
+    in-out property <string> query;
+    in property <[HitRow]> hits;
+    in-out property <int> hit-row: -1; in-out property <int> hit-col;
+
+    // Home
+    in property <[HitRow]> home-rows; in property <int> home-row; in property <int> home-col; in property <string> home-empty;
+    in property <string> home-line; in property <string> home-title; in property <string> home-note; in property <string> home-hint; in property <string> home-about;
+
+    // Settings
+    in property <[RailRow]> sections;
+    in-out property <int> section;
+    in property <[string]> section-path;
+    in property <[FormRow]> settings;
+    in-out property <int> settings-current;
+
+    // Player
+    in property <Playing> now;
+    in property <bool> controls; in property <bool> banner; in property <[string]> osd-badges;
+    in property <Osd> osd; in property <int> osd-at; in property <[OsdButton]> osd-buttons; in property <[OsdButton]> osd-tools; in property <[OsdCard]> osd-cards; in property <[UpRow]> osd-up; in property <bool> osd-up-there;
+    in property <string> number;
+    in property <string> player-clock;
+
+    // Multi-Watch, over everything but questions and menus
+    in property <bool> multi; in property <bool> multi-full; in property <[MultiTile]> multi-tiles; in property <[image]> multi-pictures; in property <int> multi-at; in property <bool> multi-hint;
+    in property <bool> multi-panel; in property <[MultiRow]> multi-rows; in property <int> multi-row;
+    callback multi-pressed(int, length, length); callback multi-menu(int, length, length); callback multi-leave; callback multi-chosen(int); callback multi-turned(int); callback multi-closed;
+
+    // On top of everything
+    in property <bool> dialog;
+    in property <string> dialog-title;
+    in property <[FormRow]> dialog-rows;
+    in-out property <int> dialog-current;
+    in-out property <int> dialog-typing: -1;
+    in property <bool> menu;
+    in property <string> menu-title;
+    in property <[MenuItem]> menu-items;
+    in-out property <int> menu-current;
+    in property <length> menu-x; in property <length> menu-y;
+    in property <string> toast;
+    in property <bool> nav-hints; in property <string> hint; // what the keys do while something is carried
+    in property <int> guide-carried: -1;
+
+    out property <bool> narrow: root.width < 900px;
+    in property <image> page-picture;
+    // One of 1.5's units (a TV is 960 by 540 of them): the window as it opens looks as the TV does, a bigger one holds more.
+    out property <length> u: max(0.8px, min(1.4px, min(root.width / 960, root.height / 540)));
+    property <bool> sports: page == Page.sports;
+    property <bool> home: page == Page.home;
+    property <bool> on-live: page == Page.live;
+    out property <bool> preview: !full && !multi && ((on-live && !retro && !cross && !tiled) || home || (column && !sports) || (sports && sports-pane.video && !game-open));
+    // The faded picture in the corner and one with round corners are seen through the page; the others lie on it.
+    out property <bool> framed: on-live && (friend || Theme.look == Look.liquid || (Theme.look == Look.glass && !preview-fade));
+    out property <bool> inset: !sports && !framed && (column || (on-live && Theme.look != Look.glass));
+    property <bool> pictured: Theme.look == Look.stream && on-live && !full && hero-picture.width > 0;
+    out property <bool> hole: (preview && video && !inset) || pictured || filmed;
+    in property <image> video-picture;
+    // Celestial Retro: the page of numbered categories. Gamestation: its cross, and where in it. Xcube 360: how many blades lie at each side of the open one.
+    property <bool> retro: Theme.look == Look.retro;
+    property <bool> game: Theme.look == Look.game;
+    property <bool> xcube: Theme.look == Look.xcube;
+    property <bool> bars: retro && zone != Zone.main && (on-live || (films && !details));
+    in-out property <bool> cross; in-out property <Page> cross-page; in-out property <int> cross-item;
+    out property <bool> bladed: xcube && !sports && !(films && details);
+    in property <int> blades-left; in property <int> blades-right;
+    property <length> blade-x: (22 + 34 * blades-left) * u;
+    property <length> blade-w: root.width - (44 + 34 * (blades-left + blades-right)) * u;
+    out property <bool> filmed: Theme.look == Look.liquid && !full && films && film-picture.width > 0;
+    property <image> film-picture: details ? details-picture : vod-picture;
+    out property <float> grid-across: vod.across;
+    // What a menu down the side takes from the page.
+    property <bool> friend: Theme.look == Look.friend;
+    property <bool> column: Theme.look == Look.q;
+    property <length> page-x: column ? 236 * u : friend ? (menu-hides && zone != Zone.top ? 16 * u : 80 * u) : bladed ? blade-x : 0px;
+    animate page-x { duration: friend ? 350ms : 0ms; easing: ease-in-out; }
+    property <length> page-w: bladed ? blade-w : root.width - page-x;
+    property <length> home-h: max(300 * u, min(root.height * 0.38, root.width * 0.55 * 9 / 16));
+    property <length> head-h: home-h * (300 - header-shift) / 300;
+    property <length> g: home-h / 300; // the units of what is over the guide: they grow with the window
+    // Where each theme has the picture, the programme and the guide.
+    pure function picture-spot() -> Spot {
+        if (sports) { return { x: page-x + hub.pane-x, y: hub.pane-y, w: hub.pane-width, h: hub.pane-height }; }
+        if (column) { return { x: 22 * u, y: 80 * u, w: 204 * u, h: 114.75 * u }; }
+        if (home) { return { x: root.width - home-h * 16 / 9, y: 0px, w: home-h * 16 / 9, h: home-h }; }
+        if (filmed) { return { x: root.width - max(700 * u, root.width * 0.729), y: 0px, w: max(700 * u, root.width * 0.729), h: max(410 * u, root.height * 0.72) }; }
+        if (xcube) { return { x: page-x + 48 * u + card-w, y: 58 * u, w: 150 * g * 16 / 9, h: 150 * g }; }
+        if (game) { return { x: root.width - 30 * u - 380 * g, y: 70 * u, w: 380 * g, h: 214 * g }; }
+        if (Theme.look == Look.stream) { return { x: root.width - 48 * u - 226 * g, y: root.height - 50 * u - 127 * g, w: 226 * g, h: 127 * g }; }
+        if (Theme.look == Look.liquid) { return { x: root.width - 30 * u - (head-h - 68 * u) * 16 / 9, y: 80 * u, w: (head-h - 68 * u) * 16 / 9, h: head-h - 68 * u }; }
+        if (Theme.look == Look.plus) { return { x: root.width - 40 * u - 300 * g, y: 46 * u, w: 300 * g, h: 169 * g }; }
+        if (friend) { return { x: page-x, y: 14 * u, w: 176 * g * 16 / 9, h: 176 * g }; }
+        if (Theme.look == Look.teletext) { return { x: root.width - 24 * u - 160 * g * 16 / 9, y: 118 * u, w: 160 * g * 16 / 9, h: 160 * g }; }
+        if (preview-fade) { return { x: root.width - head-h * 16 / 9, y: 0px, w: head-h * 16 / 9, h: head-h }; }
+        return { x: root.width - 30 * u - (head-h - 78 * u) * 16 / 9, y: 62 * u, w: (head-h - 78 * u) * 16 / 9, h: head-h - 78 * u };
+    }
+    property <Spot> at-picture: picture-spot();
+    property <length> card-w: min(360 * g, page-w - 78 * u - 150 * g * 16 / 9);
+    out property <length> preview-h: at-picture.h;
+    out property <length> preview-w: at-picture.w;
+    out property <length> preview-x: at-picture.x;
+    out property <length> preview-y: at-picture.y;
+    out property <length> fade-h: home ? home-h : head-h; // the faded picture's height in the corner
+    pure function hero-spot() -> Spot {
+        if (Theme.look == Look.liquid) { return { x: 36 * u, y: 92 * u, w: preview-x - 68 * u, h: head-h - 92 * u }; }
+        if (Theme.look == Look.plus) { return { x: 40 * u, y: 52 * u, w: preview-x - 90 * u, h: preview-h - 6 * u }; }
+        if (friend) { return { x: page-x + preview-w + 20 * u, y: 18 * u, w: root.width - page-x - preview-w - 52 * u, h: preview-h + 6 * u }; }
+        if (column) { return { x: page-x + 26 * u, y: 12 * u, w: page-w - 56 * u, h: 172 * g }; }
+        if (Theme.look == Look.teletext) { return { x: 24 * u, y: 118 * u, w: preview-x - 40 * u, h: preview-h }; }
+        return { x: 24 * u, y: 80 * u, w: min((Theme.look == Look.glass && (preview-fade || !video)) || Theme.look == Look.stream ? root.width - 48 * u : preview-x - 48 * u, max(575 * u, root.width * 0.6)), h: head-h - 94 * u };
+    }
+    property <Spot> at-hero: hero-spot();
+    pure function guide-spot() -> Spot {
+        if (retro) { return { x: 60 * u, y: 100 * u, w: root.width - 95 * u, h: root.height - 148 * u }; }
+        if (xcube) { return { x: page-x + 30 * u, y: 69 * u + 205 * g, w: page-w - 60 * u, h: root.height - 113 * u - 205 * g }; }
+        if (Theme.look == Look.liquid) { return { x: (beside ? 304 : 36) * u, y: head-h + 46 * u, w: root.width, h: root.height - head-h - 70 * u }; }
+        if (Theme.look == Look.plus) { return { x: 24 * u, y: tabs-y + 30 * u, w: root.width - 40 * u, h: root.height - tabs-y - 65 * u }; }
+        if (friend) { return { x: page-x + (beside ? 272 * u : 0px), y: preview-h + 46 * u, w: page-w - 12 * u - (beside ? 272 * u : 0px), h: root.height - preview-h - 54 * u }; }
+        if (column) { return { x: page-x, y: 172 * g + 34 * u, w: page-w, h: root.height - 172 * g - 34 * u }; }
+        if (Theme.look == Look.teletext) { return { x: 24 * u, y: preview-h + 141 * u, w: root.width - 48 * u, h: root.height - preview-h - 182 * u }; }
+        return { x: (beside ? 292 : 24) * u, y: head-h + 6 * u, w: root.width, h: root.height - head-h - 18 * u };
+    }
+    property <Spot> at-guide: guide-spot();
+    property <length> tabs-y: preview-y + preview-h + 17 * u; // Celestial +'s
+    // The category list lies over the guide while it is used, or beside it.
+    property <bool> beside: rail-docked && !narrow && (friend || Theme.look == Look.glass || Theme.look == Look.stream || Theme.look == Look.liquid);
+    out property <float> guide-minutes: guide.minutes;
+    property <bool> chrome: (!full && !multi) || guide-over;
+    property <bool> films: page == Page.movies || page == Page.series;
+    property <bool> listed: zone == Zone.rail && (on-live || (films && !details)); // Celestial Q's column has the categories
+
+    callback key(string, bool, bool) -> bool;
+    callback go(Page);
+    callback rail-chosen(int); callback rail-menu(int, length, length);
+    callback guide-play(int, bool); callback guide-open(int, int); callback guide-menu(int, int, length, length); callback guide-time(int);
+    callback preview-clicked;
+    callback poster-open(int, int); callback poster-menu(int, int, length, length); callback poster-pointed(int, int); callback posters-sized; callback vod-searched; callback vod-leave(int);
+    callback details-pressed(int); callback more-open(int); callback more-menu(int, length, length); callback season-chosen(int); callback episode-open(int, int); callback episode-menu(int, int, length, length); callback categories; callback details-back; callback person-open(int); callback over-open(int); callback over-menu(int, length, length);
+    callback sports-open-part(int); callback sports-open-day(int); callback sports-open-hero; callback sports-hero-step(int); callback sports-hero-pointed; callback sports-hero-menu(length, length); callback sports-open-pane; callback sports-add-pane; callback sports-pane-pointed;
+    callback sports-open-game(int, int); callback sports-game-pointed(int, int); callback sports-game-menu(int, int, length, length); callback sports-slide(int, int);
+    callback sports-pick-league(int); callback sports-drop-team(int); callback sports-pick-team(int, int); callback sports-pick-comp(int, int); callback sports-pick-table; callback sports-setting(int, int); callback sports-sized;
+    callback game-chip(int, int); callback game-back;
+    callback home-open(int, int); callback home-menu(int, int, length, length);
+    in property <[RecLine]> recordings; in property <int> recordings-at; in property <string> recordings-empty; callback recording-press(int, length, length); callback recording-menu(int, length, length);
+    callback searched(string); callback search-leave(int); callback hit-open(int, int); callback hit-menu(int, int, length, length);
+    in property <bool> vod-back-on; callback vod-back;
+    callback section-chosen(int); callback setting-chosen(int, int); callback section-back; callback section-up-to(int);
+    callback dialog-chosen(int, int); callback dialog-edited(int, string); callback dialog-accepted; callback dialog-closed; callback dialog-leave(int);
+    callback menu-chosen(int); callback menu-closed;
+    callback woke; callback video-clicked; callback back; callback pause; callback seek(float); callback volume(float); callback full-wanted(bool); callback osd-pressed(int, length, length); callback osd-open(Osd); callback osd-card(int); callback osd-card-menu(int, length, length); callback osd-pick(int); callback play-next; callback wheel(int); callback player-menu(length, length);
+    callback resized;
+    changed width => { resized(); }
+    changed height => { resized(); }
+    changed hole => { resized(); }
+    changed inset => { resized(); }
+    changed framed => { resized(); }
+    changed preview-x => { resized(); }
+    callback tick; callback text-pressed(int);
+    changed preview-h => { resized(); }
+    changed beside => { resized(); }
+    changed page => { if (hole || xcube || retro) { resized(); } }
+    changed bladed => { resized(); }
+    changed grid-across => { posters-sized(); }
+    callback cross-to(Page); callback cross-open(int); callback cross-step(int);
+
+    public function show-rail(i: int) { rail.show(i); }
+    public function show-guide(i: int) { if (tiled) { tiles.show(i); } else { guide.show(i); } }
+    out property <int> across: tiled ? tiles.across : 1;
+    public function show-posters(r: int) { vod.show(r); }
+    public function type-vod() { if (game) { title-folder.type-search(); } else { vod.type-search(); } }
+    public function show-over(from: float, to: float) { over-page.show(from, to); }
+    public function top-over() { over-page.top(); }
+    public function show-episodes(r: int) { detail-page.show(r + 2); }
+    public function show-season(i: int) { detail-page.show-season(i); }
+    public function show-game(r: int) { hub.show-game(r); }
+    public function top-games() { hub.top-games(); }
+    public function show-league(i: int) { hub.show-league(i); }
+    public function show-team(r: int) { hub.show-team(r); }
+    public function show-comp(at: float, end: float) { hub.show-comp(at, end); }
+    public function show-table(r: int) { hub.show-table(r); }
+    public function show-sports-setting(i: int) { hub.show-setting(i); }
+    public function scroll-game(by: int) -> bool { return game-view.scroll(by); }
+    public function begin-game() { game-view.begin(); }
+    public function show-setting(i: int) { settings-view.show(i); }
+    public function top-settings() { settings-view.top(); }
+    public function show-section(i: int) { settings-view.show-section(i); }
+    public function show-hit(from: float, to: float) { search-view.show(from, to); }
+    public function show-home(from: float, to: float) { home-view.show(from, to); }
+    public function top-hits() { search-view.top(); }
+    public function show-dialog-row(i: int) { dialog-form.show(i); }
+    public function guide-page() -> int { return tiled ? tiles.page : guide.page; }
+    public function show-up(i: int) { controls-view.show-up(i); }
+    public function reach-up(i: int) { controls-view.reach-up(i); }
+    public function show-multi-row(from: float, to: float) { multi-view.show(from, to); }
+    public function take-keys() { keys.focus(); }
+    public function type-search() { search-view.take(); }
+
+    forward-focus: keys;
+    keys := FocusScope {
+        key-pressed(e) => { return root.key(e.text, e.modifiers.control, e.modifiers.shift) ? accept : reject; }
+
+        if chrome && filmed: Image { x: preview-x; y: 0; width: preview-w; height: preview-h; source: film-picture; image-fit: cover; }
+        if chrome && pictured: ProgrammePicture { u: root.u; x: root.width - self.width; y: 0; width: head-h * 16 / 9; height: head-h; picture: hero-picture; }
+        if chrome: Image { width: 100%; height: 100%; source: page-picture; image-fit: fill; opacity: guide-over ? 0.72 : 1; }
+
+        Rectangle {
+            visible: chrome && on-live && !bars && !game && !tiled;
+            if chrome && Theme.look == Look.stream && !pictured && hero-logo.width > 0: Logo { x: parent.width - 260 * u; y: 60 * u + (head-h - 180 * u) / 2; width: 200 * u; height: 120 * u; source: hero-logo; }
+            if chrome && Theme.look == Look.liquid: Rectangle {
+                GlassPanel { u: root.u; x: 24 * u; y: 80 * u; width: preview-x - 44 * u; height: head-h - 68 * u; }
+                GlassPanel { u: root.u; clear: true; x: at-guide.x - 12 * u; y: at-guide.y - 12 * u; width: root.width; height: at-guide.h + 24 * u; }
+            }
+            if chrome && Theme.look == Look.plus: Rectangle { y: tabs-y + 26 * u; height: parent.height - self.y; background: Theme.panel; }
+            TouchArea { x: preview-x; y: preview-y; width: preview-w; height: preview-h; enabled: preview && video && !inset; mouse-cursor: pointer; clicked => { root.preview-clicked(); } }
+            if retro: RetroBands { u: root.u; width: 100%; height: 100%; category: root.category; line: root.clock + (clock-note != "" ? "   " + clock-note : "") + (busy != "" ? "   " + busy : ""); categories => { root.categories(); } }
+            if xcube: NameCard {
+                u: root.u; x: page-x + 30 * u; y: 58 * u; width: card-w; height: 126 * u; here: zone == Zone.top && !dialog && !menu; name: hero-channel; picture: hero-logo; title: hero-title; lines: [hero-line, hero-note]; done: hero-done; badges: hero-badges;
+                clicked => { root.guide-play(guide-current, false); }
+            }
+            if xcube: ScrollingText { u: root.u; x: preview-x; y: preview-y + preview-h + 6 * u; width: page-x + page-w - self.x - 30 * u; room: 50 * g; text: hero-about; size: 12; on: chrome && on-live; }
+            if Theme.look != Look.plus && Theme.look != Look.teletext && !retro && !xcube && !game: Hero {
+                u: root.u; x: at-hero.x; y: at-hero.y; width: at-hero.w; height: at-hero.h; size: friend ? 1 : header-size;
+                channel: hero-channel; title: hero-title; line: hero-line; note: hero-note; badges: hero-badges; about: hero-about; on: chrome && on-live; done: hero-done; logo: hero-logo;
+            }
+            if Theme.look == Look.plus: PlusHero {
+                u: root.u; x: at-hero.x; y: at-hero.y; width: at-hero.w; height: at-hero.h; title: hero-title; start: hero-start; note: hero-note; about: hero-about; badges: hero-badges; logo: hero-logo; on: chrome && on-live;
+            }
+            if Theme.look == Look.teletext: Rectangle {
+                PageLine { u: root.u; x: 24 * u; y: 8 * u; width: parent.width - 48 * u; date: root.clock-date; time: root.clock-seconds; }
+                Rectangle {
+                    x: 24 * u; y: 70 * u; width: parent.width - 48 * u; height: 40 * u; background: #0000AA;
+                    accessible-role: button; accessible-label: Say.of(Say.lang, "Categories: ") + category; accessible-action-default => { root.categories(); }
+                    Words { u: root.u; x: 12 * u; width: 40%; height: 100%; text: Say.of(Say.lang, "LIVE"); size: 30; color: #FFFF00; }
+                    Words { u: root.u; x: parent.width - self.width - 12 * u; width: min(self.preferred-width, parent.width * 0.6); height: 100%; text: category.to-uppercase(); size: 16; color: band.has-hover ? #FFFF00 : white; }
+                    band := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
+                }
+                TextHero { u: root.u; x: at-hero.x; y: at-hero.y; width: at-hero.w; height: at-hero.h; channel: hero-channel.to-uppercase(); title: hero-title; times: hero-times; note: hero-note; about: hero-about; on: chrome && on-live; }
+                Words { u: root.u; x: 24 * u; y: at-guide.y - 19 * u; width: parent.width - 48 * u; height: 16 * u; text: busy != "" ? busy : !nav-hints ? "" : Say.of(Say.lang, "Left for categories  |  Right for later programmes"); size: 12; color: #00FFFF; }
+                Fastext { u: root.u; x: 24 * u; y: parent.height - 36 * u; width: parent.width - 48 * u; pressed(i) => { root.text-pressed(i); } }
+                Timer { interval: 1s; running: chrome && on-live; triggered => { root.tick(); } }
+            }
+            if Theme.look == Look.plus: Rectangle {
+                property <float> bare: 1 - bar.seen;
+                opacity: self.bare;
+                Words { u: root.u; x: 40 * u; y: 16 * u; width: 200 * u; height: 22 * u; text: Say.of(Say.lang, "TV Guide"); size: 17; }
+                Brand { u: root.u; size: 20; x: round((parent.width - self.width) / 2 / 1px) * 1px; y: round(16 * u / 1px) * 1px; }
+                Words { u: root.u; x: parent.width - self.width - 40 * u; y: 18 * u; width: self.preferred-width; height: 17 * u; text: root.clock + (clock-note != "" ? "   " + clock-note : ""); size: 12; }
+            }
+            if Theme.look == Look.plus: Tabs { u: root.u; x: 0; y: tabs-y; width: parent.width; height: 26 * u; rows: rail-rows; current: rail-current; active: zone == Zone.rail && !dialog && !menu; chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); } }
+            if Theme.look == Look.plus: Words { u: root.u; x: 24 * u; y: parent.height - 30 * u; width: 300 * u; height: 16 * u; text: Say.of(Say.lang, "Press Enter to view"); size: 12; font-weight: 600; }
+            said := Words { u: root.u; visible: friend; x: page-x; y: preview-h + 22 * u; width: self.preferred-width; height: 19 * u; text: root.clock-date + (root.clock-date != "" && root.clock-time != "" ? ", " : "") + root.clock-time; size: 15; font-weight: 500; overflow: clip; }
+            chip := Rectangle {
+                x: friend ? said.x + said.width + 12 * u : guide.x - (Theme.look == Look.liquid ? 12 * u : 0px); y: friend ? said.y + 1 * u : Theme.look == Look.liquid ? head-h + 14 * u : head-h - 12 * u; width: min(chip-name.preferred-width + 14 * u, 300 * u); height: 17 * u; border-radius: 8.5 * u;
+                visible: category != "" && !column && Theme.look != Look.plus && Theme.look != Look.teletext && !retro && !xcube;
+                background: chip-touch.has-hover ? Theme.cell : Theme.cell-dim;
+                accessible-role: button; accessible-label: Say.of(Say.lang, "Categories: ") + category; accessible-action-default => { root.categories(); }
+                chip-name := Words { u: root.u; x: 7 * u; width: parent.width - 14 * u; height: 100%; text: "◀ " + category; size: 11; }
+                chip-touch := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
+            }
+            Words { u: root.u; visible: chip.visible; x: chip.x + chip.width + 8 * u; y: chip.y; width: max(0px, parent.width - self.x - 12 * u); height: 17 * u; text: friend && busy == "" ? clock-note : busy; size: 11; color: Theme.muted; }
+            if column: Words { u: root.u; x: at-guide.x + 14 * u; y: at-guide.y - 18 * u; width: page-w - 28 * u; height: 16 * u; text: busy == "" ? category : busy; size: 11; color: Theme.muted; }
+            if xcube: Rectangle {
+                x: at-guide.x; y: at-guide.y; width: min(names.preferred-width + 8 * u, 180 * u); height: 22 * u; border-radius: 4 * u; background: names-touch.has-hover ? #FFFFFF33 : transparent;
+                accessible-role: button; accessible-label: Say.of(Say.lang, "Categories: ") + category; accessible-action-default => { root.categories(); }
+                names := Words { u: root.u; x: 0; width: parent.width - 4 * u; height: 100%; text: "◀ " + category; size: 13; font-weight: 600; }
+                names-touch := TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
+            }
+            guide := Guide {
+                u: root.u; x: at-guide.x; y: at-guide.y; width: at-guide.w - (Theme.grid.round && !friend ? self.x : 0px); height: max(0px, at-guide.h);
+                rows: guide-rows; times: guide-times; day: xcube ? "" : guide-day; now-x: guide-now; current <=> guide-current; focus-time: guide-focus; playing: guide-playing; carried: guide-carried; empty: guide-empty;
+                active: zone == Zone.main && !dialog && !menu;
+                play(i, twice) => { root.guide-play(i, twice); } open(i, t) => { root.guide-open(i, t); } menu(i, t, x, y) => { root.guide-menu(i, t, x, y); } move-time(by) => { root.guide-time(by); }
+            }
+        }
+
+        vod := VodHome {
+            x: xcube ? blade-x : page-x; width: xcube ? blade-w : page-w; height: parent.height - (xcube ? 44 * u : 0px); y: 0;
+            blade: xcube; on-card: zone == Zone.top && !dialog && !menu;
+            visible: chrome && !details && films && !bars && !game; u: root.u;
+            picture: vod-picture; title: vod-title; facts: vod-facts; about: vod-about; category: vod-category; heading: vod-heading; query <=> vod-query;
+            rows: posters; grid: poster-grid; size: poster-size; pitch: poster-pitch; at-row <=> poster-row; at-col <=> poster-col; empty: poster-empty; active: zone == Zone.main && !dialog && !menu;
+            back-on: vod-back-on; back => { root.vod-back(); }
+            open(r, c) => { root.poster-open(r, c); } menu(r, c, x, y) => { root.poster-menu(r, c, x, y); } pointed(r, c) => { root.poster-pointed(r, c); }
+            searched(t) => { root.vod-searched(); } leave-search(by) => { root.vod-leave(by); } categories => { root.categories(); } sized => { root.posters-sized(); }
+        }
+        detail-page := Details {
+            x: page-x; width: page-w;
+            visible: chrome && details && films && !over; u: root.u;
+            picture: details-picture; title: details-title; facts: details-facts; about: details-about; credits: details-credits; note: details-note; buttons: details-buttons; more: details-more;
+            seasons: details-seasons; season: details-season; episodes: details-episodes; series: details-series; logo: details-logo; cast: details-cast; person-open(i) => { root.person-open(i); } at-row <=> details-row; at-col <=> details-col; active: zone == Zone.main && !dialog && !menu;
+            pressed(i) => { root.details-pressed(i); } more-open(c) => { root.more-open(c); } more-menu(c, x, y) => { root.more-menu(c, x, y); } season-chosen(i) => { root.season-chosen(i); }
+            episode-open(r, c) => { root.episode-open(r, c); } episode-menu(r, c, x, y) => { root.episode-menu(r, c, x, y); } back => { root.details-back(); }
+        }
+        over-page := Over {
+            x: page-x; width: page-w;
+            visible: chrome && details && over && films; u: root.u; title: over-title; note: over-note; rows: over-rows; at: over-at; pitch: poster-pitch; person: person-pitch; active: zone == Zone.main && !dialog && !menu;
+            open(i) => { root.over-open(i); } menu(i, x, y) => { root.over-menu(i, x, y); } back => { root.details-back(); }
+        }
+
+        hub := SportsHub {
+            visible: chrome && sports && !game-open && !cross; u: root.u; x: page-x; width: page-w; height: 100%;
+            part: sports-part; sport: sports-sport; at-row: spot-row; at-col: spot-col; active: zone == Zone.main && !dialog && !menu;
+            days: sports-days; day: sports-day; stale: sports-stale; heroes: sports-heroes; hero: sports-hero; hero-empty: sports-hero-empty; pane: sports-pane; hole: preview && video; rows: sports-rows; empty: sports-empty;
+            leagues: sports-leagues; league: sports-league; mine: sports-mine; teams: sports-teams; teams-note: sports-teams-note; teams-empty: sports-teams-empty; comps: sports-comps; comps-h: sports-comps-h;
+            table-league: sports-table-league; table: sports-table; table-empty: sports-table-empty; bold: sports-bold; settings: sports-settings; settings-current <=> sports-settings-current;
+            open-part(i) => { root.sports-open-part(i); } open-day(i) => { root.sports-open-day(i); } open-hero => { root.sports-open-hero(); } hero-step(by) => { root.sports-hero-step(by); } hero-pointed => { root.sports-hero-pointed(); } hero-menu(x, y) => { root.sports-hero-menu(x, y); }
+            open-pane => { root.sports-open-pane(); } add-pane => { root.sports-add-pane(); } pane-pointed => { root.sports-pane-pointed(); } open-game(r, c) => { root.sports-open-game(r, c); } game-pointed(r, c) => { root.sports-game-pointed(r, c); } game-menu(r, c, x, y) => { root.sports-game-menu(r, c, x, y); } slide(r, by) => { root.sports-slide(r, by); }
+            pick-league(i) => { root.sports-pick-league(i); } drop-team(i) => { root.sports-drop-team(i); } pick-team(r, c) => { root.sports-pick-team(r, c); } pick-comp(r, c) => { root.sports-pick-comp(r, c); } pick-table => { root.sports-pick-table(); }
+            setting-chosen(i, by) => { root.sports-setting(i, by); } sized => { root.sports-sized(); }
+        }
+        game-view := MatchView {
+            visible: chrome && sports && game-open && !cross; u: root.u; x: page-x; width: page-w; height: 100%;
+            m: game-page; watch: game-watch; waiting: game-waiting; at-row: spot-row; at-col: spot-col; active: zone == Zone.main && !dialog && !menu;
+            open-chip(r, c) => { root.game-chip(r, c); } back => { root.game-back(); }
+        }
+
+        if chrome && preview && video && !inset && !framed && (home || on-live) && now.live && !now.opening && Theme.live-tag: Rectangle {
+            x: parent.width - self.width - 45 * u; y: 62 * u; width: 46 * u; height: 18 * u; border-radius: 9 * u; background: #00000059;
+            Rectangle { x: 7 * u; width: 5 * u; height: 5 * u; border-radius: 2.5 * u; background: #FF3B3B; }
+            Words { u: root.u; x: 17 * u; width: parent.width - self.x; height: 100%; text: Say.of(Say.lang, "LIVE"); size: 10; font-weight: 600; overflow: clip; }
+        }
+
+        home-view := HomeView {
+            visible: chrome && home; u: root.u; x: page-x; width: page-w; height: 100%; head: home-h;
+            line: home-line; title: home-title; note: home-note; hint: home-hint; about: home-about; rows: home-rows; at-row: home-row; at-col: home-col; empty: home-empty;
+            on: chrome && home; active: zone == Zone.main && !dialog && !menu;
+            open(r, c) => { root.home-open(r, c); } menu(r, c, x, y) => { root.home-menu(r, c, x, y); }
+            TouchArea { x: preview-x - page-x; y: 60 * u; width: preview-w; height: max(0px, home-h - 100 * u); enabled: preview && video && !inset; mouse-cursor: pointer; clicked => { root.preview-clicked(); } }
+        }
+
+        search-view := SearchView {
+            visible: chrome && page == Page.search && !cross; u: root.u; x: page-x; width: page-w; y: 0; height: parent.height - (xcube ? 44 * u : 0px);
+            query <=> root.query; rows: hits; at-row: hit-row; at-col: hit-col; active: zone == Zone.main && !dialog && !menu;
+            searched(t) => { root.searched(t); } leave(by) => { root.search-leave(by); } open(r, c) => { root.hit-open(r, c); } menu(r, c, x, y) => { root.hit-menu(r, c, x, y); }
+        }
+
+        RecordingsView {
+            visible: chrome && page == Page.recordings && !cross; u: root.u; x: page-x; width: page-w; y: 0; height: parent.height - (xcube ? 44 * u : 0px);
+            rows: root.recordings; at: recordings-at; empty: recordings-empty; active: self.visible && zone == Zone.main && !dialog && !menu;
+            press(i, x, y) => { root.recording-press(i, x, y); } menu(i, x, y) => { root.recording-menu(i, x, y); }
+        }
+
+        settings-view := SettingsView {
+            visible: chrome && page == Page.settings && !cross; u: root.u; x: page-x; width: page-w; y: 0; height: parent.height - (xcube ? 44 * u : 0px);
+            sections: root.sections; section <=> root.section; choosing: zone == Zone.rail && !dialog && !menu; path: section-path;
+            rows: root.settings; current <=> settings-current; active: zone == Zone.main && !dialog && !menu;
+            section-chosen(i) => { root.section-chosen(i); } chosen(id) => { root.setting-chosen(id, 0); } back => { root.section-back(); } up-to(i) => { root.section-up-to(i); }
+        }
+
+        if chrome && bars: RetroMenu {
+            u: root.u; width: 100%; height: 100%; tabs: root.tabs; page: root.page; tab: root.tab; on-tabs: zone == Zone.top && !dialog && !menu; on-bars: zone == Zone.rail && !dialog && !menu; rows: rail-rows; current: rail-current; clock: root.clock;
+            empty: Say.of(Say.lang, "Every category is hidden. Settings brings them back."); chosen(p) => { root.go(p); } open(i) => { root.rail-chosen(i); } turn(i) => { rail-current = i; } menu(i, x, y) => { root.rail-menu(i, x, y); }
+        }
+        if chrome && bladed: Blades { u: root.u; width: 100%; height: 100%; tabs: root.tabs; left: blades-left; right: blades-right; active: zone == Zone.top && !dialog && !menu; clock: (busy != "" ? busy + "   " : clock-note != "" ? clock-note + "   " : "") + root.clock; chosen(p) => { root.go(p); } }
+        if chrome && game && cross: Cross {
+            u: root.u; width: 100%; height: 100%; tabs: root.tabs; page: cross-page; column: root.tab; clock: root.clock + (clock-note != "" ? "   " + clock-note : ""); empty: Say.of(Say.lang, "Every category is hidden. Settings brings them back.");
+            rows: cross-page == Page.settings ? sections : cross-page == Page.sports ? [{ text: Say.of(Say.lang, "Open SportsHub") }] : cross-page == Page.search ? [{ text: Say.of(Say.lang, "Search everything") }] : cross-page == Page.recordings ? [{ text: Say.of(Say.lang, "Open Recordings") }] : rail-rows;
+            current: cross-page == Page.settings || cross-page == Page.sports || cross-page == Page.search || cross-page == Page.recordings ? cross-item : rail-current;
+            to(p) => { root.cross-to(p); } open(i) => { root.cross-open(i); } step(by) => { root.cross-step(by); } menu(i, x, y) => { root.rail-menu(i, x, y); }
+        }
+        if chrome && game && !cross && on-live: ChannelFolder {
+            u: root.u; width: 100%; height: 100%; category: root.category; rows: guide-rows; current: guide-current; empty: guide-empty; line: hero-title + (hero-line != "" ? " · " + hero-line : "") + (hero-badges.length > 0 ? " · " + hero-badges[0] : ""); about: hero-about; on: true;
+            about-x: preview-x; about-w: preview-w; about-y: preview-y + preview-h + 8 * u;
+            back => { root.categories(); } step(by) => { root.cross-step(by); } play(i) => { root.guide-play(i, false); } menu(i, x, y) => { root.guide-menu(i, -1, x, y); }
+        }
+        title-folder := TitleFolder {
+            visible: chrome && game && !cross && films && !details;
+            u: root.u; width: 100%; height: 100%; category: vod-category; rows: game ? posters : []; current: poster-row; empty: poster-empty; about: vod-about; on: self.visible; query <=> vod-query;
+            back => { root.categories(); } step(by) => { root.cross-step(by); } play(i) => { root.poster-open(i, 0); } menu(i, x, y) => { root.poster-menu(i, 0, x, y); } searched(t) => { root.vod-searched(); } leave-search(by) => { root.vod-leave(by); }
+        }
+
+        if chrome && column && !(sports && game-open): Column {
+            u: root.u; x: 0; y: 0; height: 100%; tabs: root.tabs; page: root.page; tab: root.tab; active: zone == Zone.top && !dialog && !menu; clock: root.clock-time; date: root.clock-date; note: busy != "" && !on-live ? busy : clock-note;
+            channel: now.live && video ? now.title : ""; title: now.live && video ? now.line : ""; listed: root.listed; heading: on-live ? Say.of(Say.lang, "TV Guide") : page == Page.movies ? Say.of(Say.lang, "Movies") : Say.of(Say.lang, "Series");
+            chosen(p) => { if (p == root.page && (on-live || films)) { root.categories(); } else { root.go(p); } } close => { root.categories(); }
+        }
+        if chrome && preview && (inset || framed): VideoFrame {
+            u: root.u; x: preview-x; y: preview-y; width: preview-w; height: preview-h; picture: video-picture; on: video; seen-through: framed; live: now.live && !now.opening;
+            background: Theme.look == Look.plus ? black : transparent;
+            round: framed ? 16 * u : 0px; edge: framed || Theme.look == Look.stream;
+            tag-top: column || Theme.look == Look.stream ? 6 * u : friend ? 10 * u : 8 * u; tag-end: column || Theme.look == Look.stream ? 6 * u : friend ? 12 * u : 8 * u;
+            clicked => { root.preview-clicked(); }
+        }
+        bar := TopBar {
+            property <bool> text-live: Theme.look == Look.teletext && on-live;
+            visible: chrome && !(films && details) && !(sports && game-open) && !column && !(friend && on-live) && !(retro && (on-live || bars)) && !bladed && !(game && (cross || on-live || films)); y: 0; width: 100%;
+            u: root.u; short: narrow; clock: self.text-live || (narrow && !on-live) ? "" : root.clock; note: on-live || busy == "" ? clock-note : busy; dot: on-live ? clock-dot : transparent;
+            plain: Theme.look != Look.glass && Theme.look != Look.stream && Theme.look != Look.liquid; bare: friend; down: self.text-live ? 38 * root.u : Theme.look == Look.plus && on-live ? 14 * root.u : 22 * root.u;
+            tabs: root.tabs; page: root.page; strong: menu-dim; hides: menu-hides || (Theme.look == Look.plus && on-live); tab: root.tab; active: zone == Zone.top && !dialog && !menu;
+            chosen(p) => { root.go(p); }
+        }
+        if chrome && friend && !(sports && game-open): SideMenu {
+            u: root.u; x: 0; y: 0; height: 100%; tabs: root.tabs; page: root.page; tab: root.tab; active: zone == Zone.top && !dialog && !menu; hides: menu-hides; chosen(p) => { root.go(p); }
+        }
+
+        tiles-name := Words {
+            visible: chrome && on-live && tiled; u: root.u; x: (narrow ? 32 : 312) * u; y: 76 * u; width: root.width - self.x - 24 * u; height: 17 * u; text: (narrow ? "◀ " : "") + category; size: 13; color: Theme.muted;
+            TouchArea { mouse-cursor: pointer; clicked => { root.categories(); } }
+        }
+        tiles := Tiles {
+            visible: tiles-name.visible; u: root.u; x: tiles-name.x; y: 94 * u; width: root.width - self.x - 24 * u; height: max(0px, parent.height - self.y);
+            channels: self.visible ? osd-up : []; current: guide-current; active: zone == Zone.main && !dialog && !menu; empty: guide-empty;
+            chosen(i) => { root.guide-play(i, false); } menu(i, x, y) => { root.guide-menu(i, -1, x, y); }
+        }
+        // Over the guide: anywhere else closes it.
+        if chrome && rail.over && !column && Theme.look != Look.plus && zone == Zone.rail && !bars: TouchArea { clicked => { root.categories(); } scroll-event(e) => { return accept; } }
+        if chrome && Theme.look == Look.liquid && rail.visible: GlassPanel { u: root.u; clear: rail.docked; round: rail.over ? 0px : 16 * u; x: rail.x; y: rail.y; width: rail.width; height: rail.height; }
+        rail := Rail {
+            property <bool> blade: xcube && films && !details;
+            property <bool> docked: (on-live && (tiled ? !narrow : beside)) || blade;
+            property <bool> over: !docked && (on-live || (films && !details));
+            property <bool> plain: Theme.look == Look.q; // in the column
+            visible: chrome && (docked || (over && zone == Zone.rail && !(on-live && Theme.look == Look.plus))) && !retro && !game;
+            u: root.u;
+            x: blade ? page-x + 30 * root.u : xcube ? page-x + 8 * root.u : plain ? 20 * root.u : docked ? page-x + 24 * root.u - (friend ? 24 * root.u : 0px) : friend ? page-x - 8 * root.u : 0px; y: blade ? 246 * root.u : xcube ? 14 * root.u : plain ? 267 * root.u : docked ? (tiled && !blade ? 80 * root.u : friend ? at-guide.y : at-guide.y - 18 * root.u) : 0px;
+            width: (blade ? 300 : plain ? 204 : 260) * root.u; height: parent.height - self.y - (blade ? 44 * root.u : xcube ? 14 * root.u : docked ? 12 * root.u : 0px);
+            pad: plain ? 0px : over ? 20 * root.u : 12 * root.u; top-pad: plain ? 0px : over ? 72 * root.u : 12 * root.u;
+            background: plain || blade || Theme.look == Look.liquid ? transparent : over ? Theme.panel : #2F4EA459;
+            border-radius: docked ? 4 * root.u : 0px; border-width: docked && !blade && Theme.look != Look.liquid ? 1 * root.u : 0px; border-color: #FFFFFF29;
+            drop-shadow-blur: over && !plain && Theme.look != Look.liquid ? 30 * root.u : 0px; drop-shadow-color: #000000A0;
+            rows: rail-rows; current <=> rail-current; active: zone == Zone.rail && !dialog && !menu;
+            chosen(i) => { root.rail-chosen(i); } menu(i, x, y) => { root.rail-menu(i, x, y); }
+            if rail.over && !rail.plain: Words { u: root.u; x: 20 * root.u; y: 38 * root.u; height: 16 * root.u; text: Say.of(Say.lang, "CATEGORIES"); size: 12; font-weight: 600; color: Theme.muted; letter-spacing: 2 * root.u; }
+            if rail.over && !rail.plain: Brand { u: root.u; size: 22; x: round((parent.width - self.width - 20 * root.u) / 1px) * 1px; y: round(35 * root.u / 1px) * 1px; }
+        }
+
+        controls-view := Controls {
+            visible: full && !guide-over; u: root.u; width: 100%; height: 100%;
+            now: root.now; badges: osd-badges; shown: controls; banner: root.banner; number: root.number; clock: player-clock; spot: osd; at: osd-at; buttons: osd-buttons; tools: osd-tools;
+            cards: osd-cards; cards-open: osd == Osd.cards; cards-there: osd-cards.length > 0; up: osd-up; up-open: osd == Osd.guide; up-there: osd-up-there;
+            woke => { root.woke(); } clicked => { root.video-clicked(); } back => { root.back(); } pressed(id, x, y) => { root.osd-pressed(id, x, y); } seek(v) => { root.seek(v); } volume(v) => { root.volume(v); }
+            leave-full => { root.full-wanted(false); } wheel(n) => { root.wheel(n); } menu(x, y) => { root.player-menu(x, y); }
+            open-cards(on) => { root.osd-open(on ? Osd.cards : Osd.buttons); } open-guide(on) => { root.osd-open(on ? Osd.guide : Osd.buttons); } card(i) => { root.osd-card(i); } card-menu(i, x, y) => { root.osd-card-menu(i, x, y); } up-pick(i) => { root.osd-pick(i); } play-next => { root.play-next(); }
+        }
+
+        multi-view := MultiView {
+            visible: multi; u: root.u; width: 100%; height: 100%; tiles: multi-tiles; pictures: multi-pictures; at: multi-at; hint: multi-hint; panel: multi-panel; active: multi && !dialog && !menu; rows: multi-rows; at-row: multi-row;
+            pressed(i, x, y) => { root.multi-pressed(i, x, y); } menu(i, x, y) => { root.multi-menu(i, x, y); } leave => { root.multi-leave(); } chosen(i) => { root.multi-chosen(i); } turned(by) => { root.multi-turned(by); } closed => { root.multi-closed(); }
+        }
+
+        if dialog: Rectangle {
+            background: #00000090;
+            TouchArea { scroll-event(e) => { return accept; } }
+        }
+        Rectangle {
+            visible: dialog;
+            width: min(620px, root.width - 40px); height: min(root.height - 60px, 66px + dialog-form.wanted);
+            border-radius: 12px; background: Theme.menu; border-width: 1px; border-color: Theme.cell;
+            accessible-role: groupbox; accessible-label: dialog-title;
+            Label { x: 20px; y: 10px; width: parent.width - 40px; height: 34px; text: dialog-title; font-size: 19px; font-weight: 700; }
+            dialog-form := Form {
+                in property <length> wanted: dialog-rows.length * 56px + 14px;
+                x: 14px; y: 50px; width: parent.width - 22px; height: parent.height - 60px;
+                rows: dialog-rows; current <=> dialog-current; typing <=> dialog-typing; active: dialog && !menu;
+                chosen(id, by) => { root.dialog-chosen(id, by); } edited(id, t) => { root.dialog-edited(id, t); } accepted => { root.dialog-accepted(); } cancelled => { root.dialog-closed(); } leave(by) => { root.dialog-leave(by); }
+            }
+        }
+
+        if menu: ContextMenu {
+            title: menu-title; items: menu-items; current <=> menu-current; at-x: menu-x; at-y: menu-y;
+            chosen(id) => { root.menu-chosen(id); } closed => { root.menu-closed(); }
+        }
+
+        if hint != "": Rectangle {
+            x: (parent.width - self.width) / 2; y: parent.height - 40 * u - self.height; width: min(parent.width - 40px, told.preferred-width + 40 * u); height: told.preferred-height + 18 * u;
+            border-radius: 20 * u; background: #1A1C24E6;
+            accessible-role: text; accessible-label: hint;
+            told := Text { x: 20 * u; width: parent.width - 40 * u; height: 100%; vertical-alignment: center; horizontal-alignment: center; text: hint; color: white; wrap: word-wrap; font-size: 14 * u; }
+        }
+        if toast != "": Rectangle {
+            x: (parent.width - self.width) / 2; y: full ? 40px : parent.height - 90px; /* clear of the player's buttons */ width: min(parent.width - 40px, note.preferred-width + 40px); height: max(44px, note.preferred-height + 20px);
+            border-radius: 10px; background: Theme.menu; border-width: 1px; border-color: Theme.cell;
+            accessible-role: text; accessible-label: toast;
+            note := Text { x: 20px; width: parent.width - 40px; height: 100%; vertical-alignment: center; horizontal-alignment: center; text: toast; color: Theme.text; wrap: word-wrap; font-size: 15px; }
+        }
+    }
+}

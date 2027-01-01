@@ -1,0 +1,119 @@
+# Live pause: hold, go back, rewind, fast-forward and return to live, over one connection.
+expect guide=0/13
+key Ctrl+,
+wait 300
+section Recording & Live Pause
+expect Live Pause and Rewind=Off
+key Down Enter
+expect dialog=[Live Pause and Rewind: Off
+key Down Enter
+expect Live Pause and Rewind=15 minutes
+wait 300
+shot settings.png
+key Ctrl+1
+expect guide=0/13
+key Enter
+expect opening=false
+expect video=true
+key Enter
+expect full=true
+expect behind=[] badge=[]
+picture
+wait 12000
+# The buttons start on Pause; it holds the picture
+key Enter
+expect buttons=[Previous Channel|Rewind|Pause|Fast-forward|Next Channel|Go to Live|Settings
+expect osd=Buttons/2
+wait 300
+shot live.png
+key Enter
+expect paused=true
+expect buttons=[Previous Channel|Rewind|Play|
+wait 1500
+shot paused.png
+key Esc
+expect osd=None
+expect badge=[Paused  -0:
+shot badge.png
+# On from there, behind live
+key Space
+expect paused=false
+picture
+expect behind=[]
+# Back with the bar: 30 s is more than is kept, so the oldest
+key Enter
+expect osd=Buttons/2
+key Up
+expect osd=Bar
+key Left
+expect opening=false
+expect behind=[-0:
+expect kept=0.
+say
+wait 700
+shot bar.png
+picture
+# Down to the buttons, and to live
+key Down Right Right Right
+expect osd=Buttons/5
+key Enter
+expect behind=[]
+expect opening=false
+picture
+key Esc
+wait 8000
+# Rewind: twice as fast, three times; past the oldest moment it goes on in catch-up
+key ,
+expect badge=[◀◀ 2x  -
+key ,
+expect badge=[◀◀ 3x  -
+wait 1500
+expect 1920×1080
+shot rewind.png
+wait 8000
+expect  / UK: Channel 7 FHD / 
+refuse behind=[-
+# (the pretend one is ten minutes long, so it may be over at once)
+key s
+key Ctrl+1
+expect full=false
+# A channel without catch-up: it plays on from the oldest
+key Down
+key Enter
+expect playing=1
+expect opening=false
+key Enter
+expect full=true
+wait 12000
+key , ,
+expect badge=[◀◀ 3x  -
+wait 4000
+expect paused=false
+expect now=[14
+picture
+expect behind=[-0:
+key .
+expect badge=[2x ▶▶  -0:
+wait 500
+key . .
+expect badge=[4x ▶▶
+expect behind=[]
+expect opening=false
+picture
+# The next channel starts at live, and what was kept of this one goes
+key PageDown
+expect playing=2
+expect opening=false
+expect kept=
+expect behind=[]
+picture
+# Left while held: it goes on in the corner
+key Space
+expect paused=true
+key Esc
+expect full=false
+expect paused=false
+expect video=true
+key s
+expect video=false
+quit

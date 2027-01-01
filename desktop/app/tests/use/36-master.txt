@@ -1,0 +1,35 @@
+# Other boxes following this computer
+key Ctrl+,
+wait 300
+section Backup & Sync
+expect Master|
+pick Master
+expect dialog=[Before You Turn On Sync
+shot before.png
+pick Turn On
+expect dialog=[Set Up a Follower
+shot steps.png
+pick OK
+expect Master[on]|Followers|No followers yet
+refuse Choose a Box
+follow Lounge
+expect dialog=[Allow Lounge?
+shot code.png
+follow Lounge
+refuse dialog=
+expect Lounge=Remove
+expect toast=[Paired
+shot followers.png
+# Turned away by hand
+follow Den
+expect dialog=[Allow Den?
+key Esc
+refuse dialog=
+refuse Den=
+pick Lounge
+expect dialog=[Remove Lounge?
+pick Remove
+refuse Lounge=
+pick Master
+expect Choose a Box
+quit

@@ -1,0 +1,26 @@
+expect guide=0/13
+key 6 1
+expect isn't on the server now
+say
+key 6 5
+expect refused
+say
+key 6 3
+expect opening=false
+wait 7000
+expect opening=false
+say
+key 6 4
+expect opening=false
+wait 12000
+say
+key 6 2
+expect now=[62
+expect opening=true
+key 7
+expect now=[7 
+expect opening=false
+shot after-faults.png
+key 9 9 9
+expect No channel 999
+quit

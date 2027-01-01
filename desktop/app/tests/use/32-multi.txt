@@ -1,0 +1,167 @@
+# Multi-Watch, from the full-screen channel's buttons and menu
+wait 500
+key Ctrl+1
+wait 600
+key Enter
+expect playing=0
+key f
+expect full=true
+expect opening=false
+expect buttons=[Previous Channel|Next Channel|Settings|Add to Multi-Watch|
+key Menu
+pick Add to Multi-Watch
+expect multi=[7  UK: Channel 7 FHD
+expect (sound) ok|+]
+expect hint=true
+expect video=false
+picture 1
+shot one.png
+# The panel: three more, and then it is full
+key Right Enter
+expect panel=[Watch in Multi-Watch (1)|Selected|
+expect row=0
+key Down Down Down Down
+expect row=5
+key Enter
+expect Watch in Multi-Watch (2)
+expect row=6
+key Down Enter
+expect Watch in Multi-Watch (3)
+key Down Enter
+expect Watch in Multi-Watch (4)
+expect [off]
+shot panel.png
+# A category further
+key Up Up Up Up Up
+key Home
+expect row=0
+key Down Down Down Down Down
+expect ✓|UK: Entertainment|
+key Right
+refuse ✓|UK: Entertainment|
+key Left
+expect ✓|UK: Entertainment|
+key Home Enter
+refuse panel=
+wait 4000
+expect tile=0
+refuse …
+picture 1
+picture 2
+picture 3
+picture 4
+shot four.png
+# The sound follows the keys
+key Right
+expect tile=1
+expect |14  Channel 14
+key Down
+expect tile=3
+key Left
+expect tile=2
+key 1
+expect tile=0
+key m
+expect toast=[Sound off]
+refuse (sound)
+key m
+expect (sound)
+# Layouts
+key Down Menu
+refuse Make Main Picture
+refuse Add Channel
+pick Layout
+pick One Large
+wait 700
+shot large.png
+key Menu
+pick Make Main Picture
+expect tile=0
+wait 700
+key Menu
+pick Layout
+pick Picture in Picture
+wait 700
+picture 1
+shot pip.png
+key Down
+expect tile=1
+key Up
+expect tile=2
+key Left
+expect tile=0
+key Menu
+refuse Frame
+pick Layout
+pick Tiles
+key Menu
+pick Frame: Around the Picture
+wait 500
+shot frame.png
+key Menu
+pick Frame: Around the Tile
+key Menu
+pick Remove from Multi-Watch
+expect |+]
+key Menu
+pick Hide the Add Tile
+refuse |+]
+key Menu
+pick Layout
+pick Above and Below
+key Menu
+pick Hide Channel Names
+wait 700
+shot stacked.png
+key Menu
+pick Show Channel Names
+key Menu
+pick Show the Add Tile
+key f
+expect wide=false
+wait 800
+shot window.png
+# Kept for later: the channel plays on as it was, full screen
+key Esc
+expect dialog=[Leave Multi-Watch?
+pick Keep for Later
+refuse multi=[
+expect full=true
+expect opening=false
+expect playing=0
+picture
+key Esc
+# And they are there again from Home, with the panel open
+key Ctrl+,
+wait 300
+section Home
+pick Home Page
+key Ctrl+0
+wait 1200
+key Down Down Down Down Down Down Down Down Down
+expect on=[Create Your Own Multi-Watch]
+shot home.png
+key Enter
+expect Watch in Multi-Watch (3)
+key Esc
+wait 2500
+expect (sound) ok
+refuse …
+# Another click on the tile with the sound is its menu
+click 200 300
+expect menu=[
+pick Watch Full Screen
+refuse multi=[
+expect full=true
+expect opening=false
+picture
+key Esc
+key Ctrl+1
+wait 500
+key f
+key Menu
+pick Add to Multi-Watch
+key Esc
+pick Close Multi-Watch
+refuse multi=[
+quit

@@ -1,0 +1,5 @@
+target/
+dist/
+.superpowers/
+.worktrees/
+__pycache__

@@ -1,0 +1,106 @@
+expect guide=0/13
+key Ctrl+,
+wait 300
+section Parental Controls
+expect settings=[Parental Controls: A PIN keeps
+key Right
+key Enter
+expect dialog=[Choose a PIN
+type 12
+key Enter
+expect toast=[Use 4 to 8 digits
+key Enter
+type 1234
+key Enter
+expect toast=[PIN set
+shot parental.png
+expect Ask for the PIN=Until the App Closes
+key Home Down Down
+key Enter
+expect dialog=[Enter the PIN
+key Right
+type 9999
+key Enter
+expect isn't the PIN
+type 1234
+key Enter
+expect dialog=[Ask for the PIN
+key Down Enter
+expect Ask for the PIN=Every Time
+# The arrows change nothing
+key Right
+refuse dialog=
+expect Ask for the PIN=Every Time
+key Ctrl+1
+wait 300
+click 100 395
+expect zone=Rail
+right 100 454
+key Down Down Down Down Down
+expect menu=[Adults
+key Enter
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+refuse dialog=
+wait 500
+shot locked.png
+# A locked channel by every way in: its number, its category, search, past programmes
+key 6
+expect dialog=[Enter the PIN
+expect video=false
+key Esc
+refuse dialog=
+expect video=false
+key Ctrl+f
+type channel 13
+expect results=[Channels  1: UK: Channel 13
+key Down
+key Enter
+expect dialog=[Enter the PIN
+key Esc
+expect video=false
+key Ctrl+1
+click 100 395
+expect zone=Rail
+click 100 454
+expect guide=0/8
+key Down
+key Enter
+expect dialog=[Enter the PIN
+type 1234
+key Enter
+expect playing=1
+expect opening=false
+key Enter
+expect full=true
+key Down
+expect dialog=[Enter the PIN
+shot pin-over.png
+key Esc
+# Past the locked one, not back to it
+key Down
+expect dialog=[Enter the PIN
+key Esc
+expect guide=3/8
+key s
+expect video=false
+# Films
+key Ctrl+2
+expect row=[Drama]
+key Left
+expect zone=Rail
+right 100 157
+key Down Down
+expect Lock category
+key Enter
+type 1234
+key Enter
+wait 500
+click 100 157
+expect grid=[Drama] titles=26
+key Enter
+expect dialog=[Enter the PIN
+key Esc
+refuse details=
+quit

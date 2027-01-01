@@ -1,0 +1,149 @@
+import { ListView } from "std-widgets.slint";
+
+export struct Cell { title: string, x: float, w: float }
+export struct GuideRow { number: int, name: string, cells: [Cell] }
+export enum Mode { preview, overlay, full }
+
+export component MainWindow inherits Window {
+    title: "IMD TV proof";
+    preferred-width: 1280px;
+    preferred-height: 720px;
+    // The video is drawn before this, so nothing here may cover it by accident. Until there is one, a hole would show the desktop.
+    background: video ? transparent : black;
+    full-screen: mode == Mode.full;
+
+    in property <[GuideRow]> rows;
+    in-out property <Mode> mode: preview;
+    in property <bool> video;
+    in-out property <string> message;
+    in-out property <length> guide-y <=> list.content-y;
+    in-out property <int> current: 0;
+    in-out property <int> from-min: 0;
+    out property <length> preview-x: 10px;
+    out property <length> preview-y: 10px;
+    out property <length> preview-w: 480px;
+    out property <length> preview-h: 270px;
+
+    callback play(int);
+    callback time-moved(int);
+
+    property <Mode> before-full: preview;
+    property <length> row-h: 48px;
+    property <length> name-w: 220px;
+    property <color> panel: mode == Mode.overlay ? #0A1753B3 : #0A1753;
+
+    function move-time(by: int) {
+        from-min = clamp(from-min + by, 0, 7 * 1440 - 120);
+        time-moved(from-min);
+    }
+    function select(row: int) {
+        current = clamp(row, 0, rows.length - 1);
+        if (current * row-h + list.content-y < 0px) {
+            list.content-y = -current * row-h;
+        } else if ((current + 1) * row-h + list.content-y > list.visible-height) {
+            list.content-y = list.visible-height - (current + 1) * row-h;
+        }
+    }
+    public function set-full(on: bool) {
+        if (on && mode != Mode.full) {
+            before-full = mode;
+            mode = Mode.full;
+        } else if (!on && mode == Mode.full) {
+            mode = before-full;
+        }
+    }
+
+    forward-focus: keys;
+    keys := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.UpArrow) { select(current - 1); return accept; }
+            if (event.text == Key.DownArrow) { select(current + 1); return accept; }
+            if (event.text == Key.LeftArrow) { move-time(-30); return accept; }
+            if (event.text == Key.RightArrow) { move-time(30); return accept; }
+            if (event.text == Key.PageUp) { select(current - 10); play(current); return accept; }
+            if (event.text == Key.PageDown) { select(current + 10); play(current); return accept; }
+            if (event.text == Key.Return) { play(current); return accept; }
+            if (event.text == "f" || event.text == Key.F11) { set-full(mode != Mode.full); return accept; }
+            if (event.text == Key.Escape) { set-full(false); return accept; }
+            if (event.text == "g" && mode != Mode.full) {
+                mode = mode == Mode.preview ? Mode.overlay : Mode.preview;
+                return accept;
+            }
+            return reject;
+        }
+
+        // Around the preview: four opaque pieces with a hole in the middle.
+        if mode == Mode.preview: Rectangle {
+            height: preview-y * 2 + preview-h;
+            y: 0;
+            Rectangle { x: 0; y: 0; width: 100%; height: preview-y; background: panel; }
+            Rectangle { x: 0; y: preview-y + preview-h; width: 100%; height: preview-y; background: panel; }
+            Rectangle { x: 0; y: preview-y; width: preview-x; height: preview-h; background: panel; }
+            Rectangle {
+                x: preview-x + preview-w;
+                y: preview-y;
+                width: max(0px, parent.width - self.x);
+                height: preview-h;
+                background: panel;
+                Text { x: 20px; y: 10px; text: "Channel " + (current + 1); color: white; font-size: 24px; }
+            }
+        }
+
+        Rectangle {
+            visible: mode != Mode.full;
+            y: mode == Mode.preview ? preview-y * 2 + preview-h : 0px;
+            height: max(0px, parent.height - self.y);
+            background: panel;
+            clip: true;
+
+            for i in 4: Text {
+                property <int> at: from-min + i * 30;
+                x: name-w + (parent.width - name-w) * i / 4;
+                y: 6px;
+                color: #EEF3FF;
+                text: "Day " + (Math.floor(at / 1440) + 1) + "  " + Math.floor(Math.mod(at, 1440) / 60) + ":" + (Math.mod(at, 60) < 10 ? "0" : "") + Math.mod(at, 60);
+            }
+
+            list := ListView {
+                y: 30px;
+                height: max(0px, parent.height - 30px);
+                for row[index] in rows: Rectangle {
+                    height: row-h;
+                    background: index == current ? #EEF3FF33 : transparent;
+                    TouchArea {
+                        clicked => { current = index; play(index); }
+                        scroll-event(event) => {
+                            if (event.modifiers.shift || event.delta-x != 0) {
+                                move-time((event.delta-x + event.delta-y) > 0 ? -30 : 30);
+                                return accept;
+                            }
+                            return reject;
+                        }
+                    }
+                    Text { x: 10px; width: 50px; color: #EEF3FF9E; text: row.number; }
+                    Text { x: 65px; width: name-w - 70px; color: white; text: row.name; overflow: elide; }
+                    for cell in row.cells: Rectangle {
+                        x: name-w + (parent.width - name-w) * cell.x;
+                        width: (parent.width - name-w) * cell.w - 2px;
+                        height: row-h - 2px;
+                        y: 1px;
+                        border-radius: 4px;
+                        background: #3459CA8C;
+                        clip: true;
+                        Text { x: 8px; width: parent.width - 12px; color: white; text: cell.title; overflow: elide; }
+                    }
+                }
+            }
+        }
+
+        if message != "": Rectangle {
+            x: 20px;
+            y: parent.height - 60px;
+            width: note.preferred-width + 30px;
+            height: 40px;
+            border-radius: 6px;
+            background: #071040F0;
+            note := Text { text: message; color: white; }
+        }
+    }
+}

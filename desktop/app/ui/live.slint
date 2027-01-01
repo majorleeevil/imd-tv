@@ -1,0 +1,209 @@
+import { Say, Theme, Grid, Look } from "theme.slint";
+import { Label, Words, ScrollingText, Logo } from "widgets.slint";
+import { ListView } from "std-widgets.slint";
+
+// `fold`: the arrow of a playlist's name, which opens and closes its categories.
+export struct RailRow { text: string, count: string, header: bool, locked: bool, fold: string, deep: bool }
+// `when`: 0 still to come, 1 on now, 2 over, 3 over and can be watched. `start` and `end` are minutes from the guide's first day.
+// `rec`: a recording of it waits or runs.
+// `before`, `after`: it runs on past the shown time.
+export struct Cell { rec: bool, title: string, x: float, w: float, start: int, end: int, when: int, before: bool, after: bool }
+// `named`: its name shows, not only its logo. `dot`: its playlist's colour.
+export struct GuideRow { number: string, name: string, named: bool, dot: color, logo: image, marks: string, aired: bool, cells: [Cell], wait: bool }
+
+export component Rail inherits Rectangle {
+    in property <length> u: 1px;
+    in property <[RailRow]> rows;
+    in-out property <int> current;
+    in property <bool> active;
+    in property <length> pad: 6px;
+    in property <length> top-pad;
+    callback chosen(int);
+    callback menu(int, length, length);
+    property <length> row-h: 36 * u;
+    clip: true;
+    public function show(i: int) {
+        if (i * row-h + list.content-y < 0px) { list.content-y = -i * row-h; }
+        else if ((i + 1) * row-h + list.content-y > list.visible-height) { list.content-y = min(0px, list.visible-height - (i + 1) * row-h); }
+    }
+    list := ListView {
+        y: top-pad; height: max(0px, parent.height - top-pad - pad / 2);
+        for row[i] in rows: Rectangle {
+            height: row-h;
+            Rectangle {
+                x: pad; y: 0; width: parent.width - 2 * pad; height: 33 * u; border-radius: 5 * u;
+                property <bool> dead: row.header && row.fold == "";
+                property <bool> here: i == current && !dead;
+                background: here && active ? Theme.focus : here || (t.has-hover && !dead) ? Theme.cell-dim : transparent;
+                property <color> ink: here && active ? Theme.on-focus : Theme.text;
+                accessible-role: list-item; accessible-label: row.text; accessible-item-selected: here; accessible-item-index: i;
+                accessible-action-default => { if (!dead) { root.chosen(i); } }
+                Words { u: root.u; x: (row.deep ? 25 : 11) * u; width: parent.width - self.x - 17 * u - n.preferred-width; height: 100%; text: row.text; color: ink; font-weight: row.header || (here && !active) ? 600 : 400; }
+                n := Words { u: root.u; x: parent.width - self.preferred-width - 11 * u; width: self.preferred-width; height: 100%; text: row.header ? row.fold : (row.locked ? "🔒 " : "") + row.count; color: here && active ? ink : Theme.muted; size: 11; overflow: clip; }
+            }
+            t := TouchArea {
+                mouse-cursor: row.header && row.fold == "" ? default : pointer;
+                clicked => { if (!row.header || row.fold != "") { root.chosen(i); } }
+                pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down && !row.header) { root.menu(i, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+            }
+        }
+    }
+}
+
+// 1.5's guide (GuideGrid.kt), as Theme.grid says.
+component Arrow inherits Path { in property <bool> left; viewbox-width: 1; viewbox-height: 2; commands: left ? "M 1 0 L 0 1 L 1 2 Z" : "M 0 0 L 1 1 L 0 2 Z"; }
+export component Guide inherits Rectangle {
+    in property <length> u;
+    in property <[GuideRow]> rows;
+    in property <[string]> times;
+    in property <string> day;
+    // Where now is across the shown time, below 0 or over 1 when it isn't.
+    in property <float> now-x;
+    in-out property <int> current;
+    // The minute the highlighted programme holds; -1 = the one on now.
+    in property <int> focus-time: -1;
+    in property <int> playing: -1;
+    in property <int> carried: -1; // picked up to be moved or merged
+    in property <bool> active;
+    in property <string> empty;
+    out property <int> page: max(1, Math.floor((list.visible-height + gap) / row-h));
+    // How much time fits.
+    // The round ones' last half hour runs off the right edge; the others end at a whole one.
+    property <length> space: root.width - name-w;
+    property <int> halves: max(1, Math.floor(space / (30 * g.minute * u) + 0.02));
+    out property <float> minutes: g.round ? max(30, space / (g.minute * u)) : halves * 30;
+    property <Grid> g: Theme.grid;
+    property <length> gap: g.gap * u;
+    property <length> corner: g.boxed ? 2 * u : 5 * u;
+    property <length> cell-corner: g.boxed ? 2 * u : g.round ? 4 * u : 0px;
+    property <length> apart: g.boxed ? 3 * u : g.round ? 2 * u : 0px;
+    callback play(int, bool); // row, and whether it was a double click
+    callback open(int, int); // row, the programme's start
+    callback menu(int, int, length, length);
+    callback move-time(int);
+    property <length> row-h: Theme.row * u;
+    property <length> cell-h: (Theme.row - g.gap) * u;
+    property <length> name-w: min(root.width * 0.55, clamp(root.width * 0.2, g.name * u, g.name * 1.5 * u) * Theme.name-k); // 1.5's, wider where there is room
+    // Rows too low for the picked size get smaller text; two lines need high ones.
+    property <float> k: min(Theme.guide-k, max(0.65, (Theme.row - g.gap - 4) / 17.5)) * (g.sky ? 1.2 : 1);
+    property <TextWrap> lines: Theme.wrapped && (Theme.row - g.gap - 2) / 33.6 >= 0.7 ? TextWrap.word-wrap : TextWrap.no-wrap;
+    property <float> k2: lines == TextWrap.word-wrap ? min(k, (Theme.row - g.gap - 2) / 33.6) : k;
+    property <length> grid-w: g.round ? times.length * 30 * g.minute * u : space;
+    clip: true;
+    public function show(i: int) {
+        if (i * row-h + list.content-y < 0px) { list.content-y = -i * row-h; }
+        else if ((i + 1) * row-h + list.content-y > list.visible-height) { list.content-y = min(0px, list.visible-height - (i + 1) * row-h); }
+    }
+    function wheel(dx: length, dy: length, shift: bool) -> bool {
+        if (shift || abs(dx / 1px) > abs(dy / 1px)) { move-time((dx + dy) > 0px ? -30 : 30); return true; }
+        return false;
+    }
+    Words { u: root.u; x: 0; y: 0; height: 23 * u; width: name-w; text: day; size: 13; font-weight: 600; color: g.head; }
+    for t[i] in times: Words { u: root.u; x: name-w + grid-w * i / times.length; y: 0; height: 24 * u; width: grid-w / times.length; text: t; size: 11; color: g.hour; font-weight: g.hour == g.head ? 700 : 400; }
+    Rectangle { y: 24 * u; height: 1px; background: #FFFFFF33; }
+    list := ListView {
+        y: 25 * u; height: max(0px, parent.height - 25 * u);
+        for row[i] in rows: Rectangle {
+            height: row-h;
+            property <bool> here: active && i == current;
+            if g.rules: Rectangle { y: parent.height - 1px; height: 1px; background: #FFFFFF40; }
+            Rectangle {
+                property <bool> pictured: row.logo.width > 0;
+                property <bool> filled: here && !pictured && !g.sky;
+                x: 0; y: 0; width: name-w - (g.sky ? 0px : 5 * u); height: cell-h; border-radius: corner;
+                background: i == carried ? #E5A00D : filled ? Theme.focus : here && g.sky ? #FFFFFF40 : Theme.cell;
+                border-width: here && pictured && !g.sky ? 1.5 * u : 0px; border-color: Theme.focus;
+                property <color> ink: i == carried ? #1A1200 : filled ? Theme.on-focus : Theme.text;
+                accessible-role: list-item; accessible-label: row.number + " " + row.name; accessible-item-selected: here; accessible-item-index: i;
+                accessible-action-default => { root.play(i, false); }
+                if (name-touch.has-hover || i == playing) && !here: Rectangle { border-radius: corner; background: #FFFFFF1A; }
+                property <bool> named: row.named || !pictured;
+                property <string> mark: i == playing && Theme.mark-playing ? "▶ " : "";
+                property <length> left: 11 * u + (first.visible ? first.width + 9 * u : 0px);
+                first := Words { u: root.u; visible: g.first && row.number != ""; x: 11 * u; width: self.preferred-width; height: 100%; text: row.number; color: ink; size: 14 * k2; font-weight: g.weight; overflow: clip; }
+                if pictured: Logo { x: left; y: 3 * u; width: min((named ? 48 : 110) * u, parent.width - left - 30 * u) * min(1, Theme.logo-k); height: parent.height - 6 * u; source: row.logo; }
+                if row.dot.alpha > 0: Rectangle { x: 3 * u; y: 3 * u; width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: row.dot; }
+                Words { u: root.u; x: left + (pictured ? (named ? 54 * u : 117 * u) : 0px); width: ends.x - self.x - 4 * u; height: 100%; text: named ? mark + row.name : mark; color: ink; size: 14 * k2; font-weight: g.weight; wrap: lines; }
+                ends := HorizontalLayout {
+                    x: parent.width - self.preferred-width - 10 * u; width: self.preferred-width; height: 100%; spacing: 5 * u;
+                    if row.marks != "": Words { u: root.u; text: row.marks; size: 11; color: ink; overflow: clip; }
+                    if row.aired: VerticalLayout { alignment: center; Image { width: 11 * u; height: 11 * u; source: @image-url("icons/clock.svg"); colorize: ink; } }
+                    if row.number != "" && !g.first: Words { u: root.u; text: row.number; size: 12 * min(1, k); color: ink.with-alpha(0.85); overflow: clip; }
+                }
+                name-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.play(i, false); }
+                    double-clicked => { root.play(i, true); }
+                    pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, -1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+                    scroll-event(e) => { return wheel(e.delta-x, e.delta-y, e.modifiers.shift) ? accept : reject; }
+                }
+            }
+            if row.cells.length == 0: Rectangle {
+                x: name-w; y: 0; width: grid-w - apart; height: cell-h; border-radius: cell-corner; background: Theme.cell-dim;
+                Words { u: root.u; x: 10 * u; height: 100%; text: row.wait ? "" : Say.of(Say.lang, "No guide information"); color: Theme.muted; size: 12; }
+                TouchArea { clicked => { root.play(i, false); } double-clicked => { root.play(i, true); } scroll-event(e) => { return wheel(e.delta-x, e.delta-y, e.modifiers.shift) ? accept : reject; }
+                    pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, -1, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } } }
+            }
+            for cell in row.cells: Rectangle {
+                property <bool> lit: here && (focus-time < 0 ? cell.when == 1 : focus-time >= cell.start && focus-time < cell.end);
+                property <bool> over: cell.when >= 2;
+                x: name-w + grid-w * cell.x; y: 0;
+                width: max(1px, grid-w * cell.w - apart); height: cell-h;
+                border-radius: cell-corner; clip: true;
+                background: lit ? g.lit : g.boxed ? (cell-touch.has-hover ? Theme.cell-dim.brighter(0.2) : Theme.cell) : Theme.cell-dim.with-alpha(cell-touch.has-hover ? 0.6 : over ? 0.19 : 0.35);
+                border-width: g.round || (lit && !g.boxed) ? 1 * u : 0px; border-color: lit ? #FFFFFFCC : over ? #FFFFFF14 : #FFFFFF29;
+                if !g.round && !g.boxed: Rectangle { x: g.sky ? 0px : parent.width - 1px; width: 1px; background: #FFFFFF40; }
+                if g.arrows && cell.before: Arrow { left: true; x: 1px; y: (parent.height - self.height) / 2; width: 4 * u; height: 8 * u; fill: lit ? g.lit-ink : white; }
+                if g.arrows && cell.after: Arrow { x: parent.width - self.width - 1px; y: (parent.height - self.height) / 2; width: 4 * u; height: 8 * u; fill: lit ? g.lit-ink : white; }
+                if cell.rec: Rectangle { x: parent.width - 10 * u; y: 4 * u; width: 6 * u; height: 6 * u; border-radius: 3 * u; background: #E53935; }
+                accessible-role: button; accessible-label: cell.title; accessible-item-selected: lit;
+                accessible-action-default => { root.open(i, cell.start); }
+                Words { u: root.u; x: 10 * u; width: max(0px, min(parent.width - 14 * u, root.width - parent.x - 14 * u)); height: 100%; text: cell.title; size: 12.5 * k2; wrap: lines; font-weight: lit ? 600 : 400; color: lit ? g.lit-ink : over ? Theme.text.with-alpha(0.55) : Theme.text; }
+                cell-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.open(i, cell.start); }
+                    pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(i, cell.start, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+                    scroll-event(e) => { return wheel(e.delta-x, e.delta-y, e.modifiers.shift) ? accept : reject; }
+                }
+            }
+        }
+    }
+    if now-x >= 0 && now-x < 1 && rows.length > 0 && !g.sky: Rectangle { x: name-w + grid-w * now-x; y: 25 * u; width: 1 * u; height: parent.height - 25 * u; background: #FFFFFFB3; }
+    if rows.length == 0: Words { u: root.u; y: 60 * u; width: 100%; horizontal-alignment: center; text: empty; size: 14; wrap: word-wrap; }
+}
+
+// The highlighted programme, over the left of the picture (GuidePreview.kt, Hero).
+export component Hero inherits Rectangle {
+    in property <length> u;
+    in property <string> channel;
+    in property <string> title;
+    in property <string> line;
+    in property <string> note;
+    in property <[string]> badges;
+    in property <string> about;
+    in property <bool> on;
+    in property <float> done; // how far the programme is, 0 to 1; below 0 = not on now
+    in property <image> logo;
+    in property <int> size; // the header: 0 large, 1 medium, 2 small, the logo beside the title in the last two
+    clip: true;
+    property <float> logo-k: min(Theme.logo-k, size == 0 ? 1.8 : size == 1 ? 1.35 : 1);
+    property <length> logo-w: logo.width > 0 ? 60 * u * logo-k : 0px;
+    property <length> below: size == 0 ? max(0px, 43 * u * (logo-k - 1)) + 95 * u : size == 1 ? max(43 * u * logo-k, 36 * u) + 6 * u : 44 * u; // the line under the title
+    if logo.width > 0: Logo { x: 0; y: 0; width: logo-w; height: 43 * u * logo-k; source: logo; }
+    if size == 0 && (logo.width == 0 || Theme.name-k > 1.2): Words { u: root.u; x: logo-w == 0px ? 0px : logo-w + 12 * u; y: 0; width: parent.width - self.x; height: 43 * u * logo-k; text: channel; size: 16 * Theme.title-k; font-weight: 600; }
+    Words { u: root.u; x: size == 0 || logo-w == 0px ? 0px : logo-w + 14 * u; y: size == 0 ? below - 45 * u : 0px; width: parent.width - self.x; height: size == 0 ? 40 * u : 43 * u; text: title; size: 31 * Theme.title-k * (size == 0 ? 1 : size == 1 ? 0.85 : 0.72); }
+    HorizontalLayout {
+        x: 0; y: below; width: 100%; height: 17 * u; spacing: 7 * u; alignment: start;
+        if line != "": Words { u: root.u; text: line + (badges.length > 0 ? " ·" : ""); size: 13; font-weight: 600; }
+        if note != "": Words { u: root.u; text: note; size: 13; color: Theme.muted; }
+        for b in badges: Rectangle {
+            width: word.preferred-width + 8 * u; border-radius: 3 * u; border-width: 1 * u; border-color: #FFFFFFB3;
+            word := Words { u: root.u; x: 4 * u; width: self.preferred-width; height: 100%; text: b; size: 10; font-weight: 600; overflow: clip; }
+        }
+    }
+    more := ScrollingText { u: root.u; x: 0; y: below + 24 * u; width: 100%; room: root.height - below - 36 * u; text: about; size: 14; ink: #EAF0FF; on: root.on; }
+    if done >= 0 && size < 2: Rectangle {
+        x: 0; y: more.y + more.height + 9 * u; width: 210 * u; height: 2.5 * u; border-radius: 1.25 * u; background: #FFFFFF24;
+        Rectangle { x: 0; width: parent.width * min(1, done); height: 100%; border-radius: 1.25 * u; background: white; }
+    }
+}

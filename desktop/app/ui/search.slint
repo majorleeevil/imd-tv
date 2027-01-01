@@ -1,0 +1,173 @@
+import { Say, Theme } from "theme.slint";
+import { Words, Logo } from "widgets.slint";
+import { Poster, PosterCard } from "vod.slint";
+import { ListView } from "std-widgets.slint";
+
+export enum HitKind { channel, title, programme, now, multi }
+// `now`, on Home: a channel and what is on, `picture` the programme's with the channel's logo in `small`; `done`: how far, below 0 for none.
+// A channel: `sub` its number and playlist. A programme: `time`, `sub` its channel, `line` the episode or how it is described.
+export struct Hit { title: string, sub: string, line: string, time: string, picture: image, has-picture: bool, small: image, has-small: bool, done: float, score: string }
+// `size`, `wide`: Home's posters, without names under them.
+// `group`: a heading over several rows. `none`: said in place of tiles. `at`, `h`: where the row is and how high, in units.
+export struct HitRow { kind: HitKind, group: string, title: string, none: string, tiles: [Hit], at: float, h: float, size: float, wide: bool }
+
+component Tile inherits Rectangle {
+    in property <length> u;
+    in property <HitKind> kind;
+    in property <Hit> t;
+    in property <bool> here;
+    callback open;
+    callback menu(length, length);
+    property <color> ink: here ? Theme.on-mark : Theme.text;
+    property <color> faint: here ? ink.with-alpha(0.67) : Theme.muted;
+    border-radius: 10 * u;
+    background: here ? Theme.mark : touch.has-hover ? #FFFFFF38 : #FFFFFF1F;
+    accessible-role: list-item; accessible-label: t.title; accessible-description: t.time + " " + t.sub; accessible-item-selected: here; accessible-action-default => { root.open(); }
+    if kind == HitKind.channel: Rectangle {
+        Rectangle { x: 8 * u; y: 8 * u; width: 152 * u; height: 72 * u; border-radius: 6 * u; background: Theme.card;
+            if t.has-picture: Logo { x: 6 * u; y: 6 * u; width: 140 * u; height: 60 * u; source: t.picture; }
+            if !t.has-picture: Words { u: root.u; x: 6 * u; width: parent.width - 12 * u; height: 100%; text: t.title; size: 13; font-weight: 600; horizontal-alignment: center; }
+        }
+        Words { u: root.u; x: 8 * u; y: 86 * u; width: 152 * u; height: 17 * u; text: t.title; size: 13 * Theme.title-k; font-weight: 500; color: ink; }
+        Words { u: root.u; x: 8 * u; y: 103 * u; width: 152 * u; height: 14 * u; text: t.sub; size: 11; color: faint; }
+    }
+    if kind == HitKind.programme: Rectangle {
+        Words { u: root.u; x: 10 * u; y: 10 * u; width: 220 * u; height: 15 * u; text: t.time; size: 12; font-weight: 600; color: here ? ink : Theme.accent; }
+        Text { x: 10 * u; y: 29 * u; width: 220 * u; height: 36 * u; text: t.title; font-size: 14 * Theme.title-k * u; letter-spacing: 0.5 * u; font-weight: 500; color: ink; wrap: word-wrap; overflow: elide; }
+        Words { u: root.u; x: 10 * u; y: 69 * u; width: 220 * u; height: 15 * u; text: t.sub; size: 12; color: faint; }
+        Words { u: root.u; x: 10 * u; y: 84 * u; width: 220 * u; height: 14 * u; text: t.line; size: 11; color: faint; }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer; clicked => { root.open(); }
+        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+    }
+}
+
+// Its logo on a glass tile, then the programme on now, its name and how far through it is.
+component NowCard inherits Rectangle {
+    in property <length> u;
+    in property <Hit> t;
+    in property <bool> here;
+    callback open;
+    callback menu(length, length);
+    accessible-role: list-item; accessible-label: t.title; accessible-description: t.sub; accessible-item-selected: here; accessible-action-default => { root.open(); }
+    Rectangle {
+        x: 0; y: 0; width: 196 * u; height: 110 * u; border-radius: 10 * u; clip: true; background: touch.has-hover ? #FFFFFF38 : #FFFFFF26;
+        if t.has-picture: Image { width: 100%; height: 100%; source: t.picture; image-fit: cover; }
+        if t.has-picture && t.has-small: Rectangle { x: 6 * u; y: 6 * u; width: 50 * u; height: 32 * u; border-radius: 4 * u; background: #00000099; Logo { x: 3 * u; y: 3 * u; width: 44 * u; height: 26 * u; source: t.small; } }
+        if !t.has-picture && t.has-small: Logo { x: 18 * u; y: 18 * u; width: 160 * u; height: 74 * u; source: t.small; }
+        if !t.has-picture && !t.has-small: Words { u: root.u; x: 18 * u; width: 160 * u; height: 100%; text: t.sub; size: 15; font-weight: 600; horizontal-alignment: center; }
+    }
+    Rectangle { x: 0; y: 0; width: 196 * u; height: 110 * u; border-radius: 10 * u; border-width: here ? 3 * u : 1 * u; border-color: here ? Theme.mark : #FFFFFF40; }
+    Words { u: root.u; x: 0; y: 116 * u; width: 196 * u; height: 17 * u; text: t.title; size: 13; font-weight: 500; }
+    Words { u: root.u; x: 0; y: 133 * u; width: 196 * u; height: 14 * u; text: t.sub; size: 11; color: Theme.muted; }
+    if t.done >= 0: Rectangle { x: 0; y: 151 * u; width: 196 * u; height: 3 * u; border-radius: 1.5 * u; background: #FFFFFF33; clip: true; Rectangle { x: 0; width: parent.width * min(1, t.done); background: Theme.mark; } }
+    touch := TouchArea {
+        mouse-cursor: pointer; clicked => { root.open(); }
+        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+    }
+}
+
+component Step inherits Rectangle {
+    in property <length> u;
+    in property <string> text;
+    in property <string> label;
+    callback clicked;
+    width: 26 * u; height: 54 * u; border-radius: 13 * u; background: touch.has-hover ? Theme.mark : #000000B0;
+    accessible-role: button; accessible-label: label; accessible-action-default => { root.clicked(); }
+    Words { u: root.u; width: 100%; height: 100%; text: root.text; size: 13; horizontal-alignment: center; color: touch.has-hover ? Theme.on-mark : Theme.text; overflow: clip; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+// One row of results; it slides sideways to the tile the keys are on, or with its arrows.
+export component HitLine inherits Rectangle {
+    in property <length> u;
+    in property <HitRow> r;
+    in property <int> here: -1;
+    callback open(int);
+    callback menu(int, length, length);
+    property <length> step: (r.kind == HitKind.channel ? 178 : r.kind == HitKind.now ? 208 : r.kind == HitKind.multi ? 350 : r.kind == HitKind.programme ? 250 : r.size == 0 ? 126 : (r.wide ? r.size * 16 / 9 : r.size * 2 / 3) + 16) * u;
+    property <length> top: (r.group == "" ? 0 : 42) * u;
+    property <bool> home: r.kind == HitKind.now || r.kind == HitKind.multi || r.size > 0;
+    property <length> pad: 8 * u; // room for a highlighted poster, which grows
+    property <length> over: max(0px, r.tiles.length * step - 10 * u + pad - slide.width);
+    function reveal(i: int) { if (i >= 0) { slide.content-x = clamp(slide.content-x, slide.width - (i + 1) * step + 10 * u - pad - 6 * u, -i * step); if (i == 0) { slide.content-x = 0px; } slide.content-x = clamp(slide.content-x, -over, 0px); } }
+    changed here => { reveal(here); }
+    init => { reveal(here); }
+    if r.group != "": Words { u: root.u; x: pad; y: 6 * u; width: 100%; height: 22 * u; text: r.group; size: 18; font-weight: 600; }
+    Words { u: root.u; x: pad; y: top; width: 100%; height: 20 * u; text: r.title; size: home ? 15 : 16; font-weight: home ? 500 : 600; }
+    if r.tiles.length == 0: Words { u: root.u; x: pad; y: top + 34 * u; width: 100%; height: 17 * u; text: r.none; size: 13; color: Theme.muted; }
+    slide := Flickable {
+        x: 0; y: top + 28 * u; width: 100%; height: parent.height - self.y; content-width: max(self.width, pad + r.tiles.length * step - 10 * u); content-height: self.height;
+        for t[i] in r.tiles: Rectangle {
+            x: pad + i * step; y: 6 * u; width: step - 10 * u;
+            if r.kind == HitKind.multi: Rectangle {
+                x: 0; y: 0; width: 340 * u; height: 72 * u; border-radius: 12 * u; background: i == root.here ? Theme.focus : multi.has-hover ? #FFFFFF33 : #FFFFFF1A;
+                accessible-role: button; accessible-label: t.title; accessible-item-selected: i == root.here; accessible-action-default => { root.open(i); }
+                Image { x: 18 * u; width: 22 * u; height: 22 * u; source: @image-url("icons/player/multi.svg"); colorize: i == root.here ? Theme.on-focus : Theme.text; }
+                Words { u: root.u; x: 50 * u; width: parent.width - 68 * u; height: 100%; text: t.title; size: 14; font-weight: 500; color: i == root.here ? Theme.on-focus : Theme.text; }
+                multi := TouchArea { mouse-cursor: pointer; clicked => { root.open(i); } }
+            }
+            if r.kind == HitKind.now: NowCard { u: root.u; x: 0; y: 0; width: 196 * u; height: 154 * u; t: t; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
+            if r.kind == HitKind.channel || r.kind == HitKind.programme: Tile { u: root.u; x: 0; y: 0; width: 100%; height: (r.kind == HitKind.channel ? 125 : 108) * u; kind: r.kind; t: t; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
+            if r.kind == HitKind.title: Rectangle {
+                PosterCard { u: root.u; x: 0; y: 0; size: r.size == 0 ? 165 : r.size; wide: r.wide; p: { title: t.title, picture: t.picture, has-picture: t.has-picture, done: r.size == 0 ? -1 : t.done, label: t.line, score: t.score }; here: i == root.here; open => { root.open(i); } menu(x, y) => { root.menu(i, x, y); } }
+                if r.size == 0: Text { x: 3 * u; y: 177 * u; width: 110 * u; height: min(self.preferred-height, 30 * u); text: t.title; color: Theme.text; font-size: 12 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
+                if r.size == 0: Words { u: root.u; x: 3 * u; y: 209 * u; width: 110 * u; height: 14 * u; text: t.sub; size: 11; color: Theme.muted; }
+            }
+        }
+    }
+    if slide.content-x < -1px: Step { u: root.u; x: 4 * u; y: slide.y + 40 * u; text: "◂"; label: Say.of(Say.lang, "Back in ") + r.title; clicked => { slide.content-x = min(0px, slide.content-x + max(step, slide.width - step)); } }
+    if slide.content-x > -over + 1px: Step { u: root.u; x: parent.width - self.width - 4 * u; y: slide.y + 40 * u; text: "▸"; label: Say.of(Say.lang, "More of ") + r.title; clicked => { slide.content-x = max(-over, slide.content-x - max(step, slide.width - step)); } }
+}
+
+// 1.5's search (SearchScreen.kt): the field, then a row for channels, films, series and the guide.
+export component SearchView inherits Rectangle {
+    in property <length> u;
+    in-out property <string> query;
+    in property <[HitRow]> rows;
+    in property <int> at-row: -1;
+    in property <int> at-col;
+    in property <bool> active;
+    callback searched(string);
+    callback leave(int); // -1 up, 1 down, 0 Esc
+    callback open(int, int);
+    callback menu(int, int, length, length);
+    public function take() { input.focus(); input.set-selection-offsets(1000000, 1000000); }
+    public function show(from: float, to: float) { if (from * u + list.content-y < 0px) { list.content-y = -from * u; } else if (to * u + list.content-y > list.visible-height) { list.content-y = max(-from * u, list.visible-height - to * u); } }
+    public function top() { list.content-y = 0px; }
+    background: Theme.ground;
+    clip: true;
+    Rectangle {
+        x: 24 * u; y: 70 * u; width: parent.width - 48 * u; height: 44 * u; border-radius: 22 * u; background: #FFFFFF1F; border-width: input.has-focus ? 2 * u : 0px; border-color: Theme.mark;
+        TouchArea { mouse-cursor: MouseCursor.text; clicked => { input.focus(); } }
+        Image { x: 18 * u; width: 20 * u; height: 20 * u; source: @image-url("icons/search.svg"); colorize: Theme.text; }
+        if input.text == "": Words { u: root.u; x: 50 * u; width: parent.width - 100 * u; height: 100%; text: Say.of(Say.lang, "Search channels, films and series"); size: 18; color: Theme.muted; }
+        input := TextInput {
+            x: 50 * u; width: parent.width - 100 * u; height: 100%; vertical-alignment: center; text <=> root.query; font-size: 18 * u; letter-spacing: 0.5 * u; color: Theme.text; single-line: true;
+            selection-background-color: Theme.light; selection-foreground-color: Theme.text;
+            accessible-role: text-input; accessible-label: Say.of(Say.lang, "Search channels, films and series");
+            edited => { root.searched(self.text); }
+            accepted => { root.leave(1); }
+            key-pressed(e) => {
+                if (e.text == Key.Escape) { root.leave(0); return accept; }
+                if (e.text == Key.UpArrow) { root.leave(-1); return accept; }
+                if (e.text == Key.DownArrow || e.text == Key.Tab) { root.leave(1); return accept; }
+                return reject;
+            }
+        }
+        if input.text != "": Rectangle {
+            x: parent.width - 42 * u; width: 28 * u; accessible-role: button; accessible-label: Say.of(Say.lang, "Clear"); accessible-action-default => { root.query = ""; root.searched(""); }
+            Words { u: root.u; width: 100%; height: 100%; text: "✕"; size: 14; horizontal-alignment: center; color: clear.has-hover ? Theme.text : Theme.muted; overflow: clip; }
+            clear := TouchArea { mouse-cursor: pointer; clicked => { root.query = ""; root.searched(""); input.focus(); } }
+        }
+    }
+    if rows.length == 0: Words { u: root.u; x: 24 * u; y: 128 * u; width: parent.width - 48 * u; height: 20 * u; text: Say.of(Say.lang, "Type part of a name"); size: 15; color: Theme.muted; }
+    list := ListView {
+        x: 16 * u; y: 128 * u; width: parent.width - 28 * u; height: max(0px, parent.height - self.y);
+        for row[r] in rows: HitLine {
+            u: root.u; height: row.h * u; width: root.width - 40 * u; r: row; here: active && r == at-row ? at-col : -1;
+            open(c) => { root.open(r, c); } menu(c, x, y) => { root.menu(r, c, x, y); }
+        }
+    }
+}

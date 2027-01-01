@@ -1,0 +1,47 @@
+# A network share: needs a Samba of its own, so it isn't one of the tests that always run
+key Ctrl+,
+wait 300
+section Playlists & Servers/Media Servers
+key Down Down Down Down Enter
+expect Add Network Share
+key Enter
+expect Network Share Address
+type 127.0.0.1:8445/Media
+key Down Enter
+expect Sign in to
+type jon
+key Down
+type wrong
+key Enter Enter
+expect Wrong username or password
+key Down
+type pw1
+key Enter Enter
+expect Libraries to Load from
+shot share.png
+say
+key Down Down Enter
+wait 3000
+say
+key Enter
+key Ctrl+f
+type harbour lights
+expect Harbour Lights
+wait 400
+key Down Enter
+expect details=[Harbour Lights
+key Enter
+expect full=true
+expect seek=true
+picture
+key Right Right Right Right Right Right
+wait 1500
+picture
+say
+shot share-film.png
+key Esc
+wait 500
+key Menu
+wait 200
+say
+quit

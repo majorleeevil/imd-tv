@@ -1,0 +1,15 @@
+# Texts too long for their place move by themselves, as in 1.5: a programme's description and a film's plot.
+expect guide=0/13
+key Down Down
+expect at=UK: Channel 21 HD
+moves 24 210 400 60
+key Ctrl+,
+wait 300
+section Appearance/Live TV
+expect Description Time to Scroll=3 s
+key Ctrl+2
+expect rows=3
+key Right Enter
+expect details=[Film 6
+moves 50 190 400 60
+quit

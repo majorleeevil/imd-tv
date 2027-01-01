@@ -1,0 +1,89 @@
+# Settings that change how the app looks and is used: every page opens, and what is set is what happens.
+expect guide=0/13
+key Ctrl+,
+wait 300
+section Appearance/App/Top Menu
+expect Style=Icon & Name
+expect Reset Top Menu
+# SportsHub away, then Series before Movies, then everything back
+expect tabs=[Live|Movies|Series|SportsHub|Search|Settings]
+key End Up Up Up Up Up Up Enter
+expect tabs=[Live|Movies|Series|Search|Settings]
+key Home Down Down Down Down Down Down Down Down Down
+say
+key Enter
+expect dialog=[Position
+key Down Enter
+expect tabs=[Live|Series|Movies|Search|Settings]
+key End Enter Down Enter
+expect tabs=[Live|Movies|Series|SportsHub|Search|Settings]
+section Movies & Series
+expect Show Movies & Series Tabs[on]
+key Enter
+refuse Tabs[on]
+key Ctrl+2
+expect page=Settings
+section Movies & Series
+key Enter
+expect Tabs[on]
+expect External Player|
+# A greyed one says so
+section Backup & Sync
+expect Google Drive[off]
+key Down Enter
+expect toast=[Not in the desktop app yet
+# Up from the first channel to the last, and what plays while scrolling
+section Live TV
+expect Wrap Around
+key Enter
+expect Autoplay While Scrolling[on]
+key Down Down Down Down Down Down Down Down
+key Enter
+expect Wrap Around the Channel List[on]
+key Ctrl+1
+expect guide=0/13
+expect video=false
+key Up
+expect guide=12/13
+key Down
+expect guide=0/13
+expect playing=0
+expect opening=false
+expect full=false
+key Enter
+expect full=true
+# The arrows over live TV: down the list, and back through what was watched
+key Down
+expect playing=1
+expect opening=false
+key Right
+expect playing=0
+key Left
+expect playing=1
+key f
+expect full=false
+# Esc goes to the menu
+key Esc
+expect zone=Top
+key Ctrl+,
+wait 300
+section Keyboard
+expect Up While Watching=Previous Channel
+expect Left While Watching=Forward Through Watched Channels
+key Down Down Enter
+expect dialog=[Left While Watching
+key Home Down Down Down Down Down Enter
+expect Left While Watching=TV Guide
+# Another colour, and everything back
+section Appearance/App
+expect Theme Colour=Default
+key Down Enter
+expect dialog=[Theme Colour
+key Down Down Down Enter
+expect Theme Colour=Green
+shot green.png
+key End Enter
+expect dialog=[Reset Appearance?
+key Down Enter
+expect Theme Colour=Default
+quit

@@ -1,0 +1,140 @@
+# The controls over the picture, as 1.5 has them
+expect guide=0/13
+key Enter
+expect opening=false
+key Enter
+expect full=true
+expect osd=None
+expect controls=false
+wait 1500
+# Up and Down change the channel: only its name comes, no buttons
+key Down
+expect banner=true
+expect controls=false
+shot banner.png
+key Up
+wait 1500
+expect opening=false
+# Long enough to count as watched
+wait 12000
+# Enter: the buttons, on Settings
+key Enter
+expect osd=Buttons/2 controls=true
+expect buttons=[Previous Channel|Next Channel|Settings|Add to Multi-Watch|Sound Off|Leave Full Screen]
+expect tools=[]
+shot live.png
+key Right Right Enter
+expect Add to Multi-Watch|Sound On|
+key Enter Left Left
+expect osd=Buttons/2
+# Down: the recent channels
+expect cards=[7  UK: Channel 7
+key Down
+expect osd=Cards/0
+shot cards.png
+key Menu
+expect Remove from Recently Watched|Cancel
+key Enter
+expect osd=Buttons
+expect cards=[]
+# Up: the category's channels, and another one from there
+key Up
+expect osd=Guide/0
+expect up=13
+shot guide.png
+key Down Down
+expect osd=Guide/2
+key Enter
+expect osd=None
+expect opening=false
+key Enter
+key Up
+expect osd=Guide/2
+key Esc
+expect osd=Buttons
+key Esc
+expect osd=None
+expect full=true
+# The player's own menu
+key Enter Enter
+expect Stats for Geeks: Off|Subtitles: Off
+expect Aspect Ratio: Auto|
+expect Sleep Timer: Off|Audio Sync: 0 ms|
+shot menu.png
+key Enter
+expect stats=[
+expect stats=[Video 1920x1080
+wait 1200
+shot stats.png
+key Enter
+expect Stats for Geeks: On
+key Enter
+expect stats=[]
+key Enter
+expect Sleep Timer: Off
+key End Up Up Up Enter
+expect menu=[Sleep Timer: Off|15 minutes|30 minutes|45 minutes|60 minutes|90 minutes|120 minutes
+key Down Down Enter
+key Enter
+expect Sleep Timer: 30 min left
+key End Up Up Enter
+expect menu=[Audio Sync: As in Settings (0 ms)|-1000 ms
+key Down Enter
+key Enter
+expect Audio Sync: -1000 ms
+key End Up Up Enter
+expect menu=[Audio Sync: As
+key Home Enter
+key Enter
+expect Audio Sync: 0 ms
+key Esc
+key Esc
+key Esc
+expect full=false
+# A film: Enter shows the buttons on Pause, and presses it
+key Ctrl+2
+expect rows=
+key Enter
+expect details=[
+key Enter
+expect full=true
+expect opening=false
+expect seek=true
+key Right
+expect skipped=[
+expect s »]
+expect controls=false
+shot skip.png
+key Enter
+expect osd=Buttons/1 controls=true
+expect buttons=[Back|Pause|Forward]
+key Enter
+expect paused=true
+expect buttons=[Back|Play|Forward]
+wait 600
+shot film.png
+key Down
+expect osd=Bar
+key Down
+expect osd=Tools/0
+expect tools=[Sound Off|Sound and Subtitles|Settings|Aspect Ratio|Leave Full Screen]
+key Right Right Enter
+expect Speed: Normal|
+key Enter
+expect menu=[Speed: 0.25×|
+key End Enter
+key Enter
+expect Speed: 2×
+key Esc
+key Up
+expect osd=Bar
+key Up
+expect osd=Buttons/1
+key Enter
+expect paused=false
+key Esc
+expect controls=false
+expect full=true
+key Esc
+expect full=false
+quit

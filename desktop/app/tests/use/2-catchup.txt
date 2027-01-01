@@ -1,0 +1,27 @@
+expect guide=0/13
+key Menu
+pick Catch-Up
+expect dialog=[Catch-Up on UK: Channel 7 FHD
+shot aired.png
+key Down Down
+key Enter
+expect full=true
+expect opening=false
+expect seek=true
+say
+wait 1500
+key Right
+wait 1500
+say
+key Space
+expect paused=true
+key Space
+expect paused=false
+key Esc
+expect video=false
+expect full=false
+# The guide goes back too
+right 700 466
+expect About this programme
+key Esc
+quit

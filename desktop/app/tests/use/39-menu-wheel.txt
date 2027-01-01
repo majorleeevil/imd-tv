@@ -1,0 +1,43 @@
+# Celestial +: the menu comes with the mouse and stays while it is on a tab, and the categories are dragged
+size 1000 620
+theme CELESTIAL_PLUS
+key Ctrl+1
+wait 700
+move 500 400
+expect top=false
+move 20 20
+expect top=true
+move 110 30
+expect top=true
+wait 400
+shot plus-menu.png
+move 500 400
+expect top=false
+# Let go after a drag chooses nothing; a click after it chooses what has come there
+size 800 620
+wait 500
+drag 600 204 400 204
+wait 300
+expect rail=1/
+click 300 204
+expect rail=3/
+# Back the other way, past the start
+drag 200 204 790 204
+wait 300
+expect rail=3/
+click 300 204
+expect rail=2/
+# The posters move with the wheel, and the mouse points at one again once they stand still
+size 1280 760
+theme CELESTIAL_GLASS
+wait 700
+key Ctrl+2
+expect rows=3
+wait 500
+move 480 420
+expect poster=0,
+wheel 480 420 -220
+wheel 480 420 -220
+wait 900
+refuse poster=0,
+quit

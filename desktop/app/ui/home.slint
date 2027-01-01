@@ -1,0 +1,38 @@
+import { Theme } from "theme.slint";
+import { Words, ScrollingText, ScrollingLine } from "widgets.slint";
+import { HitRow, HitLine } from "search.slint";
+import { ListView } from "std-widgets.slint";
+
+// 1.5's Home (HomeScreen.kt): what the card is about beside the guide's own preview, then rows of what to watch.
+export component HomeView inherits Rectangle {
+    in property <length> u;
+    in property <length> head; // how high the preview is
+    in property <string> line; in property <string> title; in property <string> note; in property <string> hint; in property <string> about;
+    in property <[HitRow]> rows;
+    in property <int> at-row; in property <int> at-col;
+    in property <bool> active;
+    in property <bool> on; // it can be seen
+    in property <string> empty;
+    callback open(int, int);
+    callback menu(int, int, length, length);
+    public function show(from: float, to: float) { if (from * u + list.content-y < 0px) { list.content-y = -from * u; } else if (to * u + list.content-y > list.visible-height) { list.content-y = max(-from * u, list.visible-height - to * u); } }
+    clip: true;
+    texts := Rectangle {
+        x: 24 * u; y: 84 * u; width: max(520 * u, parent.width * 0.5); height: head - 40 * u - self.y; clip: true;
+        property <length> top: line == "" ? 0px : 18 * u;
+        property <length> below: top + 34 * u + (note == "" ? 0px : 20 * u) + (hint == "" ? 0px : 20 * u) + 8 * u;
+        if line != "": Words { u: root.u; x: 0; y: 0; width: 100%; height: 17 * u; text: line; size: 14; color: Theme.muted; }
+        ScrollingLine { u: root.u; x: 0; y: texts.top; width: 100%; height: 34 * u; text: title; size: 26 * Theme.title-k; weight: 500; on: root.on; }
+        if note != "": Words { u: root.u; x: 0; y: texts.top + 37 * u; width: 100%; height: 16 * u; text: note; size: 13; color: #FFFFFFCC; }
+        if hint != "": Words { u: root.u; x: 0; y: texts.top + (note == "" ? 37 : 57) * u; width: 100%; height: 16 * u; text: hint; size: 13; font-weight: 600; }
+        ScrollingText { u: root.u; x: 0; y: texts.below; width: 100%; room: texts.height - texts.below; text: about; size: 13; ink: #FFFFFFD9; on: root.on; }
+    }
+    if rows.length == 0 && empty != "": Words { u: root.u; x: 24 * u; y: head - 32 * u; width: parent.width - 64 * u; height: 18 * u; text: empty; size: 14; }
+    list := ListView {
+        x: 16 * u; y: head - 40 * u; width: parent.width - 20 * u; height: max(0px, parent.height - self.y);
+        for row[r] in rows: HitLine {
+            u: root.u; height: row.h * u; width: root.width - 28 * u; r: row; here: active && r == at-row ? at-col : -1;
+            open(c) => { root.open(r, c); } menu(c, x, y) => { root.menu(r, c, x, y); }
+        }
+    }
+}

@@ -1,0 +1,86 @@
+expect page=Home
+key Ctrl+1
+expect guide=0/20
+expect rail=0/
+key Enter
+expect opening=false
+picture
+key Enter
+expect full=true
+expect 128×72
+picture
+key Down
+expect playing=1
+expect opening=false
+key g
+expect over=true
+picture
+key Esc
+key Esc
+expect full=false
+# macOS takes a few seconds to bring the window back
+wait 5000
+key 5
+expect now=[5 
+click 75 297
+expect zone=Rail
+click 75 125
+expect rail=1/
+key Menu
+expect menu=[Test channel
+key Esc
+key Ctrl+2
+expect rows=1 row=[Films]
+key Enter
+expect details=[Test film
+key Enter
+expect full=true
+expect opening=false
+picture
+key Esc
+expect full=false
+key Ctrl+3
+expect rows=1 row=[Series]
+key Enter
+expect 1 Season
+expect episodes=8
+key Esc
+key Ctrl+f
+type channel 42
+expect results=[Channels
+key Ctrl+,
+expect settings=[Playlists & Servers: 
+key Down
+expect settings=[Home: 
+key Down
+expect settings=[Live TV: 
+key Down
+expect settings=[TV Guide (EPG): 
+key Down
+expect settings=[Channels & Categories: 
+key Down
+expect settings=[Movies & Series: 
+key Down
+expect settings=[Recording & Live Pause: 
+key Down
+expect settings=[Picture & Sound: 
+key Down
+expect settings=[Appearance: 
+key Down
+expect settings=[Keyboard: 
+key Down
+expect settings=[Parental Controls: 
+key Down
+expect settings=[SportsHub: 
+key Down
+expect settings=[App: 
+key Down
+expect settings=[Backup & Sync: 
+key Down
+expect settings=[About: 
+size 640 420
+wait 400
+key Ctrl+1
+wait 400
+size 1280 760
+quit

@@ -1,0 +1,57 @@
+# Trakt: signing in, what was watched elsewhere, the watchlist row, and what it is told
+key Ctrl+,
+wait 300
+section Movies & Series/Trakt
+expect Connect Trakt|IMD TV uses Trakt but is not endorsed
+key Enter
+expect Code: WXYZ2345
+shot code.png
+key Enter
+expect Would open https://auth.trakt.tv/activate
+expect Update from Trakt Now=updated today
+refuse dialog=
+expect Disconnect Trakt
+shot page.png
+# The watchlist's films that the playlist has, in Trakt's order, and Film 6 is watched
+key Ctrl+2
+wait 600
+expect row=[Trakt Watchlist] poster=0,0 title=[Film 9
+shot films.png
+key Right
+expect title=[Film 12
+key Down
+expect row=[Drama] poster=1,1 title=[Film 6
+key Enter
+expect ✓  Watched
+# Marked watched here: on to Trakt
+key Esc
+key Left Enter
+expect details=[Film 3
+expect Mark Watched
+key Right Right Enter
+expect ✓  Watched
+wait 1500
+key Esc
+# Episodes of a series are marked once its page is opened
+key Ctrl+3
+wait 600
+expect row=[Trakt Watchlist] poster=0,0 title=[Series 3
+key Down
+expect title=[Series 2: Night Shift
+key Enter
+expect details=[Series 2
+expect Play S1 · E2
+say
+key Esc
+# Signed out: the row goes
+key Ctrl+,
+wait 300
+section Movies & Series/Trakt
+key Down Enter
+expect dialog=[Disconnect Trakt?
+key Down Enter
+expect Connect Trakt
+key Ctrl+2
+wait 600
+refuse Trakt Watchlist
+quit

@@ -1,0 +1,49 @@
+export enum Look { glass, stream, q, plus, retro, friend, teletext, liquid, xcube, game }
+// How the guide's rows are drawn, in 1.5's units. `boxed`: separate boxes; `first`: the number before the name; `arrows`: where a programme runs past an edge;
+// `rules`: a line under each row; `sky`: Celestial Q's; `round`: cells with round corners and an edge. `lit`: the highlighted programme.
+export struct Grid { gap: float, name: float, minute: float, weight: int, boxed: bool, first: bool, arrows: bool, rules: bool, sky: bool, round: bool, lit: color, lit-ink: color, head: color, hour: color }
+
+// The app's texts in its language: `Say.of(Say.lang, "…")`, so they change when the language does. What Rust hands over is translated there (tr.rs).
+export global Say {
+    in property <int> lang;
+    pure callback of(int, string) -> string;
+}
+
+// Celestial Glass, from 1.5's Themes.kt; Appearance changes these (look.rs).
+export global Theme {
+    in-out property <Look> look: glass;
+    in-out property <string> font: "Inter";
+    in-out property <Grid> grid: { gap: 4, name: 195, minute: 5.9, weight: 500, round: true, lit: #7891AA8C, lit-ink: white, head: white, hour: #FFFFFF9E };
+    in-out property <bool> dark-logo;
+    in-out property <image> soft; // Liquid Glass: the page out of focus, under its panels, and how big the window is
+    in-out property <length> win-w; in-out property <length> win-h;
+    in-out property <color> ground: #0A1440; // under films, series, Search and Settings; clear where the page's own picture shows
+    in-out property <color> deep: #0A1753;
+    in-out property <color> light: #3459CA;
+    in-out property <color> panel: #071040F0;
+    in-out property <color> cell: #3F63CF8C;
+    in-out property <color> cell-dim: #365ABD59;
+    in-out property <color> focus: #EEF3FF;
+    in-out property <color> on-focus: #0A1753;
+    in-out property <color> mark: white; // what the keys are on, over pictures and in the top bar
+    in-out property <color> on-mark: black;
+    in-out property <color> accent: #E5A00D;
+    in-out property <color> text: white;
+    in-out property <color> muted: #FFFFFF9E;
+    in-out property <color> card: #16245E;
+    in-out property <color> film: #091440; // the page behind films and series
+    in-out property <color> menu: #101A3A;
+    // How big titles, the guide's text, its channel names' room and the header's logo are, 1 = as usual.
+    in-out property <float> title-k: 1;
+    in-out property <float> film-k: 1;
+    in-out property <float> guide-k: 1;
+    in-out property <float> name-k: 1;
+    in-out property <float> logo-k: 1;
+    in-out property <duration> scroll-wait: 3s; // before a long text moves
+    in-out property <bool> logo-even;
+    in-out property <bool> logo-left;
+    in-out property <float> row: 40; // from one channel to the next
+    in-out property <bool> wrapped; // names and titles on two lines
+    in-out property <bool> mark-playing;
+    in-out property <bool> live-tag: true;
+}

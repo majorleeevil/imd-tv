@@ -1,0 +1,132 @@
+key Ctrl+2
+expect rows=3 row=[Drama]
+expect title=[Film 3: The Harbour / 1983 10m ★ 3.0 Drama / A boat
+key Right Down
+expect row=[Comedy] poster=1,1
+key Left Up
+expect poster=0,0
+key Enter
+expect details=[Film 3
+expect Drama / ▶  Play|☆  Favourite|Mark Watched|Add to Multi-Watch]
+expect more=6
+key Enter
+expect full=true
+expect opening=false
+expect seek=true
+key Right Right Right Right
+wait 1500
+shot film.png
+key c
+expect Sound: French
+key Down Enter
+wait 500
+key c
+wait 200
+say
+key Esc
+key Esc
+expect full=false
+expect details=[Film 3
+expect ▶  Resume from 1m|↺  From Start|
+shot film-page.png
+key Enter
+expect opening=false
+expect 720
+wait 700
+say
+key Esc
+wait 500
+# More Like This: another film's page, then the whole category
+key Down
+expect at=1,0
+key Enter
+expect details=[Film 6
+key Down End
+key Esc
+# Back to the film it was opened from
+expect details=[Film 3
+expect at=1,0
+key Esc
+expect zone=Main
+refuse details=
+# Begun, so it carries on in a row of its own at the top
+expect rows=4 row=[Continue Watching]
+expect title=[Film 3
+key Menu
+expect Remove from Continue Watching
+key Esc
+wait 800
+shot posters.png
+# See More, and back
+key Down
+key Right Right Right Right Right Right Enter
+expect grid=[Drama] titles=26
+key Down
+expect poster=1,0
+key End
+expect poster=3,4
+key Esc
+expect rows=4
+# Searching what is shown
+key Home Up
+type film 1
+expect grid=[] titles=17
+key Down
+expect poster=0,0
+key Esc
+expect rows=4
+key /
+type nothing like it
+expect titles=0
+key Esc
+expect rows=4
+# The category list
+key Home Left
+expect zone=Rail
+key Down Down Down
+key Enter
+expect grid=[Comedy] titles=27
+key Esc
+key Ctrl+3
+expect page=Series
+expect rows=2 row=[Crime]
+key Enter
+expect 2 Seasons
+expect ▶  Play S1 · E1|
+key Enter
+expect now=[Series 2: Night Shift / S1 E1
+expect opening=false
+expect seek=true
+key Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right Right
+expect S1 E2
+expect opening=false
+say
+wait 12000
+key Esc
+expect full=false
+wait 700
+say
+shot series.png
+# The seasons, and an episode
+key Down
+expect at=1,0
+key Right
+expect season=1
+key Left Down
+expect at=2,0
+key Down
+expect at=3,0
+key Up Menu
+expect menu=[S1 E1
+expect Mark Unwatched|Watched up to Here|Mark Season Watched
+key Down Down Enter
+expect Play S2 · E1
+key Esc
+refuse details=
+key Right Menu
+expect menu=[Series
+key Down Enter
+expect row=[
+key Home
+expect row=[★ Favourites]
+quit

@@ -1,0 +1,584 @@
+import { Say, Theme } from "theme.slint";
+import { Words, BackButton, Form, FormRow } from "widgets.slint";
+import { ListView } from "std-widgets.slint";
+
+export enum SportsPart { games, teams, competitions, standings, settings }
+export struct GameCard { home: string, away: string, home-logo: image, away-logo: image, home-score: string, away-score: string, home-mine: bool, away-mine: bool, status: string, live: bool, race: bool }
+// A competition's games. `before` and `after`: there are more to either side.
+export struct GameRow { title: string, logo: image, games: [GameCard], before: bool, after: bool }
+// `stacked`: cricket's scores are too long to share a line. `ink`: 0 white, 1 gold, 2 dim.
+export struct HeroGame { league: string, league-logo: image, race: bool, home: string, away: string, home-logo: image, away-logo: image, home-mine: bool, away-mine: bool, away-big: bool, middle: string, started: bool,
+    stacked: bool, home-score: string, away-score: string, drivers: string, line: string, ink: int, small: string, small-gold: bool, note: string }
+// The preview: the video, or this card in its place.
+export struct GamePane { shown: bool, multi: bool, video: bool, framed: bool, label: string, league: string, league-logo: image, race: bool, home: string, away: string, home-logo: image, away-logo: image, middle: string, long: bool, lines: [string], detail: string, live: bool }
+export struct TeamPick { name: string, note: string, logo: image, on: bool }
+export struct TeamLine { items: [TeamPick] }
+export struct CompPick { name: string, on: bool }
+// `at`: how far down the page it is, in units.
+export struct CompLine { heading: string, at: float, items: [CompPick] }
+export enum TableKind { note, title, heads, team }
+// `form`: 1 won, 0 drawn, -1 lost, oldest first.
+export struct TableLine { kind: TableKind, rank: string, logo: image, name: string, figures: [string], form: [int], zone: color, mine: bool }
+export struct WatchChip { text: string, live: bool }
+export struct WatchRow { chips: [WatchChip] }
+export struct FormLine { result: string, text: string }
+export struct PitchPlayer { jersey: string, name: string, x: float, y: float }
+export struct SubPlayer { text: string, on: bool }
+export struct MatchTeam { name: string, logo: image, score: string, below: bool, overs: string, form: [FormLine], kit: color, dark-digits: bool, formation: string, players: [PitchPlayer], subs: [SubPlayer], note: string }
+export struct StatLine { label: string, home: string, away: string, share: float }
+export enum EventMark { half, goal, yellow, red, sub }
+export struct EventLine { minute: string, mark: EventMark, who: string, off: string, kit: color }
+export struct OrderLine { place: string, name: string, flag: image, right: string, right-dim: bool, mine: bool }
+export struct MatchPage { trouble: string, football: bool, race: bool, league-logo: image, title: string, session: string, when: string, live: bool, stale: string, teams: [MatchTeam], stats: [StatLine], events: [EventLine], order: [OrderLine] }
+
+component Badge inherits Rectangle {
+    in property <length> u;
+    in property <float> size;
+    in property <image> logo;
+    width: size * u; height: size * u; horizontal-stretch: 0;
+    if logo.width > 0: Image { width: 100%; height: 100%; source: logo; image-fit: contain; }
+}
+
+component Pill inherits Rectangle {
+    in property <length> u;
+    in property <string> text;
+    in property <bool> chosen;
+    in property <bool> here;
+    in property <float> size: 12;
+    in property <bool> dot;
+    in property <brush> fill: chosen ? #FFFFFF33 : #FFFFFF14;
+    in property <color> ink: chosen || touch.has-hover ? Theme.text : Theme.muted;
+    callback clicked;
+    out property <length> wanted: word.preferred-width + (dot ? 41 : 28) * u;
+    width: wanted; height: (size * 1.25 + 12) * u; border-radius: 15 * u; horizontal-stretch: 0;
+    background: here ? Theme.mark : fill;
+    accessible-role: button; accessible-label: text; accessible-item-selected: chosen; accessible-action-default => { root.clicked(); }
+    if dot: Rectangle { x: 14 * u; width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: #FF3B3B; }
+    word := Words { u: root.u; x: (dot ? 27 : 14) * u; width: min(self.preferred-width, parent.width - self.x - 14 * u); height: 100%; text: root.text; size: root.size; font-weight: 500; color: here ? Theme.on-mark : ink; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component Panel inherits Rectangle {
+    in property <length> u;
+    border-radius: 20 * u; background: #FFFFFF12; border-width: 1px; border-color: #FFFFFF22;
+}
+
+// Where more is: "▸".
+component More inherits Rectangle {
+    in property <length> u;
+    in property <string> text;
+    in property <string> label;
+    callback clicked;
+    border-radius: 8 * u; background: touch.has-hover ? #FFFFFF66 : #FFFFFF33;
+    accessible-role: button; accessible-label: label; accessible-action-default => { root.clicked(); }
+    Words { u: root.u; width: 100%; height: 100%; text: root.text; size: 12; horizontal-alignment: center; overflow: clip; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component Card inherits Rectangle {
+    in property <length> u;
+    in property <GameCard> g;
+    in property <bool> here;
+    callback clicked; callback pointed; callback menu(length, length);
+    property <color> ink: here ? Theme.on-focus : Theme.text;
+    border-radius: 10 * u; background: here ? Theme.mark : Theme.cell;
+    accessible-role: list-item; accessible-label: g.home + (g.race ? ", " : " v ") + g.away; accessible-description: g.status; accessible-item-selected: here; accessible-action-default => { root.clicked(); }
+    property <length> name-x: g.race ? 9 * u : 31 * u;
+    property <length> beyond: 59 * u;
+    if !g.race: Badge { u: root.u; x: 9 * u; y: 10.5 * u; size: 16; logo: g.home-logo; }
+    if !g.race: Badge { u: root.u; x: 9 * u; y: 29.5 * u; size: 16; logo: g.away-logo; }
+    Words { u: root.u; x: name-x; y: 10.5 * u; width: max(0px, parent.width - beyond - self.x - home-score.width - 4 * u); height: 16 * u; text: g.home; size: 12; font-weight: g.home-mine ? 700 : 400; color: ink; }
+    Words { u: root.u; x: name-x; y: 29.5 * u; width: max(0px, parent.width - beyond - self.x - away-score.width - 4 * u); height: 16 * u; text: g.away; size: 12; font-weight: g.away-mine ? 700 : g.race ? 500 : 400; color: ink; }
+    home-score := Words { u: root.u; x: parent.width - beyond - self.width; y: 10.5 * u; width: self.preferred-width; height: 16 * u; text: g.home-score; size: 13; font-weight: 700; color: ink; overflow: clip; }
+    away-score := Words { u: root.u; x: parent.width - beyond - self.width; y: 29.5 * u; width: self.preferred-width; height: 16 * u; text: g.away-score; size: 13; font-weight: 700; color: ink; overflow: clip; }
+    Text { x: parent.width - self.width - 9 * u; y: 0; width: 44 * u; height: 100%; text: g.status; font-size: 10 * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; horizontal-alignment: right; vertical-alignment: center;
+        font-weight: g.live ? 700 : 400; color: g.live ? (here ? #C62828 : Theme.accent) : here ? Theme.on-focus : Theme.muted; }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        moved => { root.pointed(); }
+        changed has-hover => { if (self.has-hover) { root.pointed(); } }
+        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+    }
+}
+
+// A favourite team's game: both badges large behind it, the teams, the time left to it.
+component Hero inherits Rectangle {
+    in property <length> u;
+    in property <HeroGame> g;
+    in property <bool> here;
+    callback clicked; callback pointed; callback menu(length, length);
+    property <color> gold: Theme.accent;
+    accessible-role: button; accessible-label: g.home + (g.race ? ", " : " v ") + g.away + ". " + g.line; accessible-action-default => { root.clicked(); }
+    if g.home-logo.width > 0: Image { opacity: g.away-big ? 0.18 : 0.28; x: 8 * u; width: (g.away-big ? 140 : 190) * u; height: self.width; source: g.home-logo; image-fit: contain; }
+    if g.away-logo.width > 0: Image { opacity: g.away-big ? 0.28 : 0.18; x: parent.width - self.width - 8 * u; width: (g.away-big ? 190 : 140) * u; height: self.width; source: g.away-logo; image-fit: contain; }
+    VerticalLayout {
+        x: 28 * u; width: parent.width - 44 * u; height: 100%; alignment: center; spacing: 4 * u;
+        HorizontalLayout { spacing: 6 * u; alignment: start; Badge { u: root.u; size: 16; logo: g.league-logo; } Words { u: root.u; text: g.league; size: 11; color: Theme.muted; } }
+        if g.race: Words { u: root.u; text: g.home + " · " + g.away; size: 22; font-weight: 700; }
+        if g.race && g.drivers != "": Words { u: root.u; text: g.drivers; size: 13; }
+        if !g.race && g.stacked: HorizontalLayout { alignment: start; spacing: 10 * u; Words { u: root.u; text: g.home; size: g.home-mine ? 22 : 18; font-weight: g.home-mine ? 700 : 400; } Words { u: root.u; text: g.home-score; size: 20; font-weight: 700; overflow: clip; } }
+        if !g.race && g.stacked: HorizontalLayout { alignment: start; spacing: 10 * u; Words { u: root.u; text: g.away; size: g.away-mine ? 22 : 18; font-weight: g.away-mine ? 700 : 400; } Words { u: root.u; text: g.away-score; size: 20; font-weight: 700; overflow: clip; } }
+        if !g.race && !g.stacked: HorizontalLayout {
+            alignment: start; spacing: 13 * u;
+            Words { u: root.u; text: g.home; size: g.home-mine ? 22 : 18; font-weight: g.home-mine ? 700 : 400; }
+            Words { u: root.u; text: g.middle; size: 22; font-weight: g.started ? 700 : 400; overflow: clip; }
+            Words { u: root.u; text: g.away; size: g.away-mine ? 22 : 18; font-weight: g.away-mine ? 700 : 400; }
+        }
+        Words { u: root.u; text: g.line; size: 16; font-weight: 500; color: g.ink == 1 ? gold : g.ink == 2 ? Theme.muted : Theme.text; }
+        if g.small != "": Words { u: root.u; text: g.small; size: 12; color: g.small-gold ? gold : Theme.muted; }
+        HorizontalLayout {
+            padding-top: 6 * u; spacing: 8 * u; alignment: start;
+            Pill { u: root.u; text: Say.of(Say.lang, "Stats / All Streams"); here: root.here; clicked => { root.clicked(); } }
+            Words { u: root.u; text: g.note; size: 11; color: Theme.muted; }
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        changed has-hover => { if (self.has-hover) { root.pointed(); } }
+        pointer-event(e) => { if (e.button == PointerEventButton.right && e.kind == PointerEventKind.down) { root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y); } }
+    }
+}
+
+component ScoreCard inherits Rectangle {
+    in property <length> u;
+    in property <GamePane> p;
+    Panel { u: root.u; width: 100%; height: 100%; }
+    VerticalLayout {
+        x: 14 * u; width: parent.width - 28 * u; height: 100%; alignment: center;
+        HorizontalLayout { alignment: center; spacing: 6 * u; Badge { u: root.u; size: 16; logo: p.league-logo; } Words { u: root.u; text: p.league; size: 11; color: Theme.muted; } }
+        if p.race: Words { u: root.u; height: 28 * u; text: p.home; size: 16; font-weight: 700; horizontal-alignment: center; }
+        if p.race: Words { u: root.u; text: p.away; size: 13; horizontal-alignment: center; }
+        if p.race && p.middle != "": Words { u: root.u; height: 38 * u; text: p.middle; size: 24; font-weight: 700; horizontal-alignment: center; }
+        for l in p.lines: Words { u: root.u; text: l; size: 12; horizontal-alignment: center; }
+        if !p.race: HorizontalLayout {
+            padding-top: 10 * u; alignment: center;
+            VerticalLayout { width: 110 * u; spacing: 4 * u; HorizontalLayout { alignment: center; Badge { u: root.u; size: 46; logo: p.home-logo; } } Words { u: root.u; text: p.home; size: 12; horizontal-alignment: center; } }
+            Words { u: root.u; width: (p.long ? 100 : 80) * u; text: p.middle; size: p.long ? 14 : 24; font-weight: 700; horizontal-alignment: center; overflow: clip; letter-spacing: 0; }
+            VerticalLayout { width: 110 * u; spacing: 4 * u; HorizontalLayout { alignment: center; Badge { u: root.u; size: 46; logo: p.away-logo; } } Words { u: root.u; text: p.away; size: 12; horizontal-alignment: center; } }
+        }
+        if p.detail != "": Words { u: root.u; height: 20 * u; text: p.detail; size: 11; color: p.live ? Theme.accent : Theme.muted; horizontal-alignment: center; }
+    }
+}
+
+component Switch inherits Rectangle {
+    in property <length> u;
+    in property <bool> on;
+    in property <bool> here;
+    width: 44 * u; height: 24 * u; border-radius: 12 * u; background: on ? Theme.accent : here ? #00000040 : #FFFFFF40;
+    Rectangle { x: (on ? 23 : 3) * u; width: 18 * u; height: 18 * u; border-radius: 9 * u; background: white; animate x { duration: 120ms; } }
+}
+
+export component SportsHub inherits Rectangle {
+    in property <length> u;
+    in property <SportsPart> part;
+    in property <string> sport;
+    // The arrow keys are on: 0 the pages, 1 the days, 2 the box (0 the game, 1 the preview), 3 and on the list. The other pages count from 1.
+    in property <int> at-row;
+    in property <int> at-col;
+    in property <bool> active;
+    in property <[string]> days;
+    in property <int> day;
+    in property <string> stale;
+    in property <[HeroGame]> heroes;
+    in property <int> hero;
+    in property <string> hero-empty;
+    in property <GamePane> pane;
+    in property <bool> hole; // the video is behind the preview
+    in property <[GameRow]> rows;
+    in property <string> empty;
+    in property <[string]> leagues;
+    in property <int> league;
+    in property <[string]> mine;
+    in property <[TeamLine]> teams;
+    in property <string> teams-note;
+    in property <string> teams-empty;
+    in property <[CompLine]> comps;
+    in property <float> comps-h;
+    in property <string> table-league;
+    in property <[TableLine]> table;
+    in property <string> table-empty;
+    in property <int> bold;
+    in property <[FormRow]> settings;
+    in-out property <int> settings-current;
+    callback open-part(int); callback open-day(int); callback open-hero; callback hero-step(int); callback hero-pointed; callback hero-menu(length, length); callback open-pane; callback add-pane; callback pane-pointed;
+    callback open-game(int, int); callback game-pointed(int, int); callback game-menu(int, int, length, length); callback slide(int, int);
+    callback pick-league(int); callback drop-team(int); callback pick-team(int, int); callback pick-comp(int, int); callback pick-table; callback setting-chosen(int, int); callback sized;
+
+    // As many across as fit: four games and three teams on a TV.
+    property <length> list-w: root.width - 72 * u;
+    out property <int> across: max(2, floor((list-w / u + 6) / 212));
+    out property <int> teams-across: max(1, floor(((root.width - 282 * u) / u + 6) / 212));
+    changed across => { sized(); }
+    changed teams-across => { sized(); }
+    // On whole pixels: the panel's pieces round the video meet without a seam.
+    property <length> pane-h: round(192 * u / 1phx) * 1phx;
+    property <length> pane-w: round(pane-h * 16 / 9 / 1phx) * 1phx;
+    out property <length> pane-x: round((root.width - 34 * u - pane-w) / 1phx) * 1phx;
+    out property <length> pane-y: round(146 * u / 1phx) * 1phx;
+    out property <length> pane-width: pane-w;
+    out property <length> pane-height: pane-h;
+    out property <length> sport-x: pills.x; out property <length> below-pills: 92 * u;
+    out property <length> table-y: 134 * u;
+
+    public function show-game(r: int) { if (r * 82 * u + list.content-y < 0px) { list.content-y = -r * 82 * u; } else if ((r + 1) * 82 * u + list.content-y > list.visible-height + 6 * u) { list.content-y = min(0px, list.visible-height + 6 * u - (r + 1) * 82 * u); } }
+    public function top-games() { list.content-y = 0px; }
+    public function show-league(i: int) { if (i * 31 * u + left.content-y < 0px) { left.content-y = -i * 31 * u; } else if ((i + 1) * 31 * u + left.content-y > left.visible-height) { left.content-y = min(0px, left.visible-height - (i + 1) * 31 * u); } }
+    public function show-team(r: int) { if (r * 36 * u + grid.content-y < 0px) { grid.content-y = -r * 36 * u; } else if ((r + 1) * 36 * u + grid.content-y > grid.visible-height) { grid.content-y = min(0px, grid.visible-height - (r + 1) * 36 * u); } }
+    public function show-comp(at: float, end: float) { if (at * u + comp-list.content-y < 0px) { comp-list.content-y = -at * u; } else if (end * u + comp-list.content-y > comp-list.height) { comp-list.content-y = min(0px, comp-list.height - end * u); } }
+    public function show-table(r: int) { if (r * 30 * u + lines.content-y < 0px) { lines.content-y = -r * 30 * u; } else if ((r + 1) * 30 * u + lines.content-y > lines.visible-height) { lines.content-y = min(0px, lines.visible-height - (r + 1) * 30 * u); } }
+    public function show-setting(i: int) { form.show(i); }
+
+    clip: true;
+    pills := HorizontalLayout {
+        x: 24 * u; y: 62 * u; width: self.preferred-width; height: 27 * u; spacing: 8 * u;
+        for t[i] in root.width < 850 * u ? [sport + " ▾", Say.of(Say.lang, "Games"), Say.of(Say.lang, "Teams"), Say.of(Say.lang, "Competitions"), Say.of(Say.lang, "Standings"), Say.of(Say.lang, "Settings")] : [Say.of(Say.lang, "Sport: ") + sport + " ▾", Say.of(Say.lang, "Games"), Say.of(Say.lang, "Favourite Teams"), Say.of(Say.lang, "Favourite Competitions"), Say.of(Say.lang, "Standings"), Say.of(Say.lang, "SportsHub Settings")]: Pill {
+            u: root.u; text: t; here: active && at-row == 0 && at-col == i;
+            chosen: i == (part == SportsPart.games ? 1 : part == SportsPart.teams ? 2 : part == SportsPart.competitions ? 3 : part == SportsPart.standings ? 4 : 5);
+            clicked => { root.open-part(i); }
+        }
+    }
+
+    // --- Games ---
+    if part == SportsPart.games: HorizontalLayout {
+        x: 24 * u; y: 98 * u; width: self.preferred-width; height: 27 * u; spacing: 8 * u;
+        for t[i] in days: Pill { u: root.u; text: t; chosen: i == day; here: active && at-row == 1 && at-col == i; clicked => { root.open-day(i); } }
+        if stale != "": Words { u: root.u; text: "  " + stale; size: 11; color: Theme.muted; }
+    }
+    if part == SportsPart.games: Rectangle {
+        x: 24 * u; y: 136 * u; width: parent.width - 48 * u; height: 212 * u;
+        if !hole: Panel { u: root.u; width: 100%; height: 100%; }
+        // Its tint goes round the video, not over it.
+        if hole: Rectangle {
+            property <length> px: pane-x - parent.x;
+            property <length> py: pane-y - parent.y;
+            width: 100%; height: 100%; border-radius: 20 * u; clip: true;
+            Rectangle { x: 0; y: 0; width: px; height: 100%; background: #FFFFFF12; }
+            Rectangle { x: px; y: 0; width: pane-w; height: py; background: #FFFFFF12; }
+            Rectangle { x: px; y: py + pane-h; width: pane-w; height: parent.height - self.y; background: #FFFFFF12; }
+            Rectangle { x: px + pane-w; y: 0; width: parent.width - self.x; height: 100%; background: #FFFFFF12; }
+        }
+        if hole: Rectangle { width: 100%; height: 100%; border-radius: 20 * u; border-width: 1px; border-color: #FFFFFF22; }
+        box := Rectangle {
+            x: 12 * u; y: 10 * u; width: max(0px, parent.width - pane-w - 32 * u); height: 192 * u; clip: true;
+            for g[i] in heroes: Hero {
+                u: root.u; x: 0; y: (i - hero) * 200 * u; width: 100%; height: 192 * u; g: g; here: active && at-row == 2 && at-col == 0 && i == hero;
+                animate y { duration: 160ms; easing: ease-out; }
+                clicked => { root.open-hero(); } pointed => { root.hero-pointed(); } menu(x, y) => { root.hero-menu(x, y); }
+            }
+            if heroes.length == 0: Text { x: 20 * u; width: parent.width - 40 * u; height: 100%; text: hero-empty; font-size: 12 * u; letter-spacing: 0.5 * u; color: Theme.muted; horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap; }
+        }
+        if hero > 0: More { u: root.u; x: box.x + (box.width - self.width) / 2; y: 1 * u; width: 40 * u; height: 19 * u; text: "▴"; label: Say.of(Say.lang, "The game before"); clicked => { root.hero-step(-1); } }
+        if hero < heroes.length - 1: More { u: root.u; x: box.x + (box.width - self.width) / 2; y: parent.height - self.height - 1 * u; width: 40 * u; height: 19 * u; text: "▾"; label: Say.of(Say.lang, "The next game"); clicked => { root.hero-step(1); } }
+    }
+    if part == SportsPart.games && pane.shown: Rectangle {
+        property <bool> here: active && at-row == 2 && at-col == 1;
+        x: pane-x; y: pane-y; width: pane-w; height: pane-h;
+        accessible-role: button; accessible-label: pane.label != "" ? pane.label : pane.home + " v " + pane.away; accessible-action-default => { root.open-pane(); }
+        if !pane.video: ScoreCard { u: root.u; width: 100%; height: 100%; p: pane; }
+        if pane.video && pane.framed: Rectangle { width: 100%; height: 100%; border-width: 1px; border-color: #FFFFFF59; }
+        if here && pane.label == "": Rectangle { width: 100%; height: 100%; border-radius: 16 * u; border-width: 2 * u; border-color: Theme.mark; }
+        if pane.label != "": Rectangle {
+            x: 8 * u; y: parent.height - self.height - 8 * u; width: min(parent.width - 16 * u - (pane.multi ? 130 * u : 0px), word.preferred-width + 20 * u); height: 24 * u; border-radius: 10 * u; background: here || pane-touch.has-hover ? Theme.text : #00000059;
+            word := Words { u: root.u; x: 10 * u; width: parent.width - 20 * u; height: 100%; text: pane.label; size: 11; color: here || pane-touch.has-hover ? Theme.on-mark : Theme.text; }
+        }
+        pane-touch := TouchArea { mouse-cursor: pointer; clicked => { root.open-pane(); } changed has-hover => { if (self.has-hover) { root.pane-pointed(); } } }
+        if pane.multi: Rectangle {
+            property <bool> lit: (active && at-row == 2 && at-col == 2) || adds.has-hover;
+            x: parent.width - self.width - 8 * u; y: parent.height - self.height - 8 * u; width: also.preferred-width + 20 * u; height: 24 * u; border-radius: 10 * u; background: lit ? Theme.text : #00000059;
+            accessible-role: button; accessible-label: Say.of(Say.lang, "Add to Multi-Watch"); accessible-action-default => { root.add-pane(); }
+            also := Words { u: root.u; x: 10 * u; width: self.preferred-width; height: 100%; text: Say.of(Say.lang, "Add to Multi-Watch"); size: 11; color: lit ? Theme.on-mark : Theme.text; overflow: clip; }
+            adds := TouchArea { mouse-cursor: pointer; clicked => { root.add-pane(); } }
+        }
+    }
+    if part == SportsPart.games: Panel { u: root.u; x: 24 * u; y: 356 * u; width: parent.width - 48 * u; height: max(0px, parent.height - 368 * u); }
+    if part == SportsPart.games && rows.length == 0: Words { u: root.u; x: 36 * u; y: 356 * u; width: parent.width - 72 * u; height: max(0px, parent.height - 368 * u); text: empty; size: 12; color: Theme.muted; horizontal-alignment: center; }
+    list := ListView {
+        visible: part == SportsPart.games;
+        x: 36 * u; y: 362 * u; width: list-w + 12 * u; height: max(0px, parent.height - 380 * u);
+        for row[r] in rows: Rectangle {
+            property <length> card-w: (list-w - (across - 1) * 6 * u) / across;
+            height: 82 * u;
+            Badge { u: root.u; x: 2 * u; y: 1 * u; size: 14; logo: row.logo; }
+            Words { u: root.u; x: 22 * u; y: 0; width: list-w - self.x; height: 16 * u; text: row.title; size: 11; font-weight: 500; }
+            for g[c] in row.games: Card {
+                u: root.u; x: c * (card-w + 6 * u); y: 20 * u; width: card-w; height: 56 * u; g: g; here: active && at-row == r + 3 && at-col == c;
+                clicked => { root.open-game(r, c); } pointed => { root.game-pointed(r, c); } menu(x, y) => { root.game-menu(r, c, x, y); }
+            }
+            if row.after: More { u: root.u; x: list-w - 5 * u; y: 28 * u; width: 15 * u; height: 40 * u; text: "▸"; label: Say.of(Say.lang, "More of ") + row.title; clicked => { root.slide(r, 1); } }
+            if row.before: More { u: root.u; x: 0; y: 28 * u; width: 15 * u; height: 40 * u; text: "◂"; label: Say.of(Say.lang, "Back in ") + row.title; clicked => { root.slide(r, -1); } }
+        }
+    }
+
+    // --- Favourite teams ---
+    Rectangle {
+        visible: part == SportsPart.teams;
+        x: 24 * u; y: 104 * u; width: parent.width - 48 * u; height: max(0px, parent.height - 116 * u);
+        Panel { u: root.u; x: 0; width: 210 * u; height: 100%; }
+        left := ListView {
+            x: 8 * u; y: 8 * u; width: 198 * u; height: parent.height - 16 * u;
+            for t[i] in leagues: Rectangle { height: 31 * u; Pill { u: root.u; x: 0; y: 0; width: min(self.wanted, 188 * u); text: t; chosen: i == league; here: active && at-row == i + 1 && at-col == -1; clicked => { root.pick-league(i); } } }
+        }
+        Panel { u: root.u; x: 222 * u; width: parent.width - self.x; height: 100%; }
+        Words { u: root.u; x: 234 * u; y: 12 * u; width: parent.width - self.x; height: 16 * u; text: Say.of(Say.lang, "Your Teams (Click One to Remove It)"); size: 13; font-weight: 500; }
+        if mine.length == 0: Words { u: root.u; x: 234 * u; y: 34 * u; width: parent.width - self.x - 12 * u; height: 27 * u; text: teams-note; size: 12; color: Theme.muted; }
+        Flickable {
+            x: 234 * u; y: 34 * u; width: parent.width - self.x - 12 * u; height: 27 * u; content-width: my-pills.preferred-width; content-height: self.height;
+            content-x: active && at-row == 1 && at-col >= 0 && my-pills.preferred-width > self.width ? min(0px, max(self.width - my-pills.preferred-width, -at-col * 110 * u)) : 0px;
+            my-pills := HorizontalLayout { width: self.preferred-width; height: 27 * u; spacing: 6 * u; for t[i] in mine: Pill { u: root.u; text: "★ " + t; chosen: true; here: active && at-row == 1 && at-col == i; clicked => { root.drop-team(i); } } }
+        }
+        if teams-empty != "": Words { u: root.u; x: 234 * u; y: 70 * u; width: parent.width - self.x; height: 20 * u; text: teams-empty; size: 12; color: Theme.muted; }
+        grid := ListView {
+            property <length> wide: root.width - 48 * u - 246 * u;
+            x: 234 * u; y: 66 * u; width: wide; height: max(0px, parent.height - 74 * u);
+            for row[r] in teams: Rectangle {
+                height: 36 * u;
+                for t[c] in row.items: Rectangle {
+                    property <bool> here: active && at-row == r + 2 && at-col == c;
+                    property <length> w: (grid.wide - (teams-across - 1) * 6 * u) / teams-across;
+                    x: c * (w + 6 * u); y: 0; width: w; height: 32 * u; border-radius: 10 * u; background: here ? Theme.mark : pick.has-hover ? Theme.light : Theme.cell;
+                    accessible-role: checkbox; accessible-label: t.name; accessible-checkable: true; accessible-checked: t.on; accessible-action-default => { root.pick-team(r, c); }
+                    Badge { u: root.u; x: 8 * u; size: 20; logo: t.logo; }
+                    Words { u: root.u; x: 34 * u; y: t.note != "" ? 2 * u : 0px; width: parent.width - 60 * u; height: t.note != "" ? 15 * u : parent.height; text: t.name; size: 12; color: here ? Theme.on-focus : Theme.text; }
+                    if t.note != "": Words { u: root.u; x: 34 * u; y: 17 * u; width: parent.width - 60 * u; height: 13 * u; text: t.note; size: 10; color: here ? #555555 : Theme.muted; }
+                    Words { u: root.u; x: parent.width - 24 * u; width: 18 * u; height: 100%; text: t.on ? "★" : "☆"; size: 14; color: t.on ? Theme.accent : here ? Theme.on-focus : Theme.muted; overflow: clip; }
+                    pick := TouchArea { mouse-cursor: pointer; clicked => { root.pick-team(r, c); } }
+                }
+            }
+        }
+    }
+
+    // --- Favourite competitions ---
+    Panel {
+        visible: part == SportsPart.competitions;
+        u: root.u; x: 24 * u; y: 104 * u; width: parent.width - 48 * u; height: max(0px, parent.height - 116 * u);
+        comp-list := Flickable {
+            x: 12 * u; y: 12 * u; width: parent.width - 24 * u; height: parent.height - 24 * u; content-width: self.width; content-height: comps-h * u; interactive: false;
+            for row[r] in comps: Rectangle {
+                x: 0; y: row.at * u; width: comp-list.width; height: (row.heading != "" ? 63 : 40) * u;
+                if row.heading != "": Words { u: root.u; x: 0; y: 0; height: 17 * u; text: row.heading; size: 14; font-weight: 700; }
+                for t[c] in row.items: Rectangle {
+                    property <bool> here: active && at-row == r + 1 && at-col == c;
+                    property <length> w: (parent.width - 8 * u) / 2;
+                    x: c * (w + 8 * u); y: parent.height - 40 * u; width: w; height: 40 * u; border-radius: 10 * u; background: here ? Theme.mark : comp.has-hover ? Theme.light : Theme.cell;
+                    accessible-role: AccessibleRole.switch; accessible-label: t.name; accessible-checkable: true; accessible-checked: t.on; accessible-action-default => { root.pick-comp(r, c); }
+                    Words { u: root.u; x: 12 * u; width: parent.width - 80 * u; height: 100%; text: t.name; size: 13; color: here ? Theme.on-focus : Theme.text; }
+                    Switch { u: root.u; x: parent.width - self.width - 12 * u; on: t.on; here: here; }
+                    comp := TouchArea { mouse-cursor: pointer; clicked => { root.pick-comp(r, c); } }
+                }
+            }
+        }
+    }
+
+    // --- Standings ---
+    if part == SportsPart.standings && table-league != "": Pill { u: root.u; x: 24 * u; y: 104 * u; text: table-league + " ▾"; here: active && at-row == 1; clicked => { root.pick-table(); } }
+    Panel {
+        visible: part == SportsPart.standings && table-league != "";
+        u: root.u; x: 24 * u; y: 142 * u; width: parent.width - 48 * u; height: max(0px, parent.height - 154 * u);
+        lines := ListView {
+            x: 12 * u; y: 10 * u; width: parent.width - 24 * u; height: parent.height - 20 * u;
+            for l[r] in table: Rectangle {
+                height: 30 * u;
+                property <bool> here: active && at-row == r + 2 && l.kind == TableKind.team;
+                property <color> ink: here ? Theme.on-focus : l.kind == TableKind.team ? (l.mine ? Theme.accent : Theme.text) : Theme.muted;
+                if l.kind == TableKind.note || l.kind == TableKind.title: Words { u: root.u; x: 0; width: parent.width; height: 100%; text: l.name; size: l.kind == TableKind.note ? 11 : 13; font-weight: l.kind == TableKind.note ? 400 : 500; color: l.kind == TableKind.note ? Theme.muted : Theme.text; }
+                if l.kind == TableKind.team || l.kind == TableKind.heads: Rectangle {
+                    x: 0; y: 0; width: lines.width - 4 * u; height: 28 * u; border-radius: 8 * u; background: here ? Theme.mark : l.kind == TableKind.team ? #FFFFFF0D : transparent;
+                    accessible-role: list-item; accessible-label: l.rank + " " + l.name;
+                    Rectangle { x: 0; width: 4 * u; height: 20 * u; background: l.zone; }
+                    Words { u: root.u; x: 4 * u; width: 28 * u; height: 100%; text: l.rank; size: 12; color: ink; horizontal-alignment: right; overflow: clip; }
+                    Badge { u: root.u; x: 42 * u; size: 18; logo: l.logo; }
+                    Words { u: root.u; x: 68 * u; width: 190 * u; height: 100%; text: l.name; size: 12; font-weight: l.mine ? 700 : 400; color: ink; }
+                    for f[i] in l.figures: Words { u: root.u; x: (258 + i * 40) * u; width: 40 * u; height: 100%; text: f; size: 12; font-weight: i == bold ? 700 : 400; color: ink; horizontal-alignment: center; overflow: clip; letter-spacing: 0; }
+                    if l.kind == TableKind.heads && l.name != "": Rectangle { }
+                    for f[i] in l.form: Rectangle {
+                        x: (274 + l.figures.length * 40 + i * 20) * u; width: 16 * u; height: 16 * u; border-radius: 8 * u; background: f > 0 ? #2E7D32 : f < 0 ? #C62828 : #757575;
+                        Words { u: root.u; width: 100%; height: 100%; text: f > 0 ? "✓" : f < 0 ? "✕" : "–"; size: 10; font-weight: 700; horizontal-alignment: center; overflow: clip; letter-spacing: 0; }
+                    }
+                }
+            }
+        }
+        if table.length == 0: Words { u: root.u; width: 100%; height: 100%; text: table-empty; size: 13; color: Theme.muted; horizontal-alignment: center; }
+    }
+    if part == SportsPart.standings && table-league == "": Words { u: root.u; x: 24 * u; y: 104 * u; height: 20 * u; text: Say.of(Say.lang, "No tables for this sport"); size: 13; color: Theme.muted; }
+
+    // --- Its settings ---
+    form := Form {
+        visible: part == SportsPart.settings;
+        x: 24 * u; y: 104 * u; width: min(860px, parent.width - 48 * u); height: max(0px, parent.height - 112 * u);
+        rows: settings; current <=> settings-current; active: root.active && at-row > 0; chosen(id, by) => { root.setting-chosen(id, by); }
+    }
+}
+
+// --- A game's own page ---
+
+component Pitch inherits Rectangle {
+    in property <length> u;
+    in property <MatchTeam> t;
+    property <length> m: 4 * u;
+    border-radius: 12 * u; clip: true;
+    for i in 10: Rectangle { x: i * parent.width / 10; width: parent.width / 10 + 1px; height: 100%; background: mod(i, 2) == 0 ? #1B5E20 : #226B27; }
+    Rectangle { x: m; y: m; width: parent.width - 2 * m; height: parent.height - 2 * m; border-width: 1 * u; border-color: #FFFFFF8C; }
+    Rectangle { width: 1 * u; height: parent.height - 2 * m; background: #FFFFFF8C; }
+    Rectangle { width: parent.height * 0.32; height: self.width; border-radius: self.width / 2; border-width: 1 * u; border-color: #FFFFFF8C; }
+    Rectangle { x: m; width: parent.width * 0.13; height: parent.height * 0.56; border-width: 1 * u; border-color: #FFFFFF8C; }
+    Rectangle { x: parent.width - m - self.width; width: parent.width * 0.13; height: parent.height * 0.56; border-width: 1 * u; border-color: #FFFFFF8C; }
+    Words { u: root.u; x: parent.width - self.width - 6 * u; y: 6 * u; width: self.preferred-width; height: 13 * u; text: t.formation; size: 10; color: #FFFFFFCC; overflow: clip; }
+    for p in t.players: Rectangle {
+        width: 26 * u + name.preferred-width; height: 13 * u; border-radius: 3 * u; clip: true; background: #FFFFFFF2;
+        x: max(0px, min(root.width - self.width, root.width * p.x - self.width / 2)); y: max(0px, min(root.height - self.height, root.height * p.y - self.height / 2));
+        Rectangle { x: 0; width: 18 * u; background: t.kit; Words { u: root.u; width: 100%; height: 100%; text: p.jersey; size: 9; font-weight: 700; color: t.dark-digits ? #14213D : white; horizontal-alignment: center; overflow: clip; } }
+        name := Words { u: root.u; x: 22 * u; width: self.preferred-width; height: 100%; text: p.name; size: 9; font-weight: 500; color: #14213D; overflow: clip; }
+    }
+}
+
+component Stats inherits Rectangle {
+    in property <length> u;
+    in property <[StatLine]> stats;
+    in property <bool> home;
+    for s[i] in stats: Rectangle {
+        y: i * 23 * u; height: 20 * u;
+        Words { u: root.u; x: 0; width: 44 * u; height: 100%; text: s.home; size: 11; color: home ? Theme.text : Theme.muted; }
+        Words { u: root.u; x: 44 * u; y: 0; width: parent.width - 88 * u; height: 13 * u; text: s.label; size: 10; color: Theme.muted; horizontal-alignment: center; }
+        Rectangle {
+            x: 44 * u; y: 14 * u; width: parent.width - 88 * u; height: 4 * u; border-radius: 2 * u; clip: true; background: home ? #FFFFFF55 : Theme.accent;
+            Rectangle { x: 0; width: parent.width * s.share; background: home ? Theme.accent : #A0A8C8; }
+        }
+        Words { u: root.u; x: parent.width - self.width; width: 44 * u; height: 100%; text: s.away; size: 11; color: home ? Theme.muted : Theme.text; horizontal-alignment: right; }
+    }
+}
+
+export component MatchView inherits Rectangle {
+    in property <length> u;
+    in property <MatchPage> m;
+    in property <[WatchRow]> watch;
+    in property <int> at-row; // 0 and 1 the channels, 2 what can be scrolled
+    in property <int> at-col;
+    in property <bool> active;
+    in property <bool> waiting;
+    callback open-chip(int, int); callback back;
+    property <length> top: (watch.length > 1 ? 90 : 56) * u;
+    property <length> body-h: max(0px, root.height - top - 14 * u);
+    property <bool> on-list: active && at-row == 2;
+    public function scroll(by: int) -> bool {
+        if (m.race) { if (by < 0 && order.content-y >= 0px) { return false; } order.content-y = min(0px, max(order.content-y - by * 60 * u, order.visible-height - order.content-height)); return true; }
+        if (by < 0 && events.content-y >= 0px) { return false; }
+        events.content-y = min(0px, max(events.content-y - by * 60 * u, events.height - events.content-height));
+        return true;
+    }
+    public function begin() { events.content-y = 0px; order.content-y = 0px; chips.content-x = 0px; }
+    clip: true;
+    out := BackButton { u: root.u; x: 24 * u; y: (watch.length > 1 ? 36 : 19) * u; clicked => { root.back(); } }
+    Image { x: out.x + out.width + 14 * u; y: (watch.length > 1 ? 42 : 25) * u; width: 18 * u; height: 18 * u; source: @image-url("icons/live.svg"); colorize: Theme.muted; accessible-role: image; accessible-label: "Where to Watch"; }
+    chips := Flickable {
+        x: out.x + out.width + 42 * u; y: 20 * u; width: parent.width - self.x - 24 * u; height: (watch.length > 1 ? 62 : 28) * u; content-width: max(first.preferred-width, self.width); content-height: self.height;
+        first := VerticalLayout {
+            width: self.preferred-width; height: 100%; spacing: 6 * u;
+            for row[r] in watch: HorizontalLayout {
+                height: 28 * u; spacing: 6 * u; alignment: start;
+                for c[i] in row.chips: Pill {
+                    u: root.u; text: c.text; dot: c.live; size: 13; fill: Theme.cell; ink: Theme.text; here: active && at-row == r && at-col == i; clicked => { root.open-chip(r, i); }
+                    // The arrow keys bring it into view.
+                    changed here => { if (self.here) { chips.content-x = min(0px, max(-self.x + 20 * u, chips.width - chips.content-width)); } }
+                }
+            }
+        }
+    }
+    if m.trouble != "": Words { u: root.u; width: 100%; height: 100%; text: m.trouble; size: 14; color: Theme.muted; horizontal-alignment: center; }
+
+    // The teams, the score and how they have been doing.
+    if m.trouble == "" && !m.race: Panel {
+        u: root.u; x: 24 * u; y: top; width: 190 * u; height: body-h; clip: true;
+        Badge { u: root.u; x: 12 * u; y: 12 * u; size: 44; logo: m.league-logo; }
+        Words { u: root.u; x: 60 * u; y: 24 * u; width: parent.width - self.x - 12 * u; height: 17 * u; text: m.when; size: 13; font-weight: 700; color: m.live ? Theme.accent : Theme.muted; horizontal-alignment: right; }
+        Words { u: root.u; x: 60 * u; y: 41 * u; width: parent.width - self.x - 12 * u; height: 13 * u; text: m.stale; size: 10; color: Theme.muted; horizontal-alignment: right; }
+        for t[i] in m.teams: Rectangle {
+            x: 12 * u; y: 66 * u + i * (body-h - 78 * u) / 2; width: parent.width - 24 * u; height: (body-h - 78 * u) / 2; clip: true;
+            Badge { u: root.u; x: 0; y: 2 * u; size: 32; logo: t.logo; }
+            Text { x: 40 * u; y: t.below ? 0px : -1 * u; width: parent.width - self.x - (t.below ? 0px : points.width + 6 * u); height: t.below ? 18 * u : 38 * u; text: t.name; font-size: 15 * u; font-weight: 700; color: Theme.text; wrap: word-wrap; overflow: elide; vertical-alignment: center; }
+            points := Words { u: root.u; x: t.below ? 40 * u : parent.width - self.width; y: t.below ? 18 * u : t.overs != "" ? 0px : 4 * u; width: self.preferred-width; height: t.below ? 20 * u : 27 * u; text: t.score; size: t.below ? 18 : 22; font-weight: 700; overflow: clip; letter-spacing: 0; }
+            if t.overs != "": Words { u: root.u; x: 40 * u; y: (t.below ? 38 : 27) * u; width: parent.width - self.x; height: 13 * u; text: t.overs; size: 10; color: Theme.muted; horizontal-alignment: t.below ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; }
+            if t.form.length > 0: Words { u: root.u; x: 0; y: (t.overs != "" ? 54 : 42) * u; height: 14 * u; text: Say.of(Say.lang, "Recent Form"); size: 11; color: Theme.muted; }
+            for f[n] in t.form: Rectangle {
+                x: 0; y: ((t.overs != "" ? 71 : 59) + n * 15) * u; width: parent.width; height: 15 * u;
+                Rectangle { x: 0; width: 18 * u; height: 13 * u; border-radius: 4 * u; background: f.result == "W" ? #2E7D32 : f.result == "L" ? #C62828 : #757575; Words { u: root.u; width: 100%; height: 100%; text: f.result; size: 10; font-weight: 700; horizontal-alignment: center; overflow: clip; } }
+                Words { u: root.u; x: 24 * u; width: parent.width - self.x; height: 100%; text: f.text; size: 11; }
+            }
+        }
+    }
+    if m.trouble == "" && !m.race: Rectangle {
+        x: 222 * u; y: top; width: parent.width - self.x - (m.football ? 202 : 24) * u; height: body-h;
+        for t[i] in m.teams: Panel {
+            property <length> subs-w: t.subs.length > 0 ? 130 * u : 0px;
+            u: root.u; x: 0; y: i * (body-h + 8 * u) / 2; width: 100%; height: (body-h - 8 * u) / 2; clip: true;
+            if t.players.length > 0: Pitch { u: root.u; x: 12 * u; y: 12 * u; width: parent.width - 24 * u - subs-w; height: parent.height - 24 * u; t: t; }
+            if t.players.length == 0 && m.stats.length > 0: Stats { u: root.u; x: 12 * u; y: 12 * u; width: parent.width - 24 * u - subs-w; height: parent.height - 24 * u; stats: m.stats; home: i == 0; }
+            if t.note != "": Words { u: root.u; x: 12 * u; y: m.stats.length > 0 ? parent.height - 26 * u : 0px; width: parent.width - 24 * u; height: m.stats.length > 0 ? 14 * u : parent.height; text: t.note; size: m.stats.length > 0 ? 11 : 12; color: Theme.muted; horizontal-alignment: m.stats.length > 0 ? TextHorizontalAlignment.left : TextHorizontalAlignment.center; }
+            if t.subs.length > 0: Words { u: root.u; x: parent.width - 130 * u; y: 12 * u; height: 14 * u; text: Say.of(Say.lang, "Subs"); size: 11; font-weight: 700; color: Theme.muted; }
+            for s[n] in t.subs: Words { u: root.u; x: parent.width - 130 * u; y: (28 + n * 12) * u; width: 118 * u; height: 12 * u; text: s.text; size: 10; color: s.on ? Theme.accent : Theme.text; }
+        }
+    }
+    Panel {
+        visible: m.trouble == "" && !m.race && m.football;
+        u: root.u; x: parent.width - 194 * u; y: top; width: 170 * u; height: body-h; clip: true;
+        border-width: on-list ? 2 * u : 1px; border-color: on-list ? Theme.mark : #FFFFFF22;
+        Words { u: root.u; x: 10 * u; y: 10 * u; height: 15 * u; text: Say.of(Say.lang, "Match Events"); size: 12; font-weight: 700; }
+        if m.events.length == 0: Text { x: 10 * u; y: 31 * u; width: parent.width - 20 * u; text: Say.of(Say.lang, "Goals, cards and subs appear here from kick-off"); font-size: 11 * u; letter-spacing: 0.5 * u; color: Theme.muted; wrap: word-wrap; }
+        events := Flickable {
+            x: 10 * u; y: 31 * u; width: parent.width - 16 * u; height: max(0px, parent.height - 41 * u); content-width: self.width; content-height: happened.preferred-height; interactive: false;
+            happened := VerticalLayout {
+                width: parent.width - 6 * u; spacing: 4 * u; alignment: start;
+                for e in m.events: Rectangle {
+                    height: max(13 * u, who.preferred-height + (e.off != "" ? 11 * u : 0px));
+                    if e.mark != EventMark.half: Rectangle { x: 0; width: 3 * u; background: e.kit; }
+                    Words { u: root.u; x: 8 * u; width: 42 * u; height: 100%; text: e.minute; size: 10; font-weight: 700; color: Theme.muted; overflow: clip; }
+                    if e.mark == EventMark.goal: Image { x: 50 * u; width: 10 * u; height: 10 * u; source: @image-url("icons/sports.svg"); }
+                    if e.mark == EventMark.yellow || e.mark == EventMark.red: Rectangle { x: 51 * u; width: 7 * u; height: 10 * u; border-radius: 1 * u; background: e.mark == EventMark.red ? #E53935 : #FDD835; }
+                    if e.mark == EventMark.sub: Words { u: root.u; x: 49 * u; width: 14 * u; height: 100%; text: "⇄"; size: 10; color: Theme.accent; overflow: clip; }
+                    who := Text { x: (e.mark == EventMark.half ? 50 : 66) * u; y: e.off != "" ? 0px : (parent.height - self.height) / 2; width: parent.width - self.x; height: self.preferred-height; text: e.who; font-size: 10 * u; letter-spacing: 0.5 * u; color: e.mark == EventMark.half ? Theme.muted : Theme.text; wrap: word-wrap; }
+                    if e.off != "": Words { u: root.u; x: 66 * u; y: parent.height - 11 * u; width: parent.width - self.x; height: 11 * u; text: "↓ " + e.off; size: 9; color: Theme.muted; }
+                }
+            }
+        }
+        // How far down the list is.
+        if events.content-height > events.height: Rectangle {
+            x: parent.width - 8 * u; y: events.y; width: 3 * u; height: events.height; border-radius: 1.5 * u; background: #FFFFFF22;
+            Rectangle { y: -events.content-y / events.content-height * parent.height; height: parent.height * (events.height / events.content-height); border-radius: 1.5 * u; background: #FFFFFF99; }
+        }
+    }
+
+    // A session, a tournament or a day of snooker.
+    if m.trouble == "" && m.race: Panel {
+        u: root.u; x: 24 * u; y: top; width: 240 * u; height: body-h;
+        VerticalLayout {
+            x: 12 * u; y: 12 * u; width: parent.width - 24 * u; height: self.preferred-height; spacing: 4 * u; alignment: start;
+            HorizontalLayout { alignment: start; Badge { u: root.u; size: 44; logo: m.league-logo; } }
+            Text { text: m.title; font-size: 17 * u; font-weight: 700; color: Theme.text; wrap: word-wrap; }
+            Text { text: m.session; font-size: 14 * u; color: Theme.text; wrap: word-wrap; }
+            Words { u: root.u; text: m.when; size: 13; font-weight: 700; color: m.live ? Theme.accent : Theme.muted; }
+            if m.stale != "": Words { u: root.u; text: m.stale; size: 10; color: Theme.muted; }
+        }
+    }
+    Panel {
+        visible: m.trouble == "" && m.race;
+        u: root.u; x: 272 * u; y: top; width: parent.width - self.x - 24 * u; height: body-h;
+        border-width: on-list ? 2 * u : 1px; border-color: on-list ? Theme.mark : #FFFFFF22;
+        order := ListView {
+            x: 12 * u; y: 12 * u; width: parent.width - 24 * u; height: max(0px, parent.height - 24 * u);
+            for o in m.order: Rectangle {
+                property <color> ink: o.mine ? Theme.accent : Theme.text;
+                height: 26 * u;
+                Rectangle {
+                    x: 0; y: 0; width: order.width - 4 * u; height: 24 * u; border-radius: 8 * u; background: #FFFFFF0D;
+                    if o.place != "": Words { u: root.u; x: 10 * u; width: 28 * u; height: 100%; text: o.place; size: 12; font-weight: 700; color: ink; }
+                    if o.place != "": Badge { u: root.u; x: 38 * u; size: 16; logo: o.flag; }
+                    Words { u: root.u; x: (o.place != "" ? 62 : 10) * u; width: parent.width - self.x - right.width - 20 * u; height: 100%; text: o.name; size: 12; font-weight: o.mine ? 700 : 400; color: ink; }
+                    right := Words { u: root.u; x: parent.width - self.width - 14 * u; width: self.preferred-width; height: 100%; text: o.right; size: 11; color: o.right-dim ? Theme.muted : Theme.text; overflow: clip; }
+                }
+            }
+        }
+        if m.order.length == 0: Words { u: root.u; x: 12 * u; y: 12 * u; height: 16 * u; text: Say.of(Say.lang, "Results appear here once the session starts."); size: 12; color: Theme.muted; }
+    }
+    if waiting: Words { u: root.u; width: 100%; height: 100%; text: Say.of(Say.lang, "Loading…"); size: 13; color: Theme.muted; horizontal-alignment: center; }
+}

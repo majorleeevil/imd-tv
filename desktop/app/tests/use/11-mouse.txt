@@ -1,0 +1,29 @@
+# The top bar, the category list over the guide and beside it, the picture in the corner.
+expect guide=0/13
+expect zone=Main
+click 100 395
+expect zone=Rail
+click 900 600
+expect zone=Main
+expect page=Live
+expect playing=-1
+click 505 52
+expect page=Movies
+click 915 52
+expect page=Settings
+section Live TV
+expect settings=[Live TV
+expect Autoplay While Scrolling
+key Ctrl+1
+click 150 466
+expect playing=0
+expect opening=false
+expect hero=[7  UK: Channel 7 FHD / 
+expect / FULL HD 50 FPS MONO]
+picture
+shot corner.png
+click 1000 200
+expect full=true
+key Esc
+expect full=false
+quit

@@ -1,0 +1,33 @@
+# Back with the mouse alone: a settings page's Back and each part of its path, See More, a film's page and a game's.
+expect guide=0/13
+key Ctrl+,
+wait 300
+section Channels & Categories/Categories/Manage Provider Categories/Live
+expect settings=[Channels & Categories › Categories › Manage Provider Categories › Live:
+click 490 115
+expect settings=[Channels & Categories › Categories › Manage Provider Categories: Live=›
+# Two levels at once, to the row it was entered from
+click 640 115
+expect settings=[Channels & Categories:
+section Channels & Categories/Categories/Languages & Countries
+expect Match Desktop Language
+click 985 115
+expect settings=[Channels & Categories › Categories:
+key Ctrl+2
+expect rows=3
+click 1160 500
+expect grid=[Drama]
+click 100 100
+expect rows=3
+click 150 500
+expect details=[Film 3
+click 100 45
+refuse details=
+key Ctrl+4
+expect spot=0,1
+key Down Down Down Menu
+key Down Enter
+expect match=[Bristol
+click 80 45
+expect match=none
+quit

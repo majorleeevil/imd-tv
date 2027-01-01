@@ -1,0 +1,44 @@
+import { Theme, Look } from "theme.slint";
+import { Words, BackButton } from "widgets.slint";
+import { ListView } from "std-widgets.slint";
+import { Poster, PosterCard } from "vod.slint";
+import { Person, PersonCard } from "person.slint";
+
+// A line of a list over a title's page: a heading, or people or titles side by side. `first`: which of all of them starts it.
+export struct OverRow { heading: string, people: [Person], posters: [Poster], first: int, h: float }
+
+// Everyone in a title, or the playlists' titles with someone or like another (StarringPage, TitleListPage).
+export component Over inherits Rectangle {
+    in property <length> u;
+    in property <string> title;
+    in property <string> note;
+    in property <[OverRow]> rows;
+    in property <float> pitch: 125; // from one poster to the next
+    in property <float> person: 100;
+    in property <int> at;
+    in property <bool> active;
+    callback open(int);
+    callback menu(int, length, length);
+    callback back;
+    public function show(from: float, to: float) { if (from * u + list.content-y < 0px) { list.content-y = -from * u; } else if (to * u + list.content-y > list.visible-height) { list.content-y = max(-from * u, list.visible-height - to * u); } }
+    public function top() { list.content-y = 0px; }
+    background: Theme.look == Look.xcube ? Theme.film : Theme.ground;
+    clip: true;
+    TouchArea { scroll-event(e) => { return accept; } }
+    out := BackButton { u: root.u; x: 50 * u; y: 18 * u; clicked => { root.back(); } }
+    Words { u: root.u; x: 50 * u; y: 54 * u; width: parent.width - 100 * u; height: 34 * u; text: title; size: 26; font-weight: 500; }
+    if note != "": Words { u: root.u; x: 50 * u; y: 102 * u; width: parent.width - 100 * u; height: 18 * u; text: note; size: 14; color: Theme.muted; }
+    list := ListView {
+        x: 42 * u; y: 96 * u; width: parent.width - self.x; height: max(0px, parent.height - self.y);
+        for r in rows: Rectangle {
+            height: r.h * u;
+            if r.heading != "": Words { u: root.u; x: 8 * u; y: 8 * u; width: parent.width - 58 * u; height: 18 * u; text: r.heading; size: 14; font-weight: 600; color: Theme.muted; }
+            for p[c] in r.people: PersonCard { u: root.u; x: (8 + c * person) * u; y: 4 * u; size: 80; p: p; here: active && r.first + c == at; open => { root.open(r.first + c); } }
+            for p[c] in r.posters: Rectangle {
+                x: (8 + c * pitch) * u; y: 8 * u; width: 116 * u;
+                PosterCard { u: root.u; x: 0; y: 0; p: p; here: active && r.first + c == at; open => { root.open(r.first + c); } menu(x, y) => { root.menu(r.first + c, x, y); } }
+                Text { x: 3 * u; y: 177 * u; width: 110 * u; height: min(self.preferred-height, 30 * u); text: p.title; color: Theme.text; font-size: 12 * Theme.film-k * u; letter-spacing: 0.5 * u; wrap: word-wrap; overflow: elide; }
+            }
+        }
+    }
+}
