@@ -1,5 +1,6 @@
 #!/bin/sh
 # Makes dist/IMD-TV-macos-arm64.zip, with mpv inside. Needs Homebrew, on an Apple silicon Mac.
+# Homebrew's libraries run on the macOS they are made on, or newer, so the app does too.
 set -eu
 cd "$(dirname "$0")/.."
 brew install mpv dylibbundler
@@ -24,10 +25,15 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleIconFile</key><string>imd-tv</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
+<key>LSMinimumSystemVersion</key><string>$(sw_vers -productVersion | cut -d. -f1).0</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
 dylibbundler -od -b -x "$app/Contents/MacOS/imd-tv" -d "$app/Contents/libs" -p @executable_path/../libs/
+# It gives mpv the same search path twice, and macOS 15 opens nothing with that. None is needed: every library is named by its place.
+for f in "$app"/Contents/MacOS/imd-tv "$app"/Contents/libs/*; do
+    while install_name_tool -delete_rpath @executable_path/../libs/ "$f" 2> /dev/null; do :; done
+done
 codesign --force --deep -s - "$app"
 out=target/macos
 rm -rf "$out"

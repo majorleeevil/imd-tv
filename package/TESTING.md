@@ -4,7 +4,7 @@ It installs nothing, and takes about fifteen minutes.
 
 ## Open it
 - **Windows:** unzip it, then open `imd-tv.exe`. If Windows says "unknown publisher", choose **More info**, then **Run anyway**.
-- **Mac (Apple silicon only):** unzip it and try to open the app once. If macOS blocks it, go to System Settings > Privacy & Security and choose **Open Anyway**.
+- **Mac (Apple silicon, macOS 15 or newer):** unzip it and try to open the app once. If macOS blocks it, go to System Settings > Privacy & Security and choose **Open Anyway**.
 - **Linux:** make the `.AppImage` file executable, then open it.
 
 ## 1. The automatic test
