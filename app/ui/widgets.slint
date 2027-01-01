@@ -70,12 +70,12 @@ export component ScrollingLine inherits Rectangle {
     property <length> over: max(0px, whole - root.width);
     property <bool> away;
     property <duration> run: still ? 0ms : over / u * 24ms;
-    property <bool> still; // another text starts at its beginning at once
+    property <bool> still: true; // it hasn't moved yet; another text starts at its beginning at once
     clip: true;
     accessible-role: AccessibleRole.text; accessible-label: text;
     changed text => { still = true; away = false; wait.restart(); }
     changed on => { still = true; away = false; }
-    wait := Timer { interval: over / u * 24ms + Theme.scroll-wait; running: on && over > 1px; triggered => { still = false; away = !away; } }
+    wait := Timer { interval: run + Theme.scroll-wait; running: on && over > 1px; triggered => { still = false; away = !away; } }
     words := Text { x: away ? -over : 0px; y: 0; width: self.preferred-width; height: 100%; vertical-alignment: center; text: root.text; color: ink; font-size: size * u; font-weight: weight; letter-spacing: gap; wrap: no-wrap; animate x { duration: run; easing: linear; } }
 }
 
