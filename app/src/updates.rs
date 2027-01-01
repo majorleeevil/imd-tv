@@ -91,6 +91,7 @@ fn fetch(http: &Http, url: &str, sum: &str, to: &Path, say: &dyn Fn(u64)) -> Res
         if part > told { told = part; say(part); }
     }
     out.sync_all()?;
+    drop(out);
     if hash.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>() == sum { return Ok(()); }
     let _ = fs::remove_file(to);
     Err(Error::data("the download is damaged"))

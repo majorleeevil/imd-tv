@@ -417,7 +417,7 @@ mod tests {
     use std::{io::{Read, Write}, net::TcpListener, sync::atomic::AtomicUsize};
 
     #[test] fn only_streams_and_files_are_opened() {
-        for ok in ["http://h/1.ts", "HTTPS://h/x", "rtsp://h", "udp://@239.0.0.1:1234", std::env::temp_dir().join("film.mkv").to_str().unwrap(), "file:///x.ts"] { assert!(allowed(ok), "{ok}"); }
+        for ok in ["http://h/1.ts", "HTTPS://h/x", "rtsp://h", "udp://@239.0.0.1:1234", std::env::temp_dir().join("film.mkv").to_str().unwrap(), if cfg!(windows) { "file:///C:/x.ts" } else { "file:///x.ts" }] { assert!(allowed(ok), "{ok}"); }
         for no in ["av://lavfi:testsrc", "edl://x", "memory://x", "fd://0", "smb://h/x", "appending://x", "relative.ts", "-", "lua://x"] { assert!(!allowed(no), "{no}"); }
     }
     #[test] fn a_playlist_cannot_name_another_computer() {
