@@ -771,7 +771,9 @@ mod tests {
         let t = |m: i64| clock(m * MINUTE, &s);
         assert_eq!(headline(&p(now - 5, now + 50), now * MINUTE, &s), format!("55m · Started at {}", t(now - 5)));
         assert_eq!(headline(&p(now + 5, now + 145), now * MINUTE, &s), format!("2h 20m · Starts at {}", t(now + 5)));
-        assert_eq!(headline(&p(now, now + 60), (now + 60) * MINUTE, &s), format!("1h 0m · Aired at {}", t(now)));
+        // The last hour of a day is aired the day before.
+        let on = Some(day(now * MINUTE)).filter(|d| *d != day((now + 60) * MINUTE)).map_or(String::new(), |d| format!(" · {d}"));
+        assert_eq!(headline(&p(now, now + 60), (now + 60) * MINUTE, &s), format!("1h 0m · Aired at {}{on}", t(now)));
         let old = p(now - 3 * 1440, now - 3 * 1440 + 30);
         assert_eq!(headline(&old, now * MINUTE, &s), format!("30m · Aired at {} · {}", t(now), day(old.start)));
         assert_eq!(headline(&ProgrammeRow { id: 0, ..p(now, now + 60) }, now * MINUTE, &s), "", "made from the channel's name");
