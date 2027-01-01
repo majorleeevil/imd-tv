@@ -18,7 +18,8 @@ import androidx.media3.extractor.ts.TsPayloadReader
 /** For .ts files: Media3 looks for the last time stamp in the final 110 KB only. A 4K or high-bitrate recording has none there, so
  *  it had no length and couldn't be skipped through (#311); 1.1 MB covers those too. */
 @OptIn(UnstableApi::class)
-internal fun fileExtractors() = DefaultExtractorsFactory().setTsExtractorTimestampSearchBytes(6000 * TsExtractor.TS_PACKET_SIZE)
+internal fun fileExtractors() = DefaultExtractorsFactory().setTsExtractorTimestampSearchBytes(TS_SEARCH_BYTES)
+internal const val TS_SEARCH_BYTES = 6000 * TsExtractor.TS_PACKET_SIZE
 
 /**
  * Some channels send video packets with no timestamp. Media3 before 1.9 throws IllegalArgumentException on them, so the channel
@@ -47,7 +48,7 @@ internal class GuardedExtractors(private val captions: List<androidx.media3.comm
                 // Rich (HDHomeRun, 21 Dec): a channel that never starts; its log should show what the stream holds.
                 .also { r -> android.util.Log.i("IptvTs", "stream type 0x%02x %s%s".format(streamType, esInfo.language ?: "", if (r == null) " (not played)" else "")) }
                 ?.let { if (streamType == TsExtractor.TS_STREAM_TYPE_H264 || streamType == TsExtractor.TS_STREAM_TYPE_H265) TimestampGuard(it) else it }
-        }, TsExtractor.DEFAULT_TIMESTAMP_SEARCH_BYTES))
+        }, TS_SEARCH_BYTES)) // catch-up .ts is a file too (#311); a live stream has no end to search
     }
 }
 
