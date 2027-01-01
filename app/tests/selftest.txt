@@ -20,6 +20,8 @@ picture
 key Esc
 key Esc
 expect full=false
+# macOS takes a second to bring the window back
+wait 2000
 key 5
 expect now=[5 
 click 75 297
