@@ -1,9 +1,9 @@
 # Testing IMD TV on your computer
 
-It installs nothing, and takes about fifteen minutes.
+It takes about fifteen minutes.
 
 ## Open it
-- **Windows:** unzip it, then open `imd-tv.exe`. If Windows says "unknown publisher", choose **More info**, then **Run anyway**.
+- **Windows:** open `IMD-TV-Setup.exe`; IMD TV is then in the Start menu, and under Installed apps to take it off again. Or, to install nothing, unzip `IMD-TV-windows.zip` and open `imd-tv.exe`. If Windows says "unknown publisher", choose **More info**, then **Run anyway**.
 - **Mac (Apple silicon, macOS 15 or newer):** unzip it and try to open the app once. If macOS blocks it, go to System Settings > Privacy & Security and choose **Open Anyway**.
 - **Linux:** make the `.AppImage` file executable, then open it.
 

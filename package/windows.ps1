@@ -1,4 +1,4 @@
-# Makes dist\IMD-TV-windows.zip, with mpv inside. Needs Visual Studio's C++ tools and 7-Zip, as GitHub's Windows machines have.
+# Makes dist\IMD-TV-Setup.exe and dist\IMD-TV-windows.zip, with mpv inside. Needs Visual Studio's C++ tools, 7-Zip and Inno Setup 6, as GitHub's Windows machines have.
 # $MpvUrl and $MpvSha256: one release of https://github.com/shinchiro/mpv-winbuild-cmake (mpv-dev-x86_64-*.7z).
 param([Parameter(Mandatory)][string]$MpvUrl, [Parameter(Mandatory)][string]$MpvSha256)
 $ErrorActionPreference = 'Stop'
@@ -23,4 +23,6 @@ $env:PATH += ";$((Resolve-Path target\mpv).Path)"
 cargo test --release --workspace
 cargo build --release -p imd-tv
 Compress-Archive -Force target\release\imd-tv.exe, target\mpv\libmpv-2.dll, package\TESTING.md, LICENSE, app\ui\*-OFL.txt dist\IMD-TV-windows.zip
+$version = (cargo pkgid -p imd-tv) -replace '.*[#@]'
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" package\windows.iss
 Get-ChildItem dist
