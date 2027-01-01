@@ -1,3 +1,5 @@
+size 960 600
+wait 300
 expect page=Home
 key Ctrl+1
 expect guide=0/20
@@ -20,9 +22,9 @@ key Esc
 expect full=false
 key 5
 expect now=[5 
-click 100 395
+click 75 297
 expect zone=Rail
-click 100 166
+click 75 125
 expect rail=1/
 key Menu
 expect menu=[Test channel
