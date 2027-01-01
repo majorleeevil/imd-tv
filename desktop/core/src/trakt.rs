@@ -376,7 +376,8 @@ mod tests {
         assert_eq!(x.trakt().account(), None);
         let t = x.connected();
         assert_eq!((t.code().unwrap().code.as_str(), t.account().as_deref(), x.trakt().account().as_deref()), ("ABCD1234", Some("sam"), Some("sam")));
-        assert!(!x.db.state("secret_trakt").unwrap().unwrap().contains("a1"));
+        // With its quotes: what is sealed looks random, and two letters turn up in it now and then.
+        assert!(!x.db.state("secret_trakt").unwrap().unwrap().contains("\"a1\""));
     }
     #[test] fn a_refused_code_or_a_stop_ends_the_sign_in() {
         let x = Setup::new();
