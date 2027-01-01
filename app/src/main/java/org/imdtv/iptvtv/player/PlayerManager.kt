@@ -134,7 +134,7 @@ class PlayerManager(private val context: Context) {
         if (player.playbackState != Player.STATE_IDLE || wantedDecoder == audioDecoder && wantedBufferSeconds == bufferSeconds) return
         // Idle with a stream (a failed one waiting to retry): the new player must load it again, or it stays empty.
         val u = url
-        if (u != null) { this.url = null; reload(u, userAgent, login, vod, drm, null) } else applyDecoder()
+        if (u != null) { this.url = null; reload(u, userAgent, login, vod, drm, null, clipMs) } else applyDecoder()
     }
 
     /** Media3 1.5's subtitle renderer never forgets a network error, and from then on can keep the player buffering for good,
@@ -535,6 +535,8 @@ class PlayerManager(private val context: Context) {
                 if (badDecoder)
                     videoDecoderName?.let { d -> if (skipUrl != url) skipVideo = emptySet(); skipUrl = url; skipVideo = skipVideo + d; Log.w(TAG, "video decoder $d gave no picture: trying the next one")
                         player.stop() } // releases the decoder: a reload with the same format would keep it
+                else if (player.videoFormat != null && isAmlogicCodec2(videoDecoderName))
+                    player.stop() // release stalled Amlogic Codec2 instance instead of flush-reusing a zombied decoder
                 // #265: a merged channel's source that never starts, or freezes again soon after a reload, gives way to the next one.
                 val again = android.os.SystemClock.elapsedRealtime().let { t -> (t - lastStall < STALL_AGAIN_MS).also { lastStall = t } }
                 // Not on a quick provider's first try (it answers the second), nor when only the picture decoder is at fault.
@@ -642,9 +644,10 @@ class PlayerManager(private val context: Context) {
             else -> afterLast(http)
         }
         // #50: a live .ts whose PMT declares no captions (IPTV restreams drop it) got no caption track; HLS already gets CC1.
-        val factory = if (vod) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter), fileExtractors())
+        // Regular VOD (vod && clipMs == 0) stays on DefaultExtractorsFactory; catch-up TS gets non-IDR/guards without synthetic captions.
+        val factory = if (!shouldUseGuardedExtractors(vod, clipMs)) DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter), fileExtractors())
             else DefaultMediaSourceFactory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter),
-                GuardedExtractors(LIVE_CAPTIONS))
+                GuardedExtractors(if (vod) emptyList() else LIVE_CAPTIONS))
         spec?.let { factory.setDrmSessionManagerProvider(drmSessions(it, http)) }
         // Its own retry only reads the ended buffer's error again (3 s lost on each refused channel): scheduleRetry() opens a new one.
         if (shift is Timeshift) factory.setLoadErrorHandlingPolicy(object : androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy() {
@@ -653,11 +656,29 @@ class PlayerManager(private val context: Context) {
         // A stream format with no module in the app (e.g. Smooth Streaming) throws here: report it, don't crash.
         val source = try {
             val item = mediaItem(if (shift is HlsShift) "${HlsShift.ROOT}/index.m3u8" else req.url, spec, asHls, asDash)
-            val dash = item.localConfiguration!!.let { androidx.media3.common.util.Util.inferContentTypeForUriAndMimeType(it.uri, it.mimeType) } == C.CONTENT_TYPE_DASH
+            val contentType = item.localConfiguration!!.let { androidx.media3.common.util.Util.inferContentTypeForUriAndMimeType(it.uri, it.mimeType) }
+            val dash = contentType == C.CONTENT_TYPE_DASH
+            val hls = contentType == C.CONTENT_TYPE_HLS
             if (dash && !vod && spec?.keysJson != null) androidx.media3.exoplayer.dash.DashMediaSource.Factory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
                 .setManifestParser(ClearKeyManifest(spec.keysJson)).setDrmSessionManagerProvider(drmSessions(spec, http))
                 .apply { @Suppress("DEPRECATION") experimentalParseSubtitlesDuringExtraction(true) } // as DefaultMediaSourceFactory does: without it subtitles fail
                 .createMediaSource(item)
+            else if (shouldUseNonIdrHls(hls, vod, clipMs, item.localConfiguration!!.subtitleConfigurations.isNotEmpty())) {
+                // European/DVB-derived IPTV HLS streams commonly use Open-GOP non-IDR I-frames (nal_type=1, zero IDR nal_type=5).
+                // Without FLAG_ALLOW_NON_IDR_KEYFRAMES, SampleQueue never sees a sync frame and MediaCodecVideoRenderer gets 0 frames forever.
+                // Regular VOD (vod && clipMs == 0) and items with external subtitle files stay on DefaultMediaSourceFactory.
+                val hlsSource = androidx.media3.exoplayer.hls.HlsMediaSource.Factory(DefaultDataSource.Factory(context, upstream).setTransferListener(readCounter))
+                    .setExtractorFactory(
+                        androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory(
+                            androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES,
+                            /* exposeCea608WhenMissingDeclarations = */ true,
+                        )
+                    )
+                    .apply { spec?.let { setDrmSessionManagerProvider(drmSessions(it, http)) } }
+                    .createMediaSource(item)
+                val clip = item.clippingConfiguration
+                if (clipMs > 0) androidx.media3.exoplayer.source.ClippingMediaSource(hlsSource, clip.startPositionUs, clip.endPositionUs) else hlsSource
+            }
             else factory.createMediaSource(item)
         } catch (e: IllegalStateException) {
             Log.w(TAG, "unsupported stream format ${tail(url)}", e)
@@ -911,11 +932,11 @@ class PlayerManager(private val context: Context) {
         if (startMs > 0) player.seekTo(startMs)
     }
 
-    private fun reload(u: String, userAgent: String?, login: Login?, vod: Boolean, drm: Drm?, positionMs: Long?) {
+    private fun reload(u: String, userAgent: String?, login: Login?, vod: Boolean, drm: Drm?, positionMs: Long?, lengthMs: Long = 0) {
         val server = serverRecording?.takeIf { it.first == u }
         if (server != null) playRecording(u, positionMs ?: 0, server.second)
         else if (org.imdtv.iptvtv.recording.isRecordingLocation(u)) playRecording(u, positionMs ?: 0)
-        else play(u, userAgent, login, vod, drm, startMs = positionMs ?: 0)
+        else play(u, userAgent, login, vod, drm, startMs = positionMs ?: 0, lengthMs = lengthMs)
     }
 
     /** Moves the player to [view] without re-preparing, so playback continues uninterrupted. */
@@ -980,7 +1001,7 @@ class PlayerManager(private val context: Context) {
     /** The stream playing now, or the one [toForeground] will resume. */
     val currentUrl: String? get() = url ?: resume?.url
 
-    private data class Resume(val url: String, val userAgent: String?, val login: Login?, val positionMs: Long?, val vod: Boolean, val drm: Drm?, val paused: Boolean)
+    private data class Resume(val url: String, val userAgent: String?, val login: Login?, val positionMs: Long?, val vod: Boolean, val drm: Drm?, val paused: Boolean, val clipMs: Long = 0)
     private var login: Login? = null
     private var drm: Drm? = null
     private var resume: Resume? = null
@@ -989,7 +1010,7 @@ class PlayerManager(private val context: Context) {
     fun toBackground() {
         val u = url ?: return
         val vod = player.isCurrentMediaItemSeekable && player.duration != C.TIME_UNSET
-        resume = Resume(u, userAgent, login, if (vod) player.currentPosition else null, this.vod, drm, paused = this.vod && !player.playWhenReady)
+        resume = Resume(u, userAgent, login, if (vod) player.currentPosition else null, this.vod, drm, paused = this.vod && !player.playWhenReady, clipMs = clipMs)
         stop()
     }
 
@@ -997,7 +1018,7 @@ class PlayerManager(private val context: Context) {
     fun toForeground() {
         val r = resume ?: return
         resume = null
-        reload(r.url, r.userAgent, r.login, r.vod, r.drm, r.positionMs)
+        reload(r.url, r.userAgent, r.login, r.vod, r.drm, r.positionMs, r.clipMs)
         if (r.paused) player.playWhenReady = false
     }
 
@@ -1108,6 +1129,28 @@ fun playErrorText(context: Context, e: PlaybackException): String = (e.cause as?
 /** An Xtream live link's HLS form: "…/123.ts" → "…/123.m3u8", keeping a query or "|headers". */
 internal fun m3u8Link(link: String) = link.replace(Regex("""\.ts(?=$|[?|])""", RegexOption.IGNORE_CASE), ".m3u8")
 
+internal fun shouldUseGuardedExtractors(vod: Boolean, clipMs: Long): Boolean = !vod || clipMs > 0L
+
+internal fun shouldUseNonIdrHls(isHls: Boolean, vod: Boolean, clipMs: Long, hasSideSubtitles: Boolean): Boolean =
+    isHls && (!vod || clipMs > 0L) && !hasSideSubtitles
+
+internal fun isAmlogicCodec2(name: String?): Boolean = name?.startsWith("c2.amlogic", ignoreCase = true) == true
+
+internal fun sameInitData(a: List<ByteArray>, b: List<ByteArray>): Boolean =
+    a.size == b.size && a.indices.all { a[it].contentEquals(b[it]) }
+
+// NVIDIA Shield (#76) & Amlogic Codec2 (Chromecast Sabrina): reusing c2.amlogic.* across channels
+// can stick mResChStat in C2_RESOLUTION_CHANGING and kill the decoder on the next flush
+// ("onAllocBufferTask failed. thread stopped"). A fresh decoder takes ~20 ms.
+internal fun shouldBypassCodecReuse(codecName: String, oldFormat: Format, newFormat: Format): Boolean =
+    codecName.startsWith("OMX.Nvidia") && (oldFormat.width != newFormat.width || oldFormat.height != newFormat.height) ||
+        isAmlogicCodec2(codecName) && (
+            oldFormat.width != newFormat.width || oldFormat.height != newFormat.height ||
+                oldFormat.sampleMimeType != newFormat.sampleMimeType ||
+                !sameInitData(oldFormat.initializationData, newFormat.initializationData) ||
+                (oldFormat.initializationData.isEmpty() && !oldFormat.codecs.equals(newFormat.codecs, ignoreCase = true))
+        )
+
 /**
  * Media3's video renderer with the stream's pixel aspect ratio kept. On Android 11+ Media3 takes the decoder's
  * sar-width/sar-height over the stream's; decoders on some boxes (Thomson 140, Kickpi KP1, issue #1) report 1:1 for
@@ -1125,10 +1168,8 @@ private class StreamAspectVideoRenderer(
         }
         super.onOutputFormatChanged(format, mediaFormat)
     }
-    // NVIDIA Shield, channel to channel: the decoder kept from a 1080p channel refused the SD one's size ("Wrong cropped rect (0, 0, 1920, 1080)
-    // vs. frame (1024, 576)") and showed green and stale pictures (#76): a new size gets a new decoder.
     override fun canReuseCodec(codecInfo: androidx.media3.exoplayer.mediacodec.MediaCodecInfo, oldFormat: Format, newFormat: Format): androidx.media3.exoplayer.DecoderReuseEvaluation =
-        if (codecInfo.name.startsWith("OMX.Nvidia") && (oldFormat.width != newFormat.width || oldFormat.height != newFormat.height))
+        if (shouldBypassCodecReuse(codecInfo.name, oldFormat, newFormat))
             androidx.media3.exoplayer.DecoderReuseEvaluation(codecInfo.name, oldFormat, newFormat, androidx.media3.exoplayer.DecoderReuseEvaluation.REUSE_RESULT_NO,
                 androidx.media3.exoplayer.DecoderReuseEvaluation.DISCARD_REASON_WORKAROUND)
         else super.canReuseCodec(codecInfo, oldFormat, newFormat)
@@ -1136,7 +1177,7 @@ private class StreamAspectVideoRenderer(
     // picture stopped with the sound still playing. A new surface gets a fresh decoder there instead.
     // Only Codec2 (#169 was c2.amlogic on Android 14): Android 9 Fire TV's OMX.amlogic got a fresh decoder on every move to full screen
     // and its picture stood still for up to 4 s until the next key frame (22 Dec). shortcut: if an OMX box loses pictures, add it back for those.
-    override fun codecNeedsSetOutputSurfaceWorkaround(name: String) = name.startsWith("c2.amlogic", ignoreCase = true) || super.codecNeedsSetOutputSurfaceWorkaround(name)
+    override fun codecNeedsSetOutputSurfaceWorkaround(name: String) = isAmlogicCodec2(name) || super.codecNeedsSetOutputSurfaceWorkaround(name)
     private fun decoderSarIsSquare(m: android.media.MediaFormat) =
         m.containsKey(SAR_W) && m.containsKey(SAR_H) && m.getInteger(SAR_W) == m.getInteger(SAR_H)
     internal companion object { const val SAR_W = "sar-width"; const val SAR_H = "sar-height" }
