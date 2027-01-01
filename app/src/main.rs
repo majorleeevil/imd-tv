@@ -213,6 +213,24 @@ fn wheel(w: &MainWindow) {
     });
 }
 
+/// macOS can bring a window back from full screen in the size it was first opened with: this puts it back where it was.
+fn come_back(w: &MainWindow) -> Timer {
+    let (w, t) = (w.as_weak(), Timer::default());
+    let (mut before, mut big, mut left) = (None, None, 0);
+    t.start(TimerMode::Repeated, Duration::from_millis(300), move || {
+        let Some(w) = w.upgrade() else { return };
+        let (w, now) = (w.window(), (w.window().position(), w.window().size()));
+        if w.is_fullscreen() { (big, left) = (Some(now.1), 20); return; }
+        if left == 0 { before = Some(now); return; }
+        // It keeps the size of the screen until it has shrunk.
+        left -= 1;
+        if big == Some(now.1) { return; }
+        left = 0;
+        if let Some((at, size)) = before && size != now.1 && !w.is_maximized() { w.set_size(size); w.set_position(at); }
+    });
+    t
+}
+
 fn run() -> Result<ExitCode, String> {
     let dir = data_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{} can't be used: {e}", dir.display()))?;
@@ -286,6 +304,7 @@ fn run() -> Result<ExitCode, String> {
     minute.start(TimerMode::Repeated, Duration::from_secs(1), move || { let m = imd_core::now_ms() / 60_000; if m != last { last = m; if let Some(a) = app() { a.minute(); } } if let Some(a) = app() { a.sports.tick(&a); a.rec.remind(&a); a.measure(); } });
     due.start(TimerMode::Repeated, Duration::from_secs(600), || if let Some(a) = app() { a.update(false, false) });
     drop(a);
+    let _back = cfg!(target_os = "macos").then(|| come_back(&w));
     let failed = Rc::new(std::cell::Cell::new(false));
     let _script = if selftest::on() { Some(script::play(&w, selftest::SCRIPT, failed.clone())) } else { arg("--script").map(|f| script::run(&w, &f, failed.clone())) };
 
