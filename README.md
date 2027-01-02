@@ -546,6 +546,12 @@ the first beta.
 2. If Windows says "Windows protected your PC", choose **More info › Run anyway**. The app isn't signed with a paid certificate.
 3. Follow the installer. It doesn't need an administrator. IMD TV is then in the Start menu.
 
+> [!NOTE]
+> **"Smart App Control blocked an app"?** That Windows 11 feature blocks apps that aren't signed, and can't make an exception
+> for one app. IMD TV only runs with it turned off, in **Windows Security › App & browser control › Smart App Control
+> settings**. That lowers protection for the whole PC, and some versions of Windows 11 can't turn it back on without a reset.
+> If you'd rather keep it on, please wait for a signed version: we're looking into it.
+
 Without installing: unzip [IMD-TV-windows.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-windows.zip) and open `imd-tv.exe`.
 
 </details>
