@@ -19,5 +19,22 @@ key Ctrl+f
 type news
 wait 1000
 shot small-search.png
+# Save at the end of a form that scrolls: what is wrong shows at its top, above Type
+key Esc
+size 1000 533
+key Ctrl+,
+section Playlists & Servers/Playlists
+pick Add Playlist
+expect dialog=[Add a playlist
+wait 300
+wheel 500 400 -900
+wait 300
+click 500 420
+expect starting with http
+wait 300
+shot small-wrong.png
+click 500 164
+expect dialog=[Type
+key Esc Esc
 size 1280 760
 quit
