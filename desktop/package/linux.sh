@@ -23,7 +23,9 @@ cp LICENSE NOTICE app/ui/*-OFL.txt "$app/usr/share/doc/imd-tv/"
 python3 package/licences.py > "$app/usr/share/doc/imd-tv/THIRD-PARTY.txt"
 # Its own strip is too old for libraries from newer systems.
 export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1 LDAI_OUTPUT=dist/IMD-TV-x86_64.AppImage
+# The system's own: an older one beside a newer libxkbcommon-x11 crashes at the start.
 "$tools/linuxdeploy" --appdir "$app" --executable target/release/imd-tv \
+    --exclude-library 'libxkbcommon*' --exclude-library 'libwayland-*' \
     --desktop-file package/imd-tv.desktop --icon-file package/imd-tv.png --output appimage
 if [ ! -x "$tools/nfpm" ]; then
     curl -fsSL -o "$tools/nfpm.tar.gz" https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
