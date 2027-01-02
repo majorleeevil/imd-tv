@@ -40,9 +40,9 @@ Or download [imd-tv.apk](https://github.com/majorleeevil/imd-tv/releases/latest/
 
 ### On your computer (beta)
 
-**[Windows](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-Setup.exe)** · **[macOS](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-macos-arm64.zip)** · **Linux:** [.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-amd64.deb), [.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.rpm), [Arch](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.pkg.tar.zst), [AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.AppImage)
+**[Windows](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-Setup.exe)** · **[macOS](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-macos-arm64.zip)** · **Linux:** [.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-amd64.deb), [.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-x86_64.rpm), [Arch](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-x86_64.pkg.tar.zst), [AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-x86_64.AppImage)
 
-[Install steps](#install-on-your-computer) · [What's new](https://github.com/majorleeevil/imd-tv/releases/tag/desktop-v0.1.0) · [Pictures](#see-it-on-a-computer)
+[Install steps](#install-on-your-computer) · [What's new](https://github.com/majorleeevil/imd-tv/releases/tag/desktop-v0.1.1) · [Pictures](#see-it-on-a-computer)
 
 </td>
 </tr>
@@ -542,7 +542,7 @@ the first beta.
 <details open>
 <summary><b>Windows 10 or 11</b></summary>
 
-1. Download [IMD-TV-Setup.exe](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-Setup.exe) and open it.
+1. Download [IMD-TV-Setup.exe](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-Setup.exe) and open it.
 2. If Windows says "Windows protected your PC", choose **More info › Run anyway**. The app isn't signed with a paid certificate.
 3. Follow the installer. It doesn't need an administrator. IMD TV is then in the Start menu.
 
@@ -550,16 +550,16 @@ the first beta.
 > **"Smart App Control blocked an app"?** That Windows 11 feature blocks apps that aren't signed, and can't make an exception
 > for one app. IMD TV only runs with it turned off, in **Windows Security › App & browser control › Smart App Control
 > settings**. That lowers protection for the whole PC, and some versions of Windows 11 can't turn it back on without a reset.
-> If you'd rather keep it on, please wait for a signed version: we're looking into it.
+> If you'd rather keep it on, please wait for a signed version: I'm looking into it.
 
-Without installing: unzip [IMD-TV-windows.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-windows.zip) and open `imd-tv.exe`.
+Without installing: unzip [IMD-TV-windows.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-windows.zip) and open `imd-tv.exe`.
 
 </details>
 
 <details>
 <summary><b>Mac with Apple silicon, macOS 15 or newer</b></summary>
 
-1. Download [IMD-TV-macos-arm64.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-macos-arm64.zip) and unzip it.
+1. Download [IMD-TV-macos-arm64.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-macos-arm64.zip) and unzip it.
 2. Move **IMD TV** to **Applications** and open it.
 3. If macOS blocks it: open **System Settings › Privacy & Security**, scroll down and choose **Open Anyway**. You only do this once.
 
@@ -568,7 +568,7 @@ Without installing: unzip [IMD-TV-windows.zip](https://github.com/majorleeevil/i
 <details>
 <summary><b>Ubuntu 24.04, Mint 22, Debian 13 or newer</b></summary>
 
-Download [IMD-TV-amd64.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-amd64.deb), then in the folder it's in:
+Download [IMD-TV-amd64.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-amd64.deb), then in the folder it's in:
 
 ```sh
 sudo apt install ./IMD-TV-amd64.deb
@@ -579,7 +579,7 @@ sudo apt install ./IMD-TV-amd64.deb
 <details>
 <summary><b>Fedora, openSUSE Tumbleweed</b></summary>
 
-Download [IMD-TV-x86_64.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.rpm), then in the folder it's in:
+Download [IMD-TV-x86_64.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-x86_64.rpm), then in the folder it's in:
 
 ```sh
 sudo dnf install ./IMD-TV-x86_64.rpm                            # Fedora
@@ -591,7 +591,7 @@ sudo zypper install --allow-unsigned-rpm ./IMD-TV-x86_64.rpm    # openSUSE
 <details>
 <summary><b>Arch, CachyOS, Manjaro</b></summary>
 
-Download [IMD-TV-x86_64.pkg.tar.zst](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.pkg.tar.zst), then in the folder it's in:
+Download [IMD-TV-x86_64.pkg.tar.zst](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-x86_64.pkg.tar.zst), then in the folder it's in:
 
 ```sh
 sudo pacman -U IMD-TV-x86_64.pkg.tar.zst
@@ -602,7 +602,7 @@ sudo pacman -U IMD-TV-x86_64.pkg.tar.zst
 <details>
 <summary><b>Any other Linux as new as those (AppImage)</b></summary>
 
-Download [IMD-TV-x86_64.AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.AppImage), then in the folder it's in:
+Download [IMD-TV-x86_64.AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.1/IMD-TV-x86_64.AppImage), then in the folder it's in:
 
 ```sh
 chmod +x IMD-TV-x86_64.AppImage
