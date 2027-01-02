@@ -478,7 +478,20 @@ come along.
 </tr>
 </table>
 
-<p align="center"><img src="site/img/desktop/teletext.webp" width="50%" alt="The guide in the Teletext theme"><br><sub>The same guide in the Teletext theme</sub></p>
+<p align="center"><img src="site/img/desktop/backup.webp" width="50%" alt="Backup &amp; Sync: your TV boxes can follow this computer"><br><sub>Backup &amp; Sync: your TV boxes can follow this computer</sub></p>
+
+Some of the themes:
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/liquid.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/xcube.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
+</tr>
+</table>
 
 <sub>The channels are made up. The films are [Blender Studio's open movies](https://studio.blender.org/films/), CC BY.</sub>
 
