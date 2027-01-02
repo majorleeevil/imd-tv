@@ -707,8 +707,6 @@ it, and your playlists come along.
 
 ## Known limitations on a computer
 
-- It has had little use on real PCs and Macs so far. Please [report](https://github.com/majorleeevil/imd-tv/issues) what
-  goes wrong, with your system and graphics card.
 - It needs a graphics driver with OpenGL. If it doesn't open, update the driver; in a virtual machine, turn on 3D acceleration.
 - On Linux, please report it too if a channel plays but the video stays black.
 - Backup to Google Drive and Widevine channels are only on Android TV.
@@ -724,7 +722,7 @@ Questions or problems: join the [Discord](https://discord.gg/NBFDxWsFPS) for hel
 
 ## Code signing policy
 
-The Windows app isn't signed yet. We've applied to [SignPath Foundation](https://signpath.org), which signs open-source
+The Windows app isn't signed yet. I've applied to [SignPath Foundation](https://signpath.org), which signs open-source
 projects for free. If they accept, this is how it will work:
 
 - **What is signed:** only the IMD TV app and its installer, built by GitHub Actions from the code in this repository. Other
