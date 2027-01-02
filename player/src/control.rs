@@ -193,6 +193,7 @@ fn listen(mpv: &Mpv, to: &Sender<Order>) {
             id::FileLoaded | id::VideoReconfig | id::AudioReconfig | id::CommandReply => Order::Tracks,
             id::EndFile => match unsafe { *(e.data as *const libmpv2_sys::mpv_event_end_file) }.reason { why::Eof => Order::Over(true), why::Error => Order::Over(false), _ => continue },
             id::LogMessage => {
+                // shortcut: mpv 0.37 (Ubuntu 24.04) tells only the program's first player, so in Multi-Watch a missing channel is tried three times more; when the Linux packages carry a newer mpv.
                 let text = unsafe { std::ffi::CStr::from_ptr((*(e.data as *const libmpv2_sys::mpv_event_log_message)).text) }.to_string_lossy();
                 match text.find("HTTP error ").and_then(|i| text.get(i + 11..i + 14)?.parse::<u16>().ok()) { Some(404 | 410) => Order::Said(Why::Gone), Some(400..500) => Order::Said(Why::Refused), _ => continue }
             }
