@@ -432,6 +432,7 @@ Ten themes, all with the same fast guide:
 |---|---|---|
 | Android TV / Google TV | Downloader code `7573990` | Install the free Downloader app from the Play Store, enter the code, allow installs. |
 | Android TV / Google TV | [imd-tv.apk](https://github.com/majorleeevil/imd-tv/releases/latest/download/imd-tv.apk) | Always the newest version. Sideload with adb or a USB drive. |
+| Windows, macOS, Linux (beta) | [On your computer](#on-your-computer-beta) | The same app for a PC or Mac, with mouse and keyboard. |
 | All versions | [Releases](https://github.com/majorleeevil/imd-tv/releases) | Every version with its change notes. |
 
 <details>
@@ -457,6 +458,114 @@ Requires Android TV / Google TV **7.1 or newer**, or a Fire TV on Fire OS 6 or n
 3. Open IMD TV and add your Xtream login, M3U link or Stalker portal.
 
 </details>
+
+### On your computer (beta)
+
+IMD TV also runs on Windows, macOS and Linux, with the same guide, themes, Movies & Series, SportsHub, Multi-Watch and
+recording as on the TV, and mouse and keyboard control. Restore a backup from your TV box or follow it, and your playlists
+come along.
+
+<p align="center"><img src="site/img/desktop/guide.webp" width="100%" alt="The guide on a computer, with the channel playing top right"></p>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/player.webp" alt="The player, with buttons for the next and previous channel"><br><sub>The player, with buttons for the next and previous channel</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/movies.webp" alt="Movies"><br><sub>Movies</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/film.webp" alt="A film's page"><br><sub>A film's page</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/series.webp" alt="Series"><br><sub>Series</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/series-page.webp" alt="A series' page"><br><sub>A series' page</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/backup.webp" alt="Backup &amp; Sync: your TV boxes can follow this computer"><br><sub>Backup &amp; Sync: your TV boxes can follow this computer</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>All ten themes</b></summary>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/guide.webp" alt="Celestial Glass"><br><sub>Celestial Glass</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/stream.webp" alt="Celestial Stream"><br><sub>Celestial Stream</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/q.webp" alt="Celestial Q"><br><sub>Celestial Q</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/retro.webp" alt="Celestial Retro"><br><sub>Celestial Retro</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/friend.webp" alt="TV Friend"><br><sub>TV Friend</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/liquid.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/xcube.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/gamestation.webp" alt="Gamestation"><br><sub>Gamestation</sub></td>
+</tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Settings</b></summary>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/playlists.webp" alt="Playlists &amp; Servers"><br><sub>Playlists &amp; Servers</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/home.webp" alt="Home"><br><sub>Home</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/live.webp" alt="Live TV"><br><sub>Live TV</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/guide.webp" alt="TV Guide (EPG)"><br><sub>TV Guide (EPG)</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/channels.webp" alt="Channels &amp; Categories"><br><sub>Channels &amp; Categories</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/vod.webp" alt="Movies &amp; Series"><br><sub>Movies &amp; Series</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/recording.webp" alt="Recording &amp; Live Pause"><br><sub>Recording &amp; Live Pause</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/picture.webp" alt="Picture &amp; Sound"><br><sub>Picture &amp; Sound</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/appearance.webp" alt="Appearance"><br><sub>Appearance</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/theme.webp" alt="Appearance › App"><br><sub>Appearance › App</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/keyboard.webp" alt="Keyboard: choose your own keys"><br><sub>Keyboard: choose your own keys</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/parental.webp" alt="Parental Controls"><br><sub>Parental Controls</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/sports.webp" alt="SportsHub"><br><sub>SportsHub</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/app.webp" alt="App"><br><sub>App</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/backup.webp" alt="Backup &amp; Sync"><br><sub>Backup &amp; Sync</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/about.webp" alt="About"><br><sub>About</sub></td>
+</tr>
+</table>
+
+</details>
+
+<sub>The channels and series are made up. The films are [Blender Studio's open movies](https://studio.blender.org/films/), CC BY.</sub>
+
+| System | Download | Notes |
+|---|---|---|
+| Windows 10 or 11 | [IMD-TV-Setup.exe](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-Setup.exe) | If Windows says "unknown publisher": **More info › Run anyway**. Without installing: [zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-windows.zip). |
+| Mac, Apple silicon, macOS 15 or newer | [IMD-TV-macos-arm64.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-macos-arm64.zip) | Unzip, move IMD TV to Applications and open it. If it's blocked: System Settings › Privacy & Security › **Open Anyway**. |
+| Ubuntu 24.04, Mint 22, Debian 13 or newer | [.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-amd64.deb) | `sudo apt install ./IMD-TV-amd64.deb` |
+| Fedora, openSUSE Tumbleweed | [.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.rpm) | `sudo dnf install ./IMD-TV-x86_64.rpm`, or `sudo zypper install --allow-unsigned-rpm ./IMD-TV-x86_64.rpm` |
+| Arch, CachyOS, Manjaro | [.pkg.tar.zst](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.pkg.tar.zst) | `sudo pacman -U IMD-TV-x86_64.pkg.tar.zst` |
+| Any other Linux as new as those | [.AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.AppImage) | Make it executable and open it. Nothing is installed. |
+
+It tells you when there's a new version and updates itself, if you say so.
+
+It's a beta: it has had little use on real PCs and Macs so far, so please [report](https://github.com/majorleeevil/imd-tv/issues)
+what goes wrong, with your system and graphics card. It needs a graphics driver with OpenGL. If it doesn't open, update the
+driver; in a virtual machine, turn on 3D acceleration. Backup to Google Drive and Widevine channels are only on Android TV.
 
 ## Known limitations
 
@@ -522,7 +631,7 @@ Questions or problems: join the [Discord](https://discord.gg/NBFDxWsFPS) for hel
 <details>
 <summary><b>Build from source</b></summary>
 
-You need JDK 17 and the Android SDK (platform 35), or Android Studio.
+The desktop app has [its own page](desktop/README.md). For the Android app you need JDK 17 and the Android SDK (platform 35), or Android Studio.
 
 ```sh
 ./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk
