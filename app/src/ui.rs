@@ -315,16 +315,17 @@ impl App {
     fn show_dialog(self: &Rc<Self>) {
         let w = self.win();
         w.set_dialog_typing(-1);
-        let (current, field) = {
+        let (current, field, first) = {
             let d = self.dialogs.borrow();
             let Some(d) = d.last() else { w.set_dialog(false); w.set_dialog_rows(Default::default()); return w.invoke_take_keys() };
             w.set_dialog_title(tr(&d.title).into());
             w.set_dialog_rows(d.model.clone());
             w.set_dialog(true);
-            (d.current.get(), d.form.kind(d.current.get()) == Some(RowKind::Field))
+            (d.current.get(), d.form.kind(d.current.get()) == Some(RowKind::Field), d.form.first())
         };
         w.set_dialog_current(current);
-        w.invoke_show_dialog_row(current.max(0));
+        // With what is said above the first row that can be chosen, such as what was typed wrong.
+        w.invoke_show_dialog_row(if current == first { 0 } else { current.max(0) });
         w.invoke_take_keys();
         if field { w.set_dialog_typing(current); }
     }
