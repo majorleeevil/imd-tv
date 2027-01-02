@@ -64,7 +64,7 @@ a { color: inherit; }
 .top nav { display: flex; gap: 24px; align-items: center; font-size: 14px; }
 .top nav a { color: var(--text-2); text-decoration: none; transition: color .3s; }
 .top nav a:hover { color: #fff; }
-.top nav .pill { color: var(--bg-0); background: #fff; padding: 8px 16px; border-radius: 999px; font-weight: 600; }
+.top nav .pill { white-space: nowrap; color: var(--bg-0); background: #fff; padding: 8px 16px; border-radius: 999px; font-weight: 600; }
 .top nav .pill:hover { color: var(--bg-0); }
 
 /* Section rail */
@@ -203,6 +203,7 @@ footer a:hover { color: #fff; }
 
 /* Narrower screens */
 @media (max-width: 1100px) {
+  .top nav { gap: 12px; font-size: 13px; }
   .story-row { grid-template-columns: 1fr; } .story-video { max-width: 720px; }
   .intro { grid-template-columns: 1fr; }
   .intro .hero-shot { transform: none; max-width: 720px; }
