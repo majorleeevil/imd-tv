@@ -81,6 +81,7 @@ class LiveTsDataSource(private val upstream: DataSource, private val retries: In
                 val n = minOf(length, pending.size - pendingPos)
                 System.arraycopy(pending, pendingPos, buffer, offset, n)
                 pendingPos += n
+                if (pendingPos == pending.size) { pending = ByteArray(0); pendingPos = 0 } // often 20 MB or more
                 remember(buffer, offset, n)
                 return n
             }

@@ -151,11 +151,13 @@ class Timeshift(internal val files: ShiftFiles, private val upstream: DataSource
 /**
  * Opens [upstream] once [last], which closes the last channel's connection, has ended: opened side by side, a login that allows
  * one connection refused the new channel for seconds (409; user, 19 Dec). At most [MAX_MS], in case the old one hangs.
+ * [last] is weak: on Android an ended thread keeps what it ran, so each stream kept every one before it until memory ran out (a tester's log, 2 Jan).
  */
 @OptIn(UnstableApi::class)
-class AfterClose(private val upstream: DataSource, private val last: Thread) : DataSource by upstream {
+class AfterClose(private val upstream: DataSource, private val last: java.lang.ref.WeakReference<Thread>) : DataSource by upstream {
     override fun open(dataSpec: DataSpec): Long {
-        if (last.isAlive) {
+        val last = last.get()
+        if (last != null && last.isAlive) {
             val t = System.nanoTime()
             try { last.join(MAX_MS) } catch (e: InterruptedException) { Thread.currentThread().interrupt(); throw java.io.InterruptedIOException() }
             android.util.Log.i(LiveTsDataSource.TAG, "waited ${(System.nanoTime() - t) / 1_000_000} ms for the last connection to close${if (last.isAlive) ": still open" else ""}")

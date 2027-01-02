@@ -135,6 +135,15 @@ class LiveTsDataSourceTest {
         assertArrayEquals(ts(0, 3_000), drain(src, 3_000 * 188))
     }
 
+    /** A tester's log, 2 Jan: 20 MB or more read while reconnecting stayed in memory for as long as the stream did. */
+    @Test
+    fun whatWasReadWhileReconnectingIsLetGoOncePassedOn() {
+        val src = LiveTsDataSource(Fake(listOf(part(0, 200_000), part(100_000, 400_000))), log = {})
+        assertArrayEquals(video, drain(src, video.size))
+        val pending = LiveTsDataSource::class.java.getDeclaredField("pending").apply { isAccessible = true }
+        assertEquals(0, (pending.get(src) as ByteArray).size)
+    }
+
     @Test
     fun withoutAJoinPointTheNewDataIsPassedOnAsItCame() {
         val other = Random(2).nextBytes(50_000)

@@ -609,7 +609,7 @@ class PlayerManager(private val context: Context) {
         closeShift()
         closeLive()
         if (!vod) applyDecoder()
-        val last = closing
+        val last = closing?.let { java.lang.ref.WeakReference(it) }
         fun afterLast(f: androidx.media3.datasource.DataSource.Factory) = if (last == null) f else androidx.media3.datasource.DataSource.Factory { AfterClose(f.createDataSource(), last) }
         // Stalker portals' usual link (live.php?…&extension=ts) is one too, for live pause only.
         val shiftTs = liveTs || !asHls && !asDash && !vod && spec == null && android.net.Uri.parse(req.url).let { it.isHierarchical && it.getQueryParameter("extension").equals("ts", ignoreCase = true) }

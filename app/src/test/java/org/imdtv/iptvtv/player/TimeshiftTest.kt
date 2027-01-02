@@ -61,7 +61,7 @@ class TimeshiftTest {
         val old = Timeshift(LocalShiftFiles(tmp.root.resolve("old")), stuck, spec, 60_000, 1_000, segmentBytes = 100).start()
         reading.await()
         val next = object : DataSource by Feed() { override fun open(s: DataSpec): Long { events += "opened"; return 0 } }
-        AfterClose(next, old.close()).open(spec)
+        AfterClose(next, java.lang.ref.WeakReference(old.close())).open(spec)
         assertEquals(listOf("closed", "opened"), events)
     }
 
