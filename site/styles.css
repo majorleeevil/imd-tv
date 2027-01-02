@@ -105,6 +105,9 @@ h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8
 
 /* Intro: text and a screenshot side by side on wide screens */
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center; }
+/* The heading fits its column: "Live TV, films" on one line. */
+.intro > div:first-child { container-type: inline-size; }
+.intro h1 { font-size: min(clamp(48px, 7vw, 104px), 15cqi); }
 .intro .hero-shot { border-radius: 18px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .14);
   box-shadow: 0 40px 90px rgba(0, 0, 0, .45); transform: perspective(1400px) rotateY(-6deg); transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
 .intro .hero-shot:hover { transform: perspective(1400px) rotateY(0); }
