@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-<b>Live TV, films and series on Android TV. One player.</b><br>
+<b>Live TV, films and series on Android TV, Windows, macOS and Linux. One player.</b><br>
 Free and open source, with no ads, accounts or tracking.
 </p>
 
@@ -12,15 +12,41 @@ Free and open source, with no ads, accounts or tracking.
 <a href="https://github.com/majorleeevil/imd-tv/releases"><img src="https://img.shields.io/github/downloads/majorleeevil/imd-tv/total?style=flat-square&label=downloads&color=2ea44f" alt="Downloads"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="Licence: GPL-3.0"></a>
 <img src="https://img.shields.io/badge/Android%20TV-7.1%2B-2ea44f?style=flat-square" alt="Android TV 7.1 or newer">
+<img src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-beta-2ea44f?style=flat-square" alt="Windows, macOS and Linux: beta">
 <a href="https://discord.gg/NBFDxWsFPS"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the IMD TV Discord"></a>
 <a href="https://ko-fi.com/majorleeevil"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-Ko--fi-ffdd00?style=flat-square&logo=kofi&logoColor=black" alt="Buy me a coffee via Ko-fi"></a>
 </p>
 
 <p align="center">
-<b><a href="#get-imd-tv">Download</a></b> · <b><a href="https://imd-tv.com">Website</a></b> · <b><a href="https://discord.gg/NBFDxWsFPS">Discord</a></b> · <b><a href="#everything-inside">Everything inside</a></b> · <b><a href="https://github.com/majorleeevil/imd-tv/releases/latest">What's new</a></b>
+<b><a href="#android-tv">Android TV</a></b> · <b><a href="#windows-macos-and-linux">Windows, macOS and Linux</a></b> · <b><a href="https://imd-tv.com">Website</a></b> · <b><a href="https://discord.gg/NBFDxWsFPS">Discord</a></b>
 </p>
 
-<h3 align="center">On your TV: install Downloader from the Play Store and enter code <code>7573990</code></h3>
+<h2 align="center">Get IMD TV</h2>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### On your TV
+
+Install **Downloader** from the Play Store and enter code **`7573990`**
+
+Or download [imd-tv.apk](https://github.com/majorleeevil/imd-tv/releases/latest/download/imd-tv.apk)
+
+[Install steps](#install-on-your-tv) · [What's new](https://github.com/majorleeevil/imd-tv/releases/latest) · [Everything inside](#everything-inside)
+
+</td>
+<td width="50%" valign="top">
+
+### On your computer (beta)
+
+**[Windows](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-Setup.exe)** · **[macOS](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-macos-arm64.zip)** · **Linux:** [.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-amd64.deb), [.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.rpm), [Arch](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.pkg.tar.zst), [AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.AppImage)
+
+[Install steps](#install-on-your-computer) · [What's new](https://github.com/majorleeevil/imd-tv/releases/tag/desktop-v0.1.0) · [Pictures](#see-it-on-a-computer)
+
+</td>
+</tr>
+</table>
 
 <p align="center"><img src="site/img/hero-guide.webp" width="100%" alt="The IMD TV guide in the Celestial Glass theme: Gogglebox Festive Special on Channel 4 above a grid of channels with their logos, and Channel 4 playing top right."></p>
 
@@ -33,7 +59,38 @@ source, so that promise isn't just my word.
 
 **Speed is the primary focus.** Watching TV, browsing the guide, switching channels and searching should be quick on
 any box. Every screen is designed for the remote first, and it's tested on budget streaming sticks, not just high-end
-boxes. Your logins stay encrypted on your box, and nothing about what you watch leaves it.
+boxes. Your logins stay encrypted on your device, and nothing about what you watch leaves it.
+
+> [!NOTE]
+> IMD TV is a media player. It does not provide, sell or link to any channels or content. Use the playlist you
+> already have from your provider.
+
+# Android TV
+
+## Install on your TV
+
+Requires Android TV / Google TV **7.1 or newer**, or a Fire TV on Fire OS 6 or newer. Tested on Chromecast with Google TV and a Thomson 140 stick.
+
+> [!WARNING]
+> Google Play Protect may warn that the app is harmful ([#64](https://github.com/majorleeevil/imd-tv/issues/64)). We've
+> appealed to Google. Until it clears, choose **More details › Install anyway**.
+
+### Option 1: Downloader (on the TV)
+
+1. On your TV, install the free **Downloader** app from the Play Store.
+2. Open Downloader, type the code `7573990` and press Go. When asked, allow Downloader to install apps, then choose Install.
+3. Open IMD TV and add your Xtream login, M3U link or Stalker portal.
+
+### Option 2: Sideloading (from a computer)
+
+1. Download `imd-tv.apk` from [Releases](https://github.com/majorleeevil/imd-tv/releases) on your computer.
+2. On the TV, turn on Developer options and USB or network debugging, then run `adb connect <your TV's IP>` and
+   `adb install imd-tv.apk`. Or copy the file to a USB drive and open it with a file manager app on the TV.
+3. Open IMD TV and add your Xtream login, M3U link or Stalker portal.
+
+Every version, with its change notes, is in [Releases](https://github.com/majorleeevil/imd-tv/releases).
+
+## What's new
 
 > [!IMPORTANT]
 > **New in 1.4:** playlists load **about twice as fast or better**, **Google Drive** backup and sync, **Trakt**, **downloads**
@@ -58,11 +115,6 @@ boxes. Your logins stay encrypted on your box, and nothing about what you watch 
 > left of the guide, **channel name as guide** for event channels, copy a category's channels, the playlist name in the
 > guide and player, SportsHub **game reminders** and **spoiler-free** mode, and OK straight to full screen.
 > [1.1 changes](https://github.com/majorleeevil/imd-tv/releases/tag/v1.1.0).
->
-
-> [!NOTE]
-> IMD TV is a media player. It does not provide, sell or link to any channels or content. Use the playlist you
-> already have from your provider.
 
 ## Everything, one remote away
 
@@ -426,44 +478,139 @@ Ten themes, all with the same fast guide:
 
 </details>
 
-## Get IMD TV
-
-| Platform | Get it | Notes |
-|---|---|---|
-| Android TV / Google TV | Downloader code `7573990` | Install the free Downloader app from the Play Store, enter the code, allow installs. |
-| Android TV / Google TV | [imd-tv.apk](https://github.com/majorleeevil/imd-tv/releases/latest/download/imd-tv.apk) | Always the newest version. Sideload with adb or a USB drive. |
-| Windows, macOS, Linux (beta) | [On your computer](#on-your-computer-beta) | The same app for a PC or Mac, with mouse and keyboard. |
-| All versions | [Releases](https://github.com/majorleeevil/imd-tv/releases) | Every version with its change notes. |
+## Known limitations
 
 <details>
-<summary><b>Step-by-step install</b></summary>
+<summary><b>Media servers</b></summary>
 
-Requires Android TV / Google TV **7.1 or newer**, or a Fire TV on Fire OS 6 or newer. Tested on Chromecast with Google TV and a Thomson 140 stick.
-
-> [!WARNING]
-> Google Play Protect may warn that the app is harmful ([#64](https://github.com/majorleeevil/imd-tv/issues/64)). We've
-> appealed to Google. Until it clears, choose **More details › Install anyway**.
-
-### Option 1: Downloader (on the TV)
-
-1. On your TV, install the free **Downloader** app from the Play Store.
-2. Open Downloader, type the code `7573990` and press Go. When asked, allow Downloader to install apps, then choose Install.
-3. Open IMD TV and add your Xtream login, M3U link or Stalker portal.
-
-### Option 2: Sideloading (from a computer)
-
-1. Download `imd-tv.apk` from [Releases](https://github.com/majorleeevil/imd-tv/releases) on your computer.
-2. On the TV, turn on Developer options and USB or network debugging, then run `adb connect <your TV's IP>` and
-   `adb install imd-tv.apk`. Or copy the file to a USB drive and open it with a file manager app on the TV.
-3. Open IMD TV and add your Xtream login, M3U link or Stalker portal.
+- Media servers (Plex, Jellyfin, Emby, Stremio and SMB / NAS) aren't in backup files. After restoring a backup, add them again under Settings › Media servers.
+- The first add of a very large server downloads the whole library and can take 10 minutes or more on a busy shared
+  server. Later updates fetch only what changed.
+- Skip intro works with Plex, Jellyfin and Emby, and only for episodes whose server says where the intro is. On Plex, a
+  chapter named as the intro counts too. Series from your IPTV provider, SMB / NAS and Stremio have no Skip intro: the app
+  doesn't read chapters inside video files.
 
 </details>
 
-### On your computer (beta)
+<details>
+<summary><b>Stremio</b></summary>
 
-IMD TV also runs on Windows, macOS and Linux, with the same guide, themes, Movies & Series, SportsHub, Multi-Watch and
-recording as on the TV, and mouse and keyboard control. Restore a backup from your TV box or follow it, and your playlists
-come along.
+- Only direct links (http/https) play. Torrent streams would need a torrent engine, which the app doesn't have, so a title
+  whose add-ons offer only torrents can't be played.
+- Play takes the first direct link the add-ons give, in your Stremio account's add-on order. Use Choose source to pick another.
+- Each catalog is capped at 500 titles, and Continue watching shows only titles in the catalogs you picked.
+
+</details>
+
+<details>
+<summary><b>Recording</b></summary>
+
+- A box in deep standby may not wake for a scheduled recording; it is then marked "Missed". If the box wakes while the
+  programme is still on, the rest is recorded.
+- Recording one channel while watching another needs two connections from your provider. Xtream logins report their
+  limit and the app asks before it stops one; with M3U playlists and Stalker portals the app just tries, and the recording fails if the
+  provider refuses a second stream. (Recording the channel you're watching needs two connections too.)
+- Internal storage on small boxes holds only a few hours (a Chromecast with Google TV: about 2 hours of HD). Use a USB
+  drive or a network share.
+- Recordings on the box or a USB drive are removed if you uninstall the app (they live in the app's own folder; on a
+  USB drive that's `Android/data/org.imdtv.iptvtv/files/Recordings`). Network-share recordings stay.
+- DASH and encrypted streams can't be recorded. Recordings are saved as received (`.ts`), not converted.
+- Live pause and rewind (off by default) keeps the channel on the device's storage: about 4 GB an hour in HD, less when storage is short.
+  MPEG-TS and HLS channels only; not DASH, DRM, or HLS with separate audio or subtitles. An HLS channel plays in one quality while it's on.
+
+</details>
+
+<details>
+<summary><b>SportsHub and Multi-Watch</b></summary>
+
+- Scores come from ESPN's public feeds and are only fetched while SportsHub is open.
+- Each Multi-Watch tile is its own stream, so four tiles need four connections from your provider. Some boxes can't
+  decode four HD channels at once; a tile that can't play shows its error.
+- Emby and Stremio are untested by us so far. Please report how they go.
+
+</details>
+
+# Windows, macOS and Linux
+
+The same guide, themes, Movies & Series, SportsHub, Multi-Watch and recording as on the TV, with mouse and keyboard. This is
+the first beta.
+
+## Install on your computer
+
+<details open>
+<summary><b>Windows 10 or 11</b></summary>
+
+1. Download [IMD-TV-Setup.exe](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-Setup.exe) and open it.
+2. If Windows says "Windows protected your PC", choose **More info › Run anyway**. The app isn't signed with a paid certificate.
+3. Follow the installer. It doesn't need an administrator. IMD TV is then in the Start menu.
+
+Without installing: unzip [IMD-TV-windows.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-windows.zip) and open `imd-tv.exe`.
+
+</details>
+
+<details>
+<summary><b>Mac with Apple silicon, macOS 15 or newer</b></summary>
+
+1. Download [IMD-TV-macos-arm64.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-macos-arm64.zip) and unzip it.
+2. Move **IMD TV** to **Applications** and open it.
+3. If macOS blocks it: open **System Settings › Privacy & Security**, scroll down and choose **Open Anyway**. You only do this once.
+
+</details>
+
+<details>
+<summary><b>Ubuntu 24.04, Mint 22, Debian 13 or newer</b></summary>
+
+Download [IMD-TV-amd64.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-amd64.deb), then in the folder it's in:
+
+```sh
+sudo apt install ./IMD-TV-amd64.deb
+```
+
+</details>
+
+<details>
+<summary><b>Fedora, openSUSE Tumbleweed</b></summary>
+
+Download [IMD-TV-x86_64.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.rpm), then in the folder it's in:
+
+```sh
+sudo dnf install ./IMD-TV-x86_64.rpm                            # Fedora
+sudo zypper install --allow-unsigned-rpm ./IMD-TV-x86_64.rpm    # openSUSE
+```
+
+</details>
+
+<details>
+<summary><b>Arch, CachyOS, Manjaro</b></summary>
+
+Download [IMD-TV-x86_64.pkg.tar.zst](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.pkg.tar.zst), then in the folder it's in:
+
+```sh
+sudo pacman -U IMD-TV-x86_64.pkg.tar.zst
+```
+
+</details>
+
+<details>
+<summary><b>Any other Linux as new as those (AppImage)</b></summary>
+
+Download [IMD-TV-x86_64.AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.AppImage), then in the folder it's in:
+
+```sh
+chmod +x IMD-TV-x86_64.AppImage
+./IMD-TV-x86_64.AppImage
+```
+
+Nothing is installed.
+
+</details>
+
+**Then** add your Xtream login, M3U link or Stalker portal. Already on your TV? Restore a backup from your TV box, or follow
+it, and your playlists come along.
+
+**Updates:** the app tells you when there's a new version, and installs it if you say so.
+
+## See it on a computer
 
 <p align="center"><img src="site/img/desktop/guide.webp" width="100%" alt="The guide on a computer, with the channel playing top right"></p>
 
@@ -552,72 +699,15 @@ come along.
 
 <sub>The channels and series are made up. The films are [Blender Studio's open movies](https://studio.blender.org/films/), CC BY.</sub>
 
-| System | Download | Notes |
-|---|---|---|
-| Windows 10 or 11 | [IMD-TV-Setup.exe](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-Setup.exe) | If Windows says "unknown publisher": **More info › Run anyway**. Without installing: [zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-windows.zip). |
-| Mac, Apple silicon, macOS 15 or newer | [IMD-TV-macos-arm64.zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-macos-arm64.zip) | Unzip, move IMD TV to Applications and open it. If it's blocked: System Settings › Privacy & Security › **Open Anyway**. |
-| Ubuntu 24.04, Mint 22, Debian 13 or newer | [.deb](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-amd64.deb) | `sudo apt install ./IMD-TV-amd64.deb` |
-| Fedora, openSUSE Tumbleweed | [.rpm](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.rpm) | `sudo dnf install ./IMD-TV-x86_64.rpm`, or `sudo zypper install --allow-unsigned-rpm ./IMD-TV-x86_64.rpm` |
-| Arch, CachyOS, Manjaro | [.pkg.tar.zst](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.pkg.tar.zst) | `sudo pacman -U IMD-TV-x86_64.pkg.tar.zst` |
-| Any other Linux as new as those | [.AppImage](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-x86_64.AppImage) | Make it executable and open it. Nothing is installed. |
+## Known limitations on a computer
 
-It tells you when there's a new version and updates itself, if you say so.
+- It has had little use on real PCs and Macs so far. Please [report](https://github.com/majorleeevil/imd-tv/issues) what
+  goes wrong, with your system and graphics card.
+- It needs a graphics driver with OpenGL. If it doesn't open, update the driver; in a virtual machine, turn on 3D acceleration.
+- On Linux, please report it too if a channel plays but the video stays black.
+- Backup to Google Drive and Widevine channels are only on Android TV.
 
-It's a beta: it has had little use on real PCs and Macs so far, so please [report](https://github.com/majorleeevil/imd-tv/issues)
-what goes wrong, with your system and graphics card. It needs a graphics driver with OpenGL. If it doesn't open, update the
-driver; in a virtual machine, turn on 3D acceleration. Backup to Google Drive and Widevine channels are only on Android TV.
-
-## Known limitations
-
-<details>
-<summary><b>Media servers</b></summary>
-
-- Media servers (Plex, Jellyfin, Emby, Stremio and SMB / NAS) aren't in backup files. After restoring a backup, add them again under Settings › Media servers.
-- The first add of a very large server downloads the whole library and can take 10 minutes or more on a busy shared
-  server. Later updates fetch only what changed.
-- Skip intro works with Plex, Jellyfin and Emby, and only for episodes whose server says where the intro is. On Plex, a
-  chapter named as the intro counts too. Series from your IPTV provider, SMB / NAS and Stremio have no Skip intro: the app
-  doesn't read chapters inside video files.
-
-</details>
-
-<details>
-<summary><b>Stremio</b></summary>
-
-- Only direct links (http/https) play. Torrent streams would need a torrent engine, which the app doesn't have, so a title
-  whose add-ons offer only torrents can't be played.
-- Play takes the first direct link the add-ons give, in your Stremio account's add-on order. Use Choose source to pick another.
-- Each catalog is capped at 500 titles, and Continue watching shows only titles in the catalogs you picked.
-
-</details>
-
-<details>
-<summary><b>Recording</b></summary>
-
-- A box in deep standby may not wake for a scheduled recording; it is then marked "Missed". If the box wakes while the
-  programme is still on, the rest is recorded.
-- Recording one channel while watching another needs two connections from your provider. Xtream logins report their
-  limit and the app asks before it stops one; with M3U playlists and Stalker portals the app just tries, and the recording fails if the
-  provider refuses a second stream. (Recording the channel you're watching needs two connections too.)
-- Internal storage on small boxes holds only a few hours (a Chromecast with Google TV: about 2 hours of HD). Use a USB
-  drive or a network share.
-- Recordings on the box or a USB drive are removed if you uninstall the app (they live in the app's own folder; on a
-  USB drive that's `Android/data/org.imdtv.iptvtv/files/Recordings`). Network-share recordings stay.
-- DASH and encrypted streams can't be recorded. Recordings are saved as received (`.ts`), not converted.
-- Live pause and rewind (off by default) keeps the channel on the device's storage: about 4 GB an hour in HD, less when storage is short.
-  MPEG-TS and HLS channels only; not DASH, DRM, or HLS with separate audio or subtitles. An HLS channel plays in one quality while it's on.
-
-</details>
-
-<details>
-<summary><b>SportsHub and Multi-Watch</b></summary>
-
-- Scores come from ESPN's public feeds and are only fetched while SportsHub is open.
-- Each Multi-Watch tile is its own stream, so four tiles need four connections from your provider. Some boxes can't
-  decode four HD channels at once; a tile that can't play shows its error.
-- Emby and Stremio are untested by us so far. Please report how they go.
-
-</details>
+# About IMD TV
 
 ## Free forever, private by default
 

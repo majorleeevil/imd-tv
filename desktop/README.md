@@ -1,6 +1,6 @@
 # IMD TV for Windows, macOS and Linux
 
-The desktop app. To install it, see [On your computer](../README.md#on-your-computer-beta).
+The desktop app. To install it, see [Install on your computer](../README.md#install-on-your-computer).
 
 It is written in Rust, with [Slint](https://slint.dev) for its screens and [mpv](https://mpv.io) for playing. `core` holds
 playlists, guides, recordings and sync, `player` the connection to mpv, and `app` the screens.
