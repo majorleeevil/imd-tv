@@ -39,7 +39,7 @@ component Head inherits Rectangle {
     property <length> down: logo.width > 0 ? 22 * u : 0px;
     height: more.y + more.height;
     if logo.width > 0: Image { x: 0; y: 0; width: min(400 * u, parent.width); height: 64 * u; source: logo; image-fit: contain; horizontal-alignment: left; accessible-role: AccessibleRole.image; accessible-label: title; }
-    if logo.width <= 0: ScrollingLine { u: root.u; x: 0; y: 0; width: 100%; height: 42 * u; text: title; size: 40 * Theme.film-k; weight: 800; gap: 0px; on: root.on; }
+    if logo.width <= 0: ScrollingLine { u: root.u; x: 0; y: -4 * u; width: 100%; height: 50 * u; text: title; size: 40 * Theme.film-k; weight: 800; gap: 0px; on: root.on; }
     for f in facts: ScrollingLine { visible: f.long; u: root.u; x: line.preferred-width; y: line.y; width: max(0px, min(self.whole, root.width - self.x)); height: line.height; text: f.long ? f.text : ""; size: 12; ink: #DDDDDD; on: root.on; }
     line := HorizontalLayout {
         x: 0; y: down + 53 * u; width: 100%; height: 16 * u; spacing: 8 * u; alignment: start;
