@@ -480,18 +480,33 @@ come along.
 
 <p align="center"><img src="site/img/desktop/backup.webp" width="50%" alt="Backup &amp; Sync: your TV boxes can follow this computer"><br><sub>Backup &amp; Sync: your TV boxes can follow this computer</sub></p>
 
-Some of the themes:
+<details>
+<summary><b>All ten themes</b></summary>
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="site/img/desktop/plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
-<td width="50%" align="center"><img src="site/img/desktop/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/guide.webp" alt="Celestial Glass"><br><sub>Celestial Glass</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/stream.webp" alt="Celestial Stream"><br><sub>Celestial Stream</sub></td>
 </tr>
 <tr>
+<td width="50%" align="center"><img src="site/img/desktop/q.webp" alt="Celestial Q"><br><sub>Celestial Q</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/retro.webp" alt="Celestial Retro"><br><sub>Celestial Retro</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/friend.webp" alt="TV Friend"><br><sub>TV Friend</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
 <td width="50%" align="center"><img src="site/img/desktop/liquid.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
+</tr>
+<tr>
 <td width="50%" align="center"><img src="site/img/desktop/xcube.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/gamestation.webp" alt="Gamestation"><br><sub>Gamestation</sub></td>
 </tr>
 </table>
+
+</details>
 
 <sub>The channels are made up. The films are [Blender Studio's open movies](https://studio.blender.org/films/), CC BY.</sub>
 
