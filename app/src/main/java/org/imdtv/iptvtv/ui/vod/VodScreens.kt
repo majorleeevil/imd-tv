@@ -699,12 +699,31 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onMulti: (org.imdtv.iptvtv.
                     }
                 }
                 // As the poster rows: room for the first episode's scale and outline.
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(13.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, end = 50.dp), modifier = Modifier.offset(x = (-8).dp)) {
-                    items(eps.filter { it.season == sel }, key = { it.remoteId }) { ep ->
+                val seasonEps = remember(eps, sel) { eps.filter { it.season == sel } }
+                val episodeState = rememberLazyListState()
+                val lastEpisodeFocus = remember { FocusRequester() }
+                LaunchedEffect(item.id, sel) { episodeState.scrollToItem(0) }
+                LazyRow(state = episodeState, horizontalArrangement = Arrangement.spacedBy(13.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, end = 50.dp), modifier = Modifier.offset(x = (-8).dp)) {
+                    itemsIndexed(seasonEps, key = { _, ep -> ep.remoteId }) { i, ep ->
                         val r = seriesRows.find { it.episode == ep.remoteId }
                         val t = tmdbEps[ep.number]
                         FocusBox(onClick = { onPlay(ep.streamUrl, episodeTitle(ep), ep.remoteId, resumeAt(r)) },
-                            modifier = Modifier.width(216.dp).onLongOk { menuFor = ep }) { f ->
+                            modifier = Modifier.width(216.dp)
+                                .then(if (i == seasonEps.lastIndex) Modifier.focusRequester(lastEpisodeFocus) else Modifier)
+                                .onPreviewKeyEvent { e ->
+                                    if (i == 0 && seasonEps.size > 1 && leftKey(e)) {
+                                        if (e.nativeKeyEvent.repeatCount == 0) scope.launch {
+                                            episodeState.scrollToItem(seasonEps.lastIndex)
+                                            withFrameNanos { }
+                                            if (runCatching { lastEpisodeFocus.requestFocus() }.isFailure) {
+                                                withFrameNanos { }
+                                                runCatching { lastEpisodeFocus.requestFocus() }
+                                            }
+                                        }
+                                        true
+                                    } else false
+                                }
+                                .onLongOk { menuFor = ep }) { f ->
                             Column {
                                 Box(
                                     Modifier.graphicsLayer { val s = if (f) 1.06f else 1f; scaleX = s; scaleY = s }
