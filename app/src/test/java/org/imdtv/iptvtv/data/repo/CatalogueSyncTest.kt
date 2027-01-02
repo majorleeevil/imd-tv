@@ -178,6 +178,21 @@ class CatalogueSyncTest {
         assertEquals("nothing says what these are in", emptyList<String>(), hiddenAfter(listOf("Movies" to true), listOf("Sports"), "English"))
     }
 
+    /** An app update that recognises more languages: what was in view stays, except a name wrongly taken for the TV's language or changed by the provider. */
+    @Test fun aCategoryInViewStaysWhenItsLanguageIsFirstRecognised() = runTest {
+        val p = db.insertTestProvider()
+        val src = FakeSource(liveCats = listOf(live("1", "ASIA| PUNJABI"), live("2", "UK| UKRAINE"), live("3", "Sports")))
+        sync.sync(p, src)
+        db.categoryDao().update(liveCat(p, "1").copy(country = null)); db.categoryDao().update(liveCat(p, "2").copy(country = "GB"))
+        src.liveCats = listOf(live("1", "ASIA| PUNJABI"), live("2", "UK| UKRAINE"), live("3", "PL| Sports"), live("4", "ASIA| TAMIL"))
+        val matching = CatalogueSync(db, keepLanguage = { "English" })
+        repeat(2) { // the next update knows its language already
+            matching.sync(p, src)
+            assertEquals(listOf(false, true, true, true), listOf("1", "2", "3", "4").map { liveCat(p, it).hidden })
+        }
+        assertEquals("lang:Punjabi", liveCat(p, "1").country)
+    }
+
     /** Hidden as another language, and now known to be the TV's. */
     @Test fun aCategoryNowKnownToBeTheTvsLanguageIsShown() = runTest {
         val p = db.insertTestProvider()

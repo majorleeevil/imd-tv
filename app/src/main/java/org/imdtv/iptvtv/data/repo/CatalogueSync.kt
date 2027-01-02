@@ -237,7 +237,8 @@ class CatalogueSync(
                 val country = detectCategory(c.name)
                 // Newly detected as another language (a country added to the list, a renamed category): hide it like a new one.
                 // A category whose detection didn't change keeps the user's own Shown/Hidden choice.
-                val nowForeign = language != null && country != e.country && !e.hidden && matchesLanguage(e.country, language) && !matchesLanguage(country, language) && hides(country)
+                // So does one that had no language until now, under the same name: an app update that knows more hid over a hundred categories in view.
+                val nowForeign = language != null && country != e.country && !e.hidden && (e.country != null || c.name != e.name) && matchesLanguage(e.country, language) && !matchesLanguage(country, language) && hides(country)
                 // And the other way: hidden as another language, now the TV's.
                 val nowMine = language != null && country != null && country != e.country && e.hidden && !matchesLanguage(e.country, language) && matchesLanguage(country, language) && !ruledOut(c.name) && !hides(country)
                 if (nowForeign) newlyHidden++
