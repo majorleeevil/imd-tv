@@ -823,8 +823,11 @@ impl Vod {
         let (tiles, have) = (self.tiles() as i32, self.of_season().len() as i32);
         let series = w.get_details_series();
         let len = |r: i32| match r { -1 => cast, 0 => self.buttons.borrow().len() as i32, 1 if series => self.seasons().len() as i32, 1 => { let m = w.get_details_more(); m.items.row_count() as i32 + m.more as i32 } _ if series => (have - (r - 2) * tiles).clamp(0, tiles), _ => 0 };
+        let last_ep = (2 + (have - 1).max(0) / tiles.max(1), (have - 1).max(0) % tiles.max(1));
         let to = match g {
             Go::Back => { self.close(a); return true; }
+            Go::Left if series && have > 1 && r == 2 && c == 0 => last_ep,
+            Go::Right if series && have > 1 && (r, c) == last_ep => (2, 0),
             Go::Left => (r, (c - 1).max(0)), Go::Right => (r, (c + 1).min(len(r) - 1)),
             Go::Up => (r - 1, c), Go::Down => (r + 1, c), Go::PageUp => (r - 2, c), Go::PageDown => (r + 2, c), Go::Home => (0, 0), Go::End => (1 + (have + tiles - 1) / tiles.max(1), c),
             Go::Enter | Go::Other(' ') => { match r { -1 => self.person_open(a, c), 0 => self.press(a, c), 1 if series => self.pick_season(a, c), 1 => self.more_open(a, c), _ => self.episode(a, r - 2, c) } return true; }

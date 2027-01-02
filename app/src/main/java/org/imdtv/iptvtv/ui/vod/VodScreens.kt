@@ -701,25 +701,37 @@ fun VodDetailScreen(vm: VodViewModel, item: VodItem, onMulti: (org.imdtv.iptvtv.
                 // As the poster rows: room for the first episode's scale and outline.
                 val seasonEps = remember(eps, sel) { eps.filter { it.season == sel } }
                 val episodeState = rememberLazyListState()
+                val firstEpisodeFocus = remember { FocusRequester() }
                 val lastEpisodeFocus = remember { FocusRequester() }
                 LaunchedEffect(item.id, sel) { episodeState.scrollToItem(0) }
+                fun jumpEpisode(index: Int, target: FocusRequester) {
+                    if (runCatching { target.requestFocus() }.isFailure) scope.launch {
+                        episodeState.scrollToItem(index)
+                        for (attempt in 0 until 5) {
+                            withFrameNanos { }
+                            if (runCatching { target.requestFocus() }.isSuccess) break
+                        }
+                    }
+                }
                 LazyRow(state = episodeState, horizontalArrangement = Arrangement.spacedBy(13.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, end = 50.dp), modifier = Modifier.offset(x = (-8).dp)) {
                     itemsIndexed(seasonEps, key = { _, ep -> ep.remoteId }) { i, ep ->
                         val r = seriesRows.find { it.episode == ep.remoteId }
                         val t = tmdbEps[ep.number]
                         FocusBox(onClick = { onPlay(ep.streamUrl, episodeTitle(ep), ep.remoteId, resumeAt(r)) },
                             modifier = Modifier.width(216.dp)
-                                .then(if (i == seasonEps.lastIndex) Modifier.focusRequester(lastEpisodeFocus) else Modifier)
+                                .then(when {
+                                    seasonEps.size <= 1 -> Modifier
+                                    i == 0 -> Modifier.focusRequester(firstEpisodeFocus)
+                                    i == seasonEps.lastIndex -> Modifier.focusRequester(lastEpisodeFocus)
+                                    else -> Modifier
+                                })
                                 .onPreviewKeyEvent { e ->
-                                    if (i == 0 && seasonEps.size > 1 && leftKey(e)) {
-                                        if (e.nativeKeyEvent.repeatCount == 0) scope.launch {
-                                            episodeState.scrollToItem(seasonEps.lastIndex)
-                                            withFrameNanos { }
-                                            if (runCatching { lastEpisodeFocus.requestFocus() }.isFailure) {
-                                                withFrameNanos { }
-                                                runCatching { lastEpisodeFocus.requestFocus() }
-                                            }
-                                        }
+                                    if (seasonEps.size <= 1 || e.type != KeyEventType.KeyDown) false
+                                    else if (i == 0 && e.key == Key.DirectionLeft) {
+                                        if (e.nativeKeyEvent.repeatCount == 0) jumpEpisode(seasonEps.lastIndex, lastEpisodeFocus)
+                                        true
+                                    } else if (i == seasonEps.lastIndex && e.key == Key.DirectionRight) {
+                                        if (e.nativeKeyEvent.repeatCount == 0) jumpEpisode(0, firstEpisodeFocus)
                                         true
                                     } else false
                                 }
