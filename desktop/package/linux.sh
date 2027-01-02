@@ -3,15 +3,17 @@
 # the one they are built on, or newer: those for others come from Ubuntu 24.04, on GitHub.
 set -eu
 cd "$(dirname "$0")/.."
-cargo test --release --workspace
+# mpv 0.37 tells only a program's first player about a 404: that test runs by itself.
+cargo test --release --workspace -- --skip a_missing_channel
+cargo test --release -p imd-player a_missing_channel
 cargo build --release -p imd-tv
 tools=target/linuxdeploy
 app=target/AppDir
 mkdir -p "$tools" dist
 if [ ! -x "$tools/linuxdeploy" ]; then
-    # Build 375. The release of November 2025 makes a program that crashes at once. When this one is gone, try the new one and change the sum.
-    curl -fsSL -o "$tools/linuxdeploy.part" https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
-    echo "36afdc02a991409fc418c110ecc23b1d0e89b792b437551d64a165c585efb0a1  $tools/linuxdeploy.part" | sha256sum -c -
+    # A dated release, as "continuous" is another file every month. The one of November 2025 makes a program that crashes at once.
+    curl -fsSL -o "$tools/linuxdeploy.part" https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20250213-2/linuxdeploy-x86_64.AppImage
+    echo "4648f278ab3ef31f819e67c30d50f462640e5365a77637d7e6f2ad9fd0b4522a  $tools/linuxdeploy.part" | sha256sum -c -
     chmod +x "$tools/linuxdeploy.part"
     mv "$tools/linuxdeploy.part" "$tools/linuxdeploy"
 fi
