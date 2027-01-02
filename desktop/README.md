@@ -23,6 +23,6 @@ the one they are made on, so releases are made on Ubuntu 24.04. The **Desktop pa
 1. Put the version in `app/Cargo.toml` and its changes in `CHANGES.md`.
 2. Run the **Desktop packages** workflow and try what it makes.
 3. Publish exactly those files as `desktop-v` and the version, **never as the latest release**: TV boxes update to that one.
-   `gh release create desktop-v0.1.1 --latest=false --title "IMD TV 0.1.1 for Windows, macOS and Linux" FILES`
+   `gh release create desktop-v0.1.2 --latest=false --title "IMD TV 0.1.2 for Windows, macOS and Linux" FILES`
 
 The app finds its updates by that tag and those file names (`app/src/updates.rs`).
