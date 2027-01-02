@@ -722,6 +722,18 @@ useful to you, you can [buy me a coffee](https://ko-fi.com/majorleeevil), entire
 
 Questions or problems: join the [Discord](https://discord.gg/NBFDxWsFPS) for help and guides, email support@imd-tv.com, or open a [GitHub issue](https://github.com/majorleeevil/imd-tv/issues).
 
+## Code signing policy
+
+The Windows app isn't signed yet. We've applied to [SignPath Foundation](https://signpath.org), which signs open-source
+projects for free. If they accept, this is how it will work:
+
+- **What is signed:** only the IMD TV app and its installer, built by GitHub Actions from the code in this repository. Other
+  projects' files in the package, such as mpv, aren't signed by us.
+- **Who decides:** [majorleeevil](https://github.com/majorleeevil) maintains the project, reviews changes from others, and
+  approves each release by hand before it's signed.
+- **Privacy:** the app has no analytics, and contacts other services only for the features you use and to check for updates.
+  They are listed in the [privacy policy](https://imd-tv.com/privacy.html).
+
 ## For developers
 
 <details>
