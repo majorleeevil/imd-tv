@@ -34,7 +34,10 @@ dylibbundler -od -b -x "$app/Contents/MacOS/imd-tv" -d "$app/Contents/libs" -p @
 for f in "$app"/Contents/MacOS/imd-tv "$app"/Contents/libs/*; do
     while install_name_tool -delete_rpath @executable_path/../libs/ "$f" 2> /dev/null; do :; done
 done
-codesign --force --deep -s - "$app"
+# Each library by itself: --deep passes over Contents/libs, and a Mac kills an app whose library was changed after it was signed.
+codesign --force -s - "$app"/Contents/libs/*
+codesign --force -s - "$app"
+codesign --verify --strict "$app"/Contents/libs/* "$app"
 out=target/macos
 rm -rf "$out"
 mkdir -p "$out"
