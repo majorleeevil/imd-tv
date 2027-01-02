@@ -48,7 +48,7 @@ Or download [imd-tv.apk](https://github.com/majorleeevil/imd-tv/releases/latest/
 </tr>
 </table>
 
-<p align="center"><img src="site/img/hero-guide.webp" width="100%" alt="The IMD TV guide in the Celestial Glass theme: Gogglebox Festive Special on Channel 4 above a grid of channels with their logos, and Channel 4 playing top right."></p>
+<p align="center"><img src="site/img/desktop/guide.webp" width="100%" alt="The IMD TV guide in the Celestial Glass theme: Big Buck Bunny above a grid of channels with their logos, and the channel playing top right."></p>
 
 IMD TV plays your own IPTV playlist (Xtream login, M3U link or Stalker portal), with your Plex, Jellyfin and Stremio
 libraries alongside. It exists because few free IPTV apps offer a complete feature set without a licence, a
@@ -64,6 +64,33 @@ boxes. Your logins stay encrypted on your device, and nothing about what you wat
 > [!NOTE]
 > IMD TV is a media player. It does not provide, sell or link to any channels or content. Use the playlist you
 > already have from your provider.
+
+## Ten themes, on your TV and your computer
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/guide.webp" alt="Celestial Glass"><br><sub>Celestial Glass</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/stream.webp" alt="Celestial Stream"><br><sub>Celestial Stream</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/q.webp" alt="Celestial Q"><br><sub>Celestial Q</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/retro.webp" alt="Celestial Retro"><br><sub>Celestial Retro</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/friend.webp" alt="TV Friend"><br><sub>TV Friend</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/liquid.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/xcube.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/gamestation.webp" alt="Gamestation"><br><sub>Gamestation</sub></td>
+</tr>
+</table>
+
+<sub>Pictures from a computer. The channels are made up. The films are [Blender Studio's open movies](https://studio.blender.org/films/), CC BY.</sub>
 
 # Android TV
 
@@ -231,31 +258,6 @@ A **PIN** and backup word. Lock by **rating**, by **category** or by **channel**
 <tr>
 <td width="50%" align="center"><img src="site/img/sportshub-standings.webp" alt="SportsHub, Standings: a league table with each team's last five results"><br><sub>SportsHub standings</sub></td>
 <td width="50%" align="center"><img src="site/img/sportshub-competitions.webp" alt="SportsHub, Favourite competitions: switches for each country's leagues and cups"><br><sub>Follow only the competitions you want</sub></td>
-</tr>
-</table>
-
-Ten themes, all with the same fast guide:
-
-<table>
-<tr>
-<td width="50%" align="center"><img src="site/img/themes/celestial-glass.webp" alt="Celestial Glass"><br><sub>Celestial Glass</sub></td>
-<td width="50%" align="center"><img src="site/img/themes/celestial-stream.webp" alt="Celestial Stream"><br><sub>Celestial Stream</sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="site/img/themes/celestial-q.webp" alt="Celestial Q"><br><sub>Celestial Q</sub></td>
-<td width="50%" align="center"><img src="site/img/themes/celestial-plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="site/img/themes/celestial-retro.webp" alt="Celestial Retro"><br><sub>Celestial Retro</sub></td>
-<td width="50%" align="center"><img src="site/img/themes/tv-friend.webp" alt="TV Friend"><br><sub>TV Friend</sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="site/img/themes/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
-<td width="50%" align="center"><img src="site/img/themes/liquid-glass.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="site/img/themes/xcube-360.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
-<td width="50%" align="center"><img src="site/img/themes/gamestation.webp" alt="Gamestation"><br><sub>Gamestation</sub></td>
 </tr>
 </table>
 
@@ -612,8 +614,6 @@ it, and your playlists come along.
 
 ## See it on a computer
 
-<p align="center"><img src="site/img/desktop/guide.webp" width="100%" alt="The guide on a computer, with the channel playing top right"></p>
-
 <table>
 <tr>
 <td width="50%" align="center"><img src="site/img/desktop/player.webp" alt="The player, with buttons for the next and previous channel"><br><sub>The player, with buttons for the next and previous channel</sub></td>
@@ -628,34 +628,6 @@ it, and your playlists come along.
 <td width="50%" align="center"><img src="site/img/desktop/settings/backup.webp" alt="Backup &amp; Sync: your TV boxes can follow this computer"><br><sub>Backup &amp; Sync: your TV boxes can follow this computer</sub></td>
 </tr>
 </table>
-
-<details>
-<summary><b>All ten themes</b></summary>
-
-<table>
-<tr>
-<td width="50%" align="center"><img src="site/img/desktop/guide.webp" alt="Celestial Glass"><br><sub>Celestial Glass</sub></td>
-<td width="50%" align="center"><img src="site/img/desktop/stream.webp" alt="Celestial Stream"><br><sub>Celestial Stream</sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="site/img/desktop/q.webp" alt="Celestial Q"><br><sub>Celestial Q</sub></td>
-<td width="50%" align="center"><img src="site/img/desktop/plus.webp" alt="Celestial +"><br><sub>Celestial +</sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="site/img/desktop/retro.webp" alt="Celestial Retro"><br><sub>Celestial Retro</sub></td>
-<td width="50%" align="center"><img src="site/img/desktop/friend.webp" alt="TV Friend"><br><sub>TV Friend</sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="site/img/desktop/teletext.webp" alt="Teletext"><br><sub>Teletext</sub></td>
-<td width="50%" align="center"><img src="site/img/desktop/liquid.webp" alt="Liquid Glass"><br><sub>Liquid Glass</sub></td>
-</tr>
-<tr>
-<td width="50%" align="center"><img src="site/img/desktop/xcube.webp" alt="Xcube 360"><br><sub>Xcube 360</sub></td>
-<td width="50%" align="center"><img src="site/img/desktop/gamestation.webp" alt="Gamestation"><br><sub>Gamestation</sub></td>
-</tr>
-</table>
-
-</details>
 
 <details>
 <summary><b>Settings</b></summary>
