@@ -474,11 +474,13 @@ come along.
 </tr>
 <tr>
 <td width="50%" align="center"><img src="site/img/desktop/film.webp" alt="A film's page"><br><sub>A film's page</sub></td>
-<td width="50%" align="center"><img src="site/img/desktop/keyboard.webp" alt="Choose your own keys"><br><sub>Choose your own keys</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/series.webp" alt="Series"><br><sub>Series</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/series-page.webp" alt="A series' page"><br><sub>A series' page</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/backup.webp" alt="Backup &amp; Sync: your TV boxes can follow this computer"><br><sub>Backup &amp; Sync: your TV boxes can follow this computer</sub></td>
 </tr>
 </table>
-
-<p align="center"><img src="site/img/desktop/backup.webp" width="50%" alt="Backup &amp; Sync: your TV boxes can follow this computer"><br><sub>Backup &amp; Sync: your TV boxes can follow this computer</sub></p>
 
 <details>
 <summary><b>All ten themes</b></summary>
@@ -508,7 +510,47 @@ come along.
 
 </details>
 
-<sub>The channels are made up. The films are [Blender Studio's open movies](https://studio.blender.org/films/), CC BY.</sub>
+<details>
+<summary><b>Settings</b></summary>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/playlists.webp" alt="Playlists &amp; Servers"><br><sub>Playlists &amp; Servers</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/home.webp" alt="Home"><br><sub>Home</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/live.webp" alt="Live TV"><br><sub>Live TV</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/guide.webp" alt="TV Guide (EPG)"><br><sub>TV Guide (EPG)</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/channels.webp" alt="Channels &amp; Categories"><br><sub>Channels &amp; Categories</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/vod.webp" alt="Movies &amp; Series"><br><sub>Movies &amp; Series</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/recording.webp" alt="Recording &amp; Live Pause"><br><sub>Recording &amp; Live Pause</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/picture.webp" alt="Picture &amp; Sound"><br><sub>Picture &amp; Sound</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/appearance.webp" alt="Appearance"><br><sub>Appearance</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/theme.webp" alt="Appearance › App"><br><sub>Appearance › App</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/keyboard.webp" alt="Keyboard: choose your own keys"><br><sub>Keyboard: choose your own keys</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/parental.webp" alt="Parental Controls"><br><sub>Parental Controls</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/sports.webp" alt="SportsHub"><br><sub>SportsHub</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/app.webp" alt="App"><br><sub>App</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/settings/backup.webp" alt="Backup &amp; Sync"><br><sub>Backup &amp; Sync</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/settings/about.webp" alt="About"><br><sub>About</sub></td>
+</tr>
+</table>
+
+</details>
+
+<sub>The channels and series are made up. The films are [Blender Studio's open movies](https://studio.blender.org/films/), CC BY.</sub>
 
 | System | Download | Notes |
 |---|---|---|
