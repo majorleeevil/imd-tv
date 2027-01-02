@@ -465,6 +465,23 @@ IMD TV also runs on Windows, macOS and Linux, with the same guide, themes, Movie
 recording as on the TV, and mouse and keyboard control. Restore a backup from your TV box or follow it, and your playlists
 come along.
 
+<p align="center"><img src="site/img/desktop/guide.webp" width="100%" alt="The guide on a computer, with the channel playing top right"></p>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/player.webp" alt="The player, with buttons for the next and previous channel"><br><sub>The player, with buttons for the next and previous channel</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/movies.webp" alt="Movies"><br><sub>Movies</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="site/img/desktop/film.webp" alt="A film's page"><br><sub>A film's page</sub></td>
+<td width="50%" align="center"><img src="site/img/desktop/keyboard.webp" alt="Choose your own keys"><br><sub>Choose your own keys</sub></td>
+</tr>
+</table>
+
+<p align="center"><img src="site/img/desktop/teletext.webp" width="50%" alt="The guide in the Teletext theme"><br><sub>The same guide in the Teletext theme</sub></p>
+
+<sub>The channels are made up. The films are [Blender Studio's open movies](https://studio.blender.org/films/), CC BY.</sub>
+
 | System | Download | Notes |
 |---|---|---|
 | Windows 10 or 11 | [IMD-TV-Setup.exe](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-Setup.exe) | If Windows says "unknown publisher": **More info › Run anyway**. Without installing: [zip](https://github.com/majorleeevil/imd-tv/releases/download/desktop-v0.1.0/IMD-TV-windows.zip). |

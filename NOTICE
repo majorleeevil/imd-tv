@@ -10,4 +10,8 @@ Celestial Stream theme picture (app/src/main/res/drawable-nodpi/theme_preview_ce
 Contains cropped stills from Big Buck Bunny and Caminandes, (c) Blender Foundation (https://studio.blender.org/films/)
 Creative Commons Attribution: https://creativecommons.org/licenses/by/3.0/
 
+Pictures of the desktop app (site/img/desktop/)
+Contain stills, some cropped and with titles added, from the films of Blender Studio, (c) Blender Foundation (https://studio.blender.org/films/)
+Creative Commons Attribution: https://creativecommons.org/licenses/by/4.0/ (Big Buck Bunny: https://creativecommons.org/licenses/by/3.0/)
+
 The desktop app, and mpv, FFmpeg and the other software in its packages: see desktop/NOTICE
